@@ -88,6 +88,7 @@ The reference ("VCP-12345") is a `CopyText`: it underlines on hover, **copies th
 | `selectable` | `boolean` | — | Adds the leading checkbox column |
 | `selected` / `onSelectedChange` | `string[]` / `(ids) => void` | `[]` | Ids are `row.id` |
 | `onOpen` | `(row) => void` | — | Given, the **title** is a button that opens the AV; omitted, it is text. The reference is always click-to-copy (below) |
+| `onReview` | `(row) => void` | — | Given, a row whose `status` is `{ status: 'Review', actionable: true }` has a button for a tag: the reviewer presses it to open the handoff review. See *The reviewer decides from the table* |
 | `actions` | `(row) => ReactNode` | — | Adds the trailing Actions column |
 | `onDeleteSelected` | `(ids) => void` | — | The destructive button above the pagination |
 | `deleteSelectedLabel` | `(count) => string` | `Delete Selected (n)` | |
@@ -159,6 +160,27 @@ every table says the same thing:
 `MEMBERS_COLUMN_HINT` lives with the table, because no piece owns the Members vocabulary; the sentence is Figma's, from the Assigned page, with "Added Value" where Figma writes "task" (decided 17 November 2026: the column tooltips say "Added Value"; Urgency's and Status's say it too).
 Pass a string (or node) to change a column's copy, or `''` to drop its glyph.
 
+## The reviewer decides from the table
+
+**Decided 27 November 2026** (Ali, on #465), as the live product does it. Figma doesn't draw it: "Handoff Review AV
+Modal" (`712:87410` in VCP Pages - Flows) starts with the dialog already open, and no AV table frame shows the tag
+being pressed. The live product is the reference.
+
+- **Who the reviewer is:** the AV's initiator, or an admin of its domain. For them, an AV in Review (handed off,
+  AV · 07) is the filled, button-style tag (`StatusTag actionable`). **Everyone else sees the plain, tonal tag**, and
+  it is not a button. The page decides who is looking and passes `actionable`; the table owns no such rule.
+- **Pressing it opens the handoff review**, the same `ReviewAVModal` as the AV page, over the table (`onReview`; the
+  page owns the dialog). After Accept or Reject the dialog closes and the page updates the row's status.
+- **Whoever decides second** gets `AlreadyReviewedModal` instead.
+- **Focus goes back to the row.** Once the row is no longer actionable the tag is no longer a button, so the table
+  moves focus to the row's title (or the row itself, when the title is text). It works whether the page updates the
+  row before or after closing the dialog, and it only takes focus that was lost.
+- **Pending AVs are still decided on their own page.** Only Review has a button.
+- The button is named for its AV ("Review Rework the notification bell…"), so a column of them is not a column of
+  identical "Review" buttons.
+
+Storybook: *Patterns/AVTable → Reviewing From The Table*.
+
 ## Multipart rows
 
 An Added Value split into parts shows in the table (Figma's `Multipart in AV Table`, `_AV_Table_Item_AV_Title_Multipart`). Give a row `multipart`:
@@ -192,6 +214,8 @@ History: the 24 one-line version was built on #275, replaced by Figma's 28 on 10
   rather than a bare code. The reference is a separate button that copies it
   (its name is the reference, "VCP-12511"; "Copied" arrives in a polite live
   region).
+- **The reviewer's Review tag is a real button** (with `onReview`), named for its AV, with a 40 target. After a
+  decision, focus goes back to the row, never to the page's top.
 - **Every checkbox names its AV**, not "row 3", so two rows never announce
   alike.
 - **Counts announce their noun.** "3" beside a paperclip is "3 attachments" to
@@ -245,8 +269,3 @@ the canvas**: 81, 16 and 32 respectively, all exact.
 1. **What "due soon" means** — carried over from `docs/due-date-tag.md`.
 2. **`Pagination`'s three missing affordances**, listed above. They belong on
    that component, not here.
-3. **The filled Review tag opens the handoff review** (for Ali to confirm, 26 Nov 2026). In the live product, the
-   reviewer sees an AV in Review (handed off, AV · 07) as the filled, button-style tag (`StatusTag actionable`, the library's second Review
-   tag), and pressing it opens the Accept / Reject dialog (`ReviewAVModal`) over the table. Here it is only a tag:
-   pressing it does nothing, and the decision is made on the AV's page or from the bulk bar (Status → Review →
-   Accept / Reject). Not built until Ali confirms.

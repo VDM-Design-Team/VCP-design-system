@@ -1,9 +1,11 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { AVTable, type AVTableRow } from './AVTable';
 import { IconButton } from '../../atoms/icon-button';
 import { FilterBar } from '../filter-bar';
+import { ReviewAVModal } from '../review-av-modal';
+import { AlreadyReviewedModal } from '../../components/already-reviewed-modal';
 import type { DataTableSort } from '../../components/data-table';
 
 const ROWS: AVTableRow[] = [
@@ -292,6 +294,89 @@ export const OpeningAnAV: Story = {
     /* The title opens the AV (the reference copies: see `CopyingTheReference`). */
     await userEvent.click(canvas.getByRole('button', { name: /Audit every empty state/ }));
     await expect(canvas.getByText('Opened VCP-12511')).toBeInTheDocument();
+  },
+};
+
+/**
+ * **The reviewer decides from the table** (decided 27 Nov 2026, as the live product does). The reviewer, the AV's initiator or an admin of its
+ * domain, sees an AV in Review as the filled tag, and it is a button: it opens the handoff review (`ReviewAVModal`) over the table. After Accept
+ * or Reject the dialog closes, the row's status updates and focus goes back to the row. If someone decided first, the press gets
+ * `AlreadyReviewedModal` instead. Everyone else sees the plain, tonal tag (the last row), which is not a button. Pending AVs are still
+ * decided on their own page.
+ */
+export const ReviewingFromTheTable: Story = {
+  render: function ReviewingFromTheTableStory(args) {
+    const [rows, setRows] = React.useState<AVTableRow[]>(() => [
+      { ...ROWS[1], status: { status: 'Review', actionable: true } },
+      {
+        ...ROWS[3],
+        id: 'av-5',
+        ref: 'VCP-12702',
+        title: 'Let a reviewer accept handed-off work from the table',
+        status: { status: 'Review', actionable: true },
+      },
+      { ...ROWS[2], status: { status: 'Review' } },
+    ]);
+    /* In this story, someone else has already decided the second AV. */
+    const decidedElsewhere = new Set(['av-5']);
+    const [reviewing, setReviewing] = React.useState<AVTableRow | null>(null);
+    const [already, setAlready] = React.useState(false);
+    const decide = (id: string, status: 'Completed' | 'Reopened') =>
+      setRows((list) => list.map((r) => (r.id === id ? { ...r, status: { status } } : r)));
+    return (
+      <div className="bg-surface-canvas p-6">
+        <AVTable
+          {...args}
+          rows={rows}
+          onOpen={fn()}
+          onReview={(row) => {
+            if (decidedElsewhere.has(row.id)) {
+              setAlready(true);
+              decide(row.id, 'Completed');
+            } else setReviewing(row);
+          }}
+        />
+        <ReviewAVModal
+          open={reviewing !== null}
+          avName={reviewing?.title}
+          onClose={() => setReviewing(null)}
+          onAccept={() => {
+            decide(reviewing!.id, 'Completed');
+            setReviewing(null);
+          }}
+          onReject={() => {
+            decide(reviewing!.id, 'Reopened');
+            setReviewing(null);
+          }}
+        />
+        <AlreadyReviewedModal open={already} onClose={() => setAlready(false)} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* Only the reviewer's filled tags are buttons, each named for its AV. */
+    const review = canvas.getByRole('button', { name: 'Review Rework the notification bell so unread state survives a reload' });
+    await expect(canvas.queryByRole('button', { name: /^Review Audit every empty state/ })).not.toBeInTheDocument();
+
+    /* Accept: the dialog closes, the row says Completed, and focus is back on the row. */
+    await userEvent.click(review);
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Accept' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(canvas.queryByRole('button', { name: /^Review Rework the notification bell/ })).not.toBeInTheDocument();
+    await expect(canvas.getAllByText('Completed')).toHaveLength(1);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(canvas.getByRole('button', { name: 'Rework the notification bell so unread state survives a reload' })),
+    );
+
+    /* Someone decided first: Already Reviewed, then focus is back on that row too. */
+    await userEvent.click(canvas.getByRole('button', { name: 'Review Let a reviewer accept handed-off work from the table' }));
+    const already = await screen.findByRole('dialog', { name: 'Already Reviewed' });
+    await userEvent.click(within(already).getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(canvas.getByRole('button', { name: 'Let a reviewer accept handed-off work from the table' })),
+    );
   },
 };
 
