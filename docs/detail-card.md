@@ -86,7 +86,6 @@ Not built here: **UI Changes** (the Modify / New UI / No UI section) is not want
 | `viewers` | `ViewersPickerProps` | — | The viewers pill on the read cards, with its hover list and its picker to add and remove people (see `docs/viewers-picker.md`) |
 | `viewerCount`, `onViewers` | `number`, `() => void` | — | Just the bare pill and a press, for a page with no list yet. `viewers` wins when both are given |
 | `lockAssignees` | `boolean` | when `initiatedTo` is set | Editing: the Assignee **+** is dimmed and explains why (see *Assignee availability*). Defaults on for an AV with `initiatedTo` |
-| `chipHover` | `grow \| overlay \| wrap-early` | `grow` | Editing: how a people chip shows its edit and remove buttons on hover. **Under review**, see *Hovering a chip*; once one is chosen it is the only behaviour and the prop goes |
 | `dueSoonWithinDays` | `number` | `3` | Due dates this near or nearer read as due soon |
 | `className`, `ref`, rest | | | On the `<section>` |
 
@@ -118,19 +117,22 @@ Opening the form disables the **+** that had focus, closing it removes the form,
 
 The chips' buttons are named for the person ("Edit Jane Doe", "Remove Jane Doe"), so a row of chips is not a row of identical buttons. The `EditingPeople` story asserts `document.activeElement` at each step.
 
-## Hovering a chip (under review)
+## Hovering a chip
 
-Editing, a chip's edit and remove buttons appear on hover. Today (`grow`) they widen the chip by about 50. A chip
-that only just fits at the end of its line then no longer fits, so it wraps to the next line, away from the
-pointer; with no pointer over it, it narrows, fits again, jumps back under the pointer, and widens again. It
-keeps doing that for as long as the pointer stays still. It happens in the product too.
+Editing, a chip's edit and remove buttons appear on hover and widen it by about 50. Left to wrap freely, a chip
+that only just fits at the end of its line would wrap to the next line, away from the pointer; with no pointer
+over it, it would narrow, fit again, jump back under the pointer and widen again, for as long as the pointer stays
+still.
 
-| Option | What happens on hover | Cost |
-|---|---|---|
-| `overlay` | The buttons are laid over the chip's end. Nothing moves | They cover the points and the end of the name while shown |
-| `wrap-early` | Lines break at rest as if a chip were already widened, and hold. The chip widens into room its line already has | A chip can start a new line that it would have fitted at rest; about 25 lines that measure the row |
+So the lines break at rest as if the widest-growing chip on each line were already showing its buttons, and hold.
+Hovering only ever widens a chip into room its line already has: nothing changes line, for Initiators and
+Assignees alike. The cost is that a chip can start a new line it would have fitted at rest.
 
-Storybook: *Patterns/DetailCard → Assignee Hover Options*.
+**Decided 26 Nov 2026** (option 3 of three). It matches Figma's Edit Hover, and nothing is hidden. Laying the
+buttons over the chip's end instead was turned down: it covers the points and the end of the name exactly when
+you are about to edit them. An extra line now and then is fine.
+
+Storybook: *Patterns/DetailCard → Chips Hold Their Lines On Hover*.
 
 ## Assignee availability
 

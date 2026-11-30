@@ -1,9 +1,9 @@
 ---
-bump: minor
+bump: patch
 ---
-### `DetailCard` / `Chip` — a people chip no longer jumps between lines on hover (November 2026)
+### `DetailCard` — a people chip no longer jumps between lines on hover (November 2026)
 
-Editing, an Initiator or Assignee chip at the end of a line widened on hover, wrapped away from the pointer,
-narrowed, came back and widened again, over and over. Two fixes to choose from: `Chip`'s new `actions="overlay"`
-(the buttons are laid over the chip's end) and `DetailCard`'s `chipHover="wrap-early"` (lines break as if the
-chip were already wide). `DetailCard`'s `chipHover` keeps today's `grow` as the default until one is chosen.
+Editing, an Initiator or Assignee chip at the end of a line widened on hover to show its buttons, wrapped away
+from the pointer, narrowed, came back and widened again, over and over. The chips' lines now break at rest as if
+each chip were already wide, so hovering only ever widens a chip into room its line already has. A chip can start
+a new line a little earlier than before.

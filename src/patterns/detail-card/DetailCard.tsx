@@ -182,13 +182,6 @@ export interface DetailCardProps
    */
   lockAssignees?: boolean;
   /**
-   * Editing: how an Initiator or Assignee chip shows its edit and remove buttons on hover. **Under review**: today's
-   * `grow` widens the chip, and a chip at the end of a line wraps away from the pointer and back, over and over.
-   * `overlay` lays the buttons over the chip's end; `wrap-early` breaks the lines as if each chip were already
-   * widened, so it never has to wrap. Once one is chosen it becomes the only behaviour and this prop goes.
-   */
-  chipHover?: 'grow' | 'overlay' | 'wrap-early';
-  /**
    * The viewers pill with its list and its picker (`ViewersPicker`): hover for who is viewing, press to search and add people or remove viewers. Shown on the read cards, never
    * while editing.
    */
@@ -217,7 +210,6 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
       errors,
       readOnly,
       lockAssignees,
-      chipHover,
       viewers,
       viewerCount,
       onViewers,
@@ -465,7 +457,6 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
                 error={isInitiator ? errors?.initiators : errors?.assignees}
                 onChange={(list) => (isInitiator ? set({ initiators: list }) : set({ assignees: list }))}
                 aside={isInitiator && hasViewers ? viewersNode : undefined}
-                chipHover={chipHover}
               />
             );
           }
@@ -659,9 +650,7 @@ function PeopleField({
   error,
   onChange,
   aside,
-  chipHover = 'grow',
 }: {
-  chipHover?: 'grow' | 'overlay' | 'wrap-early';
   kind: 'initiator' | 'assignee';
   label: string;
   people: readonly DetailCardPerson[];
@@ -683,14 +672,17 @@ function PeopleField({
      says where focus belongs next; the effect below puts it there once that control is on screen. */
   const addButton = React.useRef<HTMLButtonElement>(null);
   const row = React.useRef<HTMLDivElement>(null);
-  /* `wrap-early`: the line breaks are worked out at rest, as if the widest-growing chip on each line were
-     already showing its buttons, then held with a full-width break. Hovering then only ever widens a chip
-     into room its line already has, so nothing changes line. Re-measured when the field resizes or the
-     list changes, never while a chip is hovered or focused (it would be measured wide). */
+  /* A chip widens by about 50 when its edit and remove buttons show on hover. Left to wrap freely, a chip that
+     only just fits at a line's end would wrap away from the pointer, narrow, jump back and widen again, over and
+     over. So the line breaks are worked out at rest, as if the widest-growing chip on each line were already
+     showing its buttons, then held with a full-width break. Hovering then only ever widens a chip into room its
+     line already has, so nothing changes line (decided 26 Nov 2026, see `docs/detail-card.md`). Re-measured
+     when the field resizes or the list changes, never while a chip is hovered or focused (it would be measured
+     wide). */
   const [breaks, setBreaks] = React.useState<ReadonlySet<number>>(() => new Set());
   React.useLayoutEffect(() => {
     const el = row.current;
-    if (chipHover !== 'wrap-early' || !el) return;
+    if (!el) return;
     const measure = () => {
       if (el.querySelector('.group:hover, .group:focus-within')) return;
       const width = el.clientWidth;
@@ -717,7 +709,7 @@ function PeopleField({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [chipHover, people, mode]);
+  }, [people, mode]);
   const focusNext = React.useRef<{ to: 'add' } | { to: 'chip'; index: number } | null>(null);
   const done = () => setMode(null);
   /* The first action on a chip: Edit (an assignee) or Remove (an initiator has no pencil). */
@@ -738,7 +730,6 @@ function PeopleField({
 
   const form = (initial: DetailCardPerson | undefined, submitLabel: string, commit: (p: DetailCardPerson) => void) => (
     <PersonForm
-      spaced={chipHover === 'wrap-early'}
       kind={kind}
       initial={initial}
       directory={directory}
@@ -770,15 +761,9 @@ function PeopleField({
     >
       {/* One wrapping row. A chip being edited is replaced, in its own place among the others, by the form,
           which takes a whole row (`w-full`) so the chips before it stay above and the ones after it below. */}
-      <div
-        ref={row}
-        className={cn(
-          'flex w-full flex-wrap',
-          /* A held break is a 0-high line of its own, and a row gap would put 8 above it and 8 below. So with
-             `wrap-early` the 8 between lines is each item's 4 above and below instead (`py-1`, on them below). */
-          chipHover === 'wrap-early' ? '-my-1 gap-x-2' : 'gap-2',
-        )}
-      >
+      {/* A held break is a 0-high line of its own, and a row gap would put 8 above it and 8 below. So the 8
+          between lines is each item's 4 above and below instead (`py-1`, on them below). */}
+      <div ref={row} className="-my-1 flex w-full flex-wrap gap-x-2">
         {people.map((p, index) =>
           mode?.type === 'edit' && mode.index === index ? (
             <React.Fragment key={p.name}>
@@ -788,11 +773,8 @@ function PeopleField({
             </React.Fragment>
           ) : (
             <React.Fragment key={p.name}>
-            {chipHover === 'wrap-early' && breaks.has(index) && <div aria-hidden className="basis-full" />}
-            <div
-              data-chip-index={index}
-              className={cn('flex max-w-full flex-col items-start gap-1', chipHover === 'wrap-early' && 'py-1')}
-            >
+            {breaks.has(index) && <div aria-hidden className="basis-full" />}
+            <div data-chip-index={index} className="flex max-w-full flex-col items-start gap-1 py-1">
               <Chip
               size="md"
               tone="brand"
@@ -807,7 +789,7 @@ function PeopleField({
                       ? 'border-accent-critical-outline-border-default'
                       : undefined
               }
-              actions={chipHover === 'overlay' ? 'overlay' : 'hover'}
+              actions="hover"
               avatar={<Avatar name={p.name} src={p.src} tone="brand" size="sm" />}
               label={p.name}
               description={kind === 'assignee' ? (p.description ?? 'Assignee') : undefined}
@@ -846,7 +828,6 @@ function PeopleField({
 
 /** The form under the chips: a user, for an assignee a role and capacity points, then Cancel and Add / Save. */
 function PersonForm({
-  spaced,
   kind,
   initial,
   directory,
@@ -857,8 +838,6 @@ function PersonForm({
   onCancel,
   onSubmit,
 }: {
-  /** In a `wrap-early` row: the 4 above and below that stand in for the row gap. */
-  spaced?: boolean;
   kind: 'initiator' | 'assignee';
   initial?: DetailCardPerson;
   directory: readonly DetailCardPerson[];
@@ -885,7 +864,8 @@ function PersonForm({
   return (
     <form
       ref={formRef}
-      className={cn('flex w-full flex-col gap-2', spaced && 'py-1')}
+      /* The 4 above and below that stand in for the row gap (see the chip row). */
+      className="flex w-full flex-col gap-2 py-1"
       onSubmit={(e) => {
         e.preventDefault();
         if (!name) return;
