@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.2.0 — 2026-12-01
+
+### `AVTable` / `StatusTag` — the reviewer decides from the table (November 2026)
+
+`AVTable` takes `onReview`: the reviewer's filled **Review** tag (`{ status: 'Review', actionable: true }`) becomes a
+button that opens the handoff review, as the live product does. After the decision, focus goes back to the row.
+`StatusTag` takes `onClick` and `actionLabel`: with `actionable` on `Review` the tag is a real button, and every other
+tag ignores them. The reviewer is the AV's initiator or an admin of its domain (decided 27 Nov 2026).
+
+### `DetailCard` — a people chip no longer jumps between lines on hover (November 2026)
+
+Editing, an Initiator or Assignee chip at the end of a line widened on hover to show its buttons, wrapped away
+from the pointer, narrowed, came back and widened again, over and over. The chips' lines now break at rest as if
+each chip were already wide, so hovering only ever widens a chip into room its line already has. A chip can start
+a new line a little earlier than before.
+
 ## 3.1.0 — 2026-11-27
 
 ### `DomainCard` — dragging a row shows only the row (November 2026)
