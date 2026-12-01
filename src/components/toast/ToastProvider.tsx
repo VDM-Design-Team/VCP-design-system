@@ -1,6 +1,8 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
+import { aboveModal } from '../../lib/layers';
 import { DEFAULT_TOAST_DURATION, Toast, type ToastTone } from './Toast';
 
 /* A layout effect that does not warn when the viewport is rendered on a server. */
@@ -123,8 +125,10 @@ const viewport = cva(
     /* Fixed, and click-through: the stack must never swallow a click meant for
        the page. Each Toast turns pointer events back on for itself. The 24
        from the screen's edges is Figma's (16 on a phone, to leave the toast
-       room); the column is as wide as a toast and its two paddings. */
-    'pointer-events-none fixed z-50 flex w-full max-w-md flex-col p-4 sm:p-6',
+       room); the column is as wide as a toast and its two paddings. z-60: above a
+       dialog's backdrop (z-50), so a toast raised while a dialog is open (a blocked
+       Confirm) is never under its scrim; menus share z-60. */
+    'pointer-events-none fixed z-60 flex w-full max-w-md flex-col p-4 sm:p-6',
   ],
   {
     variants: {
@@ -463,16 +467,21 @@ export interface ToastProviderProps {
 /**
  * ToastProvider — mount once, near the root of the app.
  *
- * It renders `children`, then `ToastViewport` after them. Two consequences,
- * both deliberate:
+ * It renders `children`, then `ToastViewport` at the end of `<body>`, through a
+ * portal. Three consequences, all deliberate:
  *
  * 1. The live regions exist from the first paint, before any toast can be
- *    raised. The pre-existing-container rule is satisfied by construction, and
- *    there is no way to raise a toast through `useToast()` without it — the hook
- *    throws.
+ *    raised: they mount in a layout effect, before the browser paints. The
+ *    pre-existing-container rule is satisfied by construction, and there is no
+ *    way to raise a toast through `useToast()` without it — the hook throws.
  * 2. The viewport is last in the DOM, so a keyboard user reaches the dismiss
  *    button after the page content rather than being dropped into it. Focus is
  *    never moved to a toast; the user chooses to go there.
+ * 3. It sits beside a dialog's portal rather than inside the app's root, marked
+ *    as a layer above a dialog (`lib/layers`). An open `Modal` makes the rest of
+ *    the page inert; inside it, a toast raised while the dialog stays open would
+ *    be drawn above the scrim yet unclickable, and a click on its ✕ would land on
+ *    the backdrop and close the dialog.
  */
 export function ToastProvider({
   children,
@@ -499,15 +508,25 @@ export function ToastProvider({
     [toast, dismiss, dismissAll, toasts],
   );
 
+  /* SSR-safe: `document` is only read after mount, as Modal does. A layout effect,
+     so the live regions are in place before the first paint. */
+  const [mounted, setMounted] = React.useState(false);
+  useIsoLayoutEffect(() => setMounted(true), []);
+
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <ToastViewport
-        toasts={toasts}
-        onDismiss={dismiss}
-        position={position}
-        className={viewportClassName}
-      />
+      {mounted &&
+        createPortal(
+          <ToastViewport
+            {...aboveModal}
+            toasts={toasts}
+            onDismiss={dismiss}
+            position={position}
+            className={viewportClassName}
+          />,
+          document.body,
+        )}
     </ToastContext.Provider>
   );
 }

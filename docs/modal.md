@@ -349,7 +349,11 @@ came from its own trigger, which keeps that key from the dialog too.
 ### The background
 
 - **Inert, via the `inert` attribute.** Every direct child of `<body>` except the
-  dialog's own portal gets `inert` while it is open. Per spec an inert subtree is
+  dialog's own portal gets `inert` while it is open. One other child is left alone:
+  a layer drawn above the backdrop and marked `data-vcp-above-modal` (`lib/layers`),
+  which today is only the toast stack. A toast raised while the dialog stays open sits
+  above the scrim, and inert, a click on its ✕ would fall through to the backdrop and
+  close the dialog. The keyboard still stays in the dialog. Per spec an inert subtree is
   removed from the accessibility tree *and* from the focus order, so one attribute
   does both jobs and it cannot fall out of step with `aria-modal`.
   `aria-hidden="true"` was **not** used alongside it: `aria-hidden` leaves the
@@ -481,6 +485,8 @@ Reported, not invented — nothing new was added to `tokens/` for this component
    moment a second overlay exists (a Popover, a Toast, a sticky bar) their
    stacking order will be decided by whoever edits last. A `layer.*` token family
    — `layer.overlay`, `layer.modal`, `layer.toast` — is the fix.
+   Until it exists, the order is: backdrop `z-50`, menus and toasts `z-60` (a toast
+   raised while a dialog is open sits above its scrim, `docs/toast.md`).
 2. **No motion tokens.** There is no `duration.*` or `easing.*`, so the dialog has
    no enter or exit transition rather than one built from invented numbers. A
    modal appearing instantly is the least bad option, but a 150ms fade on the

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
+import { ABOVE_MODAL_ATTRIBUTE } from '../../lib/layers';
 import { Button } from '../../atoms/button';
 import { IconButton } from '../../atoms/icon-button';
 
@@ -166,6 +167,9 @@ function hideBackground(portalEl: HTMLElement): () => void {
     if (!(node instanceof HTMLElement)) continue;
     /* Never hide our own portal, and never touch what an outer dialog owns. */
     if (node === portalEl || node.hasAttribute(INERT_MARK)) continue;
+    /* A layer drawn above the backdrop (the toast stack) stays usable: inert, a
+       click on a toast's ✕ would fall through to the backdrop and close us. */
+    if (node.hasAttribute(ABOVE_MODAL_ATTRIBUTE)) continue;
     if (SKIP_TAGS.has(node.tagName)) continue;
 
     changed.push({
