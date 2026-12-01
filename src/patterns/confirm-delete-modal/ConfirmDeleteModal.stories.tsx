@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 /** A user. The field says what kind of thing it is and which one, so nobody deletes the wrong one. */
 export const Default: Story = {
   play: async ({ args }) => {
-    const dialog = screen.getByRole('alertdialog', { name: 'Are you sure you want to delete?' });
+    const dialog = await screen.findByRole('alertdialog', { name: 'Are you sure you want to delete?' });
     await expect(within(dialog).getByRole('textbox', { name: 'User' })).toHaveValue('John');
     await expect(within(dialog).getByRole('textbox', { name: 'User' })).toHaveAttribute('readonly');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
@@ -48,7 +48,7 @@ export const Default: Story = {
 export const Contact: Story = {
   args: { itemLabel: 'Contact', itemName: 'john@vdm.technology' },
   play: async () => {
-    const dialog = screen.getByRole('alertdialog');
+    const dialog = await screen.findByRole('alertdialog');
     await expect(within(dialog).getByRole('textbox', { name: 'Contact' })).toHaveValue('john@vdm.technology');
   },
 };
@@ -65,7 +65,7 @@ export const Dismissing: Story = {
     );
   },
   play: async () => {
-    await expect(screen.getByRole('alertdialog')).toBeVisible();
+    await expect(await screen.findByRole('alertdialog')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   },
@@ -75,7 +75,7 @@ export const Dismissing: Story = {
 export const Deleting: Story = {
   args: { loading: true },
   play: async () => {
-    await expect(screen.getByRole('button', { name: 'Delete' })).toHaveAttribute('aria-busy', 'true');
+    await expect(await screen.findByRole('button', { name: 'Delete' })).toHaveAttribute('aria-busy', 'true');
   },
 };
 

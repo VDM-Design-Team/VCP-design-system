@@ -167,8 +167,9 @@ export const MultipleCycles: Story = {
     const data = new DataTransfer();
     await fireEvent.dragStart(source, { dataTransfer: data });
     await fireEvent.dragOver(next, { dataTransfer: data });
-    /* Only the Cycle it is over lights up. */
-    await expect(next).toHaveClass('outline-2');
+    /* Only the Cycle it is over lights up. A drag-over is not an urgent update, so outside `act` (a built Storybook, which Chromatic tests)
+       React paints it a moment later: wait for it. */
+    await waitFor(() => expect(next).toHaveClass('outline-2'));
     await expect(first).not.toHaveClass('outline-2');
     await fireEvent.drop(next, { dataTransfer: data });
     const [row, from, to] = (args.onMoveRow as ReturnType<typeof fn>).mock.calls[0]!;
@@ -235,8 +236,8 @@ export const MoveAnywhere: Story = {
     const data = new DataTransfer();
     await fireEvent.dragStart(source, { dataTransfer: data });
     await fireEvent.dragOver(backlog, { dataTransfer: data });
-    /* The Backlog takes a drop now, and lights up. */
-    await expect(backlog).toHaveClass('outline-2');
+    /* The Backlog takes a drop now, and lights up (a moment later outside `act`, as in MultipleCycles). */
+    await waitFor(() => expect(backlog).toHaveClass('outline-2'));
     await fireEvent.drop(backlog, { dataTransfer: data });
     const [moved, from, to] = (args.onMoveRow as ReturnType<typeof fn>).mock.calls[0]!;
     await expect([moved.ref, from.id, to.id]).toEqual(['VCP-1231', 'cycle-27', 'backlog']);

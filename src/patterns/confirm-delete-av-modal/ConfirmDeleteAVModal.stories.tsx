@@ -125,7 +125,7 @@ export const SeveralAtOnce: Story = {
     ],
   },
   play: async () => {
-    const field = within(document.body).getByRole('textbox', { name: 'Added Value' });
+    const field = await within(document.body).findByRole('textbox', { name: 'Added Value' });
     await expect(field).toHaveAttribute('readonly');
     await expect((field as HTMLTextAreaElement).value.split('\n')).toHaveLength(2);
   },
@@ -137,7 +137,7 @@ export const ManyAtOnce: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { avTitle: undefined, avTitles: Array.from({ length: 12 }, (_, i) => `VCP-123${40 + i} Added Value Title Here (if title is super long, just truncate it.)`) },
   play: async () => {
-    const field = within(document.body).getByRole('textbox', { name: 'Added Value' }) as HTMLTextAreaElement;
+    const field = await within(document.body).findByRole('textbox', { name: 'Added Value' }) as HTMLTextAreaElement;
     await expect(field.rows).toBe(8);
     await expect(field.scrollHeight).toBeGreaterThan(field.clientHeight);
   },

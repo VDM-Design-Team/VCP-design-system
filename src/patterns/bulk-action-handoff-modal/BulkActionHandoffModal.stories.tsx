@@ -31,12 +31,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const dialog = () => within(within(document.body).getByRole('dialog', { name: 'Handoff 4 Added Values' }));
+/* `findByRole`, not `getByRole`: the dialog mounts one effect after the first render. Under `act` (the Vitest run) that has happened
+   before the play function starts; in a built Storybook (what Chromatic tests) it has not, so wait for the dialog. */
+const dialog = async () => within(await within(document.body).findByRole('dialog', { name: 'Handoff 4 Added Values' }));
 
 /** How the popup opens: the first Added Value, its date blank, and Handoff waiting until one is chosen. */
 export const Default: Story = {
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByRole('button', { name: 'Handoff' })).toBeDisabled();
     await expect(d.getByRole('combobox', { name: /Handoff Date/ })).toBeVisible();
   },
@@ -46,7 +48,7 @@ export const Default: Story = {
 export const Development: Story = {
   args: { items: FILLED },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByText('Improve customer onboarding')).toBeVisible();
     await expect(d.getByRole('checkbox', { name: 'Publish' })).toBeVisible();
     await expect(d.getByRole('button', { name: 'Handoff' })).toBeEnabled();
@@ -57,14 +59,14 @@ export const Development: Story = {
 export const NonDevelopment: Story = {
   args: { domain: 'design-governance', items: FILLED },
   play: async () => {
-    await expect(dialog().queryByRole('checkbox', { name: 'Publish' })).toBeNull();
+    await expect((await dialog()).queryByRole('checkbox', { name: 'Publish' })).toBeNull();
   },
 };
 
 /** Figma's incomplete state, and how a popup starts: the date is blank, so Handoff is disabled until one is chosen from the calendar. */
 export const Incomplete: Story = {
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     const handoff = d.getByRole('button', { name: 'Handoff' });
     await expect(handoff).toBeDisabled();
     await expect(handoff).toHaveAccessibleDescription('4 of 4 Added Values still need their handoff details.');
@@ -79,7 +81,7 @@ export const Incomplete: Story = {
 export const InvalidLink: Story = {
   args: { items: FILLED },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await userEvent.type(d.getByRole('textbox', { name: 'Demo link 1' }), 'not a link');
     await userEvent.tab();
     await expect(await d.findByText('Please enter a valid URL starting with https://')).toBeVisible();
@@ -105,7 +107,7 @@ export const NeedsALinkOrAFile: Story = {
     ],
   },
   play: async () => {
-    const d = within(within(document.body).getByRole('dialog', { name: 'Handoff 2 Added Values' }));
+    const d = within(await within(document.body).findByRole('dialog', { name: 'Handoff 2 Added Values' }));
     const handoff = d.getByRole('button', { name: 'Handoff' });
     await expect(d.getAllByText('A handoff needs at least one demo link or one attachment.')[0]).toBeVisible();
     await expect(handoff).toBeDisabled();
@@ -123,7 +125,7 @@ export const NeedsALinkOrAFile: Story = {
 export const PreviewingAnAttachment: Story = {
   args: { items: FILLED },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await userEvent.click(await d.findByText(/image/, { selector: 'button *' }));
     const viewer = await within(document.body).findByRole('dialog', { name: 'Attachment: image.png' });
     await expect(viewer).toBeVisible();
@@ -137,7 +139,7 @@ export const PreviewingAnAttachment: Story = {
 export const Overdue: Story = {
   args: { items: FILLED.map((item, i) => (i === 0 ? { ...item, overdueDays: 5 } : item)) },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByText('Overdue')).toBeVisible();
     await expect(d.getByRole('button', { name: 'Handoff' })).toBeDisabled();
     await userEvent.selectOptions(d.getByRole('combobox', { name: /Overdue Reason/ }), 'Dependencies: Waiting on others (team or external)');
@@ -150,7 +152,7 @@ export const Stepping: Story = {
   args: { items: FILLED },
   render: (args) => <BulkActionHandoffModal {...args} />,
   play: async ({ args }) => {
-    const d = dialog();
+    const d = await dialog();
     await userEvent.type(d.getByRole('textbox', { name: 'Demo link 1' }), 'https://example.com/one');
     await userEvent.click(d.getByRole('button', { name: 'Next Added Value' }));
     await expect(d.getByText('Collapsible Sidebar for Improved Table Workspace in VCP Admin Dashboard')).toBeVisible();
@@ -172,7 +174,7 @@ export const FocusAfterRemovingALink: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { items: FILLED },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await userEvent.type(d.getByRole('textbox', { name: 'Demo link 1' }), 'https://example.com/one');
     await userEvent.click(d.getByRole('button', { name: 'Add Another Link' }));
     await waitFor(() => expect(d.getByRole('textbox', { name: 'Demo link 2' })).toHaveFocus());
@@ -190,7 +192,7 @@ export const FocusAfterRemovingAFile: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { items: FILLED },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     const first = d.getByRole('button', { name: 'Remove image.png' });
     first.focus();
     await userEvent.click(first);
@@ -204,7 +206,7 @@ export const AttachmentKinds: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { items: FILLED },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByRole('list', { name: 'Attached files' })).toBeVisible();
     await expect(d.getByTitle('brief.pdf').querySelector('img')).toBeNull();
   },
@@ -216,7 +218,7 @@ export const PagerKeepsFocus: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { items: FILLED.slice(0, 2) },
   play: async () => {
-    const d = within(within(document.body).getByRole('dialog', { name: 'Handoff 2 Added Values' }));
+    const d = within(await within(document.body).findByRole('dialog', { name: 'Handoff 2 Added Values' }));
     const previous = d.getByRole('button', { name: 'Previous Added Value' });
     await expect(previous).toHaveAttribute('aria-disabled', 'true');
     const next = d.getByRole('button', { name: 'Next Added Value' });
@@ -236,12 +238,12 @@ export const Width: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
   play: async () => {
-    const panel = within(document.body).getByRole('dialog', { name: 'Handoff 4 Added Values' });
+    const panel = await within(document.body).findByRole('dialog', { name: 'Handoff 4 Added Values' });
     await expect(Math.round(panel.getBoundingClientRect().width)).toBe(640);
   },
 };
 
-export const One: Story = { args: { items: ITEMS.slice(0, 1) }, play: async () => expect(within(document.body).getByRole('dialog', { name: 'Handoff 1 Added Value' })).toBeVisible() };
+export const One: Story = { args: { items: ITEMS.slice(0, 1) }, play: async () => expect(await within(document.body).findByRole('dialog', { name: 'Handoff 1 Added Value' })).toBeVisible() };
 
 export const Handing: Story = { args: { loading: true } };
 

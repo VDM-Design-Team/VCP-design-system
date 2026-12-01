@@ -42,6 +42,9 @@ export const Design: Story = {
     await expect(c.getByRole('textbox', { name: 'Name' })).toHaveValue('Ada Lovelace');
     await expect(c.getByRole('textbox', { name: 'Email' })).toHaveValue('ada@vdm.technology');
     await expect(c.queryByText('Jira Account ID')).toBeNull();
+    /* Outside `act` (a built Storybook, which Chromatic tests) the form's mount effect has not run yet when this starts, and once it does it
+       puts `initial` back over the edit. It has run by the next frame. */
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     await userEvent.clear(c.getByRole('textbox', { name: 'Name' }));
     await userEvent.type(c.getByRole('textbox', { name: 'Name' }), '  Ada King ');
     await userEvent.click(c.getByRole('button', { name: 'Save' }));

@@ -28,12 +28,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const dialog = () => within(screen.getByRole('dialog', { name: 'Attachments' }));
+/* `findByRole`, not `getByRole`: the dialog mounts one effect after the first render. Under `act` (the Vitest run) that has happened
+   before the play function starts; in a built Storybook (what Chromatic tests) it has not, so wait for the dialog. */
+const dialog = async () => within(await screen.findByRole('dialog', { name: 'Attachments' }));
 
 /** Figma's `Attachment_Modal`: the title, the drop area and Upload (nothing picked, so it waits). */
 export const Empty: Story = {
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByText('Upload a file')).toBeVisible();
     await expect(d.getByRole('button', { name: 'Upload' })).toBeDisabled();
   },
@@ -43,7 +45,7 @@ export const Empty: Story = {
 export const WithFiles: Story = {
   args: { attachments: FILES },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByRole('button', { name: 'Remove image.png' })).toBeInTheDocument();
   },
 };
@@ -52,7 +54,7 @@ export const WithFiles: Story = {
 export const RemovingAFile: Story = {
   args: { attachments: FILES },
   play: async ({ args }) => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByRole('button', { name: 'Upload' })).toBeDisabled();
     await userEvent.click(d.getByRole('button', { name: 'Remove image.png' }));
     await expect(d.queryByRole('button', { name: 'Remove image.png' })).toBeNull();
@@ -82,11 +84,11 @@ export const CancelUndoesARemoval: Story = {
   play: async ({ canvasElement, args }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open' }));
     await userEvent.click(await within(screen.getByRole('dialog', { name: 'Attachments' })).findByRole('button', { name: 'Remove image.png' }));
-    await userEvent.click(dialog().getByRole('button', { name: 'Cancel' }));
+    await userEvent.click((await dialog()).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Attachments' })).toBeNull());
     await expect(args.onUpload).not.toHaveBeenCalled();
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open' }));
-    await expect(await dialog().findByRole('button', { name: 'Remove image.png' })).toBeInTheDocument();
+    await expect(await (await dialog()).findByRole('button', { name: 'Remove image.png' })).toBeInTheDocument();
   },
 };
 
@@ -94,7 +96,7 @@ export const CancelUndoesARemoval: Story = {
 export const FocusAfterRemove: Story = {
   args: { attachments: FILES },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     const first = d.getByRole('button', { name: `Remove ${FILES[0]!.name}` });
     first.focus();
     await userEvent.click(first);
@@ -108,7 +110,7 @@ export const FocusAfterRemove: Story = {
 export const PreviewingAFile: Story = {
   args: { attachments: FILES },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await userEvent.click(await d.findByText(/image/, { selector: 'button *' }));
     await expect(await screen.findByRole('dialog', { name: 'Attachment: image.png' })).toBeVisible();
     await userEvent.keyboard('{Escape}');
@@ -121,7 +123,7 @@ export const PreviewingAFile: Story = {
 export const PickingAndUploading: Story = {
   args: { attachments: FILES },
   play: async ({ args }) => {
-    const d = dialog();
+    const d = await dialog();
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File(['x'], 'notes.pdf', { type: 'application/pdf' });
     await userEvent.upload(input, file);
@@ -139,7 +141,7 @@ export const PickedPdfIsNotAnImage: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     await userEvent.upload(input, new File(['x'], 'plan.pdf', { type: 'application/pdf' }));
     const card = await d.findByTitle('plan.pdf');
@@ -151,7 +153,7 @@ export const PickedPdfIsNotAnImage: Story = {
 export const UploadFailed: Story = {
   args: { error: 'The upload failed. Try again.' },
   play: async () => {
-    await expect(dialog().getByText('The upload failed. Try again.')).toBeVisible();
+    await expect((await dialog()).getByText('The upload failed. Try again.')).toBeVisible();
   },
 };
 
@@ -174,7 +176,7 @@ export const NotSentTwice: Story = {
     );
   },
   play: async ({ args }) => {
-    const d = dialog();
+    const d = await dialog();
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     await userEvent.upload(input, new File(['x'], 'once.pdf', { type: 'application/pdf' }));
     await userEvent.click(await d.findByRole('button', { name: 'Upload' }));

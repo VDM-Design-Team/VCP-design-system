@@ -27,10 +27,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const dialog = (name: string) => within(screen.getByRole('dialog', { name }));
+/* `findByRole`, not `getByRole`: the dialog mounts one effect after the first render. Under `act` (the Vitest run) that has happened
+   before the play function starts; in a built Storybook (what Chromatic tests) it has not, so wait for the dialog. */
+const dialog = async (name: string) => within(await screen.findByRole('dialog', { name }));
 
 /** Opens the Date field's two-month calendar, picks the given days of the first month and applies. */
-const pickDates = async (d: ReturnType<typeof dialog>, ...days: number[]) => {
+const pickDates = async (d: Awaited<ReturnType<typeof dialog>>, ...days: number[]) => {
   await userEvent.click(d.getByRole('combobox', { name: 'Date' }));
   /* Two calendars are showing, so the days are taken from the first. */
   const first = within(await within(document.body).findByRole('group', { name: 'First calendar' }));
@@ -38,19 +40,19 @@ const pickDates = async (d: ReturnType<typeof dialog>, ...days: number[]) => {
   await userEvent.click(within(document.body).getByRole('button', { name: 'Apply' }));
 };
 
-const pickType = async (d: ReturnType<typeof dialog>, option: string) => {
+const pickType = async (d: Awaited<ReturnType<typeof dialog>>, option: string) => {
   /* Once a type is chosen the field's name carries it ("Holiday Type Team"). */
   await userEvent.click(d.getByRole('combobox', { name: /^Holiday Type/ }));
   await userEvent.click(await screen.findByRole('option', { name: option }));
 };
 
 /** Applies to holds several picks, so its trigger is a button named by its label and what is picked ("Applies to 2 selected"). */
-const appliesTo = (d: ReturnType<typeof dialog>) => d.getByRole('button', { name: /^Applies to/ });
+const appliesTo = (d: Awaited<ReturnType<typeof dialog>>) => d.getByRole('button', { name: /^Applies to/ });
 
 /** Figma's "Adding a Holiday": empty, Recurring Yearly on. */
 export const Adding: Story = {
   play: async () => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await expect(d.getByRole('textbox', { name: 'Holiday Name' })).toHaveValue('');
     await expect(d.getByRole('switch', { name: 'Recurring Yearly' })).toBeChecked();
     await expect(d.getByRole('button', { name: 'Add' })).toBeVisible();
@@ -65,7 +67,7 @@ export const Adding: Story = {
 export const Editing: Story = {
   args: { holiday: { name: 'Some Holiday Name', recurring: true, start: '2026-05-01', end: '2026-05-01', type: 'public', appliesTo: [], allDay: true } },
   play: async () => {
-    const d = dialog('Edit Holiday');
+    const d = await dialog('Edit Holiday');
     await expect(d.getByRole('textbox', { name: 'Holiday Name' })).toHaveValue('Some Holiday Name');
     await expect(d.getByRole('combobox', { name: 'Date' })).toHaveValue('01/05/2026');
     await expect(d.getByRole('button', { name: 'Save' })).toBeVisible();
@@ -75,7 +77,7 @@ export const Editing: Story = {
 /** Figma's "Modal with Errors": Add pressed on an empty form — each field says what is missing, and the first takes focus. */
 export const WithErrors: Story = {
   play: async ({ args }) => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await userEvent.click(d.getByRole('button', { name: 'Add' }));
     await expect(await d.findByText('Enter the holiday’s name')).toBeVisible();
     await expect(d.getByText('Select a date')).toBeVisible();
@@ -88,7 +90,7 @@ export const WithErrors: Story = {
 /** Fill it in: the name, a period from the two-month calendar (two days, then Apply), the type — and Add reports the draft once. */
 export const FillingItIn: Story = {
   play: async ({ args }) => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await userEvent.type(d.getByRole('textbox', { name: 'Holiday Name' }), 'Founders Day');
     await userEvent.click(d.getByRole('combobox', { name: 'Date' }));
     const body = within(document.body);
@@ -122,7 +124,7 @@ export const EditingAPartialDay: Story = {
     holiday: { name: 'Medical appointment', recurring: false, start: '2026-05-04', end: '2026-05-04', type: 'individual', appliesTo: ['Jordan Lee', 'Sam Okafor'], allDay: false, from: '09:00', to: '13:30' },
   },
   play: async ({ args }) => {
-    const d = dialog('Edit Holiday');
+    const d = await dialog('Edit Holiday');
     await expect(d.getByRole('switch', { name: 'All Day' })).not.toBeChecked();
     await expect(d.getByLabelText('From')).toHaveValue('09:00');
     await expect(d.getByLabelText('To')).toHaveValue('13:30');
@@ -146,7 +148,7 @@ export const EditingAPartialDay: Story = {
 /** The Date field is named by its label, not by its placeholder ("Select period"): a screen reader says "Date". With an error it is also described by the message. */
 export const DateIsNamedByItsLabel: Story = {
   play: async () => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     const date = d.getByRole('combobox', { name: 'Date' });
     await expect(date).toHaveAccessibleName('Date');
     await expect(d.queryByRole('combobox', { name: 'Select period' })).toBeNull();
@@ -165,7 +167,7 @@ export const DateIsNamedByItsLabel: Story = {
  */
 export const DateErrorClearsOnApply: Story = {
   play: async ({ args }) => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await userEvent.type(d.getByRole('textbox', { name: 'Holiday Name' }), 'Founders Day');
     await userEvent.click(d.getByRole('button', { name: 'Add' }));
     const date = d.getByRole('combobox', { name: 'Date' });
@@ -193,7 +195,7 @@ export const DateErrorClearsOnApply: Story = {
  */
 export const APartialDay: Story = {
   play: async ({ args }) => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await userEvent.type(d.getByRole('textbox', { name: 'Holiday Name' }), 'Office move');
     await pickDates(d, 10);
     await userEvent.click(d.getByRole('switch', { name: 'All Day' }));
@@ -239,7 +241,7 @@ export const APartialDay: Story = {
 /** Turning All Day back on drops the times: the fields go, and switching it off again finds them empty. */
 export const AllDayDropsTheTimes: Story = {
   play: async () => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     const allDay = d.getByRole('switch', { name: 'All Day' });
     await userEvent.click(allDay);
     await userEvent.type(d.getByLabelText('From'), '09:00');
@@ -256,7 +258,7 @@ export const AllDayDropsTheTimes: Story = {
 /** Applies to follows the type: a Team holiday picks teams, an Individual one picks people, a Public one is everyone's and has no field. Changing the type clears what was picked. */
 export const AppliesToFollowsTheType: Story = {
   play: async () => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await pickType(d, 'Team Holiday');
     await expect(appliesTo(d)).toHaveTextContent('Select Teams');
     await userEvent.click(appliesTo(d));
@@ -315,7 +317,7 @@ export const ResetsWhenReopened: Story = {
 /** The ⓘ next to Recurring Yearly says what the switch does (Figma's "Tooltip and Datepicker"). */
 export const RecurringTooltip: Story = {
   play: async () => {
-    const d = dialog('Add Holiday');
+    const d = await dialog('Add Holiday');
     await userEvent.hover(d.getByRole('button', { name: 'About Recurring Yearly' }));
     await expect(await screen.findByRole('tooltip')).toHaveTextContent('Repeat this holiday every year, or keep it as a one-time event.');
   },
