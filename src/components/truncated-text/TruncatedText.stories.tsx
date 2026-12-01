@@ -5,7 +5,7 @@ import { TruncatedText } from './TruncatedText';
 const LONG = 'Collapsible Sidebar for Improved Table Workspace in VCP Admin Dashboard and Everything Beyond It';
 
 const meta = {
-  title: 'Components/Data Display/TruncatedText',
+  title: 'Components/Display/TruncatedText',
   component: TruncatedText,
   parameters: {
     docs: {

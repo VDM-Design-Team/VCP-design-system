@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { MultipartTableTag } from './MultipartTableTag';
 
 const meta = {
-  title: 'Components/Data Display/MultipartTableTag',
+  title: 'Components/Display/MultipartTableTag',
   component: MultipartTableTag,
   parameters: {
     layout: 'padded',

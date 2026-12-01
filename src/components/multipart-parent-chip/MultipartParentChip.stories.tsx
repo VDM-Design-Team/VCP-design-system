@@ -3,7 +3,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { MultipartParentChip } from './MultipartParentChip';
 
 const meta = {
-  title: 'Components/Data Display/MultipartParentChip',
+  title: 'Components/Display/MultipartParentChip',
   component: MultipartParentChip,
   parameters: {
     layout: 'padded',

@@ -106,13 +106,13 @@ Grouped as Storybook groups them (`Components/<group>/<Piece>`).
 | `EmojiReactionPicker` | #48 | |
 | `EmptyState` | #38 | |
 | `FileAttachment` | #48 | |
-| `HolidaySourceBadge` | #285 | Storybook group "Data Display" |
-| `HolidayTypeTag` | #285 | Storybook group "Data Display" |
+| `HolidaySourceBadge` | #285 | |
+| `HolidayTypeTag` | #285 | |
 | `InCaseYouMissedItCard` | #237 | |
 | `LineChart` | #323 | |
-| `MultipartParentChip` | #275 | Storybook group "Data Display" |
-| `MultipartRow` | #272 | Storybook group "Data Display" |
-| `MultipartTableTag` | #275 | Storybook group "Data Display" |
+| `MultipartParentChip` | #275 | |
+| `MultipartRow` | #272 | |
+| `MultipartTableTag` | #275 | |
 | `MyValuesStats` | #259 | |
 | `SourceTag` | #191 | |
 | `SprintMetrics` | #322 | |
@@ -122,7 +122,7 @@ Grouped as Storybook groups them (`Components/<group>/<Piece>`).
 | `TableCard` | #308 | |
 | `TableEmpty` | #369 | |
 | `Timeline` | #47 | |
-| `TruncatedText` | #283 | Storybook group "Data Display" |
+| `TruncatedText` | #283 | |
 | `TypeTag` | #112 | |
 | `UrgencyTag` | #112 | |
 | `UserLabel` | #189 | |
@@ -353,9 +353,6 @@ design wants them before starting.
   `Button.stories.tsx` and `Foundations.stories.tsx`. There are no `--spacing-*`
   tokens, so Tailwind emits nothing for them and the layout silently loses its gaps.
   New files use the numeric scale.
-- **Two names for one Storybook group.** Six components file under
-  `Components/Data Display/…` and the rest under `Components/Display/…`, so the
-  sidebar shows two groups for one idea.
 - **`CopyText`, `InlineEdit` and `InlineDateEdit` have no stories of their own**,
   against rule 4 ([#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170)).
 

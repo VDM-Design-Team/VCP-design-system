@@ -223,8 +223,7 @@ is signed in to **"BESAdigital OÜ's Workspace"**.
 it from `src/`. Its "Still to build" is now short: `EmailLayout` and
 `MarketingHero` wait on issue #404, and five export pieces (`RoleBadge`,
 `AvailabilityGrid`, `PeriodSelector`, `FeatureCard`, `WatchersList`) need a
-check that the design still wants them. Its known gaps add two: six components
-file under a "Data Display" Storybook group beside "Display", and `CopyText`,
+check that the design still wants them. Its known gaps add one: `CopyText`,
 `InlineEdit` and `InlineDateEdit` have no stories of their own. Every new piece
 adds its row there.
 
