@@ -3,7 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { MultipartRow, MultipartRowGroup } from './MultipartRow';
 
 const meta = {
-  title: 'Components/Data Display/MultipartRow',
+  title: 'Components/Display/MultipartRow',
   component: MultipartRow,
   parameters: {
     layout: 'padded',

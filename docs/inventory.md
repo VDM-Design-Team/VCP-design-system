@@ -1,8 +1,14 @@
-# Inventory — what exists, what's coming, and which tier it belongs to
+# Inventory — what exists, which tier, and what is left
 
-The Claude Design export (`VCP Design System.zip`) carries 1,632 files and 660 raw
-Figma imports, but the curated system inside it is **83 pieces**. This file is the
-worklist for porting them, and the record of which tier each one lands in.
+Every piece in `src/`, by tier, with the PR that first shipped it, and the list
+of what is still to build. Last checked against `src/` on **1 December 2026**:
+33 atoms · 88 components · 70 patterns · 1 template.
+
+This file started as the worklist for porting the Claude Design export
+(`VCP Design System.zip`: 1,632 files, 660 raw Figma imports, **83 curated
+pieces**). That port is finished. Most of what has shipped since came from the
+VCP Design Library in Figma and the prototype's flows, and the export's
+leftovers are accounted for under "Still to build".
 
 Tier is decided by the composition test in CLAUDE.md (atomic approach,
 adopted 3 Sep 2026): **atom** = a single self-contained element; **component**
@@ -10,122 +16,357 @@ adopted 3 Sep 2026): **atom** = a single self-contained element; **component**
 section; **template** = a page-level layout. Domain vocabulary may live at any
 tier — each mapping is owned by exactly one piece.
 
-Nothing here is a promise about order beyond the dependency notes. Anything marked
-**blocked** should not be started until its blocker ships, because it would be
-built against something that is about to change.
+**Keeping it current:** a PR that adds a piece adds its row here (step 6 of
+"Add a piece" in [playbook.md](playbook.md)'s Recipes). A piece that moves tier moves
+its row and says so in Notes. "First PR" is where the piece first landed,
+under whatever name or tier it had then; Notes say what changed since.
 
-## Done
+## Atoms
 
-Tier reflects the atomic re-tier (PR #54); "Shipped in" stays the historical
-record of when each piece landed.
-
-| Tier | Name | Shipped in |
+| Piece | First PR | Notes |
 |---|---|---|
-| atom | `Button` | 0.1.0 |
-| atom | `SegmentedControl` | PR #4 |
-| component | `Tabs` | PR #5 |
-| component | `Field` | PR #7 |
-| atom | `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Toggle` | PR #7 |
-| atom | `Icon` | PR #10 |
-| atom | `Avatar`, `Badge`, `Divider`, `IconButton`, `Skeleton`, `Spinner` | PR #15 |
-| component | `AvatarGroup` | PR #15 |
-| component | `Popover`, `Menu`, `Modal`, `Toast`, `Banner` | PR #16 |
-| atom | `Tooltip` | PR #16 (moved from components) |
-| atom | `ProgressBar` | PR #38 |
-| component | `EmptyState`, `DetailRow` | PR #38 |
-| atom | `Chip` | PR #38 (moved from components) |
-| atom | `PaginationDots` | PR #39 |
-| component | `Breadcrumb`, `Accordion` | PR #39 |
-| atom | `Pagination` | PR #39 (moved from components) |
-| component | `DataTable` | PR #43 |
-| atom | `Select` | PR #46 |
-| atom | `Stepper` | PR #46 (moved from components) |
-| atom | `Dropzone` | PR #46 (moved from components) |
-| atom | `DonutChart` | PR #47 |
-| component | `Timeline`, `StatCard` | PR #47 |
-| component | `FileAttachment`, `AttachmentPreview`, `EmojiReactionPicker` | PR #48 |
-| component | `TagEditor` ⚠️ *(no Figma source, matches no design — see `docs/tag-editor.md`)*, `RichTextToolbar` | PR #49 |
-| component | `DatePicker` | PR #50 |
-| component | `SearchSelect` | PR #51 |
-| atom | `Logo` | PR #52 |
-| component | `StatusTag` | PR #54 |
-| pattern | `TopBar` | PR #55 |
-| component | `StatusProgression` | PR #58 |
-| pattern | `AVHeader` | PR #58 (removed 20 November 2026: it is `PageTitle` `size="sm"`) |
-| component | `SidebarItem` | PR #76 |
-| pattern | `Sidebar` | PR #78 |
-| pattern | `ConfirmDeleteAVModal`, `ReportProblemModal` | PR #99 |
-| component | `RejectionReason` | PR #102 |
-| pattern | `AcceptPendingAVModal` | PR #104 |
-| component | `Carousel` | PR #110 |
-| pattern | `ChangeLogModal` | PR #110 |
-| pattern | `HandoffAVModal` | PR #106 |
-| pattern | `RejectPendingAVModal` | PR #107 |
-| atom | `Footer` | PR #82 |
-| component | `PageTitle` | PR #82 |
-| template | `AppShell` | PR #85 |
+| `AssigneeStatus` | #229 | |
+| `Avatar` | #15 | |
+| `Badge` | #15 | |
+| `Button` | 0.1.0 | |
+| `ChangelogItem` | #271 | The export's `ChangelogCard`, with `SystemChangelog` and `ChangeLogModal` |
+| `Checkbox` | #7 | |
+| `Chip` | #38 | Moved from components |
+| `CopyText` | #149 | Moved from components. No stories of its own yet ([#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170)) |
+| `Divider` | #15 | |
+| `DonutChart` | #47 | |
+| `Dropzone` | #46 | Moved from components |
+| `Footer` | #82 | |
+| `Icon` | #10 | |
+| `IconButton` | #15 | |
+| `Input` | #7 | |
+| `LegendItem` | #203 | |
+| `Logo` | #52 | |
+| `MentionInput` | #178 | |
+| `MetricTile` | #269 | |
+| `Pagination` | #39 | Moved from components |
+| `PaginationDots` | #39 | |
+| `ProgressBar` | #38 | |
+| `RadioGroup` | #7 | |
+| `RemoveButton` | #212 | |
+| `SegmentedControl` | #4 | |
+| `Select` | #46 | |
+| `Skeleton` | #15 | |
+| `Spinner` | #15 | |
+| `Stepper` | #46 | Moved from components |
+| `Tag` | #117 | |
+| `Textarea` | #7 | |
+| `Toggle` | #7 | |
+| `Tooltip` | #16 | Moved from components |
 
-## Components — to port
+## Components
 
-Small vocabulary pieces re-tiered down from the old patterns list: each is
-one unit composing an atom or two.
+Grouped as Storybook groups them (`Components/<group>/<Piece>`).
 
-| Components |
-|---|
-| `UrgencyTag`, `RoleBadge`, `DomainLabel`, `AssigneeStatus`, `DeliverableLink`, `FeatureCard`, `ProblemCard`, `ChangelogCard` |
+**Actions**
 
-## Patterns — to port
+| Piece | First PR | Notes |
+|---|---|---|
+| `StatusProgression` | #58 | Re-tiered down from pattern when built: one `Button` used twice, one control. Owns status → transitions, the way `StatusTag` owns status → tone |
 
-Organisms: 2+ components forming a page section.
+**Comments**
 
-| Area | Patterns |
-|---|---|
-| Page structure | `SettingsSection` |
-| Status & domain | `DomainCard`, `DomainSelector`, `DomainAccessTable`, `MultipartEditor`, `ReviewPanel`, `WatchersList` |
-| Tables and planning | `PlanningTable`, `BudgetTable`, `HolidayTable`, `HolidayForm`, `GanttChart`, `AvailabilityGrid`, `PeriodSelector`, `FilterBar` |
-| Collaboration | `NotificationItem`, `UserMenu` (comments shipped: `CommentSection`, `CommentReply`, `CommentComposer`) |
-| Marketing | `MarketingHero` |
+| Piece | First PR | Notes |
+|---|---|---|
+| `CommentActions` | #193 | |
+| `CommentComposer` | #195 | |
+| `CommentFormActions` | #193 | |
+| `CommentReply` | #195 | |
+| `CommentReplyThread` | #195 | |
+| `CommentSortChip` | #193 | |
 
-## Templates — to port
+**Display**
 
-| Templates |
-|---|
-| `EmailLayout` |
+| Piece | First PR | Notes |
+|---|---|---|
+| `AccountStatusTag` | #267 | |
+| `AssigneeWithStatus` | #229 | |
+| `AttachmentPreview` | #48 | |
+| `Attachments` | #364 | |
+| `AvatarGroup` | #15 | |
+| `BarChart` | #322 | |
+| `CapacityBar` | #319 | |
+| `CardHeader` | #349 | |
+| `ChartLegend` | #324 | |
+| `ConnectionCard` | #264 | |
+| `CycleSummary` | #250 | |
+| `CycleTag` | #191 | |
+| `DataTable` | #43 | |
+| `DeliverableLink` | #221 | |
+| `DetailRow` | #38 | |
+| `DomainBudgetSummary` | #252 | |
+| `DomainItem` | #226 | |
+| `DomainLabel` | #221 | One colour for every domain; no new tokens |
+| `DueDateTag` | #112 | Was `DueDatePill` until #150 |
+| `EmojiReactionPicker` | #48 | |
+| `EmptyState` | #38 | |
+| `FileAttachment` | #48 | |
+| `HolidaySourceBadge` | #285 | |
+| `HolidayTypeTag` | #285 | |
+| `InCaseYouMissedItCard` | #237 | |
+| `LineChart` | #323 | |
+| `MultipartParentChip` | #275 | |
+| `MultipartRow` | #272 | |
+| `MultipartTableTag` | #275 | |
+| `MyValuesStats` | #259 | |
+| `SourceTag` | #191 | |
+| `SprintMetrics` | #322 | |
+| `StatCard` | #47 | |
+| `StatusHistory` | #212 | |
+| `StatusTag` | #54 | Was `StatusPill` until #150. Owns status → tone |
+| `TableCard` | #308 | |
+| `TableEmpty` | #369 | |
+| `Timeline` | #47 | |
+| `TruncatedText` | #283 | |
+| `TypeTag` | #112 | |
+| `UrgencyTag` | #112 | |
+| `UserLabel` | #189 | |
 
-Dependency notes:
+**Feedback**
 
-- **`DomainSelector` is blocked** on `DomainLabel`, whose six domain colours
-  need an indigo and a pink that have **no core ramp** — a token decision to
-  settle before it is built, not during.
-- **`AppShell` shipped (PR #85)** as a frame with slots: `sidebar`, `topBar`,
-  `header` (`PageTitle`), `children`, and a `Footer` it places
-  itself. The export's fixed 390-wide detail column is left out until a page in
-  the pages file draws one; it would be a second slot.
-- **`StatusProgression` re-tiered down to component** when it was built
-  (PR #58): it is one `Button` used twice, presenting as one control unit.
-  It owns status → transitions, the way `StatusTag` owns status → tone.
-- **Seven Figma progression variants are unnamed** (`Status4`, `Status8`,
-  `Deploy`, `Review`, `Review (completed 1)`) and are therefore not modelled;
-  the `initiator` role offers moves on `Draft` only until design names them.
-  See docs/status-progression.md, "Not modelled".
-- The four tables were blocked on `DataTable`, which has shipped — they are
-  unblocked; specialise it rather than copying it.
+| Piece | First PR | Notes |
+|---|---|---|
+| `Banner` | #16 | |
+| `NotificationBell` | #174 | |
+| `NotificationItem` | #176 | With `NotificationReply` |
+| `Toast` | #16 | With `ToastProvider`; messages come from the recipes in `toast/recipes.ts` |
+
+**Forms**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AssigneeSelectionDropdown` | #229 | |
+| `DateField` | #233 | |
+| `DatePicker` | #50 | |
+| `DeliverableLinkForm` | #221 | |
+| `DescriptionCard` | #212 | Covers the export's `ProblemCard` |
+| `DescriptionCardTitle` | #293 | Moved from atoms in #409 |
+| `DescriptionSection` | #212 | |
+| `DomainAccessTable` | #260 | |
+| `DropdownStepper` | #201 | |
+| `Field` | #7 | |
+| `InitiateToOtherDomain` | #212 | Was `DuplicateToOtherDomain` until #394 |
+| `PasswordField` | #266 | |
+| `PasswordStrength` | #199 | |
+| `RejectionReason` | #102 | |
+| `RichTextToolbar` | #49 | |
+| `SearchSelect` | #51 | |
+| `TagEditor` | #49 | ⚠️ No Figma source and matches no design — see [tag-editor.md](tag-editor.md) |
+| `ViewersPicker` | #410 | |
+
+**Navigation**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `Accordion` | #39 | |
+| `Breadcrumb` | #39 | |
+| `Carousel` | #110 | |
+| `PageTitle` | #82 | `size="sm"` is an Added Value's title (#444) |
+| `SidebarItem` | #76 | |
+| `Tabs` | #5 | |
+
+**Overlays**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AlreadyReviewedModal` | #413 | |
+| `AttachmentViewer` | #221 | |
+| `ConfirmModal` | #421 | |
+| `DetailCardMenu` | #216 | |
+| `GanttTooltip` | #204 | |
+| `InfoHint` | #329 | |
+| `Menu` | #16 | |
+| `Modal` | #16 | |
+| `Popover` | #16 | |
+| `UserMenu` | #187 | |
+
+**No Storybook entry yet**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `InlineEdit`, `InlineDateEdit` | #149 | Shown only inside `DataTable`'s Inline Editing story ([#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170)) |
+
+## Patterns
+
+Storybook lists them flat (`Patterns/<Piece>`); the groups here are by area.
+
+**Shell**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `Sidebar` | #78 | The domain switcher inside it is the export's `DomainSelector` (#167) |
+| `TopBar` | #55 | |
+
+**Whole pages** — each goes in `AppShell`'s `page` slot (#438)
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AccountsPage` | #399 | |
+| `AVListPage` | #380 | My Values, Assigned, Drafts, Manage, Archive |
+| `AVPage` | #381 | |
+| `ContactsPage` | #399 | |
+| `DashboardPage` | #378 | |
+| `DomainBudgetEditPage` | #390 | |
+| `DomainsPage` | #402 | The super admin's Domain page |
+| `HolidayRegistryPage` | #399 | |
+| `PlanningPage` | #392 | |
+| `SettingsPage` | #371 | Covers the export's `SettingsSection` |
+| `TaskLogPage` | #399 | |
+
+**Added Value page sections**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `CommentSection` | #195 | |
+| `DeliverablesCard` | #221 | |
+| `DetailCard` | #216 | |
+| `MultipartSection` | #272 | With `ChildPartModal`, covers the export's `MultipartEditor` |
+
+**Added Value dialogs**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AcceptPendingAVModal` | #104 | |
+| `AttachmentsModal` | #287 | |
+| `ChangeLogModal` | #110 | |
+| `ChildPartModal` | #272 | |
+| `ConfirmDeleteAVModal` | #99 | |
+| `HandoffAVModal` | #106 | |
+| `HandoffForm` | #279 | Shared by single and bulk handoff |
+| `MoveAVToCycleModal` | #233 | |
+| `MoveToBacklogModal` | #286 | |
+| `RejectPendingAVModal` | #107 | |
+| `ReportProblemModal` | #99 | |
+| `ReviewAVModal` | #109 | Covers the export's `ReviewPanel` |
+
+**Bulk actions**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `BulkActionBar` | #279 | |
+| `BulkActionConfirmModal` | #279 | |
+| `BulkActionFailedModal` | #279 | |
+| `BulkActionHandoffModal` | #279 | |
+
+**Tables and filters**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AccountsTable` | #262 | |
+| `AnnouncementsTable` | #269 | |
+| `AVTable` | #113 | |
+| `BudgetTable` | #255 | |
+| `ContactsTable` | #263 | |
+| `FilterBar` | #183 | |
+| `HolidayTable` | #285 | |
+| `ManualsTable` | #268 | |
+| `PlanningFilters` | #234 | |
+| `PlanningTable` | #232 | The one table not drawn by `TableCard` (#314) |
+| `TaskLogTrail` | #276 | |
+| `UsersTable` | #267 | |
+
+**Dashboard, charts and planning**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `CycleBurndown` | #323 | |
+| `CyclePerformance` | #322 | |
+| `DashboardFilters` | #346 | |
+| `DashboardHeader` | #346 | |
+| `GanttChart` | #204 | |
+| `InCaseYouMissedIt` | #237 | |
+| `SuperAdminMetrics` | #258 | |
+| `TeamCapacity` | #319 | |
+| `UserCapacity` | #319 | |
+| `ValueCards` | #348 | |
+
+**Settings and admin**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AddManualModal` | #367 | |
+| `AnnouncementModal` | #270 | |
+| `AnnouncementsOverview` | #269 | |
+| `AnnouncementsPanel` | #386 | |
+| `ChangePasswordForm` | #266 | |
+| `ConfirmDeleteModal` | #262 | The generic delete confirmation |
+| `DomainCard` | #226 | |
+| `HolidayModal` | #285 | Covers the export's `HolidayForm` |
+| `PersonalInfoForm` | #264 | |
+| `SystemChangelog` | #271 | |
+| `TagManagement` | #374 | |
+| `TagManagementModal` | #226 | |
+| `UserAccountModal` | #261 | |
+
+**Notifications**
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `NotificationInbox` | #177 | |
+| `NotificationPopover` | #176 | |
+
+## Templates
+
+| Piece | First PR | Notes |
+|---|---|---|
+| `AppShell` | #85 | Slots for `sidebar`, `topBar`, `header`, `children` and `page`; places its own `Footer` |
+
+## Removed
+
+| Piece | Was | Removed in | Use instead |
+|---|---|---|---|
+| `Card` | component | #98 | No drop-in; the changelog carries the markup it rendered |
+| `AVHeader` | pattern | #444 | `PageTitle` `size="sm"` plus its buttons |
+
+## Still to build
+
+Nothing on this list is blocked by a missing piece. Two items wait on a
+decision; the rest are export pieces nobody has asked for since, so check the
+design wants them before starting.
+
+| Piece | Tier | Status |
+|---|---|---|
+| `EmailLayout` | template | **Waits on [issue #404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)**: Figma has 14 email types, and it is undecided whether they live in this repo |
+| `MarketingHero` | pattern | **Waits on issue #404**, with the website header and footer |
+| `RoleBadge` | component | Not built. Roles show as plain text, for example in `UsersTable` |
+| `AvailabilityGrid` | pattern | Not built. Capacity is `TeamCapacity` and `UserCapacity`, and assignee availability is in `DetailCard` (#387). Check Figma for a day-by-day grid before building one |
+| `PeriodSelector` | component | Not built. Periods are picked with selects in `DashboardFilters`, `PlanningFilters` and `DomainBudgetSummary` |
+| `FeatureCard` | component | Not built. Nothing in `src/` uses one |
+| `WatchersList` | pattern | Not built, and probably not wanted: neither the design nor the live product has a watcher role. Viewers are `ViewersPicker` |
 
 ## Known gaps carried forward
 
-- **`DomainLabel`'s six domain colours** have no core ramp — roughly two new ramps
-  and twelve semantic tokens. Needs a design call before the pattern is built.
 - **`SegmentedControl`'s selected surface** is 1.1:1 against its track in light and
   1.4:1 in dark. The state is carried by the label colour change plus `shadow.card`,
   which is a non-colour cue. Defensible and documented; raising the *surface* to 3:1
   would need a new token.
-- **Dark theme inverts the segmented control's depth** — `surface.elevated` is darker
-  than `surface.neutral.subtle` in dark, so the selected segment reads as a recess
-  rather than a raised thumb. A token-semantics question.
-- **No 400-weight partner** at 13px or 11px in the type ramp, so `label-md` and
-  `label-sm` have nothing to pair with. This ruled out a weight shift between
-  selected and unselected states.
+- **Dark theme inverts the segmented control's depth** — `surface.elevated`
+  (slate-800) is darker than `surface.neutral.subtle` (slate-700) in dark, so the
+  selected segment reads as a recess rather than a raised thumb. A token-semantics
+  question.
 - **Dead spacing classes** — `gap-sm`, `mb-xs`, `mb-2xs` appear in
   `Button.stories.tsx` and `Foundations.stories.tsx`. There are no `--spacing-*`
   tokens, so Tailwind emits nothing for them and the layout silently loses its gaps.
   New files use the numeric scale.
+- **`CopyText`, `InlineEdit` and `InlineDateEdit` have no stories of their own**,
+  against rule 4 ([#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170)).
+
+**Settled since September:**
+
+- **`DomainLabel`'s six domain colours** needed no new ramps: one colour for every
+  domain, with the glyph and letters telling them apart
+  ([domain-label.md](domain-label.md)).
+- **`DomainSelector`** is no longer blocked; it shipped as the dropdown inside
+  `Sidebar` (#167).
+- **The seven unnamed Figma progression variants** are named and modelled
+  ([status-progression.md](status-progression.md), "Resolved: issue #60's seven
+  unnamed Figma variants").
+- **No 400-weight partner at 13px or 11px:** the type rebuild of 24 September
+  rounded those rungs to 14 and 12, which do have regular weights
+  ([type-tokens.md](type-tokens.md)). [detail-row.md](detail-row.md) still cites
+  the old gap.
