@@ -196,7 +196,11 @@ How the stack acts is the system's, not each page's.
   fills the width, 16 from each edge.
 - **Above a dialog.** The stack is `z-60`, above a dialog's backdrop (`z-50`), so a toast
   raised while a dialog stays open (a blocked Confirm's "Assignee unavailable") is never
-  under its scrim. Don't lift it yourself with `viewportClassName` (story `AboveADialog`).
+  under its scrim. It also still works there. The provider renders the stack at the end
+  of `<body>` (a portal), outside what an open dialog makes inert, so a click on its ✕
+  closes the toast, not the dialog. The keyboard stays in the dialog (its focus trap),
+  so a toast over a dialog is reached by pointer only; the error in the dialog carries
+  the message. Don't lift it yourself with `viewportClassName` (story `AboveADialog`).
 - **Order.** The oldest is at the top and each new toast arrives **underneath**, 8 below
   the one before. Toasts of every tone share the one stack, in the order they came.
 - **Leaving.** A toast that is dismissed, or whose timer runs out, fades and closes, and

@@ -427,8 +427,10 @@ function ToastTriggers() {
 
 /**
  * A toast raised while a dialog is open sits **above the dialog's scrim**, not under
- * it: a blocked Confirm's toast ("Assignee unavailable") has to be readable while
- * the dialog stays open. The viewport is `z-60`, the backdrop `z-50`.
+ * it, and still works: a blocked Confirm's toast ("Assignee unavailable") has to be
+ * readable while the dialog stays open, and its ✕ has to close the toast, not the
+ * dialog. The viewport is `z-60`, the backdrop `z-50`, and the viewport lives at the
+ * end of `<body>`, outside what the open dialog makes inert.
  */
 export const AboveADialog: Story = {
   parameters: { layout: 'fullscreen', controls: { disable: true } },
@@ -440,8 +442,7 @@ export const AboveADialog: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     const title = await screen.findByText('Assignee unavailable');
-    /* The fixed layers each sits in: the toast stack, and the dialog's backdrop. The stack
-       is click-through (pointer-events none), so compare their stacking order, not a hit test. */
+    /* The fixed layers each sits in: the toast stack, and the dialog's backdrop. */
     const layer = (el: Element) => {
       let node: Element | null = el;
       while (node && getComputedStyle(node).position !== 'fixed') node = node.parentElement;
@@ -451,17 +452,35 @@ export const AboveADialog: Story = {
     const backdrop = layer(screen.getByRole('dialog'));
     await expect(stack).not.toBe(backdrop);
     await expect(Number(getComputedStyle(stack).zIndex)).toBeGreaterThan(Number(getComputedStyle(backdrop).zIndex));
+
+    /* Above is not enough: the toast must not be inert. A test click is dispatched
+       straight to its target, so it would "work" even on an inert ✕; ask the browser
+       what a real pointer would hit instead. Inert, that is the dialog's backdrop. */
+    const close = screen.getByRole('button', { name: 'Dismiss: Assignee unavailable' });
+    await expect(close.closest('[inert]')).toBeNull();
+    /* Asked once the toast has finished arriving (its row grows open for 200 ms). */
+    await waitFor(() => {
+      const box = close.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      expect(close.contains(hit)).toBe(true);
+    });
+
+    /* And its ✕ closes the toast, not the dialog. */
+    await userEvent.click(close);
+    await waitFor(() => expect(screen.queryByText('Assignee unavailable')).not.toBeInTheDocument());
     await expect(screen.getByRole('dialog')).toBeVisible();
   },
 };
 
 function DialogWithToast() {
   const { toast } = useToast();
+  /* It closes for real, as a product's dialog does, so a click that falls through to the backdrop would show. */
+  const [open, setOpen] = React.useState(true);
   return (
     <div className="min-h-96 bg-surface-canvas p-8">
       <Modal
-        open
-        onClose={() => {}}
+        open={open}
+        onClose={() => setOpen(false)}
         title="Add required details"
         footer={
           <Button

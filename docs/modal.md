@@ -349,7 +349,11 @@ came from its own trigger, which keeps that key from the dialog too.
 ### The background
 
 - **Inert, via the `inert` attribute.** Every direct child of `<body>` except the
-  dialog's own portal gets `inert` while it is open. Per spec an inert subtree is
+  dialog's own portal gets `inert` while it is open. One other child is left alone:
+  a layer drawn above the backdrop and marked `data-vcp-above-modal` (`lib/layers`),
+  which today is only the toast stack. A toast raised while the dialog stays open sits
+  above the scrim, and inert, a click on its ✕ would fall through to the backdrop and
+  close the dialog. The keyboard still stays in the dialog. Per spec an inert subtree is
   removed from the accessibility tree *and* from the focus order, so one attribute
   does both jobs and it cannot fall out of step with `aria-modal`.
   `aria-hidden="true"` was **not** used alongside it: `aria-hidden` leaves the
