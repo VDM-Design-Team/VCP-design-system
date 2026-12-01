@@ -31,9 +31,9 @@ dated facts belong.
 | Plugin released | [`version` in the manifest on `main`](https://github.com/VDM-Design-Team/VCP-design-system/blob/main/plugin/.claude-plugin/plugin.json) |
 | Shared prototype | [VCP-prototype repo](https://github.com/VDM-Design-Team/VCP-prototype) · [open PRs](https://github.com/VDM-Design-Team/VCP-prototype/pulls) · [the site](https://vcp-prototype.pages.dev) (team login) |
 
-**Pieces:** `src/` is the real list. [inventory.md](inventory.md) still has
-useful per-piece notes, but its "to port" lists are out of date (see "Loose
-ends in the code").
+**Pieces:** [inventory.md](inventory.md) lists every piece by tier, what is
+still to build and the known gaps (refreshed on 1 December in
+[#472](https://github.com/VDM-Design-Team/VCP-design-system/pull/472)).
 
 **How to build anything here:** [playbook.md](playbook.md), from tokens to
 publishing.
@@ -218,16 +218,15 @@ is signed in to **"BESAdigital OÜ's Workspace"**.
 
 ## Loose ends in the code
 
-**[inventory.md](inventory.md)'s "to port" lists predate November.** Of the 27
-names there, 13 now exist under the same name (`UrgencyTag`, `DomainLabel`,
-`DomainCard`, `PlanningTable`, `BudgetTable`, `HolidayTable`, `GanttChart`,
-`FilterBar`, `NotificationItem`, `UserMenu` and others). Several shipped under
-other names (`ChangelogItem`, `HolidayModal`, `SettingsPage`,
-`MultipartSection` and `ChildPartModal`; the domain switcher is part of
-`Sidebar`). The rest (`RoleBadge`, `FeatureCard`, `ReviewPanel`,
-`WatchersList`, `AvailabilityGrid`, `PeriodSelector` and others) may no longer
-be wanted. Its notes still call `DomainSelector` blocked and `DomainLabel`'s
-colours undecided; neither is true now. Refresh it before picking work from it.
+**[inventory.md](inventory.md) was a September snapshot until 1 December.**
+[#472](https://github.com/VDM-Design-Team/VCP-design-system/pull/472) rebuilt
+it from `src/`. Its "Still to build" is now short: `EmailLayout` and
+`MarketingHero` wait on issue #404, and five export pieces (`RoleBadge`,
+`AvailabilityGrid`, `PeriodSelector`, `FeatureCard`, `WatchersList`) need a
+check that the design still wants them. Its known gaps add two: six components
+file under a "Data Display" Storybook group beside "Display", and `CopyText`,
+`InlineEdit` and `InlineDateEdit` have no stories of their own. Every new piece
+adds its row there.
 
 **Two follow-up issues need triage.**
 [#288](https://github.com/VDM-Design-Team/VCP-design-system/issues/288) (from
@@ -294,9 +293,11 @@ Nothing is blocked on a missing piece. In order:
 1. **Clear the review queue**: items 1 and 2 above.
 2. **Answer issue #404**, which decides whether `EmailLayout` and the
    website header and footer are built here at all.
-3. **Refresh inventory.md**, so the next worklist is real.
-4. **Triage #288 and #170**, then flow tests from #94.
-5. **Sync Figma to 3.2.0.**
+3. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
+   in #170), then flow tests from #94.
+4. **Sync Figma to 3.2.0.**
+5. **Settle inventory.md's "Still to build"**: build or drop each of the five
+   export pieces it lists.
 
 **Flagged in the audit and still unscheduled:** `RichTextToolbar`'s
 Full-Featured vs Inline-Editor compositions, and `FileAttachment`'s card size
@@ -312,8 +313,8 @@ variants against Figma before scheduling them.
 2. **`npx playwright install chromium`** if you have not, or `npm test` fails
    on the browser step.
 3. Read [playbook.md](playbook.md) for how pieces are built, tested and
-   released, and [figma-audit.md](figma-audit.md) before touching anything the
-   audit flagged.
+   released, [inventory.md](inventory.md) for what exists and what is left, and
+   [figma-audit.md](figma-audit.md) before touching anything the audit flagged.
 4. One branch per task, draft PR early, and the changed-file list confirmed
    against the task's scope before committing — [workflow.md](workflow.md) has
    the full version. The lead approves every PR to `main`.
