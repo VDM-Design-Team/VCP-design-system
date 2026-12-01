@@ -481,6 +481,8 @@ Reported, not invented — nothing new was added to `tokens/` for this component
    moment a second overlay exists (a Popover, a Toast, a sticky bar) their
    stacking order will be decided by whoever edits last. A `layer.*` token family
    — `layer.overlay`, `layer.modal`, `layer.toast` — is the fix.
+   Until it exists, the order is: backdrop `z-50`, menus and toasts `z-60` (a toast
+   raised while a dialog is open sits above its scrim, `docs/toast.md`).
 2. **No motion tokens.** There is no `duration.*` or `easing.*`, so the dialog has
    no enter or exit transition rather than one built from invented numbers. A
    modal appearing instantly is the least bad option, but a 150ms fade on the

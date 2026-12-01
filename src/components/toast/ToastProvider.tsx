@@ -123,8 +123,10 @@ const viewport = cva(
     /* Fixed, and click-through: the stack must never swallow a click meant for
        the page. Each Toast turns pointer events back on for itself. The 24
        from the screen's edges is Figma's (16 on a phone, to leave the toast
-       room); the column is as wide as a toast and its two paddings. */
-    'pointer-events-none fixed z-50 flex w-full max-w-md flex-col p-4 sm:p-6',
+       room); the column is as wide as a toast and its two paddings. z-60: above a
+       dialog's backdrop (z-50), so a toast raised while a dialog is open (a blocked
+       Confirm) is never under its scrim; menus share z-60. */
+    'pointer-events-none fixed z-60 flex w-full max-w-md flex-col p-4 sm:p-6',
   ],
   {
     variants: {

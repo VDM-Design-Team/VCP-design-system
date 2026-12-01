@@ -15,6 +15,7 @@ import {
 import { Button } from '../../atoms/button';
 import { Input } from '../../atoms/input';
 import { Field } from '../field';
+import { Modal } from '../modal';
 
 const TONES: ToastTone[] = ['info', 'success', 'warning', 'critical'];
 
@@ -420,6 +421,64 @@ function ToastTriggers() {
       <Button variant="tertiary" size="sm" onClick={dismissAll}>
         Dismiss all
       </Button>
+    </div>
+  );
+}
+
+/**
+ * A toast raised while a dialog is open sits **above the dialog's scrim**, not under
+ * it: a blocked Confirm's toast ("Assignee unavailable") has to be readable while
+ * the dialog stays open. The viewport is `z-60`, the backdrop `z-50`.
+ */
+export const AboveADialog: Story = {
+  parameters: { layout: 'fullscreen', controls: { disable: true } },
+  render: () => (
+    <ToastProvider>
+      <DialogWithToast />
+    </ToastProvider>
+  ),
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    const title = await screen.findByText('Assignee unavailable');
+    /* The fixed layers each sits in: the toast stack, and the dialog's backdrop. The stack
+       is click-through (pointer-events none), so compare their stacking order, not a hit test. */
+    const layer = (el: Element) => {
+      let node: Element | null = el;
+      while (node && getComputedStyle(node).position !== 'fixed') node = node.parentElement;
+      return node as HTMLElement;
+    };
+    const stack = layer(title);
+    const backdrop = layer(screen.getByRole('dialog'));
+    await expect(stack).not.toBe(backdrop);
+    await expect(Number(getComputedStyle(stack).zIndex)).toBeGreaterThan(Number(getComputedStyle(backdrop).zIndex));
+    await expect(screen.getByRole('dialog')).toBeVisible();
+  },
+};
+
+function DialogWithToast() {
+  const { toast } = useToast();
+  return (
+    <div className="min-h-96 bg-surface-canvas p-8">
+      <Modal
+        open
+        onClose={() => {}}
+        title="Add required details"
+        footer={
+          <Button
+            onClick={() =>
+              toast(
+                unavailableAssignee({
+                  description: 'Noah Foster is unavailable during the chosen dates. Please change the dates or remove this assignee before submitting.',
+                }),
+              )
+            }
+          >
+            Confirm
+          </Button>
+        }
+      >
+        <p className="text-body-md-regular text-text-primary">Confirm raises a toast while this dialog stays open.</p>
+      </Modal>
     </div>
   );
 }

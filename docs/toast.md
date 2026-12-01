@@ -194,6 +194,9 @@ How the stack acts is the system's, not each page's.
 - **Position.** Top right by default, **24 from the top and 24 from the right**, as
   Figma draws it. `position` still places it elsewhere. On a phone (below 640) a toast
   fills the width, 16 from each edge.
+- **Above a dialog.** The stack is `z-60`, above a dialog's backdrop (`z-50`), so a toast
+  raised while a dialog stays open (a blocked Confirm's "Assignee unavailable") is never
+  under its scrim. Don't lift it yourself with `viewportClassName` (story `AboveADialog`).
 - **Order.** The oldest is at the top and each new toast arrives **underneath**, 8 below
   the one before. Toasts of every tone share the one stack, in the order they came.
 - **Leaving.** A toast that is dismissed, or whose timer runs out, fades and closes, and
