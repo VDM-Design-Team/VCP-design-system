@@ -24,12 +24,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const body = () => within(document.body);
-const dialog = (name = 'Add a New Child Part to Multipart AV') => within(body().getByRole('dialog', { name }));
+/* `findByRole`, not `getByRole`: the dialog mounts one effect after the first render. Under `act` (the Vitest run) that has happened
+   before the play function starts; in a built Storybook (what Chromatic tests) it has not, so wait for the dialog. */
+const dialog = async (name = 'Add a New Child Part to Multipart AV') => within(await body().findByRole('dialog', { name }));
 
 /** Figma's dialog: one Title field and Cancel / Confirm. The placeholder says a blank title is fine. */
 export const Default: Story = {
   play: async ({ args }) => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByPlaceholderText(/leave blank for/)).toBeVisible();
     await expect(d.queryByText('Status will change')).toBeNull();
     await userEvent.click(d.getByRole('button', { name: 'Confirm' }));
@@ -43,7 +45,7 @@ export const Default: Story = {
 /** A typed title is trimmed, and Enter confirms. */
 export const WithATitle: Story = {
   play: async ({ args }) => {
-    const d = dialog();
+    const d = await dialog();
     await userEvent.type(d.getByRole('textbox', { name: 'Title' }), '  Backend  {Enter}');
     await waitFor(() => expect(args.onConfirm).toHaveBeenCalledWith('Backend'));
   },
@@ -53,7 +55,7 @@ export const WithATitle: Story = {
 export const StatusWillChange: Story = {
   args: { statusChange: { from: 'Completed', to: 'In Progress' } },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByText('Status will change')).toBeVisible();
     await expect(d.getByText(/The status of this AV is Completed\. If a new child part is added, the AV will be returned to In Progress\./)).toBeVisible();
   },
@@ -63,7 +65,7 @@ export const StatusWillChange: Story = {
 export const EditTitle: Story = {
   args: { mode: 'edit', initialTitle: 'Current child part title is shown here' },
   play: async ({ args }) => {
-    const d = dialog('Edit Child Part Title');
+    const d = await dialog('Edit Child Part Title');
     await expect(d.getByRole('textbox', { name: 'Title' })).toHaveValue('Current child part title is shown here');
     await expect(d.queryByText('Status will change')).toBeNull();
     await userEvent.clear(d.getByRole('textbox', { name: 'Title' }));
@@ -79,7 +81,7 @@ export const EditTitleBlank: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   args: { mode: 'edit', initialTitle: 'Old title' },
   play: async ({ args }) => {
-    const d = dialog('Edit Child Part Title');
+    const d = await dialog('Edit Child Part Title');
     await userEvent.clear(d.getByRole('textbox', { name: 'Title' }));
     await userEvent.click(d.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(args.onConfirm).toHaveBeenCalledWith(''));
@@ -90,7 +92,7 @@ export const EditTitleBlank: Story = {
 export const WithAnError: Story = {
   args: { error: 'A part with that title already exists.' },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByText('A part with that title already exists.')).toBeVisible();
     await expect(d.getByRole('textbox', { name: 'Title' })).toHaveAttribute('aria-invalid', 'true');
   },
@@ -100,9 +102,10 @@ export const WithAnError: Story = {
 export const Confirming: Story = {
   args: { confirming: true },
   play: async () => {
-    const d = dialog();
+    const d = await dialog();
     await expect(d.getByRole('textbox', { name: 'Title' })).toBeDisabled();
-    await expect(d.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    /* Cancel locks once the footer's answer has told the dialog it is saving, which is one more effect: outside `act`, a moment later. */
+    await waitFor(() => expect(d.getByRole('button', { name: 'Cancel' })).toBeDisabled());
   },
 };
 

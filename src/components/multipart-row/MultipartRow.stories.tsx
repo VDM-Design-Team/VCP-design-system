@@ -107,7 +107,9 @@ export const EditButton: Story = {
     await expect(edit).toHaveFocus();
     await waitFor(() => expect(getComputedStyle(wrapper).opacity).toBe('1'));
     await expect(Math.round(wrapper.getBoundingClientRect().width)).toBe(24);
-    await expect(title.getBoundingClientRect().width).toBeLessThanOrEqual(restWidth);
+    /* The title does not grow. Within a pixel: layout lands on sub-pixel widths that shift by a fraction when the row reflows (Chromatic's
+       Linux Chrome measured 134.75 against 134.34), and a fraction is not growth. */
+    await expect(title.getBoundingClientRect().width).toBeLessThanOrEqual(restWidth + 1);
     await userEvent.click(edit);
     await expect(args.onEditTitle).toHaveBeenCalled();
   },

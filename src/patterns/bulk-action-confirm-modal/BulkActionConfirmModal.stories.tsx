@@ -48,14 +48,16 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
-const dialog = (name: string) => within(within(document.body).getByRole('dialog', { name }));
-const open = async (d: ReturnType<typeof dialog>) => userEvent.click(d.getByRole('button', { name: 'List of Added Values' }));
+/* `findByRole`, not `getByRole`: the dialog mounts one effect after the first render. Under `act` (the Vitest run) that has happened
+   before the play function starts; in a built Storybook (what Chromatic tests) it has not, so wait for the dialog. */
+const dialog = async (name: string) => within(await within(document.body).findByRole('dialog', { name }));
+const open = async (d: Awaited<ReturnType<typeof dialog>>) => userEvent.click(d.getByRole('button', { name: 'List of Added Values' }));
 
 /** Figma's `Change Urgency`: the new value as its own tag, the list collapsed, Cancel and Confirm. Type, Cycle and Status are the same with their own tag. */
 export const Urgency: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="urgency" value="Low" items={ITEMS} />,
   play: async () => {
-    const d = dialog('Change Urgency for 2 Added Values');
+    const d = await dialog('Change Urgency for 2 Added Values');
     await expect(d.getByText('Selected AVs will be updated to:')).toBeVisible();
     await expect(d.getByRole('button', { name: 'List of Added Values' })).toHaveAttribute('aria-expanded', 'false');
     await open(d);
@@ -74,14 +76,14 @@ export const TypeCycleAndStatus: Story = {
     </>
   ),
   play: async () => {
-    await expect(dialog('Change Type for 2 Added Values').getByText('Type 2')).toBeVisible();
+    await expect((await dialog('Change Type for 2 Added Values')).getByText('Type 2')).toBeVisible();
   },
 };
 
 export const Cycle: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="cycle" value={{ code: 'C18', start: '2025-09-20', end: '2026-10-02' }} items={ITEMS} />,
   play: async () => {
-    await expect(dialog('Change Cycle for 2 Added Values').getByText(/C18/)).toBeVisible();
+    await expect((await dialog('Change Cycle for 2 Added Values')).getByText(/C18/)).toBeVisible();
   },
 };
 
@@ -91,7 +93,7 @@ export const Status: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="status" value="In Progress" items={ITEMS} />,
   play: async () => {
-    await expect(dialog('Change Status for 2 Added Values').getByText('In Progress')).toBeVisible();
+    await expect((await dialog('Change Status for 2 Added Values')).getByText('In Progress')).toBeVisible();
   },
 };
 
@@ -103,7 +105,7 @@ export const Backlog: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={backlogConfirm} action="backlog" items={ITEMS} defaultExpanded />,
   play: async () => {
     backlogConfirm.mockClear();
-    const d = dialog('Move 2 Added Values to Backlog');
+    const d = await dialog('Move 2 Added Values to Backlog');
     await expect(d.getByText('This will be applied to all selected Added Values unless overridden below.')).toBeVisible();
     /* One Added Value with its own reason is not enough: the other has none. */
     await userEvent.type(d.getByRole('textbox', { name: 'Reason for VCP-12346' }), 'Waiting on design');
@@ -126,7 +128,7 @@ export const Backlog: Story = {
 export const AcceptPendingDevelopment: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={multipartConfirm} action="accept-pending" domain="development" items={ITEMS} defaultExpanded />,
   play: async () => {
-    const d = dialog('Accept 2 Pending Added Values');
+    const d = await dialog('Accept 2 Pending Added Values');
     await expect(d.getByText(/Split this value into parts/)).toBeVisible();
     /* Ticking the bulk one ticks every Added Value that was not touched; untick one and it overrides. */
     await userEvent.click(d.getByRole('checkbox', { name: /^Multipart Value$|Split this value/ }));
@@ -144,7 +146,7 @@ export const AcceptPendingDevelopment: Story = {
 export const AcceptPendingOther: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept-pending" domain="other" items={ITEMS} />,
   play: async () => {
-    const d = dialog('Accept 2 Pending Added Values');
+    const d = await dialog('Accept 2 Pending Added Values');
     await expect(d.queryByRole('checkbox')).toBeNull();
   },
 };
@@ -155,14 +157,14 @@ export const AcceptDevelopmentAndDesign: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept" domain="development" items={ITEMS} />,
   play: async () => {
-    await expect(dialog('Accept 2 Added Values').getByRole('checkbox', { name: 'Require Cypress Test Script' })).toBeVisible();
+    await expect((await dialog('Accept 2 Added Values')).getByRole('checkbox', { name: 'Require Cypress Test Script' })).toBeVisible();
   },
 };
 
 export const AcceptDesign: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept" domain="design" items={ITEMS} />,
   play: async () => {
-    await expect(dialog('Accept 2 Added Values').getByRole('checkbox', { name: 'Copy to Dev' })).toBeVisible();
+    await expect((await dialog('Accept 2 Added Values')).getByRole('checkbox', { name: 'Copy to Dev' })).toBeVisible();
   },
 };
 
@@ -170,7 +172,7 @@ export const AcceptDesign: Story = {
 export const RejectPending: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={rejectConfirm} action="reject-pending" reasons={REASONS} items={ITEMS} defaultExpanded />,
   play: async () => {
-    const d = dialog('Reject 2 Pending Added Values');
+    const d = await dialog('Reject 2 Pending Added Values');
     await userEvent.click(d.getByRole('button', { name: 'Confirm' }));
     await expect(await d.findByText('Select a rejection reason, or one for each Added Value.')).toBeVisible();
     await expect(rejectConfirm).not.toHaveBeenCalled();
@@ -195,7 +197,7 @@ export const RejectPending: Story = {
 export const Reject: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="reject" reasons={HANDOFF_REASONS} items={ITEMS} />,
   play: async () => {
-    const d = dialog('Reject 2 Added Values');
+    const d = await dialog('Reject 2 Added Values');
     const confirm = d.getByRole('button', { name: 'Confirm' });
     await expect(getComputedStyle(confirm).backgroundColor).not.toBe(getComputedStyle(d.getByRole('button', { name: 'Cancel' })).backgroundColor);
     await expect(confirm.className).toContain('critical');
@@ -210,7 +212,7 @@ export const RejectPendingIsRed: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="reject-pending" reasons={REASONS} items={ITEMS} />,
   play: async () => {
-    const d = dialog('Reject 2 Pending Added Values');
+    const d = await dialog('Reject 2 Pending Added Values');
     await expect(d.getByRole('button', { name: 'Confirm' }).className).toContain('critical');
     await expect(d.getByRole('button', { name: 'Cancel' }).className).toContain('neutral-outline');
   },
@@ -222,7 +224,7 @@ export const StatusIsAStatusTag: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="status" value="In Progress" items={ITEMS} />,
   play: async () => {
-    const d = dialog('Change Status for 2 Added Values');
+    const d = await dialog('Change Status for 2 Added Values');
     const tag = d.getByText('In Progress');
     /* In Progress is the info tone, not the neutral grey a plain `Tag` would be. */
     await expect(tag.className + (tag.parentElement?.className ?? '')).toContain('info');
@@ -235,7 +237,7 @@ export const One: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="urgency" value="High" items={ITEMS.slice(0, 1)} />,
   play: async () => {
-    await expect(dialog('Change Urgency for 1 Added Value').getByText('High')).toBeVisible();
+    await expect((await dialog('Change Urgency for 1 Added Value')).getByText('High')).toBeVisible();
   },
 };
 
@@ -243,7 +245,7 @@ export const One: Story = {
 export const Confirming: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="urgency" value="Low" items={ITEMS} loading />,
   play: async () => {
-    await expect(dialog('Change Urgency for 2 Added Values').getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await expect((await dialog('Change Urgency for 2 Added Values')).getByRole('button', { name: 'Cancel' })).toBeDisabled();
   },
 };
 

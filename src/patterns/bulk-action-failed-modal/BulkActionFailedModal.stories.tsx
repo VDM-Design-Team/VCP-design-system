@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 /** Figma's popup: "2 of 5 added values failed to update Urgency to High", then each with its reason, and Got it. */
 export const Default: Story = {
   play: async ({ args }) => {
-    const d = within(within(document.body).getByRole('dialog', { name: 'Added Values Failed to Update' }));
+    const d = within(await within(document.body).findByRole('dialog', { name: 'Added Values Failed to Update' }));
     await expect(d.getByText('2 of 5 added values failed to update Urgency to High')).toBeVisible();
     await expect(d.getByText('You do not have permission to change this Added Value.')).toBeVisible();
     await userEvent.click(d.getByRole('button', { name: 'Got it' }));

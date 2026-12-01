@@ -45,12 +45,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const body = () => within(document.body);
+/* The dialog is found with `findByRole`, not `getByRole`: it mounts one effect after the first render. Under `act` (the Vitest run) that has
+   happened before the play function starts; in a built Storybook (what Chromatic tests) it has not. */
 
 /** Add New User: the title reads "User", everything starts empty, and there is no Capacity Points. */
 export const AddNewUser: Story = {
   args: { mode: 'new' },
   play: async () => {
-    const dialog = body().getByRole('dialog', { name: 'User' });
+    const dialog = await body().findByRole('dialog', { name: 'User' });
     const d = within(dialog);
     await expect(d.getByRole('textbox', { name: 'Name' })).toHaveValue('');
     await expect(d.getByRole('textbox', { name: 'Email' })).toHaveValue('');
@@ -70,7 +72,7 @@ export const EditUser: Story = {
     initial: { name: 'John', email: 'john@vdm.technology', status: 'Approved', proficiency: 'Junior', capacityPoints: 10 },
   },
   play: async ({ args }) => {
-    const d = within(body().getByRole('dialog', { name: 'John' }));
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
     await expect(d.getByRole('textbox', { name: 'Name' })).toHaveValue('John');
     await expect(d.getByRole('textbox', { name: 'Email' })).toHaveValue('john@vdm.technology');
     await expect(d.getByRole('combobox', { name: 'Status' })).toHaveValue('Approved');
@@ -92,7 +94,7 @@ export const EditUser: Story = {
 export const Validation: Story = {
   args: { mode: 'new' },
   play: async ({ args }) => {
-    const d = within(body().getByRole('dialog', { name: 'User' }));
+    const d = within(await body().findByRole('dialog', { name: 'User' }));
     await userEvent.click(d.getByRole('button', { name: 'Submit' }));
     await expect(d.getByText('Enter a name.')).toBeVisible();
     await expect(d.getByText('Enter an email address.')).toBeVisible();
@@ -114,7 +116,7 @@ export const Validation: Story = {
 export const Submits: Story = {
   args: { mode: 'new' },
   play: async ({ args }) => {
-    const d = within(body().getByRole('dialog', { name: 'User' }));
+    const d = within(await body().findByRole('dialog', { name: 'User' }));
     await userEvent.type(d.getByRole('textbox', { name: 'Name' }), '  Ada Lovelace ');
     await userEvent.type(d.getByRole('textbox', { name: 'Email' }), 'ada@vdm.technology');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Status' }), 'Pending');
@@ -135,7 +137,7 @@ export const Submits: Story = {
 export const UploadsAPhoto: Story = {
   args: { mode: 'new' },
   play: async ({ args }) => {
-    const dialog = body().getByRole('dialog', { name: 'User' });
+    const dialog = await body().findByRole('dialog', { name: 'User' });
     const input = dialog.querySelector<HTMLInputElement>('input[type="file"]')!;
     await expect(input).toHaveAttribute('accept', 'image/*');
     /* The button is what opens the picker: it is named for what it does. */
@@ -169,7 +171,7 @@ export const ServerErrors: Story = {
     errors: { email: 'That email address is already in use.' },
   },
   play: async () => {
-    const d = within(body().getByRole('dialog', { name: 'John' }));
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
     await expect(d.getByText('That email address is already in use.')).toBeVisible();
     await expect(d.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-invalid', 'true');
   },
@@ -184,7 +186,7 @@ export const Submitting: Story = {
     submitting: true,
   },
   play: async () => {
-    const d = within(body().getByRole('dialog', { name: 'John' }));
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
     await expect(d.getByRole('button', { name: 'Submit' })).toHaveAttribute('aria-busy', 'true');
     await expect(d.getByRole('textbox', { name: 'Name' })).toBeDisabled();
     await expect(d.getByRole('combobox', { name: 'Status' })).toBeDisabled();
@@ -205,6 +207,7 @@ export const ResetsWhenReopened: Story = {
     );
   },
   play: async () => {
+    await body().findByRole('dialog', { name: 'User' });
     const name = () => within(body().getByRole('dialog', { name: 'User' })).getByRole('textbox', { name: 'Name' });
     await userEvent.type(name(), 'Ada');
     await expect(name()).toHaveValue('Ada');
@@ -238,7 +241,7 @@ export const WithRoles: Story = {
     initial: { name: 'John', email: 'john@vdm.technology', status: 'Approved', capacityPoints: 10, roles: ['senior'] },
   },
   play: async ({ args }) => {
-    const d = within(body().getByRole('dialog', { name: 'John' }));
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
     await expect(d.queryByRole('heading', { name: 'Domain Access & Admin Rights' })).toBeNull();
     /* Roles only: the roles carry seniority, so there is no Proficiency. */
     await expect(d.queryByRole('combobox', { name: 'Proficiency' })).toBeNull();
@@ -261,7 +264,7 @@ export const RemovePhotoOnSubmit: Story = {
     initial: { name: 'John', email: 'john@vdm.technology', avatarSrc: PHOTO },
   },
   play: async ({ args }) => {
-    const d = within(body().getByRole('dialog', { name: 'John' }));
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
     await expect(d.getByRole('button', { name: 'Change profile photo' })).toBeVisible();
     await userEvent.click(d.getByRole('button', { name: 'Remove profile photo' }));
     /* No photo: Upload, and no Remove — and focus did not fall to the page. Nothing has been sent yet. */
@@ -288,7 +291,7 @@ export const RemovePhotoThenClose: Story = {
     );
   },
   play: async ({ args }) => {
-    const first = within(body().getByRole('dialog', { name: 'John' }));
+    const first = within(await body().findByRole('dialog', { name: 'John' }));
     await userEvent.click(first.getByRole('button', { name: 'Remove profile photo' }));
     await userEvent.click(first.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(body().queryByRole('dialog')).toBeNull());
