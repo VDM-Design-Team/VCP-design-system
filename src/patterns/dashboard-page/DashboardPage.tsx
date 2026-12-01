@@ -19,7 +19,8 @@ import { ValueCards, type ValueCardsProps } from '../value-cards';
  *
  * - **Cycle view**, top to bottom: **Cycle Summary**, **Value Cards**, **In Case You Missed It**, **Team Capacity**, **User Capacity**, **Sprint Metrics**,
  *   **Cycle Burndown**. The global filters (`filters`) sit on the right of the title.
- * - **Quarter view**: **Domain Budget**, **Value Cards**, **Cycle Performance**. It has no global filters: the budget and the chart carry their own.
+ * - **Quarter view**: **Domain Budget**, **Value Cards**, **In Case You Missed It** (optional), **Cycle Performance**. It has no global filters: the budget and
+ *   the chart carry their own. A domain that plans no cycles (Design, Content) is Quarter only, and still has the strip: it is about the person's own late work.
  *
  * **Typed sections.** The page passes each card's own props (`cycle.summary` is `CycleSummary`'s, `quarter.budget` is `DomainBudgetSummary`'s…), and this
  * puts them in order, 16 apart, 32 in from the sides. **A section shows only when the page gives it**, so a role is what the page passes: no `teamCapacity`
@@ -50,6 +51,8 @@ export interface DashboardCycleSections {
 export interface DashboardQuarterSections {
   budget?: DomainBudgetSummaryProps;
   valueCards?: ValueCardsProps;
+  /** In Case You Missed It, after Value Cards: for a domain with no Cycle view (one that plans no cycles), where the strip has nowhere else to go. */
+  missed?: InCaseYouMissedItProps;
   performance?: CyclePerformanceProps;
 }
 
@@ -123,6 +126,7 @@ export function DashboardPage({
           <>
             {quarter.budget && <DomainBudgetSummary {...quarter.budget} />}
             {quarter.valueCards && <ValueCards {...quarter.valueCards} />}
+            {quarter.missed && <InCaseYouMissedIt {...quarter.missed} />}
             {quarter.performance && <CyclePerformance {...quarter.performance} />}
           </>
         )}
