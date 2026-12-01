@@ -672,6 +672,44 @@ function PeopleField({
      says where focus belongs next; the effect below puts it there once that control is on screen. */
   const addButton = React.useRef<HTMLButtonElement>(null);
   const row = React.useRef<HTMLDivElement>(null);
+  /* A chip widens by about 50 when its edit and remove buttons show on hover. Left to wrap freely, a chip that
+     only just fits at a line's end would wrap away from the pointer, narrow, jump back and widen again, over and
+     over. So the line breaks are worked out at rest, as if the widest-growing chip on each line were already
+     showing its buttons, then held with a full-width break. Hovering then only ever widens a chip into room its
+     line already has, so nothing changes line (decided 26 Nov 2026, see `docs/detail-card.md`). Re-measured
+     when the field resizes or the list changes, never while a chip is hovered or focused (it would be measured
+     wide). */
+  const [breaks, setBreaks] = React.useState<ReadonlySet<number>>(() => new Set());
+  React.useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const measure = () => {
+      if (el.querySelector('.group:hover, .group:focus-within')) return;
+      const width = el.clientWidth;
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const next = new Set<number>();
+      let used = -1;
+      let grow = 0;
+      for (const item of el.querySelectorAll<HTMLElement>(':scope > [data-chip-index]')) {
+        const w = item.offsetWidth;
+        /* How far this chip widens: its clipped buttons' full width. */
+        const g = item.querySelector<HTMLElement>('[data-chip-actions]')?.scrollWidth ?? 0;
+        if (used >= 0 && used + gap + w + Math.max(grow, g) > width) {
+          next.add(Number(item.dataset.chipIndex));
+          used = w;
+          grow = g;
+        } else {
+          used = used < 0 ? w : used + gap + w;
+          grow = Math.max(grow, g);
+        }
+      }
+      setBreaks((prev) => (prev.size === next.size && [...next].every((n) => prev.has(n)) ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [people, mode]);
   const focusNext = React.useRef<{ to: 'add' } | { to: 'chip'; index: number } | null>(null);
   const done = () => setMode(null);
   /* The first action on a chip: Edit (an assignee) or Remove (an initiator has no pencil). */
@@ -723,7 +761,9 @@ function PeopleField({
     >
       {/* One wrapping row. A chip being edited is replaced, in its own place among the others, by the form,
           which takes a whole row (`w-full`) so the chips before it stay above and the ones after it below. */}
-      <div ref={row} className="flex w-full flex-wrap gap-2">
+      {/* A held break is a 0-high line of its own, and a row gap would put 8 above it and 8 below. So the 8
+          between lines is each item's 4 above and below instead (`py-1`, on them below). */}
+      <div ref={row} className="-my-1 flex w-full flex-wrap gap-x-2">
         {people.map((p, index) =>
           mode?.type === 'edit' && mode.index === index ? (
             <React.Fragment key={p.name}>
@@ -732,7 +772,9 @@ function PeopleField({
               )}
             </React.Fragment>
           ) : (
-            <div key={p.name} className="flex max-w-full flex-col items-start gap-1">
+            <React.Fragment key={p.name}>
+            {breaks.has(index) && <div aria-hidden className="basis-full" />}
+            <div data-chip-index={index} className="flex max-w-full flex-col items-start gap-1 py-1">
               <Chip
               size="md"
               tone="brand"
@@ -769,6 +811,7 @@ function PeopleField({
                 <p className="text-caption-md-medium text-accent-critical-outline-content-default">{`${p.name} is not available during the selected dates and cannot be assigned.`}</p>
               )}
             </div>
+            </React.Fragment>
           ),
         )}
         {mode?.type === 'add' &&
@@ -821,7 +864,8 @@ function PersonForm({
   return (
     <form
       ref={formRef}
-      className="flex w-full flex-col gap-2"
+      /* The 4 above and below that stand in for the row gap (see the chip row). */
+      className="flex w-full flex-col gap-2 py-1"
       onSubmit={(e) => {
         e.preventDefault();
         if (!name) return;

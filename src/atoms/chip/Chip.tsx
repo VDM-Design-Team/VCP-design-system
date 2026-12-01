@@ -302,6 +302,8 @@ export const Chip = React.forwardRef<HTMLElement, ChipProps>(
             over the chip or focus is inside it (the buttons stay in the tab order, and focus
             reveals them), and always shown on a touch screen. */}
         <span
+          /* How much the chip grows when they show: a row that lays chips out by their widest can read it (`scrollWidth`, which counts the clipped buttons). */
+          data-chip-actions=""
           className={cn(
             'inline-flex shrink-0 items-center gap-0.5',
             actions === 'hover' &&

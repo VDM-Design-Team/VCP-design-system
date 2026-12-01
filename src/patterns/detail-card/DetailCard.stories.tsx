@@ -466,3 +466,42 @@ export const LightAndDark: Story = {
     </div>
   ),
 };
+
+/**
+ * Editing, a people chip shows its edit and remove buttons on hover, and they widen it. So the lines break at rest
+ * as if a chip were already wide: **Jane Henderson** would only just fit beside John, so she starts the next line,
+ * and hovering her (or anyone, Initiator or Assignee) widens the chip into room its line already has. Nothing
+ * changes line. (Before, Jane wrapped away from the pointer and back, over and over.)
+ */
+export const ChipsHoldTheirLinesOnHover: Story = {
+  args: {
+    type: 'editing',
+    viewerCount: undefined,
+    value: {
+      ...VIEWING,
+      assignees: [
+        { name: 'John Kestrel', description: 'Assignee', points: 5 },
+        { name: 'Jane Henderson', description: 'QA', points: 3 },
+        { name: 'Ana Lee', description: 'QA', points: 1 },
+        { name: 'Maximilian Oyelaran', description: 'Design', points: 2 },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chip = (button: string) => canvas.getByRole('button', { name: button }).closest('.group') as HTMLElement;
+    const top = (button: string) => chip(button).getBoundingClientRect().top;
+    /* Jane would not fit beside John once widened, so she starts the next line, with Ana beside her. */
+    await waitFor(() => expect(top('Edit Jane Henderson')).toBeGreaterThan(top('Edit John Kestrel')));
+    await expect(top('Edit Ana Lee')).toBe(top('Edit Jane Henderson'));
+    /* Hovering any chip, Initiator or Assignee, moves nothing to another line. */
+    const all = ['Remove Marvin R', 'Remove Amy Lee', 'Edit John Kestrel', 'Edit Jane Henderson', 'Edit Ana Lee', 'Edit Maximilian Oyelaran'];
+    const before = all.map(top);
+    for (const button of all) {
+      await userEvent.hover(chip(button));
+      await new Promise((r) => setTimeout(r, 300));
+      await expect(all.map(top)).toEqual(before);
+      await userEvent.unhover(chip(button));
+    }
+  },
+};

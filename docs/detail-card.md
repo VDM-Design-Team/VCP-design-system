@@ -117,6 +117,23 @@ Opening the form disables the **+** that had focus, closing it removes the form,
 
 The chips' buttons are named for the person ("Edit Jane Doe", "Remove Jane Doe"), so a row of chips is not a row of identical buttons. The `EditingPeople` story asserts `document.activeElement` at each step.
 
+## Hovering a chip
+
+Editing, a chip's edit and remove buttons appear on hover and widen it by about 50. Left to wrap freely, a chip
+that only just fits at the end of its line would wrap to the next line, away from the pointer; with no pointer
+over it, it would narrow, fit again, jump back under the pointer and widen again, for as long as the pointer stays
+still.
+
+So the lines break at rest as if the widest-growing chip on each line were already showing its buttons, and hold.
+Hovering only ever widens a chip into room its line already has: nothing changes line, for Initiators and
+Assignees alike. The cost is that a chip can start a new line it would have fitted at rest.
+
+**Decided 26 Nov 2026** (option 3 of three). It matches Figma's Edit Hover, and nothing is hidden. Laying the
+buttons over the chip's end instead was turned down: it covers the points and the end of the name exactly when
+you are about to edit them. An extra line now and then is fine.
+
+Storybook: *Patterns/DetailCard → Chips Hold Their Lines On Hover*.
+
 ## Assignee availability
 
 **Development only** (Design is not checked): availability comes from capacity planning, which only Development has. Decided 13 Nov 2026, together with the rules below. The repo's behaviour, not the older Figma frame (`Assignee Busy Warning`, which draws assignees as rows), is the reference.
