@@ -5,8 +5,9 @@ up next. **Written in roles, not names** — who holds each seat is the
 "Current holders" table in [workflow.md](workflow.md), the one place a role
 maps to a person.
 
-Last updated **3 November 2026**. The sections from 9–11 September below are
-kept as history; start with "What happened on 3 November".
+Last updated **1 December 2026**. Start with "Where things stand on
+1 December". Everything from 3 November and earlier is under
+[History](#history) at the end, kept as it was written.
 
 ---
 
@@ -24,14 +25,18 @@ dated facts belong.
 | `main` | [latest commit and its checks](https://github.com/VDM-Design-Team/VCP-design-system/commits/main) |
 | Open PRs | [all open](https://github.com/VDM-Design-Team/VCP-design-system/pulls) · [waiting on your review](https://github.com/VDM-Design-Team/VCP-design-system/pulls?q=is%3Apr+is%3Aopen+review-requested%3A%40me) |
 | Open issues | [all open](https://github.com/VDM-Design-Team/VCP-design-system/issues) · [assigned to you](https://github.com/VDM-Design-Team/VCP-design-system/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me) |
-| Plugin released | [`version` in the manifest on `main`](https://github.com/VDM-Design-Team/VCP-design-system/blob/main/plugin/.claude-plugin/plugin.json) |
-| Published Storybook | [always the current `main`](https://main--6aba746352fe3d50eea0cdab.chromatic.com) |
-
+| Releases | [CHANGELOG.md on `main`](https://github.com/VDM-Design-Team/VCP-design-system/blob/main/CHANGELOG.md) · [entries waiting for the next one](https://github.com/VDM-Design-Team/VCP-design-system/tree/main/changes) |
 | Published package | [`@vdm-design-team/vcp-design-system` on GitHub Packages](https://github.com/orgs/VDM-Design-Team/packages/npm/package/vcp-design-system) |
-| Shared prototype | [VCP-prototype repo](https://github.com/VDM-Design-Team/VCP-prototype) · [the site](https://vcp-prototype.pages.dev) (team login) |
+| Published Storybook | [always the current `main`](https://main--6aba746352fe3d50eea0cdab.chromatic.com) |
+| Plugin released | [`version` in the manifest on `main`](https://github.com/VDM-Design-Team/VCP-design-system/blob/main/plugin/.claude-plugin/plugin.json) |
+| Shared prototype | [VCP-prototype repo](https://github.com/VDM-Design-Team/VCP-prototype) · [open PRs](https://github.com/VDM-Design-Team/VCP-prototype/pulls) · [the site](https://vcp-prototype.pages.dev) (team login) |
 
-**Pieces:** [inventory.md](inventory.md) has the per-piece detail. The
-11 September count (20 · 33 · 10 · 1) is long out of date.
+**Pieces:** [inventory.md](inventory.md) lists every piece by tier, what is
+still to build and the known gaps (refreshed on 1 December in
+[#472](https://github.com/VDM-Design-Team/VCP-design-system/pull/472)).
+
+**How to build anything here:** [playbook.md](playbook.md), from tokens to
+publishing.
 
 **`npm test`** runs every check CI runs; the "Automated checks" table in
 [workflow.md](workflow.md) lists them, and the `npm test` row of
@@ -39,7 +44,302 @@ dated facts belong.
 
 ---
 
-## What happened on 3 November
+## Where things stand on 1 December
+
+From 3 November to 1 December: 226 merged PRs, and fourteen releases after
+0.1.0.
+
+**3.2.0 is the current release, and publishing is automatic now.** 0.2.0 to
+2.0.1 were published by hand. Since
+[#430](https://github.com/VDM-Design-Team/VCP-design-system/pull/430)
+(19 November) the Publish workflow publishes the package when a release PR
+merges, so nobody needs a `write:packages` token on their machine; 2.1.0
+onwards all went out that way. A release is still a PR: a `release/<version>`
+branch from a fresh `main`, `npm run changelog`, review, merge
+([workflow.md](workflow.md) has the steps). The version comes from the highest
+`bump:` in `changes/`. When to cut one is in [playbook.md](playbook.md), "When
+to release" ([#305](https://github.com/VDM-Design-Team/VCP-design-system/pull/305)):
+weekly on Thursdays, at once when someone is blocked, mid-week at about fifteen
+entries.
+
+**Three majors went out, each with a `Migration:` note in
+[CHANGELOG.md](../CHANGELOG.md):**
+
+- **1.0.0 (12 November):** destructive buttons say `critical-primary` and
+  `critical-tertiary`, not `danger`
+  ([#376](https://github.com/VDM-Design-Team/VCP-design-system/pull/376)), and
+  `HandoffAVModal` takes an ISO date, which is now required
+  ([#279](https://github.com/VDM-Design-Team/VCP-design-system/pull/279)).
+- **2.0.0 (19 November):** `DuplicateToOtherDomain` is `InitiateToOtherDomain`
+  ([#394](https://github.com/VDM-Design-Team/VCP-design-system/pull/394)); toasts
+  stack top-right and a critical toast stays until it is dismissed
+  ([#398](https://github.com/VDM-Design-Team/VCP-design-system/pull/398));
+  `DescriptionCardTitle` moved from atom to component
+  ([#409](https://github.com/VDM-Design-Team/VCP-design-system/pull/409)).
+- **3.0.0 (25 November):** `AVHeader` is gone, and an Added Value's title is
+  `PageTitle` `size="sm"`
+  ([#444](https://github.com/VDM-Design-Team/VCP-design-system/pull/444)); only
+  a problem can be added or removed in a description section
+  ([#434](https://github.com/VDM-Design-Team/VCP-design-system/pull/434)).
+
+**The system draws whole screens now.** Page patterns arrived for the
+dashboard ([#378](https://github.com/VDM-Design-Team/VCP-design-system/pull/378)),
+the Added Value lists ([#380](https://github.com/VDM-Design-Team/VCP-design-system/pull/380))
+and page ([#381](https://github.com/VDM-Design-Team/VCP-design-system/pull/381)),
+Planning ([#392](https://github.com/VDM-Design-Team/VCP-design-system/pull/392)),
+Settings ([#371](https://github.com/VDM-Design-Team/VCP-design-system/pull/371)),
+the Domain Budget edit page ([#390](https://github.com/VDM-Design-Team/VCP-design-system/pull/390)),
+the super admin's Domain page ([#402](https://github.com/VDM-Design-Team/VCP-design-system/pull/402))
+and Accounts, Contacts, Holiday Registry and Task Log
+([#399](https://github.com/VDM-Design-Team/VCP-design-system/pull/399)). They
+live in `src/patterns/` and go in `AppShell`'s `page` slot
+([#438](https://github.com/VDM-Design-Team/VCP-design-system/pull/438)), placed
+flush because each brings its own inset ([app-shell.md](app-shell.md));
+`AppShell` is still the only template. Under them:
+tables drawn by `TableCard`
+([#308](https://github.com/VDM-Design-Team/VCP-design-system/pull/308)), bar and
+line charts ([#322](https://github.com/VDM-Design-Team/VCP-design-system/pull/322)–[#324](https://github.com/VDM-Design-Team/VCP-design-system/pull/324)),
+bulk actions in the AV table
+([#279](https://github.com/VDM-Design-Team/VCP-design-system/pull/279)),
+multipart values ([#272](https://github.com/VDM-Design-Team/VCP-design-system/pull/272),
+[#275](https://github.com/VDM-Design-Team/VCP-design-system/pull/275)),
+notifications, Announcements, Tag Management, the Holiday Registry and the
+Gantt chart ([#204](https://github.com/VDM-Design-Team/VCP-design-system/pull/204)).
+On 1 December `src/` held 33 atoms · 88 components · 70 patterns · 1 template
+(20 · 33 · 10 · 1 on 11 September).
+
+**Every change to `main` needs the lead's approval.** CODEOWNERS
+([#377](https://github.com/VDM-Design-Team/VCP-design-system/pull/377)) makes
+the lead the reviewer of everything, and `main`'s rule requires that review plus
+the `verify` and `chromatic` checks; workflow.md and the playbook say the same
+([#379](https://github.com/VDM-Design-Team/VCP-design-system/pull/379)). The
+lead's own PRs are not held up. The prototype repo has the same rule.
+
+**Both repos are public.** The org's free plan cannot protect `main` on a
+private repo, so the prototype went public on 12 November to get the review
+rule. The npm package is still private. Anything written in either repo — PR
+text, docs, this file — is public.
+
+**The prototype has every flow and runs on 3.2.0.** All twenty flows (AV · 01–10,
+Planning · 01–03, Activity · 01–03, Admin · 01–04) were built as guided
+scenarios and merged into the prototype's `main` on 12 November. It moves to
+each release in a PR of its own and its screens get clicked through on that
+PR's preview
+([VCP-prototype#53](https://github.com/VDM-Design-Team/VCP-prototype/pull/53)
+took 3.2.0).
+
+**The September questions are settled:**
+
+- **`AV_Header` and `Page_Title` are one component** (20 November), and
+  `AVHeader` is removed (#444, above).
+- **The "Already Reviewed" popup is built** as `AlreadyReviewedModal`
+  ([#413](https://github.com/VDM-Design-Team/VCP-design-system/pull/413)).
+- **The AV table is built on semantic tokens.** The raw colours are gone and
+  [issue #80](https://github.com/VDM-Design-Team/VCP-design-system/issues/80) is
+  closed.
+- **`DomainLabel` uses one colour for every domain**, so it needed no new ramps,
+  and the rail's domain switcher is Figma's dropdown
+  ([#167](https://github.com/VDM-Design-Team/VCP-design-system/pull/167)).
+- **The Notion copy of workflow.md is in sync.** It was synced on 12 November
+  (#379) and on 19 November (#430), and workflow.md has not changed since.
+- **The prototype's access is settled:** the design-system owner has Write,
+  and the lead reviews every PR.
+
+---
+
+## Waiting on a person
+
+**1. Two PRs from the design-system owner, opened 1 December.**
+[#469](https://github.com/VDM-Design-Team/VCP-design-system/pull/469) (toasts
+sit above a dialog's backdrop) and
+[#470](https://github.com/VDM-Design-Team/VCP-design-system/pull/470) (In Case
+You Missed It on the Quarter dashboard; the user's dashboard as Figma draws
+it). Neither conflicts with `main`; each needs the lead's approval to merge.
+
+**2. Three prototype PRs from the design-system owner.**
+[VCP-prototype#49](https://github.com/VDM-Design-Team/VCP-prototype/pull/49)
+(filters and search on Flows & Scenarios),
+[#50](https://github.com/VDM-Design-Team/VCP-prototype/pull/50) (the design
+system's toast recipes) and
+[#52](https://github.com/VDM-Design-Team/VCP-prototype/pull/52) (the dashboard
+on `DashboardPage`), all waiting on the lead's review.
+
+**3. Chromatic's snapshot plan — the lead's call.** The account reached its
+snapshot limit on 27 October. Since then the "UI Tests" status mostly sits at
+pending, which looks like visual changes waiting for approval but means no
+tests ran. Snapshots came back on 1 December, and the interaction tests failed
+there because Chromatic tests the production build, which skips React's `act`;
+[#467](https://github.com/VDM-Design-Team/VCP-design-system/pull/467) fixed the
+stories. By the last merge that day, `main` read "Update your plan to resume
+testing" again. Nothing is blocked: the required checks are `verify` and the
+`chromatic` job, and every branch still publishes its Storybook for review by
+eye. The choice is a bigger plan or carrying on like this.
+
+**4. Where do the email templates and the website header and footer live?**
+[Issue #404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)
+asks the lead. Figma has both, this repo has neither, and inventory.md's
+`EmailLayout` and `MarketingHero` wait on the answer.
+
+**5. Five Accept-modal field molecules are still assembled into nothing.**
+`_Accept_Modal_Fields` (Due Date, Worked out thoroughly, Pre-consultation of
+domains involved, Impact of the Added Value, Development Points) has zero
+instances anywhere in the file. They are not ported, on purpose: either the
+accept dialog is meant to collect them, or they belong to a form elsewhere on
+the AV page. **This is the difference between a dialog with one decision and one
+with six**, so it is a design call, not a guess. See
+[accept-pending-av-modal.md](accept-pending-av-modal.md).
+
+**6. Is the top bar 60 or 64?** Still open. Ours is 64, measured from the
+library; the pages file's `Top_NavBar` is 60. Whichever way it goes, it changes
+`TopBar` alone.
+
+**7. The plugin release still needs announcing by hand.** The manifest's
+version has not moved since 28 September. Everyone needs this once:
+
+```bash
+claude plugin update vcp-design-system@vcp
+```
+
+Then restart Claude and start a fresh conversation. The self-update notice
+cannot announce the version that introduces it, so this has been overdue since
+September.
+
+**8. Onboarding messages for the two designers who had not had them.** Carried
+since an earlier handoff, when the lead wanted the design-system owner to hear
+about the owner seat directly. Nothing in the repo says whether it happened:
+confirm it or drop this item.
+
+**9. One Notion leftover.** A retired copy of the How We Work page was still
+published at `ivory-slope-836.notion.site` on 3 November. Unpublish it so nobody
+reads it by mistake. Syncing the live page only works when the Notion connector
+is signed in to **"BESAdigital OÜ's Workspace"**.
+
+---
+
+## Loose ends in the code
+
+**[inventory.md](inventory.md) was a September snapshot until 1 December.**
+[#472](https://github.com/VDM-Design-Team/VCP-design-system/pull/472) rebuilt
+it from `src/`. Its "Still to build" is now short: `EmailLayout` and
+`MarketingHero` wait on issue #404, and five export pieces (`RoleBadge`,
+`AvailabilityGrid`, `PeriodSelector`, `FeatureCard`, `WatchersList`) need a
+check that the design still wants them. Its known gaps add two: six components
+file under a "Data Display" Storybook group beside "Display", and `CopyText`,
+`InlineEdit` and `InlineDateEdit` have no stories of their own. Every new piece
+adds its row there.
+
+**Two follow-up issues need triage.**
+[#288](https://github.com/VDM-Design-Team/VCP-design-system/issues/288) (from
+the 5 November reviews) has 2 of 14 boxes left.
+[#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170) (from
+the 14 October DataTable review) has no box ticked, but at least its first item
+is done: `CopyText` and `InlineEdit` are exported.
+
+**Flow tests:** [issue #94](https://github.com/VDM-Design-Team/VCP-design-system/issues/94)
+has 30 boxes left and 7 done.
+
+**Play functions must wait for what appears.** Chromatic runs the production
+build without `act`, so a dialog is not there on the first render. Use
+`await findByRole(...)` or `waitFor`, not `getByRole` straight after a render or
+a click (#467 has the causes, grouped).
+
+**`DatePicker`'s popover story still shows only its trigger.** `InAPopover`
+starts closed and has no `play`, so Chromatic and axe never see the open panel.
+`EmojiReactionPicker`, the other piece flagged in September, now has a
+`PaletteOpen` story with a `play`.
+
+**`color.neutral.*` is still dead weight.** It now comes from GDL with the
+other colour families, and **zero** semantic tokens alias it; the greys are
+`color.slate.*`. `docs/color-tokens.md` warns about it.
+[Issue #103](https://github.com/VDM-Design-Team/VCP-design-system/issues/103)
+(GDL as a real upstream layer) is mostly done by the move onto GDL in October
+([#172](https://github.com/VDM-Design-Team/VCP-design-system/pull/172),
+[#190](https://github.com/VDM-Design-Team/VCP-design-system/pull/190)) but is
+still open: close it, or write down what is left.
+
+**The Claude Design export cannot be trusted.** It invented statuses, states
+and controls the design does not have. Audit against Figma *before* porting;
+`docs/figma-audit.md` says how.
+
+---
+
+## Standing debt — Figma is behind the repo
+
+The repo is the source of truth ([CLAUDE.md](../CLAUDE.md)); these are the
+places the design file has not caught up.
+
+**The VCP Design Library was last synced to 3.0.0, on 25 November**, and
+published by the lead. Nothing records a sync since, so 3.0.1, 3.1.0 and 3.2.0
+are unchecked against Figma. One known difference: Figma still draws the AV
+table's multipart title in two columns (`_AV_Table_Item_AV_Title_Multipart`),
+where the code puts it on one line
+([#443](https://github.com/VDM-Design-Team/VCP-design-system/pull/443)).
+
+**Some differences are deliberate and recorded**, so do not "fix" them in
+either direction: `TypeTag`'s ⓘ is a step smaller than its glyph
+([#400](https://github.com/VDM-Design-Team/VCP-design-system/pull/400)),
+`PageTitle` keeps its small size
+([#411](https://github.com/VDM-Design-Team/VCP-design-system/pull/411)), and the
+neutral tag fill stays slate-100
+([#415](https://github.com/VDM-Design-Team/VCP-design-system/pull/415)). Each
+piece's doc says why.
+
+---
+
+## What to build next
+
+Nothing is blocked on a missing piece. In order:
+
+1. **Clear the review queue**: items 1 and 2 above.
+2. **Answer issue #404**, which decides whether `EmailLayout` and the
+   website header and footer are built here at all.
+3. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
+   in #170), then flow tests from #94.
+4. **Sync Figma to 3.2.0.**
+5. **Settle inventory.md's "Still to build"**: build or drop each of the five
+   export pieces it lists.
+
+**Flagged in the audit and still unscheduled:** `RichTextToolbar`'s
+Full-Featured vs Inline-Editor compositions, and `FileAttachment`'s card size
+(93 × 69 is off the 4px grid and needs a design call). `DatePicker`'s dual-view
+and mobile variants have been built since; check its month and footer-button
+variants against Figma before scheduling them.
+
+---
+
+## Picking this up
+
+1. `npm run latest` (or `/latest` in Claude) — fresh `main`, Storybook running.
+2. **`npx playwright install chromium`** if you have not, or `npm test` fails
+   on the browser step.
+3. Read [playbook.md](playbook.md) for how pieces are built, tested and
+   released, [inventory.md](inventory.md) for what exists and what is left, and
+   [figma-audit.md](figma-audit.md) before touching anything the audit flagged.
+4. One branch per task, draft PR early, and the changed-file list confirmed
+   against the task's scope before committing — [workflow.md](workflow.md) has
+   the full version. The lead approves every PR to `main`.
+5. **Audit before you port.** If the piece exists in `_source/claude-design/`,
+   read the Figma first — `download_assets` returns the real geometry *with the
+   layer names attached*. The export is a sketch of intent, not a
+   specification.
+6. **Ship the stories that prove it.** A fixed story for each state so
+   Chromatic and axe can see it, and a `play` story for anything with
+   behaviour, written to wait for what appears.
+   [saving-states.md](saving-states.md) is the worked example.
+7. **After a release**, move the prototype to it in its own PR and click
+   through every screen on that PR's preview link.
+
+**Keep this file current.** A handoff that describes last week is worse than
+none, because it is believed.
+
+---
+
+## History
+
+Earlier updates, kept as they were written. Read them as a record of that day,
+not as the current state: much of what they call open is settled above.
+
+### What happened on 3 November
 
 **The design system is a package now, and 0.1.0 is published.**
 [#202](https://github.com/VDM-Design-Team/VCP-design-system/pull/202) made it
@@ -107,7 +407,7 @@ where they become screens.
 
 ---
 
-## The biggest change this week: stories are tests
+### The biggest change this week: stories are tests
 
 Since [#90](https://github.com/VDM-Design-Team/VCP-design-system/pull/90), the
 Storybook Vitest addon runs **every story in a real Chromium** on every PR and
@@ -132,7 +432,7 @@ The backlog of pieces that still need behaviour tests is
 
 ---
 
-## What shipped on 11 September
+### What shipped on 11 September
 
 A long day on the AV modals and the four things they needed first.
 
@@ -193,7 +493,7 @@ them the contract is written down once, in
 
 ---
 
-## What shipped on 10 September
+### What shipped on 10 September
 
 **Stories became tests** — see the section above.
 [#90](https://github.com/VDM-Design-Team/VCP-design-system/pull/90) added the
@@ -216,7 +516,7 @@ open Storybook at the front page, which reads as a broken link.
 
 ---
 
-## What shipped on 9 September
+### What shipped on 9 September
 
 **`AppShell`, the first template** —
 [#85](https://github.com/VDM-Design-Team/VCP-design-system/pull/85). The rail
@@ -236,230 +536,3 @@ Figma write tool is allowed for the team
 ([#87](https://github.com/VDM-Design-Team/VCP-design-system/pull/87)), and the
 sidebar icon swap is recorded
 ([#88](https://github.com/VDM-Design-Team/VCP-design-system/pull/88)).
-
----
-
-## Waiting on a person
-
-**1. Five Accept-modal field molecules are assembled into nothing.** The
-Figma page for the accept dialog carries `_Accept_Modal_Fields` with five
-types — Due Date, Worked out thoroughly, Pre-consultation of domains
-involved, Impact of the Added Value, Development Points. **A search of every
-page in the file finds zero instances of any of them.** Drawn, wired to
-nothing, exactly like the `Status` sidebar preset was.
-
-They are deliberately not ported. Either the dialog is meant to collect them
-and was never finished, or they belong to a form elsewhere on the AV page.
-**This is the difference between a dialog with one decision and one with
-six**, so it is not a guess worth making.
-
-**2. `Review_Already_Reviewed_Popup` is drawn and used nowhere.** A small
-"Already Reviewed" dialog with one Close button, with **zero instances
-anywhere in the file** — the third such molecule in batch 4. Not ported,
-because guessing what triggers it is guessing at a flow.
-
-**3. Two questions still carried from [#82](https://github.com/VDM-Design-Team/VCP-design-system/pull/82).**
-`AppShell` shipped without answering them, deliberately — it takes no side — so
-they are no longer blocking, but they are still unanswered:
-
-- **Are `AV_Header` and `Page_Title` the same component?** `Page_Title` carries
-  a *hidden* `Status_Progression` instance, and an Added Value's page uses it
-  (its `Viewing AV Page Title` type). **Answered 20 November 2026: they are one
-  thing**, and `AVHeader` is gone: it is `PageTitle` `size="sm"` plus the buttons. One of their two paddings was wrong, because `AV_Header` insets 16 where
-  `Page_Title` insets 32.
-- **Is the top bar 60 or 64?** Ours is 64, measured from the library. The pages
-  file's `Top_NavBar` is 60. The shell adds no height of its own, so whichever
-  way this goes, it changes `TopBar` alone.
-
-**4. The AV table's raw colours — the last live item in [issue #80](https://github.com/VDM-Design-Team/VCP-design-system/issues/80).**
-The table draws `#5291f7`, `#eab308`, `#ef4444`, `#64748b`: stock Tailwind
-values in no VCP ramp at all. **Rebind before the AV-table pattern is
-built**, or the pattern inherits colours the token layer cannot express, and
-undoing it later means touching every table. The design-system owner kept this one.
-
-Most of #80 is now done — see Standing debt below.
-
-**5. The plugin release still needs announcing by hand.** The self-update
-notice cannot announce the version that introduces it. Everyone needs this
-once:
-
-```bash
-claude plugin update vcp-design-system@vcp
-```
-
-Then restart Claude and start a fresh conversation. The engineering owner's
-call on 8 September was to hold until more changes accumulate. **A great deal
-has now accumulated** — story tests, a removed component, a new template — so
-this is overdue rather than pending.
-
-**6. From an earlier handoff, never actioned:** onboarding messages for the two
-designers who have not had them. The lead specifically wanted the design-system
-owner to hear about the owner seat directly, not via a tool. The plugin-update
-nudge above is still the natural moment to fold that in.
-
-**7. The Notion copy of workflow.md is one PR behind (added 3 November).**
-[#244](https://github.com/VDM-Design-Team/VCP-design-system/pull/244) rewrote
-the "Automated checks" table in `docs/workflow.md`; the
-[How We Work page](https://wholesale-piccolo-010.notion.site/VCP-Design-System-How-We-Work-e58fbfcc3ae082759885011915b9848a)
-still shows the old five rows and says axe *reports* rather than fails. It
-wasn't synced because nobody could edit it: the page lives in **"BESAdigital
-OÜ's Workspace"**, and the engineering owner's Notion login is not a member
-there, so neither the Notion connector nor the browser could reach it.
-Notion says that login may join the workspace itself, which could take a paid
-seat. The other ways in: share the page with that login as **Can edit**, or
-paste the change by hand. A connector would also need reconnecting to that
-workspace. What the sync needs, all copied from `workflow.md`:
-
-- Reword the 🎨 Token lint and 🧪 Story tests rows.
-- Add six rows between Token lint and Typecheck: 🧩 Composition lint,
-  🔢 Plugin version, 📚 Story lint, 📜 GDL contract, 🔲 Field contrast,
-  📝 Changelog entry.
-- In the 🧪 callout, swap the "currently reports… flips to failing" sentence
-  for the `npm test` sentence under the table.
-- Footer: last synced on the day it's done, PR #244.
-
-While you're in there, check two things. The page's 📖 Live Storybook link
-still points at the old Chromatic project (`main--685158a98c4fedbbec7ac708`),
-and nobody has decided yet whether to change it. And an older, retired copy
-is still published at `ivory-slope-836.notion.site`; unpublish it so nobody
-reads it by mistake.
-
-**8. Seventeen open design PRs, and two of them would bring back released
-entries (added 3 November).** The 0.1.0 release deleted every file in
-`changes/` once it was in `CHANGELOG.md`. Any PR branched before that still
-carries those files. Merging `main` in won't remove them, because the branch
-never changed them, and they would silently come back as unreleased entries.
-Check each PR's `changes/` list before merging:
-[#204](https://github.com/VDM-Design-Team/VCP-design-system/pull/204) carries
-nine released entries besides its own `feat-gantt-chart.md` (among them
-`feat-chart-legend-gauge.md`), and
-[#180](https://github.com/VDM-Design-Team/VCP-design-system/pull/180) carries
-`feat-notification-item-followup.md` besides its own. Both are also in conflict
-with `main`. The rest are queued for review:
-[waiting on your review](https://github.com/VDM-Design-Team/VCP-design-system/pulls?q=is%3Apr+is%3Aopen+review-requested%3A%40me).
-
-**9. The prototype's access list is the engineering owner's to settle.**
-On GitHub, VCP-prototype has the owner as admin and one reader; the designers
-who will build screens there need **Write**, and the dev-team contributor
-probably **Read**. Login access to the site is set by email domain (above).
-
-**10. The next release.** The prototype is pinned at `0.1.0`, so nothing
-merged here reaches it until a release is published and the prototype bumps
-to it in its own PR (`npm i @vdm-design-team/vcp-design-system@latest`, then
-click through every screen on that PR's preview link). Two small fixes are
-worth folding into that release: add `CHANGELOG.md` to the package's `files`,
-and run `npm pkg fix`, which normalises `repository.url` (npm warns about it on
-publish).
-
----
-
-## Loose ends in the code
-
-**The Claude Design export cannot be trusted.** It invented seven statuses, a
-`Review No Action` state, a count badge on `SidebarItem`, a footer CTA, a
-domain selector in the rail, and three roles where the design has four. Audit
-against Figma *before* porting — `docs/figma-audit.md` says this, and skipping
-it has cost a rebuild more than once.
-
-**Two components probably still have the closed-story blindness.**
-`EmojiReactionPicker` never renders its palette and `DatePicker`'s popover
-story shows only its trigger. Neither has been checked properly; `Modal` was,
-and it had been invisible to Chromatic and axe since it shipped.
-
-**`Card`'s removal left no gap in the code, but it did in the docs.** Five
-docs that used it as their comparison anchor now say what they mean directly.
-If you find a stale reference, it is a miss.
-
-**`color.neutral.*` is dead weight.** The repo carries the General Design
-Library's neutral ramp byte-identical, and **zero** semantic tokens alias it —
-all 75 grey aliases point at `color.slate.*`. Reaching for `color.neutral.*`
-will not match the greys around it. `docs/color-tokens.md` warns about it;
-[issue #103](https://github.com/VDM-Design-Team/VCP-design-system/issues/103)
-is the real fix.
-
-**`docs/inventory.md` is the worklist.** Tier, shipped-in PR, and dependency
-notes for everything still to port. Read it before picking work.
-
----
-
-## Standing debt — Figma is behind the repo
-
-The repo is the source of truth ([CLAUDE.md](../CLAUDE.md)); these are the
-places the design file has not caught up. All of it lives in
-[issue #80](https://github.com/VDM-Design-Team/VCP-design-system/issues/80),
-with full background in [figma-audit.md](figma-audit.md).
-
-**Most of #80 was cleared on 9–11 September.** Status tags reversed rather
-than added (design ruled there is one `Completed`); the sidebar's Heroicons
-swapped to Phosphor across all twelve rows and both rail widths, with a
-VCP-drawn `RectangleStack` for Manage; `Design Review` casing fixed; radii
-confirmed as inherited from the General Design Library and the raw ones
-bound. Two more fixes landed on 11 September: the delete confirmation's button said
-**"Complete"** and now says "Delete", and the dark `neutral/outline/content`
-hover and press **lost** contrast on a dark surface and now gain it.
-
-**What is left:** the AV table's raw colours (above), and one item that never
-had a source — a "F**o** Review" typo reported off a flow board no doc links.
-Dropped rather than hunted.
-
-**New, and bigger:** [issue #103](https://github.com/VDM-Design-Team/VCP-design-system/issues/103)
-— the repo flattens two Figma libraries into one token tree and cannot tell
-them apart. The General Design Library owns the primitives, radii, stroke,
-spacing and type; VCP owns the semantics on top. Nothing records that split, so
-nothing stops it drifting. Not urgent, nothing blocked on it.
-
----
-
-## What to build next
-
-**The AV modals are done** — all seven, and the worklist row for them is gone
-from [inventory.md](inventory.md). What is left is everything around them.
-
-**The page contents `AppShell` frames**, none of which exist: `My_AVs_Stats`,
-`Filter_Bar`, `AV_Table`. ⚠️ `AV_Table` needs the raw-colour rebind settled
-first.
-
-**Also unblocked:**
-
-- **The four table patterns** — `PlanningTable`, `BudgetTable`, `HolidayTable`,
-  `AvailabilityGrid`. `DataTable` shipped; specialise it rather than copying it.
-- **Flow tests**, [issue #94](https://github.com/VDM-Design-Team/VCP-design-system/issues/94).
-  The next group is `Menu` and `Popover` together, since they share the focus
-  and Escape contract that `Modal`'s four tests now cover.
-
-**Blocked, and on what:**
-
-| Piece | Blocked on |
-|---|---|
-| `DomainSelector` | `DomainLabel`, which needs an indigo and a pink with **no core ramp** — a token decision, not a build task |
-| `AV_Table` and anything drawing deadline cells | The raw colours in #80 |
-| The rail's domain switcher | `_Domain_Selection_Dropdown` is unported; `Sidebar` renders a `Select` as a placeholder |
-
-**Flagged in the audit but never scheduled:** `DatePicker`'s Month, dual-view,
-footer-button and mobile variants; `RichTextToolbar`'s Full-Featured vs
-Inline-Editor compositions; `FileAttachment`'s card size (93 × 69 is off the
-4px grid — needs a design call).
-
----
-
-## Picking this up
-
-1. `/latest` — fresh `main`, Storybook running.
-2. **`npx playwright install chromium`** if you have not, or `npm test` fails
-   on the browser step.
-3. Read [inventory.md](inventory.md) for the worklist and dependency notes, and
-   [figma-audit.md](figma-audit.md) before touching anything the audit flagged.
-4. One branch per task, draft PR early, and the changed-file list confirmed
-   against the task's scope before committing — [workflow.md](workflow.md) has
-   the full version.
-5. **Audit before you port.** If the piece exists in `_source/claude-design/`,
-   read the Figma first — `download_assets` returns the real geometry *with the
-   layer names attached*, which is how "Assigned" turned out to be a VCP
-   original rather than an icon to search for. The export is a sketch of
-   intent, not a specification.
-6. **Ship the stories that prove it.** A fixed story for each state so
-   Chromatic and axe can see it, and a `play` story for anything with
-   behaviour. [saving-states.md](saving-states.md) is the worked example.
-
-**Keep this file current.** A handoff that describes last week is worse than
-none, because it is believed.
