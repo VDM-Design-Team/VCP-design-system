@@ -144,6 +144,14 @@ export interface AVTableProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   onSelectedChange?: (ids: string[]) => void;
   /** Opens an AV. Given, the title becomes a button; omitted, it is text. The reference is always click-to-copy. */
   onOpen?: (row: AVTableRow) => void;
+  /**
+   * The reviewer pressed a row's filled **Review** tag: open the handoff review (`ReviewAVModal`, or
+   * `AlreadyReviewedModal` when someone has decided first). Given, a row whose `status` is
+   * `{ status: 'Review', actionable: true }` has a button for a tag; every other tag stays a label. Who sees
+   * the filled tag is the page's call: the AV's initiator, or an admin of its domain. Once the decision
+   * lands and the row is no longer actionable, focus goes back to the row (its title).
+   */
+  onReview?: (row: AVTableRow) => void;
   /** A child's **Parent: …** chip was pressed. Given, the chip is a button; the page opens the parent. */
   onOpenParent?: (row: AVTableRow) => void;
   /** Adds the trailing Actions column. Figma's Action Column row variant. */
@@ -224,6 +232,7 @@ function TitleButton({ row, onOpen }: { row: AVTableRow; onOpen: (row: AVTableRo
       <button
         ref={ref}
         type="button"
+        data-av-focus={row.id}
         onClick={() => onOpen(row)}
         className="block max-w-full truncate rounded-sm text-left text-label-sm-medium text-text-primary hover:text-text-brand-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
       >
@@ -242,6 +251,7 @@ export function AVTable({
   selected = [],
   onSelectedChange,
   onOpen,
+  onReview,
   onOpenParent,
   actions,
   onDeleteSelected,
@@ -260,6 +270,24 @@ export function AVTable({
   ...props
 }: AVTableProps) {
   const hints = { ...DEFAULT_HINTS, ...hintOverrides };
+
+  /* The row whose Review tag was pressed. When its decision lands the tag stops being a button, and the focus
+     it had (or the dialog would have given back to it) has nowhere to go; it goes to the row instead: the title
+     button, or the row itself when the title is text. Checked after every render, so it works whether the page
+     updates the row before or after it closes the dialog, and only ever takes focus that was lost (on `body`). */
+  const root = React.useRef<HTMLDivElement>(null);
+  const reviewing = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const id = reviewing.current;
+    if (!id) return;
+    const row = rows.find((r) => r.id === id);
+    if (row?.status?.actionable && row.status.status === 'Review') return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    const target = root.current?.querySelector<HTMLElement>(`[data-av-focus="${CSS.escape(id)}"]`);
+    reviewing.current = null;
+    target?.focus();
+  });
   const columns: Array<DataTableColumn<AVTableRow>> = [
     {
       key: 'title',
@@ -367,7 +395,23 @@ export function AVTable({
       width: '11%',
       label: 'Status',
       hint: <ColumnHint text={hints.status} column="status" />,
-      render: (row) => (row.status ? <StatusTag size="sm" {...row.status} /> : null),
+      render: (row) =>
+        row.status ? (
+          <StatusTag
+            size="sm"
+            {...row.status}
+            /* Only the filled Review tag takes a press; StatusTag ignores it on any other. */
+            onClick={
+              onReview && row.status.actionable
+                ? () => {
+                    reviewing.current = row.id;
+                    onReview(row);
+                  }
+                : undefined
+            }
+            actionLabel={`Review ${row.title}`}
+          />
+        ) : null,
     },
     {
       key: 'members',
@@ -413,6 +457,16 @@ export function AVTable({
       /* Every checkbox says which AV it selects, not "row 3". */
       selectLabel={(row) => `Select ${row.ref}: ${row.title}`}
       rowEdge={(row) => row.multipart?.kind === 'parent'}
+      /* With no title button, the row itself is where focus returns after a review (see `reviewing`). */
+      rowProps={
+        onReview && !onOpen
+          ? (row) => ({
+              'data-av-focus': row.id,
+              tabIndex: -1,
+              className: 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focused',
+            }) as React.HTMLAttributes<HTMLTableRowElement>
+          : undefined
+      }
       empty={empty}
       caption={caption}
       bare={Boolean(filters)}
@@ -446,13 +500,13 @@ export function AVTable({
   /* With filters, the table, its filters and its pagination are one card; without, as before. */
   if (filters) {
     return (
-      <TableCard className={className} filters={filters} footer={footer || undefined} {...props}>
+      <TableCard ref={root} className={className} filters={filters} footer={footer || undefined} {...props}>
         {table}
       </TableCard>
     );
   }
   return (
-    <div className={cn('flex flex-col gap-6', className)} {...props}>
+    <div ref={root} className={cn('flex flex-col gap-6', className)} {...props}>
       {table}
       {footer}
     </div>

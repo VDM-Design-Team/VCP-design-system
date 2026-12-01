@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { cn } from '../../lib/cn';
 import { Tag, type TagProps } from '../../atoms/tag';
 
 /**
@@ -45,10 +46,11 @@ import { Tag, type TagProps } from '../../atoms/tag';
  * `Status_Tag_Development_Only` are those domains' chains.
  *
  * **`Review` has two treatments**, and they are the two Review tags the
- * library draws. Tonal is the label style — what a user sees. Filled is the
- * button style, for a viewer who can act on it: an admin, or the AV's
- * initiator. Pass `actionable` for the second. The status is the same either
- * way; only who is looking changes.
+ * library draws. Tonal is the label style — what everyone else sees. Filled is
+ * the button style, for the reviewer: the AV's initiator, or an admin of its
+ * domain (decided 27 Nov 2026). Pass `actionable` for the second. The status is
+ * the same either way; only who is looking changes. Add `onClick` and the
+ * filled tag is a real button: in the AV table it opens the handoff review.
  *
  * (The library names its second Review tag `Review No Action`. There is no
  * such state — confirmed 7 Sep 2026 — and the variant is being renamed.)
@@ -126,8 +128,13 @@ const STATUS_TREATMENT: Record<AVStatus, Treatment> = {
  * rather than inventing a filled variant the design has never drawn. When
  * design draws another, it gets a row.
  */
-const ACTIONABLE_TREATMENT: Partial<Record<AVStatus, Treatment>> = {
-  Review: { tone: 'info', variant: 'filled' },
+const ACTIONABLE_TREATMENT: Partial<Record<AVStatus, Treatment & { press: string }>> = {
+  Review: {
+    tone: 'info',
+    variant: 'filled',
+    /* Hover and pressed, when it is a button: the filled info surface's own steps. */
+    press: 'group-hover/status:bg-accent-info-filled-surface-hover group-active/status:bg-accent-info-filled-surface-pressed',
+  },
 };
 
 /**
@@ -143,7 +150,7 @@ const CUSTOM_TREATMENT: Treatment = { tone: 'info' };
 
 type StatusTagBase = Omit<
   TagProps,
-  'tone' | 'variant' | 'icon' | 'trailingIcon' | 'children' | 'status'
+  'tone' | 'variant' | 'icon' | 'trailingIcon' | 'children' | 'status' | 'onClick'
 > & {
   /**
    * The viewer can act on this status, so draw the design's button style.
@@ -151,6 +158,18 @@ type StatusTagBase = Omit<
    * inventing a treatment the design has not drawn.
    */
   actionable?: boolean;
+  /**
+   * With `actionable`, on a status that has a button style (`Review`), the tag
+   * is a real `<button>` and this is its press. On any other tag it is ignored:
+   * a label is never clickable.
+   */
+  onClick?: () => void;
+  /**
+   * The button's name, when the tag is one. Defaults to the status. In a list,
+   * name it for its AV ("Review Audit every empty state"), so a column of them
+   * is not a column of identical "Review" buttons.
+   */
+  actionLabel?: string;
 };
 
 export type StatusTagProps = StatusTagBase &
@@ -172,13 +191,38 @@ export type StatusTagProps = StatusTagBase &
   );
 
 export const StatusTag = React.forwardRef<HTMLSpanElement, StatusTagProps>(
-  ({ status, custom, actionable, ...props }, ref) => {
+  ({ status, custom, actionable, onClick, actionLabel, className, ...props }, ref) => {
     const label = status ?? custom ?? '';
-    const { tone, variant } = status
-      ? ((actionable ? ACTIONABLE_TREATMENT[status] : undefined) ?? STATUS_TREATMENT[status])
-      : CUSTOM_TREATMENT;
+    const action = status && actionable ? ACTIONABLE_TREATMENT[status] : undefined;
+    const { tone, variant } = action ?? (status ? STATUS_TREATMENT[status] : CUSTOM_TREATMENT);
+    if (action && onClick) {
+      return (
+        /* The button is the hit area: 40 high (`py-2`), given back with `-my-2` so the row does not grow. The tag inside is what you see. */
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={actionLabel && actionLabel !== label ? actionLabel : undefined}
+          className="group/status -my-2 inline-flex py-2 outline-none"
+        >
+          {/* The focus ring goes round the tag you see, not the taller hit area. */}
+          <Tag
+            ref={ref}
+            tone={tone}
+            variant={variant}
+            className={cn(
+              'cursor-pointer transition-colors group-focus-visible/status:outline-2 group-focus-visible/status:outline-offset-2 group-focus-visible/status:outline-stroke-focused',
+              action.press,
+              className,
+            )}
+            {...props}
+          >
+            {label}
+          </Tag>
+        </button>
+      );
+    }
     return (
-      <Tag ref={ref} tone={tone} variant={variant} {...props}>
+      <Tag ref={ref} tone={tone} variant={variant} className={className} {...props}>
         {label}
       </Tag>
     );

@@ -39,6 +39,8 @@ the status → tone mapping lives here and only here.
 | `status` | `AVStatus` | — | A spine status. Ten values; a typo is a compile error |
 | `custom` | `string` | — | A domain step, by whatever name the domain gives it |
 | `actionable` | `boolean` | `false` | Draw the design's button style. Today only `Review` differs |
+| `onClick` | `() => void` | — | With `actionable` on `Review`: the tag is a real `<button>` and this is its press. Ignored on every other tag |
+| `actionLabel` | `string` | the status | The button's name. In a list, name it for its AV ("Review Audit every empty state…") |
 | `size` | `'sm' \| 'md'` | `'md'` | Inherited from `Tag` |
 
 **`status` and `custom` are mutually exclusive**, enforced by the type. Exactly
@@ -79,14 +81,20 @@ was looked at beside Figma's and kept on purpose (decided 17 November 2026; see 
 | Backlog | neutral tonal | `#e2e8f0` / `#334155` |
 
 **`Review` is drawn twice**, and both tags are in the library. Tonal is the
-label style — what a user sees. Filled is the button style, for a viewer who
-can act on it: an admin, or the AV's initiator. Same status; only who is
-looking changes.
+label style — what everyone else sees. Filled is the button style, for the
+reviewer: the AV's initiator, or an admin of its domain (decided 27 Nov 2026).
+Same status; only who is looking changes.
 
 ```tsx
-<StatusTag status="Review" />              // a user sees a label
-<StatusTag status="Review" actionable />   // an admin sees a call to act
+<StatusTag status="Review" />                                   // everyone else sees a label
+<StatusTag status="Review" actionable />                        // the reviewer sees a call to act
+<StatusTag status="Review" actionable onClick={openReview} />   // …and in the AV table, presses it
 ```
+
+**With `onClick` the filled tag is a button.** The AV table uses it to open the
+handoff review (see *The reviewer decides from the table* in `docs/av-table.md`).
+The button is 40 high around the 24 tag, given back with a negative margin so a
+row does not grow, and its focus ring goes round the tag you see.
 
 `actionable` on any other status is a no-op. The design draws one treatment
 for each of them, and this component will not invent a filled variant nobody
@@ -147,13 +155,17 @@ the text should be carrying.
 ## Accessibility
 
 - Everything Tag guarantees, inherited: no focus, no events, truncation,
-  AA contrast per tone.
+  AA contrast per tone. The one exception is below.
 - The status word is the signal — there is no dot (the design has none), so
   two statuses sharing a fill are still told apart by their text.
-- **Not clickable, on purpose.** The export offered `interactive`/`onClick`
+- **A label is never clickable.** The export offered `interactive`/`onClick`
   on a span; Tag's rule holds — changing status is the options dropdown's
   job (`AV_Options_Dropdown` in docs/figma-annotations.md), which will be its
   own component with real menu semantics.
+- **The one exception is the reviewer's filled Review tag** (`actionable` with
+  `onClick`). It is a real `<button>`, not a clickable span: in the tab order,
+  pressed with Enter or Space, named by `actionLabel`, with the focus ring and a
+  40 target. Every other tag ignores `onClick`.
 
 ## Don't
 

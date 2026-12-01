@@ -106,19 +106,19 @@ export const Sizes: Story = {
 };
 
 /**
- * `Review` is drawn twice. Tonal is the label style — what a user sees.
- * Filled is the button style, for a viewer who can act on it: an admin, or
- * the AV's initiator. Same status, different viewer.
+ * `Review` is drawn twice. Tonal is the label style — what everyone else sees.
+ * Filled is the button style, for the reviewer: the AV's initiator, or an admin
+ * of its domain. Same status, different viewer.
  */
 export const ReviewHasTwoStyles: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="w-40 text-label-sm-medium text-text-secondary">A user sees</span>
+        <span className="w-40 text-label-sm-medium text-text-secondary">Everyone else sees</span>
         <StatusTag status="Review" />
       </div>
       <div className="flex items-center gap-3">
-        <span className="w-40 text-label-sm-medium text-text-secondary">An admin sees</span>
+        <span className="w-40 text-label-sm-medium text-text-secondary">The reviewer sees</span>
         <StatusTag status="Review" actionable />
       </div>
     </div>
