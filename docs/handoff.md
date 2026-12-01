@@ -149,20 +149,27 @@ took 3.2.0).
 
 ## Waiting on a person
 
-**1. Two PRs from the design-system owner, opened 1 December.**
-[#469](https://github.com/VDM-Design-Team/VCP-design-system/pull/469) (toasts
-sit above a dialog's backdrop) and
+**1. One PR from the design-system owner waits on the lead's review.**
 [#470](https://github.com/VDM-Design-Team/VCP-design-system/pull/470) (In Case
 You Missed It on the Quarter dashboard; the user's dashboard as Figma draws
-it). Neither conflicts with `main`; each needs the lead's approval to merge.
+it), opened 1 December. It does not conflict with `main`.
 
-**2. Three prototype PRs from the design-system owner.**
+The owner's other PR that day, [#469](https://github.com/VDM-Design-Team/VCP-design-system/pull/469)
+(toasts sit above a dialog's backdrop), was approved by the lead the same
+afternoon, after a fix on the branch: the toast was drawn above the dialog but
+stayed **inert**, so a click on its ✕ fell through to the backdrop and closed
+the dialog. The toast stack now renders at the end of `<body>`, and `Modal`
+leaves it out of what it makes inert. It merges once its checks pass; "What to
+build next" has what follows it.
+
+**2. Two prototype PRs from the design-system owner.**
 [VCP-prototype#49](https://github.com/VDM-Design-Team/VCP-prototype/pull/49)
-(filters and search on Flows & Scenarios),
-[#50](https://github.com/VDM-Design-Team/VCP-prototype/pull/50) (the design
-system's toast recipes) and
+(filters and search on Flows & Scenarios) and
 [#52](https://github.com/VDM-Design-Team/VCP-prototype/pull/52) (the dashboard
-on `DashboardPage`), all waiting on the lead's review.
+on `DashboardPage`), both waiting on the lead's review.
+[#50](https://github.com/VDM-Design-Team/VCP-prototype/pull/50) (the design
+system's toast recipes) merged on 1 December; the lead's answers to its seven
+questions are on the PR, and two of them are work (see "What to build next").
 
 **3. Chromatic's snapshot plan — the lead's call.** The account reached its
 snapshot limit on 27 October. Since then the "UI Tests" status mostly sits at
@@ -242,6 +249,16 @@ build without `act`, so a dialog is not there on the first render. Use
 `await findByRole(...)` or `waitFor`, not `getByRole` straight after a render or
 a click (#467 has the causes, grouped).
 
+**Layers have no tokens yet.** #469 puts toasts at `z-60`, one above a
+dialog's `z-50`, and the lead accepted that as a patch. The `layer.*` family
+(overlay, modal, menu, toast) is its own PR later, moving every layer at once.
+
+**A test click does not prove a real click lands.** A click dispatched in a
+`play` reaches the button even when it is inert or covered. When a story's
+point is that something on top can be clicked, ask the browser what a real
+pointer hits there (`document.elementFromPoint`) before clicking, as #469's
+`AboveADialog` story does.
+
 **`DatePicker`'s popover story still shows only its trigger.** `InAPopover`
 starts closed and has no `play`, so Chromatic and axe never see the open panel.
 `EmojiReactionPicker`, the other piece flagged in September, now has a
@@ -290,12 +307,22 @@ piece's doc says why.
 Nothing is blocked on a missing piece. In order:
 
 1. **Clear the review queue**: items 1 and 2 above.
-2. **Answer issue #404**, which decides whether `EmailLayout` and the
+2. **Release #469, then move the prototype to it** and drop
+   `viewportClassName="z-60"` from its `ToastProvider` (`src/app/layout.tsx`).
+   The prototype has had that `z-60` since VCP-prototype#50, without #469's
+   fix: a toast over a dialog can be seen but not clicked, and its ✕ closes the
+   dialog, so Add Required Details loses what was typed.
+3. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
+   Added Value is one problem, one solution, one acceptance criterion and **one
+   Desired Outcome**: the AV page here first, then the prototype's form. And
+   rejecting a handed-off AV at Review **sends it back to Pending** to be
+   reworked: a prototype flow PR.
+4. **Answer issue #404**, which decides whether `EmailLayout` and the
    website header and footer are built here at all.
-3. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
+5. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
    in #170), then flow tests from #94.
-4. **Sync Figma to 3.2.0.**
-5. **Settle inventory.md's "Still to build"**: build or drop each of the five
+6. **Sync Figma to 3.2.0.**
+7. **Settle inventory.md's "Still to build"**: build or drop each of the five
    export pieces it lists.
 
 **Flagged in the audit and still unscheduled:** `RichTextToolbar`'s
