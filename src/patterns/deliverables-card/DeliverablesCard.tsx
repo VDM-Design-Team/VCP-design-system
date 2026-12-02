@@ -79,6 +79,11 @@ export interface DeliverablesCardProps extends Omit<React.HTMLAttributes<HTMLEle
    * `onRemoveFile` fire only on Confirm. Off by default: without it they fire at once, as before.
    */
   confirmRemove?: boolean;
+  /**
+   * View: a pencil beside Attachments, "Edit attachments", that asks the page to open `AttachmentsModal` (add files, remove them, Upload). Given, the
+   * Attachments section shows even with no files yet ("No files attached yet."). The card adds nothing itself: what opens and what is saved is the page's.
+   */
+  onManageFiles?: () => void;
 }
 
 export const DeliverablesCard = React.forwardRef<HTMLElement, DeliverablesCardProps>(
@@ -101,6 +106,7 @@ export const DeliverablesCard = React.forwardRef<HTMLElement, DeliverablesCardPr
       fileHint,
       fileAccept,
       confirmRemove,
+      onManageFiles,
       ...props
     },
     ref,
@@ -142,18 +148,35 @@ export const DeliverablesCard = React.forwardRef<HTMLElement, DeliverablesCardPr
           onRemove={(id) => ask(confirmations.removeLink(), () => onRemoveLink?.('links', id))}
         />
 
-        {(files.length > 0 || editing) && (
+        {(files.length > 0 || editing || onManageFiles) && (
           <div className="flex flex-col gap-2">
-            <h3 className="text-body-sm-medium text-text-primary">Attachments</h3>
-            <Attachments
-              items={files}
-              onFiles={editing ? onFiles : undefined}
-              onRemove={editing ? (file) => ask(confirmations.removeFile(), () => onRemoveFile?.(file.id)) : undefined}
-              onDownload={onDownloadFile ? (file) => onDownloadFile(file.id) : undefined}
-              error={fileError}
-              hint={fileHint}
-              accept={fileAccept}
-            />
+            <div className="flex items-center gap-2">
+              <h3 className="text-body-sm-medium text-text-primary">Attachments</h3>
+              {!editing && onManageFiles && (
+                <IconButton
+                  icon="note-pencil"
+                  variant="primary"
+                  size="xs"
+                  label="Edit attachments"
+                  onClick={onManageFiles}
+                  /* 24 to look at, 40 to press, as the links' +. */
+                  className="relative before:absolute before:-inset-2"
+                />
+              )}
+            </div>
+            {!editing && files.length === 0 ? (
+              <p className="text-body-sm-regular text-text-secondary">No files attached yet.</p>
+            ) : (
+              <Attachments
+                items={files}
+                onFiles={editing ? onFiles : undefined}
+                onRemove={editing ? (file) => ask(confirmations.removeFile(), () => onRemoveFile?.(file.id)) : undefined}
+                onDownload={onDownloadFile ? (file) => onDownloadFile(file.id) : undefined}
+                error={fileError}
+                hint={fileHint}
+                accept={fileAccept}
+              />
+            )}
           </div>
         )}
         {asking && (

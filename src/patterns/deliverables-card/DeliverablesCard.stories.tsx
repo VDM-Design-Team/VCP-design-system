@@ -62,6 +62,29 @@ export const ViewingDesign: Story = {
   },
 };
 
+/** `onManageFiles`, viewing: a pencil beside Attachments, "Edit attachments", for the page to open `AttachmentsModal`. */
+export const ViewingWithManageFiles: Story = {
+  args: { onManageFiles: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit attachments' }));
+    await expect(args.onManageFiles).toHaveBeenCalled();
+    /* Viewing still: no drop area and no ✕ on the files. */
+    await expect(canvas.queryByRole('button', { name: /^Remove / })).toBeNull();
+  },
+};
+
+/** `onManageFiles` with no files yet: the Attachments section shows anyway, says so, and keeps the pencil. */
+export const ViewingNoFilesYet: Story = {
+  args: { files: [], onManageFiles: fn() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('heading', { name: 'Attachments' })).toBeVisible();
+    await expect(canvas.getByText('No files attached yet.')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Edit attachments' })).toBeVisible();
+  },
+};
+
 /** Editing (Design): the + opens the add form, the added links have a pencil and bin, the files a ✕, and a drop area. */
 export const EditingDesign: Story = {
   args: { mode: 'edit', onAddLinks: fn(), onRemoveLink: fn(), onEditLink: fn(), onRemoveFile: fn(), onFiles: fn() },

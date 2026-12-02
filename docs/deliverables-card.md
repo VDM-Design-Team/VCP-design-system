@@ -38,6 +38,9 @@ Generated from the real imports — `npm test` fails if this list drifts.
 - **Viewing:** the lists and the files. A section with nothing in it is left out. The links open in a new tab.
 - **A press on a file card opens the `AttachmentViewer`**, in view or edit: the file full screen, with the others a step away,
   zoom for an image, and a download (`onDownloadFile`).
+- **Viewing, with `onManageFiles`:** a blue pencil beside Attachments, "Edit attachments", asks the page to open `AttachmentsModal` (add files, remove
+  them, Upload), so files can change on the page without opening the edit page. The section shows even with no files yet ("No files attached yet.").
+  The card adds or removes nothing itself.
 - **Editing:** a blue + beside each links title opens the add form under it (`DeliverableLinkForm`: a URL and a title,
   "+ Add another link", Cancel and Add), and is dimmed while it is open. Each added link has a pencil and a bin
   (`DeliverableLink`), each file a ✕, and a drop area (`Dropzone`) sits under Attachments.
@@ -55,6 +58,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `onRemoveLink` | `(section, id) => void` | — | |
 | `onFiles`, `onRemoveFile`, `onDownloadFile` | | — | Files chosen or dropped, a ✕, and the viewer's download. The page uploads and downloads |
 | `fileError`, `fileHint`, `fileAccept` | | — | The drop area's rejection message, types line and filter |
+| `onManageFiles` | `() => void` | — | Viewing: the "Edit attachments" pencil beside Attachments. The page opens `AttachmentsModal` |
 | `confirmRemove` | `boolean` | `false` | Editing: removing a link or a file asks first (`ConfirmModal`, "Are you sure you want to remove this link?"), and `onRemoveLink` / `onRemoveFile` fire only on Confirm. Off, they fire at once |
 | `headingLevel` | `'h2' \| 'h3' \| 'h4'` | `h2` | The title's level |
 | `className`, `ref`, rest | | | On the `<section>` |
@@ -67,11 +71,11 @@ Generated from the real imports — `npm test` fails if this list drifts.
 ## Accessibility
 
 - A `<section>` named by its heading; each links section and Attachments has its own heading.
-- The + is named "Add link" or "Add video link", 24 to look at and 40 to press.
+- The + is named "Add link" or "Add video link", 24 to look at and 40 to press. Viewing, the pencil is named "Edit attachments", the same size.
 - **Focus never drops when a link is removed.** The bin goes with its link, so once the page has removed it, focus moves to the bin of the link that took its place, else the one before it, else the section's + (or the add form's first field while the form is open). If the person has already moved somewhere else, they are left there. Files do the same in `Attachments`.
 - Everything else is the composed pieces': real inputs with messages, real links, real buttons.
 
 ## Don't
 
 - **Don't upload from the card.** It reports the files; the page uploads them.
-- **Don't offer the add forms in a view.** Pass `mode="view"`.
+- **Don't offer the add forms in a view.** Pass `mode="view"`. To change files from a view, pass `onManageFiles` and open `AttachmentsModal`.
