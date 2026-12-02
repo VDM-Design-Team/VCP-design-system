@@ -42,7 +42,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 |---|---|---|
 | **Header** | `PageTitle` `size="sm"`: the back arrow and the reference, and on the right the status buttons and then the ⋮ menu (`DetailCardMenu`) | `PageTitle` `md`: the back arrow and "Added Value Creation", no buttons and no menu |
 | **Left column** | Title (the reference over the title) · Problems · Solutions · Acceptance Criteria / Deliverables · Desired outcome · Multipart · Status History · **Comments** | A **Title** field · the four blocks · Multipart · **Initiate to other Domains** · **Flow** (no Status History: it is for reading only) |
-| **Right column** | The **Detail card**, the **Flow** card for an AV on a flow, then the **Deliverables card** | The **Detail card** |
+| **Right column** | The **Detail card**, the **Flow** card for an AV on a flow (or, before it is accepted, the flow its initiator proposed), then the **Deliverables card** | The **Detail card** |
 | **Bottom** | — | **Discard** (red text), then the status buttons (**Save as Draft**, **Submit**), at the right |
 
 The columns are 2 : 1 on a wide page and stack on a narrow one (it responds to its own width, not the screen's). 16 between them and between the cards, 32 in from the sides. **Comments** sits 32 below the Status History card, not 16: it is not a card, so the cards' gap left it crowded (decided 17 November 2026).
@@ -102,7 +102,7 @@ It owns no state. The title, the cards, the comments and the status are the page
 | `multipart` / `history` | `MultipartSectionProps` / `StatusHistoryProps` | — | `history` is for reading: an editing page never draws it, even if it is passed |
 | `comments` | `CommentSectionProps` | — | Reading only |
 | `initiate` | `InitiateToOtherDomainProps` | — | Editing only. `disabled` for an Added Value handed off from another domain |
-| `journey` | `FlowJourneyProps` | — | Reading only, under the detail card: every visit of the AV's flow and where the flow is now (V2 Flows, AV VCP-14289) |
+| `journey` | `FlowJourneyProps` | — | Reading only, under the detail card: every visit of the AV's flow and where the flow is now (V2 Flows, AV VCP-14289). Before the AV is accepted, the flow its initiator chose (`flowStatus: 'proposed'`) |
 | `flow` | `FlowChoiceProps` | — | Editing only, under "Initiate to other Domains": keep it in the domain or send it through one of its flows (V2 Flows, AV VCP-14289). Drawn as a card. The Admin sees the choice when accepting (`AcceptPendingAVModal`'s `flow.suggested`) |
 | `details` | `DetailCardProps` | — | The right column |
 | `deliverables` | `DeliverablesCardProps` | — | Reading only, under the detail card |

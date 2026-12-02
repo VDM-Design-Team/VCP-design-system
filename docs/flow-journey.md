@@ -2,7 +2,8 @@
 
 Where an Added Value that goes through a **flow** stands: every visit of the route in order, each with its own status,
 assignee, dates and points, and the whole flow's progress above them. On the AV page, in the right column, under the
-detail card (`AVPage`'s `journey`).
+detail card (`AVPage`'s `journey`). Before the AV is accepted, the same card shows the flow its initiator **proposed**:
+the route only, who chose it and who decides.
 
 Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D34-01). V2's "Cross-Domain Duplication: Domain 3 of 4"
 card was the functional reference: its details are kept, its hierarchy is redrawn.
@@ -12,6 +13,7 @@ card was the functional reference: its details are kept, its hierarchy is redraw
 | Piece | Tier |
 |---|---|
 | `Avatar` | atom |
+| `FlowRoute` | atom |
 | `Icon` | atom |
 | `Skeleton` | atom |
 | `Tag` | atom |
@@ -24,7 +26,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Use | For |
 |---|---|
-| `FlowJourney` | An AV on a flow: where each domain's part stands and where the flow is now |
+| `FlowJourney` | An AV on a flow: where each domain's part stands and where the flow is now. Before it is accepted, the flow its initiator chose (`flowStatus="proposed"`) |
 | `FlowRoute` | A route on its own, with no progress: a flow in the list, a preview |
 | `StatusHistory` | One AV's own status changes over time |
 
@@ -53,15 +55,18 @@ Every cue is in words as well as colour.
 
 A domain that comes back is its own visit with its own number. A visit's domain name links to its own AV (`href`), except
 on the visit you are already viewing; each link says its step ("Step 4: Product"), so two links to Product's AVs can be
-told apart.
+told apart. A link is in the link colour at rest, so a step that opens its AV can be told from one that doesn't before
+anyone hovers it.
 
-**Missing is not zero.** A reached visit with no assignee says "Not assigned yet"; no dates or points say "Not set".
+**Missing is not zero.** A reached visit with no assignee says "Not assigned yet"; no points say "Not set". With neither
+date, Dates says "Not set" once; with one, the arrow stays and says which end is missing ("06/11/2026 → Not set").
 Points of 0 read "0 pts".
 
 ## States
 
 | State | What shows |
 |---|---|
+| Proposed | "Proposed by Eve Kestrel. Product's Admin decides when accepting it, and can change it.", then the route (`FlowRoute`). No visits, statuses or labels: nothing is under way |
 | In progress | The summary, the note when your domain's part is done, then the visits |
 | Completed | "Flow completed", then the visits |
 | Loading | Three placeholder rows, "Loading the journey" for screen readers |
@@ -75,7 +80,8 @@ Points of 0 read "0 pts".
 | `visits` | `FlowJourneyVisit[]` | required | `{ id, domain, status?, assignee?, start?, due?, points?, href? }`, in route order. No `status`: not reached yet |
 | `viewedId` | `string` | — | The visit this page is |
 | `activeId` | `string` | — | The visit the flow is at. Leave it out once the flow is completed |
-| `flowStatus` | `in-progress \| completed` | — | The flow's own result. `completed` only from the flow's record |
+| `flowStatus` | `proposed \| in-progress \| completed` | — | The flow's own state. `proposed`: chosen by the initiator, the AV not accepted yet. `completed` only from the flow's record |
+| `proposedBy` | `string` | — | With `proposed`: who chose it |
 | `status` | `ready \| loading \| error` | `ready` | |
 | `onRetry` | `() => void` | — | The Retry after `error` |
 | `title` | `string` | `Flow` | The card's `h2` |
@@ -99,6 +105,7 @@ size.
 | Active marker | `action.primary` | `bg-action-primary-surface-default text-action-primary-content-default` |
 | Upcoming marker | `stroke.default`, `text.tertiary` | `border-stroke-default text-text-tertiary` |
 | Line between markers | `stroke.subtle` | `bg-stroke-subtle` |
+| A step's link | `text.link.default`, `text.link.hover` | `text-text-link-default hover:text-text-link-hover hover:underline` |
 | "Part done" note | `surface.neutral.faint` | `bg-surface-neutral-faint` |
 
 The dark theme comes for free: every colour is a semantic token.
@@ -112,6 +119,8 @@ The dark theme comes for free: every colour is a semantic token.
   tint and the markers show.
 - **Each visit's details are a description list** (Assignee, Dates, Points). The arrow between dates is read as "to".
 - **Loading is announced once**; the placeholder rows are hidden.
+- **Proposed**: the route is an ordered list named "Route of {flow}" (`FlowRoute`), and the sentence above it says it is
+  only proposed, so nobody reads it as under way.
 
 ## Don't
 
@@ -119,3 +128,5 @@ The dark theme comes for free: every colour is a semantic token.
 - **Don't merge a return visit into the first.** Product twice is two visits.
 - **Don't show 0 for a missing value.** Leave it out and the card says "Not set".
 - **Don't work out a progress percentage from the points.** Points are each visit's own, not a measure of the flow.
+- **Don't show a proposed flow as under way.** Until the AV is accepted, pass `flowStatus="proposed"`: no statuses, no
+  "Now here".
