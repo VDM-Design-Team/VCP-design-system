@@ -29,6 +29,10 @@ import { StatusTag, type AVStatus } from '../status-tag';
  * **Before the AV is accepted** (`flowStatus="proposed"`) the flow is only the initiator's choice: the card says who
  * chose it and that the owner's Admin decides when accepting it, and shows the route (`FlowRoute`), with no progress.
  *
+ * **A flow that stopped** (`flowStatus="stopped"`, from the flow's record: a domain's Admin rejected its visit) says where
+ * it stopped, `activeId` being that visit, labelled "Stopped here". The visits after it say "Not reached": the flow
+ * won't get there unless it is reopened.
+ *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
  */
@@ -54,13 +58,14 @@ export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
   visits: readonly FlowJourneyVisit[];
   /** The visit this page is. */
   viewedId?: string;
-  /** The visit the flow is at now. Leave it out once the flow is completed. */
+  /** The visit the flow is at now, or with `stopped`, where it stopped. Leave it out once the flow is completed. */
   activeId?: string;
   /**
    * The flow's own state. `proposed`: chosen by the initiator, not accepted yet (no progress, the route only).
-   * `completed` only when the flow's record says the whole flow is done.
+   * `completed` only when the flow's record says the whole flow is done. `stopped`: it won't go on from `activeId`
+   * (its domain rejected it), also from the flow's record.
    */
-  flowStatus?: 'proposed' | 'in-progress' | 'completed';
+  flowStatus?: 'proposed' | 'in-progress' | 'completed' | 'stopped';
   /** With `proposed`: who chose it, "Eve Kestrel". */
   proposedBy?: string;
   status?: 'ready' | 'loading' | 'error';
@@ -78,6 +83,7 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
     const { format } = useDateFormat();
     const completed = flowStatus === 'completed';
     const proposed = flowStatus === 'proposed';
+    const stopped = flowStatus === 'stopped';
     const activeAt = completed || proposed ? -1 : visits.findIndex((v) => v.id === activeId);
     const active = activeAt >= 0 ? visits[activeAt] : undefined;
     const viewed = visits.find((v) => v.id === viewedId);
@@ -130,6 +136,14 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                   <span className="text-body-sm-semibold text-text-primary">Flow completed.</span> Every domain’s part is done.
                 </span>
               </>
+            ) : stopped && active ? (
+              <>
+                <Icon name="x-circle-fill" size={20} aria-hidden="true" className="shrink-0 text-accent-critical-outline-content-default" />
+                <span>
+                  <span className="text-body-sm-semibold text-text-primary">Flow stopped</span> at {active.domain}, step {activeAt + 1} of{' '}
+                  {visits.length}.
+                </span>
+              </>
             ) : active ? (
               <span>
                 <span className="text-body-sm-semibold text-text-primary">In progress:</span> now at {active.domain}, step {activeAt + 1} of {visits.length}.
@@ -140,7 +154,8 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
           </p>
           {partDone && viewed && active && (
             <p className="m-0 rounded-md bg-surface-neutral-faint px-3 py-2 text-body-sm-regular text-text-secondary">
-              {viewed.domain}’s part is completed. The flow carries on in {active.domain}.
+              {viewed.domain}’s part is completed.{' '}
+              {stopped ? `The flow stopped at ${active.domain}.` : `The flow carries on in ${active.domain}.`}
             </p>
           )}
 
@@ -167,7 +182,9 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                         'flex size-6 shrink-0 items-center justify-center rounded-pill text-caption-md-semibold',
                         done
                           ? 'bg-accent-success-tonal-surface-default text-accent-success-tonal-content-default'
-                          : isActive
+                          : isActive && stopped
+                            ? 'bg-accent-critical-tonal-surface-default text-accent-critical-tonal-content-default'
+                            : isActive
                             ? 'bg-action-primary-surface-default text-action-primary-content-default'
                             : 'border border-stroke-default bg-surface-elevated text-text-tertiary',
                       )}
@@ -202,7 +219,8 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                       {reached ? (
                         <StatusTag className="shrink-0" status={visit.status as AVStatus} />
                       ) : (
-                        <span className="shrink-0 text-caption-md-medium text-text-tertiary">Not reached yet</span>
+                        /* After a stop the flow won't get there, so not "yet". */
+                        <span className="shrink-0 text-caption-md-medium text-text-tertiary">{stopped ? 'Not reached' : 'Not reached yet'}</span>
                       )}
                     </div>
 
@@ -214,11 +232,16 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                             You’re viewing this
                           </Tag>
                         )}
-                        {isActive && (
-                          <Tag size="xs" variant="filled" tone="info">
-                            Now here
-                          </Tag>
-                        )}
+                        {isActive &&
+                          (stopped ? (
+                            <Tag size="xs" variant="filled" tone="critical">
+                              Stopped here
+                            </Tag>
+                          ) : (
+                            <Tag size="xs" variant="filled" tone="info">
+                              Now here
+                            </Tag>
+                          ))}
                       </div>
                     )}
 
