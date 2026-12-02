@@ -85,6 +85,7 @@ export * from './components/table-empty';
 export * from './components/field';
 export * from './components/file-attachment';
 export * from './components/flow-choice';
+export * from './components/flow-journey';
 export * from './components/flow-steps-editor';
 export * from './components/gantt-tooltip';
 export * from './components/card-header';

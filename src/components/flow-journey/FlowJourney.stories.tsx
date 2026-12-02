@@ -1,0 +1,147 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
+import { FlowJourney, type FlowJourneyVisit } from './FlowJourney';
+
+const GIO = { name: 'Giovanni P. Monterola' };
+const QA = { name: 'QA-Normal' };
+
+/** Product → Development → Quality Assurance → Product: a route with a return visit. */
+const ROUTE: FlowJourneyVisit[] = [
+  { id: 'v1', domain: 'Product', status: 'Completed', assignee: GIO, start: '2026-11-03', due: '2026-11-05', points: 1, href: '#product-1' },
+  { id: 'v2', domain: 'Development', status: 'In Progress', assignee: QA, start: '2026-11-06', due: '2026-11-12', points: 2, href: '#development' },
+  { id: 'v3', domain: 'Quality Assurance' },
+  { id: 'v4', domain: 'Product' },
+];
+
+const meta = {
+  title: 'Components/Display/FlowJourney',
+  component: FlowJourney,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Where an AV going through a flow stands: every visit in order with its own status, assignee, dates and points, and the whole flow’s progress. ' +
+          'The visit you are viewing and the visit the flow is at are labelled apart; the whole flow is completed only when its own record says so.',
+      },
+    },
+  },
+  decorators: [
+    /* The width of the AV page's right column. */
+    (Story) => (
+      <div className="max-w-sm bg-surface-canvas p-4">
+        <Story />
+      </div>
+    ),
+  ],
+  args: { flowName: 'Build, test, then final review', visits: ROUTE, viewedId: 'v1', activeId: 'v2', flowStatus: 'in-progress' },
+} satisfies Meta<typeof FlowJourney>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * Viewing Product's AV, which is Completed, while the flow is at Development. The page says Product's part is done and
+ * the flow carries on: Product's Completed is not the flow's.
+ */
+export const PartDoneFlowContinues: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Product’s part is completed. The flow carries on in Development.')).toBeInTheDocument();
+    await expect(canvas.queryByText('Flow completed.')).not.toBeInTheDocument();
+    const steps = within(canvas.getByRole('list', { name: 'Journey of Build, test, then final review' })).getAllByRole('listitem');
+    await expect(steps).toHaveLength(4);
+    await expect(steps[0]).toHaveTextContent('You’re viewing this');
+    await expect(steps[1]).toHaveTextContent('Now here');
+    // The return visit is its own step, and the steps the flow hasn't reached show no details.
+    await expect(steps[3]).toHaveTextContent('Step 4: ProductNot reached yet');
+    // Two links to Product's AVs would read the same; the step number tells them apart.
+    await expect(canvas.getByRole('link', { name: 'Step 2: Development' })).toBeInTheDocument();
+  },
+};
+
+/** Viewing the visit the flow is at: both labels on one step. */
+export const ViewingTheActiveStep: Story = { args: { viewedId: 'v2' } };
+
+/**
+ * A reached visit with values missing: "Not assigned yet" and "Not set", never 0. Points of 0 are shown as 0.
+ */
+export const MissingDetails: Story = {
+  args: {
+    viewedId: 'v2',
+    visits: [
+      { id: 'v1', domain: 'Product', status: 'Completed', assignee: GIO, start: '2026-11-03', due: '2026-11-05', points: 0 },
+      { id: 'v2', domain: 'Development', status: 'Accepted' },
+      { id: 'v3', domain: 'Product' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const [first, second] = within(canvasElement).getAllByRole('listitem');
+    await expect(first).toHaveTextContent('0 pts');
+    await expect(second).toHaveTextContent('Not assigned yet');
+    await expect(second).toHaveTextContent(/Dates\s*Not set.*Not set/);
+  },
+};
+
+/** The flow's own record says it is done: then, and only then, "Flow completed". */
+export const FlowCompleted: Story = {
+  args: {
+    flowStatus: 'completed',
+    activeId: undefined,
+    viewedId: 'v4',
+    visits: ROUTE.map((v, i) => ({ ...v, status: 'Completed' as const, assignee: i % 2 ? QA : GIO, start: '2026-11-03', due: '2026-11-20', points: i + 1 })),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText('Flow completed.')).toBeInTheDocument();
+  },
+};
+
+/**
+ * Every visit says Completed, but the flow's record doesn't say the flow is: no "Flow completed". It is never worked out
+ * from the visits.
+ */
+export const NotInferredFromVisits: Story = {
+  args: {
+    flowStatus: undefined,
+    activeId: undefined,
+    visits: ROUTE.map((v) => ({ ...v, status: 'Completed' as const })),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByText('Flow completed.')).not.toBeInTheDocument();
+  },
+};
+
+/** A long route with a domain coming back twice: each visit is its own numbered step. */
+export const LongRoute: Story = {
+  args: {
+    flowName: 'Full launch',
+    viewedId: 'l3',
+    activeId: 'l3',
+    visits: [
+      { id: 'l1', domain: 'Product', status: 'Completed', assignee: GIO, start: '2026-10-01', due: '2026-10-03', points: 1 },
+      { id: 'l2', domain: 'Development', status: 'Completed', assignee: QA, start: '2026-10-04', due: '2026-10-15', points: 5 },
+      { id: 'l3', domain: 'Product', status: 'Review', assignee: GIO, start: '2026-10-16', due: '2026-10-18', points: 1 },
+      { id: 'l4', domain: 'Content' },
+      { id: 'l5', domain: 'Besa Digital Funnels' },
+      { id: 'l6', domain: 'Development' },
+      { id: 'l7', domain: 'Product' },
+    ],
+  },
+};
+
+export const Loading: Story = { args: { status: 'loading' } };
+
+/** The journey couldn't load. The flow itself is unaffected, and the card says so. */
+export const Failed: Story = { args: { status: 'error', onRetry: () => {} } };
+
+/** Every colour is a semantic token, so the dark theme comes for free via `.dark`. */
+export const LightAndDark: Story = {
+  name: 'Light and dark',
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      <FlowJourney {...args} title="Flow (light)" />
+      <div className="dark bg-surface-canvas p-4">
+        <FlowJourney {...args} title="Flow (dark)" />
+      </div>
+    </div>
+  ),
+};
