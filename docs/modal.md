@@ -349,7 +349,11 @@ came from its own trigger, which keeps that key from the dialog too.
 ### The background
 
 - **Inert, via the `inert` attribute.** Every direct child of `<body>` except the
-  dialog's own portal gets `inert` while it is open. Per spec an inert subtree is
+  dialog's own portal gets `inert` while it is open. One other child is left alone:
+  a layer drawn above the backdrop and marked `data-vcp-above-modal` (`aboveModal`,
+  see [A layer above the dialog](#a-layer-above-the-dialog-abovemodal)): the toast stack, or an app's own. A toast raised while the dialog stays open sits
+  above the scrim, and inert, a click on its ✕ would fall through to the backdrop and
+  close the dialog. The keyboard still stays in the dialog. Per spec an inert subtree is
   removed from the accessibility tree *and* from the focus order, so one attribute
   does both jobs and it cannot fall out of step with `aria-modal`.
   `aria-hidden="true"` was **not** used alongside it: `aria-hidden` leaves the
@@ -449,6 +453,8 @@ stories are where the behaviour lives.
 - Don't hide the close button *and* the footer. `showClose={false}` is only safe
   when the footer carries an explicit way out.
 - Don't use a Modal to report a result. That is a Toast.
+- **Don't mark a layer `aboveModal` unless it is drawn above the scrim** (`z-60`). Under it, the layer stays
+  clickable behind the dialog.
 - Don't put a whole workflow in one. Two steps means a page.
 
 ## Deviations from the Claude Design export
@@ -481,6 +487,8 @@ Reported, not invented — nothing new was added to `tokens/` for this component
    moment a second overlay exists (a Popover, a Toast, a sticky bar) their
    stacking order will be decided by whoever edits last. A `layer.*` token family
    — `layer.overlay`, `layer.modal`, `layer.toast` — is the fix.
+   Until it exists, the order is: backdrop `z-50`, menus and toasts `z-60` (a toast
+   raised while a dialog is open sits above its scrim, `docs/toast.md`).
 2. **No motion tokens.** There is no `duration.*` or `easing.*`, so the dialog has
    no enter or exit transition rather than one built from invented numbers. A
    modal appearing instantly is the least bad option, but a 150ms fade on the
@@ -509,3 +517,25 @@ Reported, not invented — nothing new was added to `tokens/` for this component
 
 Only the **body** scrolls; the header and footer stay put. A checkbox, radio or switch hides its real input with `sr-only` (`position: absolute`), so the body is its containing block (`relative`) and the input
 scrolls with it. Were the panel the containing block instead, tabbing to a control that had scrolled out of view would scroll the *panel* and carry the footer up the dialog. The `TallBodyWithCheckboxes` story holds this.
+
+## A layer above the dialog: `aboveModal`
+
+An open dialog makes every other child of `<body>` inert. A layer that has to stay usable *over* a dialog marks its
+root with **`aboveModal`** (the attribute `data-vcp-above-modal`, also exported as `ABOVE_MODAL_ATTRIBUTE`) and is left
+alone. The toast stack is one. An app's own floating tool can be another: the prototype's reviewer card, whose Next
+presses the dialog's buttons for the reviewer.
+
+```tsx
+import { aboveModal } from '@vdm-design-team/vcp-design-system';
+
+createPortal(<aside {...aboveModal} className="fixed bottom-4 left-4 z-60">…</aside>, document.body);
+```
+
+- **It must be a direct child of `<body>`**, as the dialog's own portal is: the dialog only looks at `<body>`'s
+  children. Portal it there.
+- **It must be drawn above the scrim**, `z-60` (the dialog is `z-50`, menus share `z-60`). Marked but under the scrim, it
+  would stay clickable *behind* the dialog, which is worse than inert.
+- **The keyboard still stays in the dialog.** The layer is for the pointer; the dialog's focus trap is unchanged.
+
+The `LayerAboveTheDialog` story holds this: the layer's button works with the dialog open, and the dialog stays open.
+

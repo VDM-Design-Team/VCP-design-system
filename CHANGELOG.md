@@ -1,5 +1,199 @@
 # Changelog
 
+## 4.0.0 — 2026-12-02
+
+### `FlowEditorModal` / `FlowStepsEditor` / `FlowsPage` — a flow is assigned to a domain, and its steps are a card (December 2026)
+
+Design review of the Flows page (V2 Flows, AV VCP-14289). Creating a flow now goes in the order it is thought through:
+its name, then its **Steps**, then the domain it is for.
+
+- **`FlowStepsEditor` is the Steps card.** A Start step and a Last step to choose ("First step", "Last step" until one
+  is), a **+** between them that adds a step before the Last, and a ✕ on each step between. Every step is chosen, one
+  domain each: a route can **start at any domain** (decided 2 Dec 2026). A domain can come back later (Start and Last
+  can be the same, with a step between), never twice in a row, which shows at once: "Development comes twice in a row.
+  Choose another domain, or add a step between them."
+- **Customize a step's stages.** **Customize** opens a step's stages, ticked: Draft (Start step only), Pending,
+  In Progress, the domain's own stages (`domainStages`: Development's For review … Confirmed prod), Handoff, Completed.
+  Untick one to leave it out, so an AV can go from Draft straight to Completed. Completed always stays. A Super Admin
+  customizes every step; an Admin the steps in their own domain (`canCustomize`, `customizeHint`).
+- **`FlowEditorModal` assigns the flow to one domain.** A Super Admin chooses it under the steps (**Assign to**: "Only
+  this domain's initiators and Admins can choose this flow for an AV."); an Admin is told "This flow will be created
+  only in Development." The bulk "several starting domains" mode is removed, and so is the route preview: the Steps
+  card is the route.
+- **`FlowsPage`'s list stops at a reading width** (`max-w-4xl`) instead of spanning the screen. It takes
+  `domainStages` and passes it to the dialog.
+- **`FlowLibrary`** says "assigned to" where it said "owned by" or "starts at": the filter is "Assigned domain", the
+  empty filter "No flows are assigned to Governance". `FlowLibraryFlow` gains `skip`.
+- **`FlowChoice`**: a flow that starts at another domain says "It goes to Design (BESA) first, whose Admin accepts it,
+  assigns it and sets its dates."
+- **`lib/flow-route`** adds `checkFlowSteps`, `flowStepStages`, `FLOW_STAGE`, `newFlowStep` and `toFlowSteps`.
+  `checkFlowRoute` is deprecated.
+
+Migration:
+- `FlowEditorResult` is one shape: `{ name, owner, route, skip }`. `{ kind: 'single', name, route }` becomes
+  `{ name, owner, route, skip }`, where `owner` is the domain the flow is assigned to (no longer `route[0]`) and `skip[i]`
+  the stages step `i` leaves out. `{ kind: 'bulk', … }` is gone: save one flow per result.
+- `FlowEditorModal`: remove `allowBulk`. Pass `domainStages` for Customize. `flow` takes `owner` and `skip`; a flow with
+  no `owner` is taken to be its first step's, as before.
+- `FlowStepsEditor`: `owner`, `ownerLabel`, `showRequired`, `label` and `hint` are removed. `steps` is now the whole
+  route, Start first (`toFlowSteps(route, skip)`; `toFlowSteps()` for a new flow), each step `{ id, domain, skip? }`.
+  Use `showErrors` for `showRequired`, `title` for `label`, `description` for `hint`, and `canCustomize` /
+  `domainStages` / `customizeHint` for Customize.
+- `FlowLibrary`'s filter is named "Assigned domain": update tests that find it by "Owning domain".
+- `checkFlowRoute(owner, steps)` still works but is deprecated: use `checkFlowSteps([{ domain: owner }, ...steps])`.
+
+## 3.7.0 — 2026-12-02
+
+### `FlowJourney` — a flow that stopped (December 2026)
+
+V2 Flows (AV · 11, VCP-14289), from the AV lifecycle on the VCP-UX board: a domain's Admin can reject the visit the flow
+sends them, and the flow then goes no further.
+
+- **`flowStatus="stopped"`** (new), with `activeId` naming the visit where it stopped: "Flow stopped at Quality
+  Assurance, step 3 of 4." with a critical icon; that visit is labelled **"Stopped here"** (filled critical tag, critical
+  marker) instead of "Now here"; the visits after it say **"Not reached"**, not "Not reached yet".
+- **Seen from an earlier visit whose part was done**: "Development’s part is completed. The flow stopped at Quality
+  Assurance."
+- Like `completed`, it comes from the flow's own record, never from a Rejected visit (which can be reopened).
+- Docs: the Tokens table in `docs/flow-journey.md` is whole again (a note had split it in two).
+
+## 3.6.0 — 2026-12-02
+
+### `FlowJourney` — a proposed flow, "Not set" once, links you can see (December 2026)
+
+Review of the V2 Flows prototype (AV · 11, VCP-14289):
+
+- **`flowStatus="proposed"`** (new), with **`proposedBy`**: before an AV is accepted, the card shows the flow its
+  initiator chose: "Proposed by Eve Kestrel. Product’s Admin decides when accepting it, and can change it.", then the
+  route (`FlowRoute`). No statuses or "Now here": nothing is under way. A Pending AV's page used to say nothing of it.
+- **Dates with neither end set read "Not set" once**, not "Not set → Not set" (every AV just accepted onto a flow). With
+  one end set, the arrow stays and says which end is missing.
+- **A step that opens its AV is in the link colour at rest** (`text.link.default`, underlined on hover), so it can be
+  told from a step with nothing to open before anyone hovers it.
+
+## 3.5.0 — 2026-12-02
+
+### `aboveModal`: a layer of the app's own that stays usable above a dialog (December 2026)
+
+- **`aboveModal`** (and `ABOVE_MODAL_ATTRIBUTE`, `data-vcp-above-modal`) are exported. An open `Modal` makes every other
+  child of `<body>` inert; a layer portalled to `<body>`, drawn above the scrim (`z-60`) and marked with it is left
+  usable, as the toast stack already was. For an app's own floating tool over a dialog, such as the prototype's
+  reviewer card. See `docs/modal.md`.
+
+## 3.4.0 — 2026-12-02
+
+### `Sidebar`: a Flows row, for the V2 Flows page (December 2026)
+
+- **`Sidebar`** has a **Flows** row (`flows`, the `git-branch` glyph) for `FlowsPage`. Admins have it after Task Log
+  Trail, and the super admin before Contact List, where V2 had it (decided 2 December 2026). A user's rail has none
+  yet: letting a domain's users see its flows waits on the Domains AV (VCP-14294).
+
+## 3.3.0 — 2026-12-02
+
+### `FlowJourney` — where an AV on a flow stands, for the V2 Flows feature (December 2026)
+
+The fourth part of **Flows** (AV VCP-14289): the journey on the AV page.
+
+- **`FlowJourney`** (component): every visit of the AV's flow in order, each with its own status, assignee, dates and
+  points, and the flow's progress above them ("In progress: now at Development, step 2 of 4"). The visit you are viewing
+  and the visit the flow is at are labelled apart; when your domain's part is done and the flow carries on, it says so.
+  "Flow completed" shows only when the flow's own record says so, never worked out from the visits. A domain that comes
+  back is its own visit; a visit not reached yet says so; a missing value says "Not set", never 0. Loading and a failed
+  load have their own states.
+- **`AVPage`** takes an optional **`journey`** (`FlowJourneyProps`): when reading, the Flow card under the detail card.
+
+### `FlowChoice`, and a flow in the AV form and the accept dialog — for the V2 Flows feature (December 2026)
+
+The third part of **Flows** (AV VCP-14289): choosing a flow for an Added Value. The initiator and the Admin can both
+choose (decided 2 December 2026).
+
+- **`FlowChoice`** (component): keep the AV in its domain, or send it through one of the domain's flows, and which. The
+  chosen flow's route and the domain it goes to next show before anything is confirmed. The initiator's choice is the
+  Admin's starting point and says who made it; if it has gone since, nothing is chosen in its place and the Admin is
+  told. Loading, no flows and failure each say so. `initialFlowChoice` and `flowChoiceComplete` come with it.
+- **`AcceptPendingAVModal`** takes an optional **`flow`** (`{ domain, flows, suggested?, status?, onRetry? }`) and asks
+  the question under multipart. Confirm with no flow chosen says what is missing and moves focus there; it never
+  accepts as local work instead. `onConfirm` also carries **`flowId`** when a flow was chosen. Without `flow` the dialog
+  is as it was. With Multipart and a flow, each part goes through the flow (decided 2 December 2026).
+- **`AVPage`** takes an optional **`flow`** (`FlowChoiceProps`): when editing, the **Flow** card under "Initiate to
+  other Domains".
+
+The AV page's journey card follows in its own PR.
+
+### `FlowStepsEditor`, `FlowEditorModal` and `FlowsPage` — adding and changing flows, for the V2 Flows feature (December 2026)
+
+The second part of **Flows** (AV VCP-14289): the editor behind the list from #480, and the page that puts them together.
+
+- **`FlowStepsEditor`** (component) builds a flow's route: the owning domain locked as step 1, then each later domain
+  with Move up, Move down and Remove, and a row to add the next. V2's rules are kept exactly: at least two steps, a
+  domain may come back but never twice in a row. Nothing is fixed silently: a move that puts a domain right after
+  itself leaves both steps where they were put and says so. Every change is announced, and focus never drops.
+- **`FlowEditorModal`** (pattern) adds, edits or duplicates a flow: name, steps and a route preview. Save checks
+  everything at once and takes focus to the first problem, including a name the owner already uses. A Super Admin
+  chooses the starting domain, or several at once: one flow each, every route and the count previewed, and a starting
+  domain that clashes with step 2 is named and blocks Save (V2 skipped it silently). Editing a flow that AVs are on says
+  they keep the route they started with. Cancel asks before losing changes.
+- **`FlowsPage`** (pattern) is the whole page: the title, `FlowLibrary`, the editor and the delete confirmation, which
+  says how many AVs are on the flow. A domain's view or the Super Admin's view of every domain's flows; read-only for a
+  viewer who may not manage. Return a promise from `onSave` / `onDelete` and the page shows the work in flight and any
+  failure. After a delete, focus goes to the flow now in its place. Under the page's "Flows" title the card says
+  whose flows they are: "Product’s flows", or "All flows" for the Super Admin.
+- **`checkFlowRoute`** (`lib/flow-route`), exported: the route rules in one place, for a check without the editor.
+- **Icons:** `lock-simple` and `lock-simple-fill`, for the owner's locked step.
+
+The accept dialog's flow choice and the AV page's journey card follow in their own PRs.
+
+### `FlowRoute` and `FlowLibrary` — the list of flows, for the V2 Flows feature (December 2026)
+
+The first pieces of **Flows** (AV VCP-14289): reusable, named routes that send an Added Value through several domains
+in order. V2's "Handoff Flows" was the functional reference; the name is **Flows**, because Handoff already means
+delivering finished work in VCP.
+
+- **`FlowRoute`** (atom) draws a route: the domains in order with an arrow between each, "Product → Development →
+  Product". An ordered list named "Route", so the order is heard as well as seen; a return visit is its own step; the
+  arrows are hidden from screen readers; it wraps between whole names. `emphasizeFirst` sets the owner apart where
+  routes with different owners are listed together.
+- **`FlowLibrary`** (pattern) is the Flows page's card: Add Flow, then each flow's name, route, "In use on N AVs" and a
+  ⋮ menu named for the flow (Edit, Duplicate, Delete). It draws only the actions it is given, so a User with page access
+  sees a read-only list. The Super Admin's view adds each flow's owner ("Owned by" for screen readers) and a filter by
+  owning domain. Loading, no flows, filtered to nothing and a failed load each have a state.
+
+The flow editor, the accept dialog's flow choice and the AV page's journey card follow in their own PRs.
+
+## 3.2.2 — 2026-12-02
+
+### `Icon` — a press on the glyph is no longer lost (December 2026)
+
+A click on a toast's ✕ often did nothing the first time. `Icon` rebuilt its glyph's `<path>` nodes every time its parent re-rendered, because it handed React a new `{ __html }` object on each render. Pressing the ✕ focuses it, the toast re-renders to pause its timer, and a press that landed on the glyph's stroke lost its click: the node it started on was gone before the release. A press on the button's padding worked, which is why it failed only some of the time. It happened in any icon-only control whose parent re-renders on focus or press, with or without a dialog.
+
+`Icon` now keeps one `{ __html }` object per glyph, so a re-render keeps the same nodes. Nothing changes for callers. Hidden story `KeepsItsGlyphOnReRender` presses an `IconButton` on its glyph inside a parent that re-renders on focus, and checks the click lands and the path is the same node.
+
+## 3.2.1 — 2026-12-01
+
+### Storybook — one Display group for components (December 2026)
+
+Stories only; no component changes. Six components were filed under `Components/Data Display/…` while every other
+display component is under `Components/Display/…`, so Storybook's sidebar showed two groups for one idea. They now
+sit in Display with the rest: `HolidaySourceBadge`, `HolidayTypeTag`, `MultipartParentChip`, `MultipartRow`,
+`MultipartTableTag` and `TruncatedText`. Their Storybook links change from `components-data-display-…` to
+`components-display-…`; nothing in this repo linked to the old ones.
+
+### `ToastProvider` — toasts sit above a dialog, and work there (December 2026)
+
+A toast raised while a dialog was open (a blocked Confirm in `MoveAVToCycleModal`, for one) sat under the dialog's scrim: the toast viewport and the dialog's backdrop were both `z-50`, and the dialog comes later in the page. The viewport is now `z-60`, above the backdrop, beside menus.
+
+Drawn on top was not enough. An open `Modal` makes the rest of the page inert, and the viewport lived inside the app's root, so a click on a toast's ✕ fell through to the backdrop and closed the dialog. `ToastProvider` now renders the viewport at the end of `<body>` through a portal, marked `data-vcp-above-modal` (`lib/layers`), and `Modal` leaves a body child with that mark alone. Story `AboveADialog` raises a toast over an open dialog, checks it is on top and that a real pointer would hit its ✕, then closes the toast and checks the dialog stays open.
+
+A product that lifted the toasts itself (`viewportClassName="z-60"`) can drop that. The viewport is no longer inside the provider's parent: a product that styled it through a wrapper around `ToastProvider` should style it with `viewportClassName`. The dark theme still applies, since `.dark` is on `<html>`.
+
+### Stories — play functions pass in a built Storybook, so Chromatic's UI Tests do too (December 2026)
+
+Stories only; no component changes. Chromatic tests a production build of Storybook, and there Storybook does not
+wrap renders and events in React's `act`, so a play function can start before effects have run. Fourteen story
+files assumed they had: the dialog stories now wait for their dialog (`findByRole`), the PlanningTable drag stories
+wait for the drop target to light up, `PersonalInfoForm`'s *Design* waits a frame before editing, and
+`MultipartRow`'s *Edit Button* allows a sub-pixel difference in the title's width.
+
 ## 3.2.0 — 2026-12-01
 
 ### `AVTable` / `StatusTag` — the reviewer decides from the table (November 2026)

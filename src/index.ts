@@ -11,6 +11,7 @@ export * from './atoms/copy-text';
 export * from './atoms/divider';
 export * from './atoms/dropzone';
 export * from './atoms/donut-chart';
+export * from './atoms/flow-route';
 export * from './atoms/footer';
 export * from './atoms/icon';
 export * from './atoms/icon-button';
@@ -83,6 +84,9 @@ export * from './components/empty-state';
 export * from './components/table-empty';
 export * from './components/field';
 export * from './components/file-attachment';
+export * from './components/flow-choice';
+export * from './components/flow-journey';
+export * from './components/flow-steps-editor';
 export * from './components/gantt-tooltip';
 export * from './components/card-header';
 export * from './components/info-hint';
@@ -136,5 +140,7 @@ export { fileKind, useAttachmentFiles } from './lib/attachment-files';
 export { DateFormatProvider, useDateFormat, formatDate, formatDateTime, formatTime, formatDateRange, formatDayMonthYear, datePlaceholder } from './lib/format-date';
 /* After a blocked submit: scroll to the first `aria-invalid` field and focus it (docs/field.md). */
 export { focusFirstInvalid } from './lib/focus-first-invalid';
+export { checkFlowSteps, flowStepStages, FLOW_STAGE, newFlowStep, toFlowSteps, checkFlowRoute } from './lib/flow-route';
+export type { FlowStepsCheck, FlowRouteCheck } from './lib/flow-route';
 /* VCP's password score and its one hard rule, so a page uses the same ones as `ChangePasswordForm`. */
 export { MIN_PASSWORD_LENGTH, scorePassword } from './lib/password-strength';

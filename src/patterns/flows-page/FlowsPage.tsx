@@ -1,0 +1,199 @@
+import * as React from 'react';
+import { cn } from '../../lib/cn';
+import { PageTitle } from '../../components/page-title';
+import { ConfirmDeleteModal } from '../confirm-delete-modal';
+import { FlowEditorModal, type FlowEditorMode, type FlowEditorResult } from '../flow-editor-modal';
+import { FlowLibrary, type FlowLibraryFlow } from '../flow-library';
+
+/**
+ * FlowsPage — the main content of the **Flows** page: the title, the list of flows (`FlowLibrary`), and the dialogs behind
+ * it: add, edit and duplicate (`FlowEditorModal`) and delete (`ConfirmDeleteModal`). It goes in `AppShell`'s `page` slot.
+ * Part of the V2 Flows feature (AV VCP-14289).
+ *
+ * - **Two views.** A domain's page (`domain` given) lists the flows assigned to that domain, and new flows are assigned
+ *   to it. The Super Admin's page (no `domain`) lists every domain's flows with the domain each is assigned to, a filter
+ *   by that domain, and in the dialog a choice of domain for each new flow.
+ * - **As wide as it needs.** The list stops at a reading width (`max-w-4xl`) on a wide screen: a flow's row is its name,
+ *   its route and a ⋮, and a full-width row only spread them apart.
+ * - **Rights are the caller's.** `canManage={false}` (a User the Super Admin let in) draws a read-only list.
+ * - **It holds which dialog is open, not the data.** `onSave` and `onDelete` hand over what was asked. Return a promise
+ *   and the page shows the save in flight, closes the dialog when it resolves, and keeps the dialog open with the error
+ *   when it rejects (the error's `message` is shown). Raising the toast is the app's (`toast(changesSaved())`).
+ * - **Focus is never dropped.** A closed dialog gives focus back to what opened it. A deleted flow's ⋮ goes with its row, so
+ *   after a delete focus goes to the flow now in its place, else the one before, else Add Flow.
+ *
+ * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
+ * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
+ */
+export interface FlowsPageSaveContext {
+  mode: FlowEditorMode;
+  /** The flow being edited or duplicated. */
+  flow?: FlowLibraryFlow;
+}
+
+export interface FlowsPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** The page's `h1`. */
+  title?: string;
+  /** Every flow the viewer can see: one domain's, or (Super Admin) every domain's. */
+  flows: readonly FlowLibraryFlow[];
+  /** Every domain, in the order to list them: the steps a flow can take, and the domains a Super Admin assigns flows to. */
+  domains: readonly string[];
+  /** Each domain's own stages after In Progress, for Customize in the dialog: `{ Development: ['For review', …] }`. */
+  domainStages?: Readonly<Record<string, readonly string[]>>;
+  /** The domain whose page this is. Leave it out for the Super Admin's page of every domain's flows. */
+  domain?: string;
+  /** `false` for a viewer who may open the page but not change it. */
+  canManage?: boolean;
+  status?: 'ready' | 'loading' | 'error';
+  onRetry?: () => void;
+  onSave: (result: FlowEditorResult, context: FlowsPageSaveContext) => void | Promise<void>;
+  onDelete: (flow: FlowLibraryFlow) => void | Promise<void>;
+}
+
+type Dialog = { kind: 'edit'; mode: FlowEditorMode; flow?: FlowLibraryFlow } | { kind: 'delete'; flow: FlowLibraryFlow } | null;
+
+const avs = (n: number) => `${n} ${n === 1 ? 'AV is' : 'AVs are'}`;
+const messageOf = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Something went wrong.');
+
+export function FlowsPage({
+  className,
+  title = 'Flows',
+  flows,
+  domains,
+  domainStages,
+  domain,
+  canManage = true,
+  status,
+  onRetry,
+  onSave,
+  onDelete,
+  ...props
+}: FlowsPageProps) {
+  const [dialog, setDialog] = React.useState<Dialog>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | undefined>();
+  const [ownerFilter, setOwnerFilter] = React.useState('');
+  const listRef = React.useRef<HTMLDivElement>(null);
+  /* A deleted flow's row takes focus with it. Where the row was: the flow now in its place gets focus, else the one before, else Add Flow. */
+  const [refocus, setRefocus] = React.useState<number | null>(null);
+  const superAdmin = !domain;
+  const ownerOf = (f: FlowLibraryFlow) => f.owner ?? f.steps[0];
+
+  const shown = superAdmin && ownerFilter ? flows.filter((f) => ownerOf(f) === ownerFilter) : flows;
+  const takenNames = React.useMemo(() => {
+    const byOwner: Record<string, string[]> = {};
+    flows.forEach((f) => (byOwner[ownerOf(f)] ??= []).push(f.name));
+    return byOwner;
+  }, [flows]);
+
+  /* Once the dialog has closed and given its own focus back (to a ⋮ that is gone), hand focus on. */
+  React.useEffect(() => {
+    if (refocus === null || dialog) return;
+    const id = window.setTimeout(() => {
+      const root = listRef.current;
+      const rows = root ? Array.from(root.querySelectorAll<HTMLElement>('ul > li')) : [];
+      const row = rows[Math.min(refocus, rows.length - 1)];
+      (row?.querySelector<HTMLElement>('button[aria-haspopup]') ?? root?.querySelector<HTMLElement>('section button'))?.focus();
+      setRefocus(null);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [refocus, dialog]);
+
+  const open = (next: Dialog) => {
+    setError(undefined);
+    setDialog(next);
+  };
+  const close = () => {
+    setError(undefined);
+    setDialog(null);
+  };
+
+  /* Run the app's handler: in flight while its promise is, closed when it resolves, open with the error when it rejects. */
+  const run = async (work: () => void | Promise<void>, after?: () => void) => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await work();
+      setDialog(null);
+      after?.();
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const editing = dialog?.kind === 'edit' ? dialog : null;
+  const deleting = dialog?.kind === 'delete' ? dialog : null;
+
+  return (
+    <div className={cn('flex min-w-0 flex-col font-sans', className)} {...props}>
+      <PageTitle title={title} />
+      <div ref={listRef} className="flex min-w-0 flex-col gap-4 px-8 pb-8">
+        <FlowLibrary
+          className="w-full max-w-4xl"
+          flows={shown}
+          status={status}
+          onRetry={onRetry}
+          showOwner={superAdmin}
+          title={superAdmin ? 'All flows' : `${domain}’s flows`}
+          description={
+            superAdmin
+              ? 'Each flow is assigned to one domain, and only that domain can send work along it.'
+              : undefined
+          }
+          domainFilter={superAdmin ? { options: domains, value: ownerFilter, onChange: setOwnerFilter } : undefined}
+          onAdd={canManage ? () => open({ kind: 'edit', mode: 'add' }) : undefined}
+          onEdit={canManage ? (flow) => open({ kind: 'edit', mode: 'edit', flow }) : undefined}
+          onDuplicate={canManage ? (flow) => open({ kind: 'edit', mode: 'duplicate', flow }) : undefined}
+          onDelete={canManage ? (flow) => open({ kind: 'delete', flow }) : undefined}
+        />
+      </div>
+
+      {canManage && (
+        <FlowEditorModal
+          open={!!editing}
+          onClose={close}
+          mode={editing?.mode}
+          flow={editing?.flow}
+          owner={domain}
+          domains={domains}
+          domainStages={domainStages}
+          takenNames={takenNames}
+          saving={busy}
+          error={editing ? error : undefined}
+          onSave={(result) => editing && run(() => onSave(result, { mode: editing.mode, flow: editing.flow }))}
+        />
+      )}
+      {canManage && (
+        <ConfirmDeleteModal
+          open={!!deleting}
+          onClose={close}
+          onConfirm={() => {
+            if (!deleting) return;
+            const at = shown.findIndex((f) => f.id === deleting.flow.id);
+            void run(() => onDelete(deleting.flow), () => setRefocus(Math.max(at, 0)));
+          }}
+          itemLabel="Flow"
+          itemName={deleting?.flow.name ?? ''}
+          title="Delete this flow?"
+          description={
+            <>
+              {deleting?.flow.usedBy
+                ? `${avs(deleting.flow.usedBy)} on this flow. They keep their route and carry on; the flow is no longer offered for new AVs.`
+                : 'It is no longer offered for new AVs.'}{' '}
+              This can’t be undone.
+              {deleting && error && (
+                <span role="alert" className="mt-2 block text-accent-critical-outline-content-default">
+                  The flow wasn’t deleted. {error}
+                </span>
+              )}
+            </>
+          }
+          loading={busy}
+        />
+      )}
+    </div>
+  );
+}
+FlowsPage.displayName = 'FlowsPage';
