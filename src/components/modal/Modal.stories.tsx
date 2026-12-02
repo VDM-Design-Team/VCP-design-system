@@ -1,8 +1,10 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { Modal, ModalCancel, ModalConfirm } from './Modal';
+import { aboveModal } from '.';
 import { Button } from '../../atoms/button';
 import { Field } from '../field';
 import { Checkbox } from '../../atoms/checkbox';
@@ -542,6 +544,60 @@ export const BackgroundIsInert: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await expect(page).not.toHaveAttribute('inert');
+  },
+};
+
+/**
+ * An app's own layer stays usable above an open dialog when it is a child of `<body>`, drawn above the scrim (`z-60`)
+ * and marked `aboveModal`: the prototype's reviewer card, whose Next presses the dialog's buttons. Its button works
+ * with the dialog open, and the dialog stays open.
+ */
+function ReviewerCard() {
+  const [pressed, setPressed] = React.useState(0);
+  return createPortal(
+    <aside
+      {...aboveModal}
+      aria-label="Reviewer card"
+      className="fixed bottom-4 left-4 z-60 flex flex-col gap-2 rounded-md border border-stroke-default bg-surface-elevated p-4 shadow-card"
+    >
+      <p className="m-0 text-body-sm-regular text-text-secondary">Next pressed: {pressed}</p>
+      <Button size="sm" onClick={() => setPressed((n) => n + 1)}>
+        Next
+      </Button>
+    </aside>,
+    document.body,
+  );
+}
+
+export const LayerAboveTheDialog: Story = {
+  args: { open: false },
+  render: (args) => (
+    <Background>
+      <ReviewerCard />
+      <Trigger label="Publish claim">
+        {({ open, onClose }) => (
+          <Modal {...args} open={open} onClose={onClose} footer={<ConfirmFooter onClose={onClose} />} />
+        )}
+      </Trigger>
+    </Background>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Publish claim' }));
+    await screen.findByRole('dialog');
+
+    const card = screen.getByRole('complementary', { name: 'Reviewer card' });
+    /* The page behind is inert; the marked layer is not. */
+    await expect(bodyChildOf(canvasElement)).toHaveAttribute('inert');
+    await expect(card).not.toHaveAttribute('inert');
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Next' }));
+    await expect(within(card).getByText('Next pressed: 1')).toBeVisible();
+    /* The press didn't reach the backdrop: the dialog is still open. */
+    await expect(screen.getByRole('dialog')).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   },
 };
 
