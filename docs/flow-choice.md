@@ -38,8 +38,8 @@ Decided 2 December 2026: **the initiator and the Admin can both choose.**
 2. **The Admin**, accepting: the dialog opens on the initiator's choice (`suggested`), its option says who chose it, and
    the Admin keeps it, changes it, or keeps the work in the domain. What the Admin confirms is what happens.
 
-Only the domain's own flows are offered: a flow belongs to the domain it starts at, and only that domain can send work
-along it.
+Only the domain's own flows are offered: a flow is assigned to one domain, and only that domain can send work along it.
+Its route can start at that domain or another (since 4.0.0): then the work goes to the Start step's domain first.
 
 ## States
 
@@ -47,7 +47,8 @@ along it.
 |---|---|
 | Kept in the domain | The two answers; nothing more |
 | Send it through a flow, none chosen | **Which flow** with "Choose a flow" |
-| A flow chosen | Its route, the owner first, and "After Product's part it goes to **Development**, whose Admin accepts it, assigns it and sets its dates." |
+| A flow chosen | Its route, the Start step first, and "After Product's part it goes to **Development**, whose Admin accepts it, assigns it and sets its dates." |
+| A flow that starts at another domain | Its route, and "It goes to **Design (BESA)** first, whose Admin accepts it, assigns it and sets its dates." |
 | The initiator's choice | Chosen to begin with; its option reads "Build in Development (chosen by Ali H.)" |
 | The initiator's choice has gone | Nothing chosen in its place. A warning: "The flow Ali H. chose is no longer offered — “Straight to Development” isn't one of Product's flows any more. Choose another, or keep it in Product." |
 | Confirm tried with no flow | "Choose a flow, or keep it in Product." at **Which flow** (`showRequired`) |
@@ -63,7 +64,7 @@ one for "keep it in the domain".
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `domain` | `string` | required | The AV's domain, whose flows these are |
-| `flows` | `{ id, name, steps }[]` | required | The domain's flows. `steps` is the route, the owner first |
+| `flows` | `{ id, name, steps }[]` | required | The flows assigned to the domain. `steps` is the route, Start step first: this domain or another |
 | `value` | `{ mode: 'local' } \| { mode: 'flow', flowId }` | required | Controlled. `flowId` `''` until one is chosen. `initialFlowChoice(suggested)` gives the starting one |
 | `onChange` | `(value) => void` | required | |
 | `suggested` | `{ flowId, name, by }` | — | The initiator's choice, in the accept dialog. `name` says which, if it has gone since |

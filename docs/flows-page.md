@@ -29,26 +29,29 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Viewer | Props | What they get |
 |---|---|---|
-| A domain's **Admin** | `domain` = their domain | Their domain's flows; new flows start there |
+| A domain's **Admin** | `domain` = their domain | The flows assigned to their domain; new flows are created only there |
 | A **User** the Super Admin let in | `domain`, `canManage={false}` | The same list, read-only |
-| A **Super Admin** | no `domain`, every domain's flows | Every flow with its owner, a filter by owning domain, a choice of starting domain and "Create for several starting domains" |
+| A **Super Admin** | no `domain`, every domain's flows | Every flow with the domain it is assigned to, a filter by that domain, and **Assign to** in the dialog |
 
 Rights are the app's to decide: the page draws what its props allow.
+
+**The list stops at a reading width** (`max-w-4xl`) on a wide screen. A flow's row is its name, its route and a ⋮;
+stretched across a wide screen, the ⋮ ends up far from the name it acts on.
 
 ## It holds which dialog is open, not the data
 
 The app owns the flows. The page opens and closes the dialogs and hands over what was asked:
 
-- **`onSave(result, { mode, flow })`** after Add, Edit or Duplicate. `result` is `FlowEditorModal`'s: one flow, or one
-  per starting domain.
+- **`onSave(result, { mode, flow })`** after Add, Edit or Duplicate. `result` is `FlowEditorModal`'s:
+  `{ name, owner, route, skip }`.
 - **`onDelete(flow)`** after the delete was confirmed.
 
 Return a promise from either and the page shows the work in flight (Save or Delete spins, nothing closes), closes the
 dialog when it resolves, and keeps it open with the error when it rejects: the error's `message` is shown. Raising the
 toast on success is the app's (`toast(changesSaved())`, see `docs/toast.md`).
 
-The Super Admin's owner filter is applied here, to the flows given. The names each owner already uses are worked out
-from the same list, so the editor catches a clash before saving.
+The Super Admin's domain filter is applied here, to the flows given. The names each domain already uses are worked out
+from the same list, so the editor catches a clash before saving. Pass `domainStages` for the editor's Customize.
 
 ## Deleting
 

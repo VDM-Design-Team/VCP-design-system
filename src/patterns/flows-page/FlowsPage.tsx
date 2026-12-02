@@ -10,9 +10,11 @@ import { FlowLibrary, type FlowLibraryFlow } from '../flow-library';
  * it: add, edit and duplicate (`FlowEditorModal`) and delete (`ConfirmDeleteModal`). It goes in `AppShell`'s `page` slot.
  * Part of the V2 Flows feature (AV VCP-14289).
  *
- * - **Two views.** A domain's page (`domain` given) lists that domain's flows, and new flows start there. The Super
- *   Admin's page (no `domain`) lists every domain's flows with their owners, a filter by owning domain, a choice of
- *   starting domain and the bulk Add.
+ * - **Two views.** A domain's page (`domain` given) lists the flows assigned to that domain, and new flows are assigned
+ *   to it. The Super Admin's page (no `domain`) lists every domain's flows with the domain each is assigned to, a filter
+ *   by that domain, and in the dialog a choice of domain for each new flow.
+ * - **As wide as it needs.** The list stops at a reading width (`max-w-4xl`) on a wide screen: a flow's row is its name,
+ *   its route and a ⋮, and a full-width row only spread them apart.
  * - **Rights are the caller's.** `canManage={false}` (a User the Super Admin let in) draws a read-only list.
  * - **It holds which dialog is open, not the data.** `onSave` and `onDelete` hand over what was asked. Return a promise
  *   and the page shows the save in flight, closes the dialog when it resolves, and keeps the dialog open with the error
@@ -34,8 +36,10 @@ export interface FlowsPageProps extends Omit<React.HTMLAttributes<HTMLDivElement
   title?: string;
   /** Every flow the viewer can see: one domain's, or (Super Admin) every domain's. */
   flows: readonly FlowLibraryFlow[];
-  /** Every domain, in the order to list them: the steps a flow can take, and the Super Admin's starting domains. */
+  /** Every domain, in the order to list them: the steps a flow can take, and the domains a Super Admin assigns flows to. */
   domains: readonly string[];
+  /** Each domain's own stages after In Progress, for Customize in the dialog: `{ Development: ['For review', …] }`. */
+  domainStages?: Readonly<Record<string, readonly string[]>>;
   /** The domain whose page this is. Leave it out for the Super Admin's page of every domain's flows. */
   domain?: string;
   /** `false` for a viewer who may open the page but not change it. */
@@ -56,6 +60,7 @@ export function FlowsPage({
   title = 'Flows',
   flows,
   domains,
+  domainStages,
   domain,
   canManage = true,
   status,
@@ -126,6 +131,7 @@ export function FlowsPage({
       <PageTitle title={title} />
       <div ref={listRef} className="flex min-w-0 flex-col gap-4 px-8 pb-8">
         <FlowLibrary
+          className="w-full max-w-4xl"
           flows={shown}
           status={status}
           onRetry={onRetry}
@@ -133,7 +139,7 @@ export function FlowsPage({
           title={superAdmin ? 'All flows' : `${domain}’s flows`}
           description={
             superAdmin
-              ? 'Each flow belongs to the domain it starts at, and only that domain can send work along it.'
+              ? 'Each flow is assigned to one domain, and only that domain can send work along it.'
               : undefined
           }
           domainFilter={superAdmin ? { options: domains, value: ownerFilter, onChange: setOwnerFilter } : undefined}
@@ -152,7 +158,7 @@ export function FlowsPage({
           flow={editing?.flow}
           owner={domain}
           domains={domains}
-          allowBulk={superAdmin}
+          domainStages={domainStages}
           takenNames={takenNames}
           saving={busy}
           error={editing ? error : undefined}

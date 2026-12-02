@@ -1,16 +1,19 @@
 # FlowStepsEditor *(component)*
 
-The steps of a flow's route, to build and change: the owning domain fixed as step 1, then each later domain with
-**Move up**, **Move down** and **Remove**, and a row to add the next one.
+The **Steps** card of a flow: a **Start step** and a **Last step**, each a domain to choose ("First step" and "Last step"
+until one is), a **+** between them to add steps in between, and **Customize** on a step to leave out some of its
+domain's stages.
 
-Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D33-01). V2's flow editor was the functional
-reference: its rules are kept exactly, its silent fixes are not.
+Part of the V2 **Flows** feature (AV VCP-14289), redesigned on 2 December 2026 (4.0.0). Before, the owning domain was a
+locked step 1 and the steps after it moved up and down; now every step is chosen, and a flow can start at any domain.
 
 ## Composed of
 
 | Piece | Tier |
 |---|---|
 | `Button` | atom |
+| `Checkbox` | atom |
+| `FlowRoute` | atom |
 | `Icon` | atom |
 | `IconButton` | atom |
 | `Select` | atom |
@@ -23,69 +26,99 @@ Generated from the real imports — `npm test` fails if this list drifts.
 |---|---|
 | `FlowStepsEditor` | Building or changing a route, inside `FlowEditorModal` or anything else that edits a flow |
 | `FlowRoute` | Showing a route, read-only |
-| `checkFlowRoute` (`lib/flow-route`) | Checking a route without drawing it: before a save, on the server's answer |
+| `checkFlowSteps` (`lib/flow-route`) | Checking a route without drawing it: before a save, on the server's answer |
+| `flowStepStages` (`lib/flow-route`) | The stages of one step, in order, to know what a `skip` can name |
+| `toFlowSteps` (`lib/flow-route`) | Steps from a saved route; with nothing, an empty Start and Last |
 
 ## The rules
 
-The rules are V2's, kept exactly, and live in one place: `checkFlowRoute(owner, steps)` in `src/lib/flow-route.ts`.
+They live in one place, `checkFlowSteps(steps)` in `src/lib/flow-route.ts`.
 
-| Rule | What the editor does |
+| Rule | What the card does |
 |---|---|
-| The owner is step 1 | Its row has no buttons: a lock, "Owner", and "can't be moved or removed" for screen readers |
-| A route needs at least two steps | "Add at least one domain after Product." once a save was tried (`showRequired`). An editor that has just opened says nothing |
-| A domain may come back later | Allowed: Product → Development → Product |
-| …but never twice in a row | **Adding** can't make it: the add list disables the domain that is already the last step. **Moving or removing** can: both steps stay where they were put, the second turns red and says "Development comes twice in a row. Move or remove one." Nothing else changes |
+| A route has a Start and a Last step | Both are always there and have no ✕. "First step" and "Last step" until a domain is chosen |
+| Steps go between them | **+** adds an empty step right before the Last step and takes focus to it. A step between has a ✕ |
+| Every step names a domain | Once a save was tried (`showErrors`): "Choose the domain this flow starts at.", "Choose a domain for step 3, or remove it.", "Choose the domain this flow ends at." A card that has just opened says nothing |
+| A domain may come back later | Allowed: Start and Last can be the same domain, with a step between |
+| …but never twice in a row | Shown at once, at the second: "Development comes twice in a row. Choose another domain, or add a step between them." (on a step between: "…for step 3, or remove it.") |
+| Only one domain per step | A select, not a list of checkboxes (decided 2 Dec 2026) |
 
-**Nothing is fixed silently.** V2 merged the repeat away on its own; here the person sees it and decides.
+**Nothing is fixed silently.** A repeat stays where it was put until the person changes it.
+
+To change the order, choose another domain at a step: with a Start, a Last and a few steps between, a route is quicker
+to re-pick than to drag.
+
+## Customize: the stages of a step
+
+**Customize** opens a step's stages under it, ticked: an AV at that step goes through each. Untick one to leave it out,
+and the AV goes from the stage before it straight to the next one: a step can go from Draft straight to Completed.
+
+| Stage | Where |
+|---|---|
+| Draft | The **Start step** only: an AV is drafted where its flow starts |
+| Pending, In Progress | Every step |
+| The domain's own stages | `domainStages[domain]`: Development's For review, For QA, In QA, Ready for deploy, Confirmed prod; Design's In design, Design review |
+| Handoff | Every step |
+| Completed | Every step, **always kept**: the step ends there (its box is ticked and disabled, and says why) |
+
+Under the boxes, the stages the step keeps, in order (`FlowRoute`). Closed again, a step that leaves stages out says so:
+"2 stages left out:" and what it keeps. Choosing another domain at a step clears what it left out: the stages are
+another domain's.
+
+**Who may customize is the caller's** (`canCustomize(domain)`): a Super Admin every step, an Admin the steps in their
+own domain. A step that may not be customized keeps its **Customize**, inert, and is described by `customizeHint`
+("You can customize the steps in Development, your domain."); a step with no domain yet has it disabled. Leave
+`canCustomize` out for no Customize at all.
 
 ## Props
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `owner` | `string` | required | Step 1. `''` when step 1 is not one domain: the Super Admin's bulk Add |
-| `ownerLabel` | `string` | — | What step 1 reads when `owner` is `''`: "Each starting domain" |
-| `steps` | `FlowStep[]` | required | `{ id, domain }`, the steps after the owner, in order. `id` is stable across moves |
-| `onChange` | `(steps) => void` | required | The whole new list after every add, move and remove. It is controlled |
-| `domains` | `string[]` | required | Every domain a step can go to, in the order to list them |
-| `showRequired` | `boolean` | `false` | Say "Add at least one domain" when there is nothing after the owner. Set it once a save was tried |
-| `label` | `string` | `Steps` | The group's legend |
-| `hint` | `ReactNode` | "Flows always start at {owner}, the domain that owns them." | Under the legend |
-| `disabled` | `boolean` | `false` | The whole group, through the `fieldset` |
-| `className`, rest | | | On the `<fieldset>` |
+| `steps` | `FlowStep[]` | required | `{ id, domain, skip? }`, Start first, Last last: always two or more. `id` is stable across edits. `toFlowSteps()` for a new flow |
+| `onChange` | `(steps) => void` | required | The whole new list after every change. It is controlled |
+| `domains` | `string[]` | required | Every domain a step can be, in the order to list them |
+| `canCustomize` | `(domain) => boolean` | — | Which steps may be customized. Leave it out for no Customize |
+| `customizeHint` | `ReactNode` | — | Who may customize what, under the description. The inert Customize buttons point to it |
+| `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress |
+| `showErrors` | `boolean` | `false` | Say which steps still need a domain. Set it once a save was tried |
+| `title` | `string` | `Steps` | The card's heading |
+| `description` | `ReactNode` | "The work goes through these domains in order. A domain can come back later, never twice in a row." | Under the heading |
+| `disabled` | `boolean` | `false` | Every select and button: while a save is in flight |
+| `className`, rest | | | On the `<section>` |
 
 ## Tokens
 
 | Part | Token | Utility |
 |---|---|---|
-| Owner row | `surface.neutral.faint`, `stroke.subtle` | `bg-surface-neutral-faint border-stroke-subtle` |
-| Step row | `surface.elevated`, `stroke.default` | `bg-surface-elevated border-stroke-default` |
-| Step twice in a row | `accent.critical.outline.border`, `.content` | `border-accent-critical-outline-border-default text-accent-critical-outline-content-default` |
-| Step number, hint, "Owner" | `text.tertiary` | `text-text-tertiary` |
-| Domain name | `text.primary`, `body-sm-medium` | `text-text-primary text-body-sm-medium` |
+| Card | `surface.elevated`, `stroke.default`, `radius.md` | `bg-surface-elevated border-stroke-default rounded-md` |
+| Step number | `surface.neutral.faint`, `text.secondary`, `caption-md-medium` | `bg-surface-neutral-faint text-text-secondary text-caption-md-medium` |
+| **+** | `neutral.outline` (Button `neutral`), dashed | `border-dashed` |
+| Stages panel | `surface.neutral.faint`, `radius.md` | `bg-surface-neutral-faint rounded-md` |
+| Description, hint, "2 stages left out" | `text.tertiary` | `text-text-tertiary` |
 
 The dark theme comes for free: every colour is a semantic token.
 
 ## Accessibility
 
-- **One group, one name.** A `fieldset` with its `legend` ("Steps") and the hint as its description. The steps are an
-  ordered list, and each row starts with "Step 3:" for screen readers, so the number is heard, not just seen.
-- **Every button is named for its step**: "Move Development up", "Remove Development". Twelve identical arrows would
-  be impossible to tell apart.
-- **An error is read where focus is.** A step that repeats the one before it gives its message to all three of its
-  buttons as their description.
-- **Never drops focus.** A moved step keeps focus on the same arrow, or on its other arrow when it reached the top or
-  the bottom and that one is now disabled. Removing a step hands focus to the next step's ✕, else the previous one's,
-  else the add list. Adding keeps focus on the add list, ready for the next.
-- **Each change is announced** in a polite status: "Development moved to step 3.", "Content removed from step 2.",
-  "Product added as step 4."
-- **Invalid as a whole.** With a repeat, or with "Add at least one domain" showing, the fieldset is `aria-invalid`, so
-  `focusFirstInvalid` brings a blocked save here.
-- Buttons are the `sm` IconButton with the 40px touch target.
+- **One region, one name.** A `section` named by its heading ("Steps"). The steps are an ordered list.
+- **Every control is named for its step**: the selects "First step", "Step 2", "Last step"; "Customize the stages of last
+  step, Development"; "Remove step 2, Content"; the **+** "Add a step before the last step". The step number beside each
+  is decoration: the name already says it.
+- **Customize says whether it is open** (`aria-expanded`, `aria-controls`). Its stages are a group named "Stages in
+  Development at this step"; Completed's box is described by why it can't be unticked.
+- **An inert Customize stays a tab stop** (`aria-disabled`, not `disabled`), so the reason it is described by is heard.
+- **Errors are at their select** (Select's `error`: `aria-invalid`, described by the message), so `focusFirstInvalid`
+  brings a blocked save to the first.
+- **Never drops focus.** **+** takes focus to the new step's select. Removing a step gives focus to the ✕ of the step now
+  in its place, else the one before, else the **+**.
+- **Each change is announced** in a polite status: "Step 3 added before the last step. Choose its domain.", "Step 2,
+  Content, removed."
 
 ## Don't
 
-- **Don't fix a route for the person.** Don't merge a repeat or drop a step on save; show it and let them decide.
-- **Don't let the owner move.** Step 1 is the domain that owns the flow, and only that domain can send work along it.
-- **Don't show "Add at least one domain" on open.** Only after a save was tried.
-- **Don't re-check the rules at the call site.** Use `checkFlowRoute`: the rules live there.
-- **Don't drag to reorder** without the arrows: dragging alone has no keyboard path.
+- **Don't fix a route for the person.** Don't merge a repeat or drop an empty step on save; show it and let them decide.
+- **Don't offer several domains for one step.** A step is one domain.
+- **Don't let Completed be left out.** A step ends there.
+- **Don't hide Customize from an Admin on another domain's step** without saying why: keep it inert with `customizeHint`.
+- **Don't show "Choose a domain" errors on open.** Only after a save was tried.
+- **Don't re-check the rules at the call site.** Use `checkFlowSteps`: the rules live there.

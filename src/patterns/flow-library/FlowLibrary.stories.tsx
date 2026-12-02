@@ -14,11 +14,11 @@ const PRODUCT_FLOWS: FlowLibraryFlow[] = [
   },
 ];
 
-/** Every domain's flows, as a Super Admin sees them. Two share a name; their owners tell them apart. */
+/** Every domain's flows, as a Super Admin sees them. Two share a name; the domains they are assigned to tell them apart. One is Product's but starts at Development. */
 const ALL_FLOWS: FlowLibraryFlow[] = [
   ...PRODUCT_FLOWS,
   { id: 'c-dev', name: 'Build in Development', steps: ['Content', 'Development'], usedBy: 2 },
-  { id: 'd-c-p-d', name: 'Dev, Content, Product, Dev', steps: ['Development', 'Content', 'Product', 'Development'] },
+  { id: 'd-c-p-d', name: 'Dev, Content, Product, Dev', owner: 'Product', steps: ['Development', 'Content', 'Product', 'Development'] },
   { id: 'b-dev', name: 'Funnels to Development', steps: ['Besa Digital Funnels', 'Development'] },
 ];
 
@@ -33,7 +33,7 @@ const meta = {
       description: {
         component:
           'A domain’s reusable flows as one card: Add Flow, then each flow’s name, route and ⋮ menu (Edit, Duplicate, Delete). The Super Admin’s view adds each ' +
-          'flow’s owner and a domain filter. Rights are the caller’s: leave the handlers out and the list is read-only.',
+          'flow’s assigned domain and a domain filter. Rights are the caller’s: leave the handlers out and the list is read-only.',
       },
     },
   },
@@ -73,20 +73,20 @@ export const RowActions: Story = {
   },
 };
 
-/** The Super Admin's view: every domain's flows, each with its owner, and a filter by owning domain. */
+/** The Super Admin's view: every domain's flows, each with the domain it is assigned to, and a filter by that domain. */
 export const SuperAdmin: Story = {
   render: (args) => {
     const [domain, setDomain] = React.useState('');
-    const flows = ALL_FLOWS.filter((f) => !domain || f.steps[0] === domain);
+    const flows = ALL_FLOWS.filter((f) => !domain || (f.owner ?? f.steps[0]) === domain);
     return <FlowLibrary {...args} flows={flows} showOwner domainFilter={{ options: DOMAINS, value: domain, onChange: setDomain }} />;
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Same name, two owners: the owner is read with the row.
+    // Same name, two domains: the domain is read with the row.
     await expect(canvas.getAllByRole('heading', { level: 3, name: 'Build in Development' })).toHaveLength(2);
-    await expect(canvas.getAllByText('Owned by', { exact: false })).toHaveLength(ALL_FLOWS.length);
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Owning domain' }), 'Governance');
-    await expect(canvas.getByRole('heading', { name: 'No flows start at Governance' })).toBeInTheDocument();
+    await expect(canvas.getAllByText('Assigned to', { exact: false })).toHaveLength(ALL_FLOWS.length);
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Assigned domain' }), 'Governance');
+    await expect(canvas.getByRole('heading', { name: 'No flows are assigned to Governance' })).toBeInTheDocument();
   },
 };
 

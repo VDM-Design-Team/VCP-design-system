@@ -16,9 +16,10 @@ import { Menu, type MenuItem } from '../../components/menu';
  * row per flow with its name, its route (`FlowRoute`) and a ⋮ menu of **Edit**, **Duplicate** and **Delete**. Part of the
  * V2 Flows feature (AV VCP-14289, audit briefs ADMIN-D32-01 and SA-D06-01).
  *
- * - **Two views, one card.** A domain's Admins see their own domain's flows. A Super Admin sees every domain's, so each
- *   row carries its **owner** (`showOwner`) and the header a **domain filter** (`domainFilter`): two flows may share a name
- *   when different domains own them.
+ * - **Two views, one card.** A domain's Admins see the flows assigned to their domain. A Super Admin sees every domain's,
+ *   so each row carries the **domain it is assigned to** (`showOwner`) and the header a **domain filter** (`domainFilter`):
+ *   two flows may share a name when they are assigned to different domains. A route can start at another domain than the
+ *   one it is assigned to (since 4.0.0), so the tag is not always the route's first step.
  * - **Rights are the caller's.** The card draws Add only with `onAdd`, and a row's menu only with at least one of
  *   `onEdit` / `onDuplicate` / `onDelete` and `canManage` not `false`. A User who may open the page passes none, and sees
  *   a read-only list. The card never decides who may do what.
@@ -35,10 +36,12 @@ export interface FlowLibraryFlow {
   id: string;
   /** The flow's name, as the Admin wrote it. */
   name: string;
-  /** Its route: the domains in order, the owner first. */
+  /** Its route: the domains in order, the Start step first. */
   steps: readonly string[];
-  /** The owning domain, shown as a tag when `showOwner` is set. Defaults to the first step. */
+  /** The domain it is assigned to, shown as a tag when `showOwner` is set. Flows saved before 4.0.0 have none: the first step is taken. */
   owner?: string;
+  /** The stages each step leaves out, `skip[i]` for step `i`: not shown here, but kept for the editor. */
+  skip?: readonly (readonly string[] | undefined)[];
   /** How many unfinished AVs are on this flow now. Shown as "In use on N AVs" when above 0. */
   usedBy?: number;
   /** `false` hides this row's menu: a flow the viewer may see but not change. */
@@ -109,7 +112,7 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
       <>
         {domainFilter && (
           <Select
-            aria-label="Owning domain"
+            aria-label="Assigned domain"
             edge="neutral"
             emphasis="regular"
             value={domainFilter.value}
@@ -170,10 +173,10 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
       body = (
         <EmptyState
           icon={<Icon name="git-branch" size="lg" />}
-          title={filtered ? `No flows start at ${domainFilter?.value}` : 'No flows yet'}
+          title={filtered ? `No flows are assigned to ${domainFilter?.value}` : 'No flows yet'}
           description={
             filtered
-              ? 'Each flow belongs to the domain it starts at. Choose All domains to see every flow.'
+              ? 'Each flow is assigned to one domain. Choose All domains to see every flow.'
               : 'A flow sends an Added Value through several domains in order. Once a flow is added, the initiator and the Admin can choose it for an AV.'
           }
           action={
@@ -202,7 +205,7 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
                     <h3 className="m-0 min-w-0 break-words text-body-sm-semibold text-text-primary">{flow.name}</h3>
                     {showOwner && owner && (
                       <Tag size="sm" variant="tonal" tone="info">
-                        <span className="sr-only">Owned by </span>
+                        <span className="sr-only">Assigned to </span>
                         {owner}
                       </Tag>
                     )}
