@@ -2,6 +2,10 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { DashboardPage, type DashboardCycleSections, type DashboardPageProps, type DashboardQuarterSections, type DashboardView } from './DashboardPage';
+import { AppShell } from '../../templates/app-shell';
+import { Sidebar } from '../sidebar';
+import { TopBar } from '../top-bar';
+import { Button } from '../../atoms/button';
 
 const CYCLES = [
   { value: 'C36', label: 'C36 (Jul 06, 2026 - Jul 20, 2026)' },
@@ -153,6 +157,51 @@ export const DevelopmentAdmin: Story = {
     /* Back to Cycle: the filters come back. */
     await userEvent.click(c.getByRole('radio', { name: 'Cycle' }));
     await expect(c.getByRole('button', { name: /Export Cycle Report/ })).toBeVisible();
+  },
+};
+
+/**
+ * In the app, as a 1440 screen shows it: the rail open (256) leaves the title band 1120 wide. The filters stay on the
+ * title's line, 16 from the switch: the Cycle filter keeps its whole label and the plain selects (here a long team name)
+ * give up their spare width first. In a band under 68rem (a narrower screen) they wrap under the title instead.
+ * Snapshotted at 1440; open it at 1440 or wider to see the one line.
+ */
+export const InTheApp: Story = {
+  parameters: { chromatic: { viewports: [1440] } },
+  args: {
+    filters: {
+      ...globalFilters(true),
+      filters: globalFilters(true).filters.map((f) =>
+        f.key === 'team' ? { ...f, options: ['All Teams', 'Team Platform Engineering', 'Team Growth'] } : f,
+      ),
+    },
+  },
+  render: (args) => (
+    <AppShell
+      sidebar={<Sidebar userType="admin" active="dashboard" onNavigate={() => {}} />}
+      topBar={<TopBar primaryAction={<Button>Create Added Value</Button>} notifications={3} user={{ name: 'Eve Kestrel' }} onUserMenu={() => {}} />}
+      page={<DashboardPage {...args} />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const band = c.getByRole('heading', { level: 1, name: 'Dashboard' }).closest('header')!;
+    const filters = c.getByRole('group', { name: 'Dashboard filters' });
+    const views = c.getByRole('radiogroup', { name: 'Dashboard view' });
+    const roomy = parseFloat(getComputedStyle(band).width) - 64 >= 68 * 16;
+    const top = (e: Element) => Math.round(e.getBoundingClientRect().top);
+    if (roomy) {
+      /* One line: the filters level with the switch, 16 clear of it, and nothing past the band's 32 padding. */
+      await expect(top(filters)).toBe(top(views));
+      await expect(Math.round(filters.getBoundingClientRect().left - views.getBoundingClientRect().right)).toBe(16);
+      await expect(Math.round(band.getBoundingClientRect().right - filters.getBoundingClientRect().right)).toBe(32);
+      /* The cycle's whole label shows. */
+      const label = within(filters).getByText(/^C37 /);
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    } else {
+      /* A narrower band: the filters wrap under the title, as before. */
+      await expect(top(filters)).toBeGreaterThan(top(views));
+    }
   },
 };
 

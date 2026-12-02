@@ -36,7 +36,7 @@ export interface DashboardFilter {
   searchable?: boolean;
   /** The search box's placeholder and name. */
   searchPlaceholder?: string;
-  /** The filter's width, as a Tailwind width class. A plain select hugs its longest option (capped at 20rem); a searchable one is 19.5rem (the longest cycle label and its caret). */
+  /** The filter's width, as a Tailwind width class, to pin one. Without it a searchable select hugs its value and a plain select hugs its longest option (capped at 20rem); beside the dashboard's title the plain selects narrow (to 6rem) when the row is short of room, the searchable one never does. */
   className?: string;
 }
 
@@ -67,7 +67,7 @@ export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFilter
     ) : null;
 
     return (
-      <div ref={ref} role="group" aria-label="Dashboard filters" className={cn('flex flex-wrap items-center justify-end gap-2 font-sans', className)} {...props}>
+      <div ref={ref} role="group" aria-label="Dashboard filters" className={cn('flex flex-wrap items-center justify-end gap-2 font-sans @min-[68rem]:min-w-0 @min-[68rem]:flex-nowrap', className)} {...props}>
         {filters.map((f) =>
           f.searchable ? (
             <SearchSelect
@@ -77,13 +77,13 @@ export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFilter
               emphasis="regular"
               aria-label={f.label}
               searchPlaceholder={f.searchPlaceholder ?? 'Search...'}
-              className={f.className ?? 'w-78'}
+              className={cn('shrink-0', f.className)}
               value={f.value}
               options={f.options}
               onChange={f.onChange}
             />
           ) : (
-            <Select key={f.key} size="compact" edge="neutral" emphasis="regular" aria-label={f.label} className={f.className ?? 'max-w-80'} value={f.value} options={f.options} onChange={f.onChange} />
+            <Select key={f.key} size="compact" edge="neutral" emphasis="regular" aria-label={f.label} className={cn('max-w-80 @min-[68rem]:min-w-24 @min-[68rem]:shrink-100', f.className)} value={f.value} options={f.options} onChange={f.onChange} />
           ),
         )}
         {onReset && (

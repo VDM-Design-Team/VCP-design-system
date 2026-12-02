@@ -26,7 +26,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `filters` | `{ key, label, value, options, onChange, searchable?, searchPlaceholder?, className? }[]` | required | Each a quiet `Select` that hugs its longest option (`className` pins a width). With `searchable` it is a `SearchSelect` instead (a search box in its list, 19.5rem wide): the cycle's list is long. `label` names it for assistive tech ("Cycle", "Year", "Team") |
+| `filters` | `{ key, label, value, options, onChange, searchable?, searchPlaceholder?, className? }[]` | required | Each a quiet `Select` that hugs its longest option (`className` pins a width). With `searchable` it is a `SearchSelect` instead (a search box in its list) that hugs its value and never narrows: the cycle's list is long, and every cycle label is the same length. `label` names it for assistive tech ("Cycle", "Year", "Team") |
 | `onReset` | `() => void` | — | Shows the reset button (tertiary) |
 | `resetLabel` | `string` | `Reset Filters` | |
 | `exportLabel` | `string` | — | Shows the export button (secondary, with a caret): "Export Cycle Report" |
@@ -55,7 +55,9 @@ It reports each choice (`onChange` per filter, `onReset`, `onExport`); the page 
 
 ## Layout
 
-A row, right-aligned, `space.8` apart, that wraps when the page is narrow instead of overflowing. **Every control is 36 high**, as Figma draws the row: the selects are `compact` (36), the buttons `sm` (36) and `DashboardTemplate`'s view switch beside the title `md` (36). A plain small select is 32, which is why the selects take the `compact` size. The selects are quiet (`emphasis="regular"`); **the selects hug their longest option** (capped at 20rem), so none carries empty space and the row stays short: at 1440 wide it fits beside the title and the view switch on one line. Pass a `className` width only to pin one.
+A row, right-aligned, `space.8` apart, that wraps when the page is narrow instead of overflowing. **Every control is 36 high**, as Figma draws the row: the selects are `compact` (36), the buttons `sm` (36) and `DashboardTemplate`'s view switch beside the title `md` (36). A plain small select is 32, which is why the selects take the `compact` size. The selects are quiet (`emphasis="regular"`); **the selects hug their longest option** (capped at 20rem) and the cycle hugs its value, so none carries empty space and the row stays short. Pass a `className` width only to pin one.
+
+**Beside the title** (in `DashboardHeader`): when the title band is at least 68rem wide, which a 1440 screen gives with the rail open (1440 − 256 − 64 = 1120), the row stays on the title's line, 16 from the view switch. If it is still too long (a long team name), **the plain selects give up their spare width first**, down to 6rem each; the cycle keeps its whole label. A narrower band wraps the row under the title, at full width, as before. The 68rem is the band's own width (a container query), not the screen's, so a collapsed rail counts. The `InTheApp` story shows it in `AppShell`.
 
 ## Accessibility
 
