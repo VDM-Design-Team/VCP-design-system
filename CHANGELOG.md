@@ -1,5 +1,77 @@
 # Changelog
 
+## 3.3.0 — 2026-12-02
+
+### `FlowJourney` — where an AV on a flow stands, for the V2 Flows feature (December 2026)
+
+The fourth part of **Flows** (AV VCP-14289): the journey on the AV page.
+
+- **`FlowJourney`** (component): every visit of the AV's flow in order, each with its own status, assignee, dates and
+  points, and the flow's progress above them ("In progress: now at Development, step 2 of 4"). The visit you are viewing
+  and the visit the flow is at are labelled apart; when your domain's part is done and the flow carries on, it says so.
+  "Flow completed" shows only when the flow's own record says so, never worked out from the visits. A domain that comes
+  back is its own visit; a visit not reached yet says so; a missing value says "Not set", never 0. Loading and a failed
+  load have their own states.
+- **`AVPage`** takes an optional **`journey`** (`FlowJourneyProps`): when reading, the Flow card under the detail card.
+
+### `FlowChoice`, and a flow in the AV form and the accept dialog — for the V2 Flows feature (December 2026)
+
+The third part of **Flows** (AV VCP-14289): choosing a flow for an Added Value. The initiator and the Admin can both
+choose (decided 2 December 2026).
+
+- **`FlowChoice`** (component): keep the AV in its domain, or send it through one of the domain's flows, and which. The
+  chosen flow's route and the domain it goes to next show before anything is confirmed. The initiator's choice is the
+  Admin's starting point and says who made it; if it has gone since, nothing is chosen in its place and the Admin is
+  told. Loading, no flows and failure each say so. `initialFlowChoice` and `flowChoiceComplete` come with it.
+- **`AcceptPendingAVModal`** takes an optional **`flow`** (`{ domain, flows, suggested?, status?, onRetry? }`) and asks
+  the question under multipart. Confirm with no flow chosen says what is missing and moves focus there; it never
+  accepts as local work instead. `onConfirm` also carries **`flowId`** when a flow was chosen. Without `flow` the dialog
+  is as it was. With Multipart and a flow, each part goes through the flow (decided 2 December 2026).
+- **`AVPage`** takes an optional **`flow`** (`FlowChoiceProps`): when editing, the **Flow** card under "Initiate to
+  other Domains".
+
+The AV page's journey card follows in its own PR.
+
+### `FlowStepsEditor`, `FlowEditorModal` and `FlowsPage` — adding and changing flows, for the V2 Flows feature (December 2026)
+
+The second part of **Flows** (AV VCP-14289): the editor behind the list from #480, and the page that puts them together.
+
+- **`FlowStepsEditor`** (component) builds a flow's route: the owning domain locked as step 1, then each later domain
+  with Move up, Move down and Remove, and a row to add the next. V2's rules are kept exactly: at least two steps, a
+  domain may come back but never twice in a row. Nothing is fixed silently: a move that puts a domain right after
+  itself leaves both steps where they were put and says so. Every change is announced, and focus never drops.
+- **`FlowEditorModal`** (pattern) adds, edits or duplicates a flow: name, steps and a route preview. Save checks
+  everything at once and takes focus to the first problem, including a name the owner already uses. A Super Admin
+  chooses the starting domain, or several at once: one flow each, every route and the count previewed, and a starting
+  domain that clashes with step 2 is named and blocks Save (V2 skipped it silently). Editing a flow that AVs are on says
+  they keep the route they started with. Cancel asks before losing changes.
+- **`FlowsPage`** (pattern) is the whole page: the title, `FlowLibrary`, the editor and the delete confirmation, which
+  says how many AVs are on the flow. A domain's view or the Super Admin's view of every domain's flows; read-only for a
+  viewer who may not manage. Return a promise from `onSave` / `onDelete` and the page shows the work in flight and any
+  failure. After a delete, focus goes to the flow now in its place. Under the page's "Flows" title the card says
+  whose flows they are: "Product’s flows", or "All flows" for the Super Admin.
+- **`checkFlowRoute`** (`lib/flow-route`), exported: the route rules in one place, for a check without the editor.
+- **Icons:** `lock-simple` and `lock-simple-fill`, for the owner's locked step.
+
+The accept dialog's flow choice and the AV page's journey card follow in their own PRs.
+
+### `FlowRoute` and `FlowLibrary` — the list of flows, for the V2 Flows feature (December 2026)
+
+The first pieces of **Flows** (AV VCP-14289): reusable, named routes that send an Added Value through several domains
+in order. V2's "Handoff Flows" was the functional reference; the name is **Flows**, because Handoff already means
+delivering finished work in VCP.
+
+- **`FlowRoute`** (atom) draws a route: the domains in order with an arrow between each, "Product → Development →
+  Product". An ordered list named "Route", so the order is heard as well as seen; a return visit is its own step; the
+  arrows are hidden from screen readers; it wraps between whole names. `emphasizeFirst` sets the owner apart where
+  routes with different owners are listed together.
+- **`FlowLibrary`** (pattern) is the Flows page's card: Add Flow, then each flow's name, route, "In use on N AVs" and a
+  ⋮ menu named for the flow (Edit, Duplicate, Delete). It draws only the actions it is given, so a User with page access
+  sees a read-only list. The Super Admin's view adds each flow's owner ("Owned by" for screen readers) and a filter by
+  owning domain. Loading, no flows, filtered to nothing and a failed load each have a state.
+
+The flow editor, the accept dialog's flow choice and the AV page's journey card follow in their own PRs.
+
 ## 3.2.2 — 2026-12-02
 
 ### `Icon` — a press on the glyph is no longer lost (December 2026)
