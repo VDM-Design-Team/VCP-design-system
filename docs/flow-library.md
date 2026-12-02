@@ -41,7 +41,7 @@ The card never decides rights. It draws what its props allow, and the page passe
 |---|---|---|
 | A domain's **Admin** | their domain's flows, `onAdd`, `onEdit`, `onDuplicate`, `onDelete` | Their own domain's flows, all four actions |
 | A **User** the Super Admin let in | the domain's flows, no handlers | The same list, read-only: no Add, no menus. Opening the page grants no editing |
-| A **Super Admin** | every domain's flows, `showOwner`, `domainFilter` and the handlers | Every flow with its owner, filterable by owning domain |
+| A **Super Admin** | every domain's flows, `showOwner`, `domainFilter` and the handlers | Every flow with the domain it is assigned to, filterable by that domain |
 
 A row with `canManage: false` has no menu even when the handlers are given: a flow the viewer may see but not change.
 
@@ -49,7 +49,7 @@ A row with `canManage: false` has no menu even when the handlers are given: a fl
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `flows` | `FlowLibraryFlow[]` | required | `{ id, name, steps, owner?, usedBy?, canManage? }`. `steps` is the route, owner first. `owner` defaults to the first step |
+| `flows` | `FlowLibraryFlow[]` | required | `{ id, name, steps, owner?, skip?, usedBy?, canManage? }`. `steps` is the route, Start step first. `owner` is the domain it is assigned to, the first step when left out (flows saved before 4.0.0). `skip` is kept for the editor, not shown |
 | `title` | `string` | `Flows` | The card's `h2`, and the list's name |
 | `description` | `ReactNode` | what a flow is | Under the title |
 | `status` | `ready \| loading \| error` | `ready` | `loading` draws three placeholder rows; `error` draws the failure |
@@ -57,17 +57,17 @@ A row with `canManage: false` has no menu even when the handlers are given: a fl
 | `onAdd` | `() => void` | — | Draws **Add Flow**, and the same button in the empty state |
 | `addLabel` | `string` | `Add Flow` | |
 | `onEdit` / `onDuplicate` / `onDelete` | `(flow) => void` | — | Each one given adds its item to every row's ⋮ menu. The card only reports; the page opens the editor or the confirmation |
-| `showOwner` | `boolean` | `false` | Each row's owning domain as a tag: the Super Admin's view |
-| `domainFilter` | `{ options, value, onChange, allLabel? }` | — | A filter by owning domain in the header. `value` `''` is every domain |
+| `showOwner` | `boolean` | `false` | Each row's assigned domain as a tag: the Super Admin's view. It need not be the route's first step |
+| `domainFilter` | `{ options, value, onChange, allLabel? }` | — | A filter by assigned domain in the header. `value` `''` is every domain |
 | `className`, rest | | | On the `<section>` |
 
 ## States
 
 | State | What shows |
 |---|---|
-| Flows | One row each: name, owner (Super Admin), route, "In use on N AVs" when any unfinished AV is on it, ⋮ |
+| Flows | One row each: name, assigned domain (Super Admin), route, "In use on N AVs" when any unfinished AV is on it, ⋮ |
 | No flows | "No flows yet", what a flow is for, and **Add Flow** when the viewer may add |
-| Filtered to nothing | "No flows start at Governance", and how to see every flow. No Add: adding is not what the filter asked |
+| Filtered to nothing | "No flows are assigned to Governance", and how to see every flow. No Add: adding is not what the filter asked |
 | Loading | Three placeholder rows, `aria-busy`, and "Loading flows" in a status for screen readers |
 | Failed | "Flows couldn't load", that nothing changed, and **Retry** |
 
@@ -100,9 +100,9 @@ The dark theme comes for free: every colour is a semantic token.
 - **Each route is its own ordered list**, named "Route of {flow}" (see `FlowRoute`).
 - **Each ⋮ is named for its flow**: "Actions for Build in Development". A column of identical "More actions" buttons
   would be impossible to tell apart.
-- **The owner tag reads "Owned by Product"**: the words "Owned by" are visually hidden, so the tag is not just a domain
-  name floating after the flow's name.
-- **The domain filter is named "Owning domain"** and uses the lighter filter edge (`edge="neutral"`), as every filter
+- **The domain tag reads "Assigned to Product"**: the words "Assigned to" are visually hidden, so the tag is not just a
+  domain name floating after the flow's name.
+- **The domain filter is named "Assigned domain"** and uses the lighter filter edge (`edge="neutral"`), as every filter
   does. It is the full 40 size: no compact filters.
 - **Loading is announced** once ("Loading flows"), and the placeholder rows are hidden from assistive technology.
 

@@ -1,266 +1,337 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
-import { checkFlowRoute, type FlowStep } from '../../lib/flow-route';
+import { checkFlowSteps, flowStepStages, newFlowStep, type FlowStep } from '../../lib/flow-route';
 import { Button } from '../../atoms/button';
+import { Checkbox } from '../../atoms/checkbox';
+import { FlowRoute } from '../../atoms/flow-route';
 import { Icon } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { Select } from '../../atoms/select';
 
 /**
- * FlowStepsEditor — the steps of a flow's route, to build and change: the owning domain fixed as step 1, then the
- * domains after it, each of which can move up, move down or be removed, and a row to add the next one. Part of the V2
- * Flows feature (AV VCP-14289, audit brief ADMIN-D33-01). One control, so a component.
+ * FlowStepsEditor — the **Steps** card of a flow: a Start step and a Last step, each a domain to choose ("First step",
+ * "Last step" until one is), a **+** between them to add steps in between, and **Customize** on a step to leave out some
+ * of its domain's stages. Part of the V2 Flows feature (AV VCP-14289), redesigned 2 Dec 2026. One control, so a component.
  *
- * **The rules are V2's, kept exactly** (`checkFlowRoute` in `lib/flow-route`): the owner is step 1 and cannot move or be
- * removed; a route needs at least one more domain; a domain may come back later but never twice in a row.
- *
- * - **Adding prevents a repeat.** The add list disables the domain that is already the last step.
- * - **Moving and removing never fix anything silently.** If a move puts a domain right after itself, both steps stay
- *   where the person put them and the second says why it is wrong: "Development comes twice in a row. Move or remove one."
- *   Nothing else in the route changes.
- * - **"Add at least one domain"** is the caller's to show (`showRequired`), once a save has been tried: an empty editor
- *   that has just opened is not an error.
- * - **Focus never drops.** A moved step keeps focus on the same button, or on its other arrow when that one is now
- *   disabled. Removing a step hands focus to the next step's ✕, else the previous one's, else the add list. Each change
- *   is announced: "Development moved to step 3."
+ * - **Every step is chosen, none is fixed.** A flow can start at any domain (decided 2 Dec 2026); a domain can come back
+ *   later (Start and Last can be the same), never twice in a row (`checkFlowSteps` in `lib/flow-route`).
+ * - **Steps are added before the Last step** and removed with their ✕. Start and Last can't be removed: a route always has
+ *   both. To change the order, choose another domain at a step.
+ * - **Customize** opens the step's stages under it: Draft (Start step only), Pending, In Progress, the domain's own stages
+ *   (`domainStages`), Handoff, Completed. Untick one to leave it out at that step; Completed always stays. Who may
+ *   customize which step is the caller's (`canCustomize`): a Super Admin every step, an Admin their own domain's.
+ *   A step that can't be customized keeps its button, inert, and says why (`customizeHint`).
+ * - **Errors wait for a save, except a repeat.** A step with no domain says so once a save was tried (`showErrors`). A
+ *   domain right after itself says so at once, at the second step.
+ * - **Focus never drops.** Adding a step takes focus to its domain. Removing one gives focus to the ✕ of the step now in
+ *   its place, else the one before, else the **+**. Each change is announced.
  *
  * It is controlled: `steps` are the caller's, and every change comes back through `onChange` with the whole new list.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
  */
-export interface FlowStepsEditorProps extends Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElement>, 'onChange'> {
-  /** Step 1: the domain that owns the flow. `''` when step 1 is not one domain (`ownerLabel` then says what it is). */
-  owner: string;
-  /** What step 1 reads when it is not one domain: "Each starting domain" in the Super Admin's bulk Add. */
-  ownerLabel?: string;
-  /** The steps after the owner, in order. */
+export interface FlowStepsEditorProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange' | 'title'> {
+  /** Every step, Start first and Last last: always two or more. `toFlowSteps()` gives an empty Start and Last. */
   steps: readonly FlowStep[];
   onChange: (steps: FlowStep[]) => void;
-  /** Every domain a step can go to, in the order to list them. */
+  /** Every domain a step can be, in the order to list them. */
   domains: readonly string[];
-  /** Show "Add at least one domain" when there is no step after the owner: after a save was tried. */
-  showRequired?: boolean;
-  /** The group's visible name. */
-  label?: string;
-  /** Under the name: what step 1 is. Defaults to "Flows always start at {owner}, the domain that owns them." */
-  hint?: React.ReactNode;
+  /** Which steps may be customized, by domain. Leave it out for no **Customize** at all. */
+  canCustomize?: (domain: string) => boolean;
+  /** Says who may customize what, under the description. Steps that can't be customized point to it. */
+  customizeHint?: React.ReactNode;
+  /** Each domain's own stages after In Progress, by domain: `{ Development: ['For review', …, 'Confirmed prod'] }`. */
+  domainStages?: Readonly<Record<string, readonly string[]>>;
+  /** Say which steps still need a domain: set it once a save was tried. */
+  showErrors?: boolean;
+  /** The card's heading. */
+  title?: string;
+  /** Under the heading. */
+  description?: React.ReactNode;
   disabled?: boolean;
 }
 
-let nextId = 0;
-const newStepId = () => `flow-step-${(nextId += 1)}`;
+const DEFAULT_DESCRIPTION = 'The work goes through these domains in order. A domain can come back later, never twice in a row.';
 
-type ButtonKind = 'up' | 'down' | 'remove';
-
-export const FlowStepsEditor = React.forwardRef<HTMLFieldSetElement, FlowStepsEditorProps>(
+export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProps>(
   (
     {
       className,
-      owner,
-      ownerLabel,
       steps,
       onChange,
       domains,
-      showRequired = false,
-      label = 'Steps',
-      hint,
+      canCustomize,
+      customizeHint,
+      domainStages = {},
+      showErrors = false,
+      title = 'Steps',
+      description = DEFAULT_DESCRIPTION,
       disabled = false,
       ...props
     },
     ref,
   ) => {
-    const hintId = React.useId();
-    const requiredId = React.useId();
-    const [adding, setAdding] = React.useState('');
+    const ids = { heading: React.useId(), hint: React.useId(), base: React.useId() };
+    const [open, setOpen] = React.useState<string | null>(null);
     const [announcement, setAnnouncement] = React.useState('');
-    const buttons = React.useRef(new Map<string, HTMLButtonElement | null>());
-    const addRef = React.useRef<HTMLSelectElement>(null);
-    /* Where focus goes once the new list has rendered: a step's button, or the add list. */
-    const [focusTarget, setFocusTarget] = React.useState<{ id: string; kind: ButtonKind } | 'add' | null>(null);
+    const selects = React.useRef(new Map<string, HTMLSelectElement | null>());
+    const removes = React.useRef(new Map<string, HTMLButtonElement | null>());
+    const addRef = React.useRef<HTMLButtonElement>(null);
+    /* Where focus goes once the new list has rendered. */
+    const [focusTarget, setFocusTarget] = React.useState<{ id: string; kind: 'select' | 'remove' } | 'add' | null>(null);
 
-    const check = checkFlowRoute(owner, steps);
-    const ownerName = owner || ownerLabel || 'The starting domain';
-    const last = steps.length ? steps[steps.length - 1].domain : owner;
+    const check = checkFlowSteps(steps);
+    const lastIndex = steps.length - 1;
+    const nameOf = (i: number) => (i === 0 ? 'First step' : i === lastIndex ? 'Last step' : `Step ${i + 1}`);
 
     React.useLayoutEffect(() => {
       if (!focusTarget) return;
       if (focusTarget === 'add') addRef.current?.focus();
-      else {
-        const { id, kind } = focusTarget;
-        const el = buttons.current.get(`${id}:${kind}`);
-        const other = buttons.current.get(`${id}:${kind === 'up' ? 'down' : 'up'}`);
-        // A step moved to the top or the bottom: its arrow that way is disabled now, so the other arrow takes focus.
-        if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true') el.focus();
-        else if (other) other.focus();
-      }
+      else (focusTarget.kind === 'select' ? selects : removes).current.get(focusTarget.id)?.focus();
       setFocusTarget(null);
     }, [focusTarget]);
 
-    const move = (index: number, by: -1 | 1) => {
-      const to = index + by;
-      if (to < 0 || to >= steps.length) return;
-      const next = [...steps];
-      [next[index], next[to]] = [next[to], next[index]];
+    const update = (i: number, patch: Partial<FlowStep>) => onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+
+    const add = () => {
+      const step = newFlowStep();
+      const next = [...steps.slice(0, lastIndex), step, steps[lastIndex]];
       onChange(next);
-      // Step numbers count the owner, so a later step's index is its number minus 2.
-      setAnnouncement(`${steps[index].domain} moved to step ${to + 2}.`);
-      setFocusTarget({ id: steps[index].id, kind: by < 0 ? 'up' : 'down' });
+      setAnnouncement(`Step ${lastIndex + 1} added before the last step. Choose its domain.`);
+      setFocusTarget({ id: step.id, kind: 'select' });
     };
 
-    const remove = (index: number) => {
-      const removed = steps[index];
-      const next = steps.filter((_, i) => i !== index);
+    const remove = (i: number) => {
+      const removed = steps[i];
+      const next = steps.filter((_, j) => j !== i);
       onChange(next);
-      setAnnouncement(`${removed.domain} removed from step ${index + 2}.`);
-      const after = next[index] ?? next[index - 1];
+      if (open === removed.id) setOpen(null);
+      setAnnouncement(`Step ${i + 1}${removed.domain ? `, ${removed.domain},` : ''} removed.`);
+      /* The step now in its place, else the one before, if it is a step between; else the +. */
+      const after = next[i] && i < next.length - 1 ? next[i] : next[i - 1] && i - 1 > 0 ? next[i - 1] : null;
       setFocusTarget(after ? { id: after.id, kind: 'remove' } : 'add');
     };
 
-    const add = () => {
-      if (!adding) return;
-      onChange([...steps, { id: newStepId(), domain: adding }]);
-      setAnnouncement(`${adding} added as step ${steps.length + 2}.`);
-      setAdding('');
-      setFocusTarget('add');
+    const choose = (i: number, domain: string) => {
+      /* Another domain has other stages: what was left out no longer applies. */
+      update(i, { domain, skip: undefined });
     };
 
-    const hintText = hint ?? (owner ? `Flows always start at ${owner}, the domain that owns them.` : undefined);
-    const required = showRequired && check.tooShort;
+    const toggleStage = (i: number, stage: string, kept: boolean) => {
+      const skip = new Set(steps[i].skip ?? []);
+      if (kept) skip.delete(stage);
+      else skip.add(stage);
+      update(i, { skip: [...skip] });
+    };
+
+    const errorOf = (i: number): string | undefined => {
+      const step = steps[i];
+      if (check.backToBack.includes(i)) {
+        return i === lastIndex
+          ? `${step.domain} comes twice in a row. Choose another domain, or add a step between them.`
+          : `${step.domain} comes twice in a row. Choose another domain for step ${i + 1}, or remove it.`;
+      }
+      if (showErrors && check.missing.includes(i)) {
+        return i === 0
+          ? 'Choose the domain this flow starts at.'
+          : i === lastIndex
+            ? 'Choose the domain this flow ends at.'
+            : `Choose a domain for step ${i + 1}, or remove it.`;
+      }
+      return undefined;
+    };
+
+    /* Laid out as a step row, its number and trailing buttons kept as empty space, so it is exactly as wide as the
+       domain fields above and below it. */
+    const addButton = (
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="size-6 shrink-0" />
+        <Button
+          ref={addRef}
+          variant="neutral"
+          size="sm"
+          fullWidth
+          className="min-w-0 flex-1 border-dashed"
+          iconLeft={<Icon name="plus" size={16} aria-hidden="true" />}
+          disabled={disabled}
+          onClick={add}
+        >
+          <span className="sr-only">Add a step before the last step</span>
+        </Button>
+        {canCustomize && <CustomizeSpacer />}
+        <span aria-hidden="true" className="size-9 shrink-0" />
+      </div>
+    );
 
     return (
-      <fieldset
+      <section
         ref={ref}
-        disabled={disabled}
-        /* Invalid as a whole, so a blocked save can bring focus here (focusFirstInvalid). */
-        aria-invalid={required || check.backToBack.length > 0 ? true : undefined}
-        aria-describedby={[hintText ? hintId : null, required ? requiredId : null].filter(Boolean).join(' ') || undefined}
-        className={cn('m-0 flex min-w-0 flex-col gap-2 border-0 p-0 font-sans', className)}
+        aria-labelledby={ids.heading}
+        className={cn('flex min-w-0 flex-col gap-4 rounded-md border border-stroke-default bg-surface-elevated p-4 font-sans', className)}
         {...props}
       >
-        <legend className="mb-1 p-0 text-label-sm-medium text-text-primary">{label}</legend>
-        {hintText && (
-          <p id={hintId} className="m-0 text-body-sm-regular text-text-tertiary">
-            {hintText}
-          </p>
-        )}
+        <div className="flex flex-col gap-1">
+          <h3 id={ids.heading} className="m-0 text-body-md-semibold text-text-primary">
+            {title}
+          </h3>
+          {description && <p className="m-0 text-body-sm-regular text-text-tertiary">{description}</p>}
+          {canCustomize && customizeHint && (
+            <p id={ids.hint} className="m-0 flex items-start gap-1 text-body-sm-regular text-text-tertiary">
+              <Icon name="info" size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {customizeHint}
+            </p>
+          )}
+        </div>
 
-        <ol className="m-0 flex list-none flex-col gap-2 p-0">
-          <li className="flex min-h-12 items-center gap-3 rounded-md border border-stroke-subtle bg-surface-neutral-faint px-3 py-2">
-            <span aria-hidden="true" className="w-5 text-caption-md-regular text-text-tertiary">
-              1.
-            </span>
-            <span className="min-w-0 flex-1 text-body-sm-medium text-text-primary">
-              <span className="sr-only">Step 1: </span>
-              {ownerName}
-            </span>
-            <span className="flex items-center gap-1 text-caption-md-medium text-text-tertiary">
-              <Icon name="lock-simple" size={16} aria-hidden="true" />
-              Owner
-              <span className="sr-only">, can’t be moved or removed</span>
-            </span>
-          </li>
-
+        <ol className="m-0 flex list-none flex-col gap-3 p-0">
           {steps.map((step, i) => {
-            const repeats = check.backToBack.includes(i);
-            const errorId = `${step.id}-error`;
-            const n = i + 2;
-            const ref = (kind: ButtonKind) => (el: HTMLButtonElement | null) => {
-              buttons.current.set(`${step.id}:${kind}`, el);
-            };
+            const n = i + 1;
+            const middle = i > 0 && i < lastIndex;
+            const error = errorOf(i);
+            const stages = step.domain ? flowStepStages(domainStages[step.domain], { start: i === 0 }) : [];
+            const skip = (step.skip ?? []).filter((s) => stages.includes(s));
+            const kept = stages.filter((s) => !skip.includes(s));
+            const allowed = !!step.domain && !!canCustomize?.(step.domain);
+            const expanded = open === step.id && allowed;
+            /* By position, not by the step's id: an id can hold anything, an id reference can't. */
+            const panelId = `${ids.base}-stages-${i}`;
+            const keepsLastId = `${ids.base}-keeps-last-${i}`;
             return (
-              <li
-                key={step.id}
-                className={cn(
-                  'flex flex-col gap-1 rounded-md border bg-surface-elevated px-3 py-2',
-                  repeats ? 'border-accent-critical-outline-border-default' : 'border-stroke-default',
-                )}
-              >
-                <div className="flex min-h-8 items-center gap-3">
-                  <span aria-hidden="true" className="w-5 text-caption-md-regular text-text-tertiary">
-                    {n}.
-                  </span>
-                  <span className="min-w-0 flex-1 text-body-sm-medium text-text-primary">
-                    <span className="sr-only">Step {n}: </span>
-                    {step.domain}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <IconButton
-                      ref={ref('up')}
-                      size="sm"
-                      variant="neutral-tertiary"
-                      icon="arrow-up"
-                      label={`Move ${step.domain} up`}
-                      aria-describedby={repeats ? errorId : undefined}
-                      disabled={i === 0}
-                      onClick={() => move(i, -1)}
-                    />
-                    <IconButton
-                      ref={ref('down')}
-                      size="sm"
-                      variant="neutral-tertiary"
-                      icon="arrow-down"
-                      label={`Move ${step.domain} down`}
-                      aria-describedby={repeats ? errorId : undefined}
-                      disabled={i === steps.length - 1}
-                      onClick={() => move(i, 1)}
-                    />
-                    <IconButton
-                      ref={ref('remove')}
-                      size="sm"
-                      variant="critical-tertiary"
-                      icon="x"
-                      label={`Remove ${step.domain}`}
-                      aria-describedby={repeats ? errorId : undefined}
-                      onClick={() => remove(i)}
-                    />
+              <li key={step.id} className="flex flex-col gap-3">
+                {i === lastIndex && addButton}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-neutral-faint text-caption-md-medium text-text-secondary"
+                    >
+                      {n}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <Select
+                        ref={(el) => {
+                          selects.current.set(step.id, el);
+                        }}
+                        aria-label={nameOf(i)}
+                        placeholder={i === 0 ? 'First step' : i === lastIndex ? 'Last step' : 'Choose a domain'}
+                        value={step.domain}
+                        onChange={(d) => choose(i, d)}
+                        options={[...domains]}
+                        error={error}
+                        disabled={disabled}
+                        fullWidth
+                      />
+                    </div>
+                    {canCustomize && (
+                      <Button
+                        variant="neutral-tertiary"
+                        size="sm"
+                        className="mt-0.5 shrink-0"
+                        disabled={disabled || !step.domain}
+                        aria-disabled={step.domain && !allowed ? true : undefined}
+                        aria-describedby={step.domain && !allowed && customizeHint ? ids.hint : undefined}
+                        aria-expanded={allowed ? expanded : undefined}
+                        aria-controls={expanded ? panelId : undefined}
+                        aria-label={`Customize the stages of ${nameOf(i).toLowerCase()}${step.domain ? `, ${step.domain}` : ''}`}
+                        iconRight={<Icon name={expanded ? 'caret-up' : 'caret-down'} size={16} aria-hidden="true" />}
+                        onClick={() => allowed && setOpen(expanded ? null : step.id)}
+                      >
+                        Customize
+                      </Button>
+                    )}
+                    {middle ? (
+                      <IconButton
+                        ref={(el) => {
+                          removes.current.set(step.id, el);
+                        }}
+                        size="sm"
+                        variant="critical-tertiary"
+                        icon="x"
+                        label={`Remove step ${n}${step.domain ? `, ${step.domain}` : ''}`}
+                        disabled={disabled}
+                        className="mt-0.5"
+                        onClick={() => remove(i)}
+                      />
+                    ) : (
+                      <span aria-hidden="true" className="size-9 shrink-0" />
+                    )}
                   </div>
+
+                  {expanded ? (
+                    <div
+                      id={panelId}
+                      role="group"
+                      aria-labelledby={`${panelId}-title`}
+                      className="ml-8 flex min-w-0 flex-col gap-2 rounded-md bg-surface-neutral-faint p-3"
+                    >
+                      <div className="flex flex-col gap-0.5">
+                        <p id={`${panelId}-title`} className="m-0 text-label-sm-medium text-text-primary">
+                          Stages in {step.domain} at this step
+                        </p>
+                        <p className="m-0 text-body-sm-regular text-text-tertiary">
+                          Untick a stage to leave it out: an AV goes from the stage before it straight to the next one.
+                        </p>
+                      </div>
+                      <div className="-m-3 flex flex-wrap">
+                        {stages.map((stage, s) => {
+                          const isLast = s === stages.length - 1;
+                          return (
+                            <Checkbox
+                              key={stage}
+                              label={stage}
+                              checked={!skip.includes(stage)}
+                              disabled={disabled || isLast}
+                              aria-describedby={isLast ? keepsLastId : undefined}
+                              onChange={(on) => toggleStage(i, stage, on)}
+                            />
+                          );
+                        })}
+                      </div>
+                      <p id={keepsLastId} className="m-0 text-caption-md-regular text-text-tertiary">
+                        {stages[stages.length - 1]} always stays: the step ends there.
+                      </p>
+                      <FlowRoute steps={kept} size="sm" label={`Stages at ${nameOf(i).toLowerCase()}`} />
+                    </div>
+                  ) : (
+                    skip.length > 0 && (
+                      <div className="ml-8 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-caption-md-medium text-text-tertiary">
+                          {skip.length === 1 ? '1 stage left out' : `${skip.length} stages left out`}:
+                        </span>
+                        <FlowRoute steps={kept} size="sm" label={`Stages at ${nameOf(i).toLowerCase()}`} />
+                      </div>
+                    )
+                  )}
                 </div>
-                {repeats && (
-                  <p id={errorId} className="m-0 flex items-start gap-1 pl-8 text-caption-md-medium text-accent-critical-outline-content-default">
-                    <Icon name="warning-circle" size={16} className="shrink-0" aria-hidden="true" />
-                    {step.domain} comes twice in a row. Move or remove one.
-                  </p>
-                )}
               </li>
             );
           })}
         </ol>
 
-        {/* Wraps in a narrow column (the bulk Add's right half): the button drops under the list rather than overflowing. */}
-        <div className="flex flex-wrap items-start gap-2">
-          <Select
-            ref={addRef}
-            aria-label="Domain to add"
-            placeholder="Choose the next domain"
-            value={adding}
-            onChange={setAdding}
-            options={domains.map((d) => ({
-              value: d,
-              label: d === last ? `${d} (already the last step)` : d,
-              disabled: d === last,
-            }))}
-            className="min-w-48 flex-1"
-          />
-          <Button className="shrink-0" variant="secondary" iconLeft={<Icon name="plus" size={16} />} onClick={add} disabled={!adding}>
-            Add step
-          </Button>
-        </div>
-
-        {required && (
-          <p id={requiredId} role="alert" className="m-0 flex items-start gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
-            <Icon name="warning-circle" size={16} className="shrink-0" aria-hidden="true" />
-            Add at least one domain after {ownerName}.
-          </p>
-        )}
-
         <span role="status" aria-live="polite" className="sr-only">
           {announcement}
         </span>
-      </fieldset>
+      </section>
     );
   },
 );
 FlowStepsEditor.displayName = 'FlowStepsEditor';
+
+/** Holds a Customize button's width in the + row, unseen and out of the tab order, so the + lines up with the fields. */
+function CustomizeSpacer() {
+  return (
+    <Button
+      variant="neutral-tertiary"
+      size="sm"
+      tabIndex={-1}
+      aria-hidden="true"
+      className="invisible shrink-0"
+      iconRight={<Icon name="caret-down" size={16} aria-hidden="true" />}
+    >
+      Customize
+    </Button>
+  );
+}
 
 export type { FlowStep };

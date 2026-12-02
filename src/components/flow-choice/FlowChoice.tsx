@@ -30,7 +30,7 @@ import { Field } from '../field';
 export interface FlowChoiceFlow {
   id: string;
   name: string;
-  /** The route, the owner (this domain) first. */
+  /** The route, Start step first: this domain, or (since 4.0.0) another one the work is sent to first. */
   steps: readonly string[];
 }
 
@@ -46,7 +46,7 @@ export interface FlowChoiceSuggestion {
 }
 
 export interface FlowChoiceProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** The AV's domain: the one its flows start at. */
+  /** The AV's domain: the one its flows are assigned to. */
   domain: string;
   /** The domain's flows. */
   flows: readonly FlowChoiceFlow[];
@@ -120,7 +120,7 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
             {
               value: 'flow',
               label: 'Send it through a flow',
-              hint: noFlows ? `${domain} has no flows yet.` : (flowHint ?? `${domain} works on it first, then the flow’s other domains, one after another.`),
+              hint: noFlows ? `${domain} has no flows yet.` : (flowHint ?? `The flow’s domains work on it, one after another.`),
               disabled: noFlows && !flowMode,
             },
           ]}
@@ -160,11 +160,19 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
                 {chosen && (
                   <div className="flex flex-col gap-2 rounded-md border border-stroke-subtle bg-surface-neutral-faint p-3">
                     <FlowRoute steps={chosen.steps} size="sm" emphasizeFirst label={`Route of ${chosen.name}`} />
-                    {chosen.steps.length > 1 && (
+                    {chosen.steps[0] !== domain ? (
+                      /* A flow that starts at another domain: the work goes there first (decided 2 Dec 2026). */
                       <p className="m-0 text-body-sm-regular text-text-secondary">
-                        After {chosen.steps[0]}’s part it goes to <span className="text-body-sm-medium text-text-primary">{chosen.steps[1]}</span>, whose
-                        Admin accepts it, assigns it and sets its dates.
+                        It goes to <span className="text-body-sm-medium text-text-primary">{chosen.steps[0]}</span> first, whose Admin accepts
+                        it, assigns it and sets its dates.
                       </p>
+                    ) : (
+                      chosen.steps.length > 1 && (
+                        <p className="m-0 text-body-sm-regular text-text-secondary">
+                          After {chosen.steps[0]}’s part it goes to <span className="text-body-sm-medium text-text-primary">{chosen.steps[1]}</span>, whose
+                          Admin accepts it, assigns it and sets its dates.
+                        </p>
+                      )
                     )}
                   </div>
                 )}
