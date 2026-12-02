@@ -27,7 +27,8 @@ import { StatusTag, type AVStatus } from '../status-tag';
  * "Not reached yet" and shows no details; a reached visit with a value missing says "Not set", which is never 0.
  *
  * **Before the AV is accepted** (`flowStatus="proposed"`) the flow is only the initiator's choice: the card says who
- * chose it and that the owner's Admin decides when accepting it, and shows the route (`FlowRoute`), with no progress.
+ * chose it and that the Admin of the AV's own domain (`domain`) decides when accepting it, and shows the route
+ * (`FlowRoute`), with no progress. A route that starts at another domain says so: "It goes to Design (BESA) first."
  *
  * **A flow that stopped** (`flowStatus="stopped"`, from the flow's record: a domain's Admin rejected its visit) says where
  * it stopped, `activeId` being that visit, labelled "Stopped here". The visits after it say "Not reached": the flow
@@ -68,6 +69,11 @@ export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
   flowStatus?: 'proposed' | 'in-progress' | 'completed' | 'stopped';
   /** With `proposed`: who chose it, "Eve Kestrel". */
   proposedBy?: string;
+  /**
+   * With `proposed`: the AV's own domain, the one the flow is assigned to, whose Admin decides when accepting it. Since
+   * 4.0.0 a route can start at another domain, so pass it. Left out, the route's first step is taken.
+   */
+  domain?: string;
   status?: 'ready' | 'loading' | 'error';
   onRetry?: () => void;
   /** The card's `h2`. */
@@ -76,7 +82,7 @@ export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
 
 export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
   (
-    { className, flowName, visits, viewedId, activeId, flowStatus, proposedBy, status = 'ready', onRetry, title = 'Flow', ...props },
+    { className, flowName, visits, viewedId, activeId, flowStatus, proposedBy, domain, status = 'ready', onRetry, title = 'Flow', ...props },
     ref,
   ) => {
     const headingId = React.useId();
@@ -114,13 +120,21 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
         </Banner>
       );
     } else if (proposed) {
-      /* Nothing is under way yet: no visits, no statuses, only the route that was chosen. */
-      const owner = visits[0]?.domain;
+      /* Nothing is under way yet: no visits, no statuses, only the route that was chosen. The AV's own domain decides;
+         the route may start elsewhere (4.0.0), and then the work goes there first, as FlowChoice says. */
+      const start = visits[0]?.domain;
+      const decides = domain ?? start;
       body = (
         <>
           <p className="m-0 text-body-sm-regular text-text-secondary">
             <span className="text-body-sm-semibold text-text-primary">Proposed</span>
-            {proposedBy ? ` by ${proposedBy}` : ''}.{owner ? ` ${owner}’s Admin decides when accepting it, and can change it.` : ''}
+            {proposedBy ? ` by ${proposedBy}` : ''}.{decides ? ` ${decides}’s Admin decides when accepting it, and can change it.` : ''}
+            {start && decides && start !== decides && (
+              <>
+                {' '}
+                It goes to <span className="text-body-sm-medium text-text-primary">{start}</span> first.
+              </>
+            )}
           </p>
           <FlowRoute steps={visits.map((v) => v.domain)} emphasizeFirst label={`Route of ${flowName}`} />
         </>
