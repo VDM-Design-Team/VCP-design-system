@@ -217,8 +217,8 @@ export const FlowStepsEditor = React.forwardRef<HTMLFieldSetElement, FlowStepsEd
                   </div>
                 </div>
                 {repeats && (
-                  <p id={errorId} className="m-0 flex items-center gap-1 pl-8 text-caption-md-medium text-accent-critical-outline-content-default">
-                    <Icon name="warning-circle" size={16} aria-hidden="true" />
+                  <p id={errorId} className="m-0 flex items-start gap-1 pl-8 text-caption-md-medium text-accent-critical-outline-content-default">
+                    <Icon name="warning-circle" size={16} className="shrink-0" aria-hidden="true" />
                     {step.domain} comes twice in a row. Move or remove one.
                   </p>
                 )}
@@ -248,8 +248,8 @@ export const FlowStepsEditor = React.forwardRef<HTMLFieldSetElement, FlowStepsEd
         </div>
 
         {required && (
-          <p id={requiredId} role="alert" className="m-0 flex items-center gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
-            <Icon name="warning-circle" size={16} aria-hidden="true" />
+          <p id={requiredId} role="alert" className="m-0 flex items-start gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
+            <Icon name="warning-circle" size={16} className="shrink-0" aria-hidden="true" />
             Add at least one domain after {ownerName}.
           </p>
         )}
