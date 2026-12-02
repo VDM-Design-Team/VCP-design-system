@@ -3,7 +3,8 @@
 Where an Added Value that goes through a **flow** stands: every visit of the route in order, each with its own status,
 assignee, dates and points, and the whole flow's progress above them. On the AV page, in the right column, under the
 detail card (`AVPage`'s `journey`). Before the AV is accepted, the same card shows the flow its initiator **proposed**:
-the route only, who chose it and who decides.
+the route only, who chose it and who decides. When a domain's Admin rejects its visit, the flow **stopped** there, and the
+card says where.
 
 Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D34-01). V2's "Cross-Domain Duplication: Domain 3 of 4"
 card was the functional reference: its details are kept, its hierarchy is redrawn.
@@ -41,6 +42,7 @@ things to be guessed:
 | **The visit the flow is at now** | A filled marker, labelled "Now here", and in the summary: "In progress: now at Development, step 2 of 4." |
 | **A domain's part done, the flow not** | "Product's part is completed. The flow carries on in Development." |
 | **The whole flow done** | "Flow completed. Every domain's part is done." Only when `flowStatus="completed"`, from the flow's own record. Never worked out from the visits: every visit Completed is not proof (see the `NotInferredFromVisits` story) |
+| **The flow stopped** | "Flow stopped at Quality Assurance, step 3 of 4.", that visit labelled "Stopped here", and on an earlier visit whose part is done: "Development's part is completed. The flow stopped at Quality Assurance." Only when `flowStatus="stopped"`, from the flow's record: a Rejected visit on its own doesn't stop it, since it can be reopened |
 
 Every cue is in words as well as colour.
 
@@ -50,8 +52,10 @@ Every cue is in words as well as colour.
 |---|---|---|
 | Completed | A check on the success tint | Its status, assignee, dates, points |
 | The flow is here | Its number, filled | The same, and "Now here" |
+| The flow stopped here | Its number on the critical tint | The same, and "Stopped here" instead of "Now here" |
 | Reached, other status | Its number, outlined | The same |
 | Not reached yet | Its number, outlined | "Not reached yet", and no details: none apply yet |
+| After a stop | Its number, outlined | "Not reached": the flow won't get there unless it is reopened |
 
 A domain that comes back is its own visit with its own number. A visit's domain name links to its own AV (`href`), except
 on the visit you are already viewing; each link says its step ("Step 4: Product"), so two links to Product's AVs can be
@@ -69,6 +73,7 @@ Points of 0 read "0 pts".
 | Proposed | "Proposed by Eve Kestrel. Product's Admin decides when accepting it, and can change it.", then the route (`FlowRoute`). No visits, statuses or labels: nothing is under way |
 | In progress | The summary, the note when your domain's part is done, then the visits |
 | Completed | "Flow completed", then the visits |
+| Stopped | "Flow stopped at {domain}, step n of m.", the note when your domain's part was done before it, then the visits |
 | Loading | Three placeholder rows, "Loading the journey" for screen readers |
 | Failed | "The journey couldn't load. The flow itself is unaffected." with **Retry** |
 
@@ -79,8 +84,8 @@ Points of 0 read "0 pts".
 | `flowName` | `string` | required | Under the title |
 | `visits` | `FlowJourneyVisit[]` | required | `{ id, domain, status?, assignee?, start?, due?, points?, href? }`, in route order. No `status`: not reached yet |
 | `viewedId` | `string` | — | The visit this page is |
-| `activeId` | `string` | — | The visit the flow is at. Leave it out once the flow is completed |
-| `flowStatus` | `proposed \| in-progress \| completed` | — | The flow's own state. `proposed`: chosen by the initiator, the AV not accepted yet. `completed` only from the flow's record |
+| `activeId` | `string` | — | The visit the flow is at; with `stopped`, the visit where it stopped. Leave it out once the flow is completed |
+| `flowStatus` | `proposed \| in-progress \| completed \| stopped` | — | The flow's own state. `proposed`: chosen by the initiator, the AV not accepted yet. `completed` and `stopped` only from the flow's record |
 | `proposedBy` | `string` | — | With `proposed`: who chose it |
 | `status` | `ready \| loading \| error` | `ready` | |
 | `onRetry` | `() => void` | — | The Retry after `error` |
@@ -97,16 +102,19 @@ Dates are ISO strings, shown through `useDateFormat` like every other date.
 | Viewed visit | `surface.brand.faint` | `bg-surface-brand-faint` |
 | "You're viewing this" | `Tag` `variant="outline"` `tone="brand"` | |
 | "Now here" | `Tag` `variant="filled"` `tone="info"`, like the filled marker beside it | |
-
-Neither tag is tonal: a tonal tag would vanish into the viewed visit's brand tint, and the viewed visit can be the one the
-flow is at. "Now here" is filled rather than outlined because the info outline is under 4.5:1 in the dark theme at this
-size.
+| "Stopped here" | `Tag` `variant="filled"` `tone="critical"` | |
 | Completed marker | `accent.success.tonal` | `bg-accent-success-tonal-surface-default text-accent-success-tonal-content-default` |
 | Active marker | `action.primary` | `bg-action-primary-surface-default text-action-primary-content-default` |
 | Upcoming marker | `stroke.default`, `text.tertiary` | `border-stroke-default text-text-tertiary` |
 | Line between markers | `stroke.subtle` | `bg-stroke-subtle` |
 | A step's link | `text.link.default`, `text.link.hover` | `text-text-link-default hover:text-text-link-hover hover:underline` |
+| Stopped marker | `accent.critical.tonal` | `bg-accent-critical-tonal-surface-default text-accent-critical-tonal-content-default` |
+| "Flow stopped" icon | `accent.critical.outline.content` | `text-accent-critical-outline-content-default` |
 | "Part done" note | `surface.neutral.faint` | `bg-surface-neutral-faint` |
+
+No tag is tonal: a tonal tag would vanish into the viewed visit's brand tint, and the viewed visit can be the one the
+flow is at. "Now here" is filled rather than outlined because the info outline is under 4.5:1 in the dark theme at this
+size; "Stopped here" is filled for the same reason.
 
 The dark theme comes for free: every colour is a semantic token.
 
@@ -115,8 +123,8 @@ The dark theme comes for free: every colour is a semantic token.
 - **A region named by its title** ("Flow"), and the visits are an ordered list named "Journey of {flow}".
 - **Every visit starts with "Step 2:"** for screen readers, and the markers (number, check) are hidden: the step and the
   status are said in words.
-- **Labels, not colour.** "You're viewing this", "Now here", the status tag's text and "Not reached yet" say what the
-  tint and the markers show.
+- **Labels, not colour.** "You're viewing this", "Now here", "Stopped here", the status tag's text and "Not reached yet"
+  say what the tint and the markers show. The stopped summary's icon is hidden: "Flow stopped" says it.
 - **Each visit's details are a description list** (Assignee, Dates, Points). The arrow between dates is read as "to".
 - **Loading is announced once**; the placeholder rows are hidden.
 - **Proposed**: the route is an ordered list named "Route of {flow}" (`FlowRoute`), and the sentence above it says it is
@@ -130,3 +138,5 @@ The dark theme comes for free: every colour is a semantic token.
 - **Don't work out a progress percentage from the points.** Points are each visit's own, not a measure of the flow.
 - **Don't show a proposed flow as under way.** Until the AV is accepted, pass `flowStatus="proposed"`: no statuses, no
   "Now here".
+- **Don't stop the flow from a visit's status.** A Rejected visit can be reopened; pass `flowStatus="stopped"` only from
+  the flow's own record, as with `completed`.

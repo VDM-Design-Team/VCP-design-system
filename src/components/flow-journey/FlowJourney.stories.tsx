@@ -161,6 +161,56 @@ export const Proposed: Story = {
   },
 };
 
+/** Development handed off; Quality Assurance's Admin rejected its visit, so the flow's record says it stopped there. */
+const STOPPED: FlowJourneyVisit[] = [
+  { id: 'v1', domain: 'Product', status: 'Completed', assignee: GIO, start: '2026-11-03', due: '2026-11-05', points: 1, href: '#product-1' },
+  { id: 'v2', domain: 'Development', status: 'Completed', assignee: QA, start: '2026-11-06', due: '2026-11-12', points: 2, href: '#development' },
+  { id: 'v3', domain: 'Quality Assurance', status: 'Rejected', href: '#qa' },
+  { id: 'v4', domain: 'Product' },
+];
+
+/**
+ * The flow stopped: Quality Assurance's Admin rejected its visit. The summary says where, that visit is "Stopped here"
+ * instead of "Now here", and the visit after it is "Not reached", not "yet": the flow won't get there unless it is
+ * reopened. Viewing the visit that was rejected.
+ */
+export const Stopped: Story = {
+  args: { flowStatus: 'stopped', visits: STOPPED, viewedId: 'v3', activeId: 'v3' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Flow stopped').parentElement).toHaveTextContent('Flow stopped at Quality Assurance, step 3 of 4.');
+    await expect(canvas.queryByText(/^In progress/)).not.toBeInTheDocument();
+    const steps = within(canvas.getByRole('list', { name: 'Journey of Build, test, then final review' })).getAllByRole('listitem');
+    await expect(steps[2]).toHaveTextContent('Stopped here');
+    await expect(steps[2]).toHaveTextContent('Rejected');
+    await expect(canvas.queryByText('Now here')).not.toBeInTheDocument();
+    await expect(steps[3]).toHaveTextContent('Step 4: ProductNot reached');
+    await expect(steps[3]).not.toHaveTextContent('Not reached yet');
+  },
+};
+
+/** The same stopped flow, seen from Development's visit, whose part was done: its page says the flow stopped further on. */
+export const StoppedSeenFromAnEarlierStep: Story = {
+  args: { flowStatus: 'stopped', visits: STOPPED, viewedId: 'v2', activeId: 'v3' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/^Development’s part is completed\./)).toHaveTextContent(
+      'Development’s part is completed. The flow stopped at Quality Assurance.',
+    );
+    await expect(canvas.getByRole('link', { name: 'Step 3: Quality Assurance' })).toBeInTheDocument();
+  },
+};
+
+/** The stopped flow in the dark theme: the critical marker and the filled "Stopped here" keep their contrast. */
+export const StoppedInDark: Story = {
+  args: { flowStatus: 'stopped', visits: STOPPED, viewedId: 'v2', activeId: 'v3' },
+  render: (args) => (
+    <div className="dark bg-surface-canvas p-4">
+      <FlowJourney {...args} />
+    </div>
+  ),
+};
+
 export const Loading: Story = { args: { status: 'loading' } };
 
 /** The journey couldn't load. The flow itself is unaffected, and the card says so. */
