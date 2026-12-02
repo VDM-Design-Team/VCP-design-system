@@ -256,6 +256,35 @@ export const EditingWithAFlow: Story = {
   },
 };
 
+/**
+ * Reading an AV that goes through a flow (V2 Flows): the **Flow** card under the detail card. This is Product's visit,
+ * Completed, while the flow carries on in Development.
+ */
+export const ReadingOnAFlow: Story = {
+  args: {
+    journey: {
+      flowName: 'Build, test, then final review',
+      viewedId: 'v1',
+      activeId: 'v2',
+      flowStatus: 'in-progress',
+      visits: [
+        { id: 'v1', domain: 'Product', status: 'Completed', assignee: { name: 'John Smith' }, start: '2026-11-03', due: '2026-11-05', points: 1 },
+        { id: 'v2', domain: 'Development', status: 'In Progress', assignee: { name: 'Jane Cooper' }, start: '2026-11-06', due: '2026-11-12', points: 2, href: '#development' },
+        { id: 'v3', domain: 'Quality Assurance' },
+        { id: 'v4', domain: 'Product' },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const flow = c.getByRole('region', { name: 'Flow' });
+    // In the right column, after the detail card and before the deliverables.
+    const deliverables = c.getAllByRole('heading', { name: /Deliverables/ }).at(-1) as HTMLElement;
+    await expect(flow.compareDocumentPosition(deliverables) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(within(flow).getByText('Product’s part is completed. The flow carries on in Development.')).toBeInTheDocument();
+  },
+};
+
 /** A draft being read: the same page with the draft's buttons, and only the sections it has. */
 export const ReadingADraft: Story = {
   args: {

@@ -7,6 +7,7 @@ import { DescriptionCardTitle, type DescriptionCardTitleParent } from '../../com
 import { DescriptionSection, type DescriptionSectionProps } from '../../components/description-section';
 import { InitiateToOtherDomain, type InitiateToOtherDomainProps } from '../../components/initiate-to-other-domain';
 import { FlowChoice, type FlowChoiceProps } from '../../components/flow-choice';
+import { FlowJourney, type FlowJourneyProps } from '../../components/flow-journey';
 import { StatusHistory, type StatusHistoryProps } from '../../components/status-history';
 import { DetailCardMenu, type DetailCardMenuProps } from '../../components/detail-card-menu';
 import { PageTitle } from '../../components/page-title';
@@ -146,6 +147,11 @@ export interface AVPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   flow?: FlowChoiceProps;
   /** The right column's detail card. */
   details?: DetailCardProps;
+  /**
+   * Reading: the **Flow** card, under the detail card, for an AV going through a flow (V2 Flows, AV VCP-14289): every
+   * visit of the route and where the flow is now.
+   */
+  journey?: FlowJourneyProps;
   /** Reading: the deliverables, under the detail card. */
   deliverables?: DeliverablesCardProps;
   /** Editing: Discard and the status buttons, at the bottom right. */
@@ -214,6 +220,7 @@ export function AVPage({
   initiate,
   flow,
   details,
+  journey,
   deliverables,
   actions,
   ...props
@@ -248,9 +255,10 @@ export function AVPage({
           {editing && initiate && <InitiateToOtherDomain {...initiate} />}
           {editing && flow && <FlowChoice variant="card" {...flow} />}
         </div>
-        {(details || (!editing && deliverables)) && (
+        {(details || (!editing && (journey || deliverables))) && (
           <div className="flex min-w-0 flex-col gap-4">
             {details && <DetailCard {...details} />}
+            {!editing && journey && <FlowJourney {...journey} />}
             {!editing && deliverables && <DeliverablesCard {...deliverables} />}
           </div>
         )}

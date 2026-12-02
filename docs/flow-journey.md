@@ -1,0 +1,121 @@
+# FlowJourney *(component)*
+
+Where an Added Value that goes through a **flow** stands: every visit of the route in order, each with its own status,
+assignee, dates and points, and the whole flow's progress above them. On the AV page, in the right column, under the
+detail card (`AVPage`'s `journey`).
+
+Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D34-01). V2's "Cross-Domain Duplication: Domain 3 of 4"
+card was the functional reference: its details are kept, its hierarchy is redrawn.
+
+## Composed of
+
+| Piece | Tier |
+|---|---|
+| `Avatar` | atom |
+| `Icon` | atom |
+| `Skeleton` | atom |
+| `Tag` | atom |
+| `Banner` | component |
+| `StatusTag` | component |
+
+Generated from the real imports — `npm test` fails if this list drifts.
+
+## When to use
+
+| Use | For |
+|---|---|
+| `FlowJourney` | An AV on a flow: where each domain's part stands and where the flow is now |
+| `FlowRoute` | A route on its own, with no progress: a flow in the list, a preview |
+| `StatusHistory` | One AV's own status changes over time |
+
+## What it keeps apart
+
+Each visit is a domain's own piece of work, with its own AV and its own status. V2 showed them as one list and left three
+things to be guessed:
+
+| | How it shows |
+|---|---|
+| **The visit you are viewing** (this page's AV) | Tinted, and labelled "You're viewing this" |
+| **The visit the flow is at now** | A filled marker, labelled "Now here", and in the summary: "In progress: now at Development, step 2 of 4." |
+| **A domain's part done, the flow not** | "Product's part is completed. The flow carries on in Development." |
+| **The whole flow done** | "Flow completed. Every domain's part is done." Only when `flowStatus="completed"`, from the flow's own record. Never worked out from the visits: every visit Completed is not proof (see the `NotInferredFromVisits` story) |
+
+Every cue is in words as well as colour.
+
+## Visits
+
+| Visit | Marker | Shows |
+|---|---|---|
+| Completed | A check on the success tint | Its status, assignee, dates, points |
+| The flow is here | Its number, filled | The same, and "Now here" |
+| Reached, other status | Its number, outlined | The same |
+| Not reached yet | Its number, outlined | "Not reached yet", and no details: none apply yet |
+
+A domain that comes back is its own visit with its own number. A visit's domain name links to its own AV (`href`), except
+on the visit you are already viewing; each link says its step ("Step 4: Product"), so two links to Product's AVs can be
+told apart.
+
+**Missing is not zero.** A reached visit with no assignee says "Not assigned yet"; no dates or points say "Not set".
+Points of 0 read "0 pts".
+
+## States
+
+| State | What shows |
+|---|---|
+| In progress | The summary, the note when your domain's part is done, then the visits |
+| Completed | "Flow completed", then the visits |
+| Loading | Three placeholder rows, "Loading the journey" for screen readers |
+| Failed | "The journey couldn't load. The flow itself is unaffected." with **Retry** |
+
+## Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `flowName` | `string` | required | Under the title |
+| `visits` | `FlowJourneyVisit[]` | required | `{ id, domain, status?, assignee?, start?, due?, points?, href? }`, in route order. No `status`: not reached yet |
+| `viewedId` | `string` | — | The visit this page is |
+| `activeId` | `string` | — | The visit the flow is at. Leave it out once the flow is completed |
+| `flowStatus` | `in-progress \| completed` | — | The flow's own result. `completed` only from the flow's record |
+| `status` | `ready \| loading \| error` | `ready` | |
+| `onRetry` | `() => void` | — | The Retry after `error` |
+| `title` | `string` | `Flow` | The card's `h2` |
+| `className`, rest | | | On the `<section>` |
+
+Dates are ISO strings, shown through `useDateFormat` like every other date.
+
+## Tokens
+
+| Part | Token | Utility |
+|---|---|---|
+| Card | `surface.elevated`, `radius.md`, 24 padding | `bg-surface-elevated rounded-md p-6` |
+| Viewed visit | `surface.brand.faint` | `bg-surface-brand-faint` |
+| "You're viewing this" | `Tag` `variant="outline"` `tone="brand"` | |
+| "Now here" | `Tag` `variant="filled"` `tone="info"`, like the filled marker beside it | |
+
+Neither tag is tonal: a tonal tag would vanish into the viewed visit's brand tint, and the viewed visit can be the one the
+flow is at. "Now here" is filled rather than outlined because the info outline is under 4.5:1 in the dark theme at this
+size.
+| Completed marker | `accent.success.tonal` | `bg-accent-success-tonal-surface-default text-accent-success-tonal-content-default` |
+| Active marker | `action.primary` | `bg-action-primary-surface-default text-action-primary-content-default` |
+| Upcoming marker | `stroke.default`, `text.tertiary` | `border-stroke-default text-text-tertiary` |
+| Line between markers | `stroke.subtle` | `bg-stroke-subtle` |
+| "Part done" note | `surface.neutral.faint` | `bg-surface-neutral-faint` |
+
+The dark theme comes for free: every colour is a semantic token.
+
+## Accessibility
+
+- **A region named by its title** ("Flow"), and the visits are an ordered list named "Journey of {flow}".
+- **Every visit starts with "Step 2:"** for screen readers, and the markers (number, check) are hidden: the step and the
+  status are said in words.
+- **Labels, not colour.** "You're viewing this", "Now here", the status tag's text and "Not reached yet" say what the
+  tint and the markers show.
+- **Each visit's details are a description list** (Assignee, Dates, Points). The arrow between dates is read as "to".
+- **Loading is announced once**; the placeholder rows are hidden.
+
+## Don't
+
+- **Don't mark the flow completed from the visits.** Pass `flowStatus="completed"` only from the flow's own record.
+- **Don't merge a return visit into the first.** Product twice is two visits.
+- **Don't show 0 for a missing value.** Leave it out and the card says "Not set".
+- **Don't work out a progress percentage from the points.** Points are each visit's own, not a measure of the flow.
