@@ -4,8 +4,8 @@ The route a flow sends an Added Value along: its domains in order, with an arrow
 "Product → Development → Product".
 
 Part of the V2 **Flows** feature (AV VCP-14289, audit briefs ADMIN-D32-01, ADMIN-D33-01, SA-D07-01). The same
-route reads the same everywhere it appears: in the list of flows, in the accept dialog's preview, and in the Super Admin's
-bulk Add preview.
+route reads the same everywhere it appears: in the list of flows, in the accept dialog's preview, and on the AV page's
+Flow card.
 
 ## Composed of
 
@@ -24,23 +24,23 @@ An atom: one line of text, and `Icon` for the arrows (icons are sub-atomic).
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `steps` | `string[]` | required | The domains in the order the work visits them. The first is the flow's owner. Shown as given: a return visit is its own step |
+| `steps` | `string[]` | required | The domains in the order the work visits them. The first is where the work starts. Shown as given: a return visit is its own step |
 | `size` | `sm \| md` | `md` | `md` is `body-sm` (14) for a list of flows; `sm` is `caption-md` (12) for a preview or a table cell |
-| `emphasizeFirst` | `boolean` | `false` | The first step in `text.primary` at medium weight: the owner, where routes with different owners are listed together |
+| `emphasizeFirst` | `boolean` | `false` | The first step in `text.primary` at medium weight: where the work starts, in a route that hasn't started yet (the accept dialog, a proposed flow). Since 4.0.0 that need not be the domain the flow is assigned to |
 | `label` | `string` | `Route` | The list's accessible name |
 | `className`, rest | | | On the `<ol>` |
 
 ## Route rules live elsewhere
 
-`FlowRoute` draws whatever it is given. It does not check the rules the flow editor keeps (the owner first, at least two
-steps, a domain may come back but never twice in a row). The editor validates; this only shows.
+`FlowRoute` draws whatever it is given. It does not check the rules the flow editor keeps (at least two steps, one domain
+each, a domain may come back but never twice in a row: `checkFlowSteps`). The editor validates; this only shows.
 
 ## Tokens
 
 | Part | Token | Utility |
 |---|---|---|
 | Step text | `text.secondary` | `text-text-secondary` |
-| The owner, with `emphasizeFirst` | `text.primary`, medium | `text-text-primary`, `text-body-sm-medium` / `text-caption-md-medium` |
+| The first step, with `emphasizeFirst` | `text.primary`, medium | `text-text-primary`, `text-body-sm-medium` / `text-caption-md-medium` |
 | Arrow | `text.tertiary` | `text-text-tertiary` |
 | Gaps | 8 between steps (`md`), 6 (`sm`) | `gap-2` / `gap-1.5` |
 

@@ -137,12 +137,13 @@ export const LongRoute: Story = {
 
 /**
  * Before the AV is accepted: the flow its initiator chose. No steps or progress yet, only the route, who chose it, and
- * that the owner's Admin decides when accepting it.
+ * that the Admin of the AV's domain decides when accepting it.
  */
 export const Proposed: Story = {
   args: {
     flowStatus: 'proposed',
     proposedBy: 'Eve Kestrel',
+    domain: 'Product',
     viewedId: undefined,
     activeId: undefined,
     visits: ROUTE.map(({ id, domain }) => ({ id, domain })),
@@ -158,6 +159,32 @@ export const Proposed: Story = {
     await expect(canvas.queryByRole('list', { name: /^Journey of/ })).not.toBeInTheDocument();
     await expect(canvas.queryByText('Now here')).not.toBeInTheDocument();
     await expect(canvas.queryByText('Not reached yet')).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * A proposed flow whose route starts at another domain (4.0.0): Development's AV, on Development's flow "Design first".
+ * Development's Admin decides, and the card says the work goes to Design (BESA) first, as the accept dialog does.
+ */
+export const ProposedStartsElsewhere: Story = {
+  name: 'Proposed, starts elsewhere',
+  args: {
+    flowName: 'Design first',
+    flowStatus: 'proposed',
+    proposedBy: 'Marvin Ode',
+    domain: 'Development',
+    viewedId: undefined,
+    activeId: undefined,
+    visits: [
+      { id: 'v1', domain: 'Design (BESA)' },
+      { id: 'v2', domain: 'Development' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Proposed').parentElement).toHaveTextContent(
+      'Proposed by Marvin Ode. Development’s Admin decides when accepting it, and can change it. It goes to Design (BESA) first.',
+    );
   },
 };
 

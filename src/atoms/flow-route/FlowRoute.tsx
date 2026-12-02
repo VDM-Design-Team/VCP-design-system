@@ -12,8 +12,8 @@ import { Icon } from '../icon';
  * - **A repeat visit is its own step.** "Product → Development → Product" has three steps, and the third is a second
  *   visit to Product, not the first one again. Steps are shown as given; nothing is merged or de-duplicated.
  * - **It wraps between steps, never inside a domain's name**, so a long route reads as lines of whole names.
- * - **`emphasizeFirst`** sets the first step in the primary text colour and a heavier weight: the owning domain, where
- *   several routes with different owners are listed together (the Super Admin's bulk Add preview).
+ * - **`emphasizeFirst`** sets the first step in the primary text colour and a heavier weight: where the work starts, in
+ *   a route that hasn't started yet (the accept dialog, a proposed flow). Since 4.0.0 it need not be the flow's domain.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -29,11 +29,11 @@ const route = cva('m-0 flex list-none flex-wrap items-center p-0 font-sans', {
 });
 
 export interface FlowRouteProps extends Omit<React.OlHTMLAttributes<HTMLOListElement>, 'children'> {
-  /** The domains, in the order the work visits them. The first is the flow's owner. */
+  /** The domains, in the order the work visits them. The first is where the work starts. */
   steps: readonly string[];
   /** `md` (14) in a list of flows; `sm` (12) in a dense spot such as a preview or a table cell. */
   size?: 'sm' | 'md';
-  /** Set the first step (the owner) apart: primary colour, medium weight. */
+  /** Set the first step (where the work starts) apart: primary colour, medium weight. */
   emphasizeFirst?: boolean;
   /** The list's accessible name. */
   label?: string;

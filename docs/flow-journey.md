@@ -70,7 +70,7 @@ Points of 0 read "0 pts".
 
 | State | What shows |
 |---|---|
-| Proposed | "Proposed by Eve Kestrel. Product's Admin decides when accepting it, and can change it.", then the route (`FlowRoute`). No visits, statuses or labels: nothing is under way |
+| Proposed | "Proposed by Eve Kestrel. Product's Admin decides when accepting it, and can change it.", then the route (`FlowRoute`). No visits, statuses or labels: nothing is under way. The Admin is `domain`'s, the AV's own; a route that starts at another domain adds "It goes to Design (BESA) first." |
 | In progress | The summary, the note when your domain's part is done, then the visits |
 | Completed | "Flow completed", then the visits |
 | Stopped | "Flow stopped at {domain}, step n of m.", the note when your domain's part was done before it, then the visits |
@@ -87,6 +87,7 @@ Points of 0 read "0 pts".
 | `activeId` | `string` | — | The visit the flow is at; with `stopped`, the visit where it stopped. Leave it out once the flow is completed |
 | `flowStatus` | `proposed \| in-progress \| completed \| stopped` | — | The flow's own state. `proposed`: chosen by the initiator, the AV not accepted yet. `completed` and `stopped` only from the flow's record |
 | `proposedBy` | `string` | — | With `proposed`: who chose it |
+| `domain` | `string` | the first step | With `proposed`: the AV's own domain, the one the flow is assigned to, whose Admin decides. Pass it: since 4.0.0 a route can start elsewhere |
 | `status` | `ready \| loading \| error` | `ready` | |
 | `onRetry` | `() => void` | — | The Retry after `error` |
 | `title` | `string` | `Flow` | The card's `h2` |
@@ -138,5 +139,7 @@ The dark theme comes for free: every colour is a semantic token.
 - **Don't work out a progress percentage from the points.** Points are each visit's own, not a measure of the flow.
 - **Don't show a proposed flow as under way.** Until the AV is accepted, pass `flowStatus="proposed"`: no statuses, no
   "Now here".
+- **Don't leave `domain` out of a proposed flow.** Without it the route's first step is named as the deciding domain,
+  which is wrong for a flow that starts at another domain.
 - **Don't stop the flow from a visit's status.** A Rejected visit can be reopened; pass `flowStatus="stopped"` only from
   the flow's own record, as with `completed`.
