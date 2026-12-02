@@ -58,8 +58,10 @@ export const NewFlow: Story = {
     await expect(canvas.getByRole('combobox', { name: 'First step' })).toHaveDisplayValue('First step');
     await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveDisplayValue('Last step');
     await expect(canvas.getByRole('button', { name: 'Add a step before the last step' })).toBeEnabled();
-    // Start and Last can't be removed.
+    // Only a first and a last step: a route needs both, so neither can be removed.
     await expect(canvas.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+    // One step after the first: nothing to reorder, so no grip.
+    await expect(canvas.queryByRole('button', { name: /^Move/ })).not.toBeInTheDocument();
   },
 };
 
@@ -217,6 +219,107 @@ export const AddRemoveAndFocus: Story = {
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(add).toHaveFocus());
     await expect(canvas.getAllByRole('combobox')).toHaveLength(2);
+  },
+};
+
+/**
+ * The Last step can be removed too (decided 2 Dec 2026): the step before it becomes the Last step, and says so. Focus
+ * goes to the new Last step's ✕, else, with only two steps left, to the **+**.
+ */
+export const RemoveLastStep: Story = {
+  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole('status');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove last step, Quality Assurance' }));
+    await expect(status).toHaveTextContent('Last step, Quality Assurance, removed. Content is the last step now.');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content']);
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Content');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove last step, Content' })).toHaveFocus());
+
+    // Two steps left: no ✕ and no grip, and focus goes to the +.
+    await userEvent.keyboard('{Enter}');
+    await expect(status).toHaveTextContent('Last step, Content, removed. Development is the last step now.');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Add a step before the last step' })).toHaveFocus());
+    await expect(canvas.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /^Move/ })).not.toBeInTheDocument();
+  },
+};
+
+const order = (canvas: ReturnType<typeof within>) =>
+  canvas.getAllByRole('combobox').map((select: HTMLElement) => (select as HTMLSelectElement).value);
+
+/**
+ * Reordering with the keyboard (decided 2 Dec 2026): every step but the first has a grip. An arrow key alone does
+ * nothing; Space picks the step up, ↑ / ↓ move it (never above the first step), Space drops it, and only then does
+ * `onChange` hear of it. Escape puts it back. Focus stays on the grip, and each move is announced.
+ */
+export const ReorderByKeyboard: Story = {
+  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole('status');
+    // The first step never moves.
+    await expect(canvas.queryByRole('button', { name: /^Move first step/ })).not.toBeInTheDocument();
+    const grip = canvas.getByRole('button', { name: 'Move step 2, Development' });
+    grip.focus();
+
+    // Not picked up: an arrow key moves nothing.
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+
+    await userEvent.keyboard(' ');
+    await expect(grip).toHaveAttribute('aria-pressed', 'true');
+    await expect(status).toHaveTextContent('Development picked up, at step 2.');
+    // Nothing goes above the first step.
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Content', 'Development', 'Quality Assurance']);
+    await expect(status).toHaveTextContent('Development moved to step 3.');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Move step 3, Development' })).toHaveFocus());
+
+    // Escape puts it back.
+    await userEvent.keyboard('{Escape}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await expect(status).toHaveTextContent('Move cancelled. Development is back at step 2.');
+
+    // To the end: it is the Last step now.
+    await userEvent.keyboard(' {ArrowDown}{ArrowDown} ');
+    await expect(status).toHaveTextContent('Development dropped at the last step.');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Content', 'Quality Assurance', 'Development']);
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Development');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Move last step, Development' })).toHaveFocus());
+  },
+};
+
+/** Fires the drag events a pointer would, on `from`'s grip and onto `to`'s step. */
+async function dragStep(canvas: ReturnType<typeof within>, from: string, to: HTMLElement) {
+  const grip = canvas.getByRole('button', { name: from });
+  const data = new DataTransfer();
+  grip.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: data }));
+  await waitFor(() => expect(grip.parentElement).toHaveClass('bg-surface-neutral-subtle'));
+  const li = to.closest('li')!;
+  li.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+  li.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
+  grip.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }));
+}
+
+/**
+ * Reordering with the pointer: drag a step's grip onto another step and it takes that place; the row follows the
+ * pointer. Dropping on the first step does nothing.
+ */
+export const ReorderByDragging: Story = {
+  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await dragStep(canvas, 'Move last step, Quality Assurance', canvas.getByRole('combobox', { name: 'Step 2' }));
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Quality Assurance', 'Development', 'Content']);
+    await expect(canvas.getByRole('status')).toHaveTextContent('Quality Assurance moved to step 2.');
+
+    // The first step is no place to drop.
+    await dragStep(canvas, 'Move step 3, Development', canvas.getByRole('combobox', { name: 'First step' }));
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Quality Assurance', 'Development', 'Content']);
   },
 };
 

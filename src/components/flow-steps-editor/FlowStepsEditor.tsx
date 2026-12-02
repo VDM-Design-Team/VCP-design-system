@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { dragImageOfRow } from '../../lib/drag-image';
 import { checkFlowSteps, flowStepStages, newFlowStep, type FlowStep } from '../../lib/flow-route';
 import { Button } from '../../atoms/button';
 import { Checkbox } from '../../atoms/checkbox';
@@ -15,8 +16,13 @@ import { Select } from '../../atoms/select';
  *
  * - **Every step is chosen, none is fixed.** A flow can start at any domain (decided 2 Dec 2026); a domain can come back
  *   later (Start and Last can be the same), never twice in a row (`checkFlowSteps` in `lib/flow-route`).
- * - **Steps are added before the Last step** and removed with their ✕. Start and Last can't be removed: a route always has
- *   both. To change the order, choose another domain at a step.
+ * - **Steps are added before the Last step.** Every step but the first is removed with its ✕ (the Last step too, decided
+ *   2 Dec 2026): removing the Last step makes the one before it the Last. A route always has a first and a last step,
+ *   so with only two there is no ✕.
+ * - **Every step but the first can be moved** by the grip at its left (decided 2 Dec 2026): drag it, or focus it and press
+ *   Space to pick the step up, ↑ / ↓ to move it, Space to drop it, Escape to put it back. The first step never moves and
+ *   nothing goes above it. Names follow the place: a step moved to the end is the Last step. With one step after the
+ *   first there is nothing to reorder or remove: no grip and no ✕.
  * - **Customize** opens the step's stages under it: Draft (Start step only), Pending, In Progress, the domain's own stages
  *   (`domainStages`), Handoff, Completed. Untick one to leave it out at that step; Completed always stays. Who may
  *   customize which step is the caller's (`canCustomize`): a Super Admin every step, an Admin their own domain's.
@@ -24,7 +30,8 @@ import { Select } from '../../atoms/select';
  * - **Errors wait for a save, except a repeat.** A step with no domain says so once a save was tried (`showErrors`). A
  *   domain right after itself says so at once, at the second step.
  * - **Focus never drops.** Adding a step takes focus to its domain. Removing one gives focus to the ✕ of the step now in
- *   its place, else the one before, else the **+**. Each change is announced.
+ *   its place, else the one before, else the **+**. A step moved with the keyboard keeps focus on its grip. Each change
+ *   is announced.
  *
  * It is controlled: `steps` are the caller's, and every change comes back through `onChange` with the whole new list.
  *
@@ -77,13 +84,31 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
     const [announcement, setAnnouncement] = React.useState('');
     const selects = React.useRef(new Map<string, HTMLSelectElement | null>());
     const removes = React.useRef(new Map<string, HTMLButtonElement | null>());
+    const grips = React.useRef(new Map<string, HTMLButtonElement | null>());
+    const rows = React.useRef(new Map<string, HTMLDivElement | null>());
     const addRef = React.useRef<HTMLButtonElement>(null);
     /* Where focus goes once the new list has rendered. */
     const [focusTarget, setFocusTarget] = React.useState<{ id: string; kind: 'select' | 'remove' } | 'add' | null>(null);
+    /* A keyboard move in progress: the step picked up, and the order as it would be if dropped now. `onChange` hears
+       nothing until the drop, so Escape can put everything back. */
+    const [grabId, setGrabId] = React.useState<string | null>(null);
+    const [draft, setDraft] = React.useState<readonly FlowStep[] | null>(null);
+    /* A pointer drag in progress: the step dragged, and the step it is over. */
+    const [dragId, setDragId] = React.useState<string | null>(null);
+    const [overId, setOverId] = React.useState<string | null>(null);
+    /* The grip to give focus back to once a move has rendered. Moving a node can blur it, so a pending refocus also
+       means "that blur is ours". */
+    const refocus = React.useRef<string | null>(null);
 
-    const check = checkFlowSteps(steps);
-    const lastIndex = steps.length - 1;
+    const current = draft ?? steps;
+    const check = checkFlowSteps(current);
+    const lastIndex = current.length - 1;
     const nameOf = (i: number) => (i === 0 ? 'First step' : i === lastIndex ? 'Last step' : `Step ${i + 1}`);
+    /* Where a step is, in words: "step 2", "the last step". */
+    const placeOf = (i: number) => (i === lastIndex ? 'the last step' : `step ${i + 1}`);
+    const whoOf = (step: FlowStep) => step.domain || 'The empty step';
+    /* Every step after the first can move, once there are two of them to swap. */
+    const movable = current.length > 2;
 
     React.useLayoutEffect(() => {
       if (!focusTarget) return;
@@ -92,24 +117,38 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
       setFocusTarget(null);
     }, [focusTarget]);
 
-    const update = (i: number, patch: Partial<FlowStep>) => onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+    const order = current.map((s) => s.id).join('|');
+    React.useLayoutEffect(() => {
+      if (!refocus.current) return;
+      const grip = grips.current.get(refocus.current);
+      refocus.current = null;
+      grip?.focus();
+    }, [order]);
+
+    const update = (i: number, patch: Partial<FlowStep>) => onChange(current.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
     const add = () => {
       const step = newFlowStep();
-      const next = [...steps.slice(0, lastIndex), step, steps[lastIndex]];
+      const next = [...current.slice(0, lastIndex), step, current[lastIndex]];
       onChange(next);
       setAnnouncement(`Step ${lastIndex + 1} added before the last step. Choose its domain.`);
       setFocusTarget({ id: step.id, kind: 'select' });
     };
 
     const remove = (i: number) => {
-      const removed = steps[i];
-      const next = steps.filter((_, j) => j !== i);
+      const removed = current[i];
+      const next = current.filter((_, j) => j !== i);
       onChange(next);
       if (open === removed.id) setOpen(null);
-      setAnnouncement(`Step ${i + 1}${removed.domain ? `, ${removed.domain},` : ''} removed.`);
-      /* The step now in its place, else the one before, if it is a step between; else the +. */
-      const after = next[i] && i < next.length - 1 ? next[i] : next[i - 1] && i - 1 > 0 ? next[i - 1] : null;
+      const newLast = next[next.length - 1];
+      setAnnouncement(
+        `${nameOf(i)}${removed.domain ? `, ${removed.domain},` : ''} removed.` +
+          (i === lastIndex ? ` ${newLast.domain || `Step ${next.length}`} is the last step now.` : ''),
+      );
+      /* The ✕ of the step now in its place, else of the one before; else the +. Only steps after the first have a ✕,
+         and only while there are three or more. */
+      const hasRemove = (k: number) => k > 0 && next.length > 2 && !!next[k];
+      const after = hasRemove(i) ? next[i] : hasRemove(i - 1) ? next[i - 1] : null;
       setFocusTarget(after ? { id: after.id, kind: 'remove' } : 'add');
     };
 
@@ -119,14 +158,60 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
     };
 
     const toggleStage = (i: number, stage: string, kept: boolean) => {
-      const skip = new Set(steps[i].skip ?? []);
+      const skip = new Set(current[i].skip ?? []);
       if (kept) skip.delete(stage);
       else skip.add(stage);
       update(i, { skip: [...skip] });
     };
 
+    /* Moving: by the keyboard (grab, move, drop or cancel) or by the pointer (drag onto another step). Never to or
+       from the first place. */
+    const grab = (i: number) => {
+      setGrabId(current[i].id);
+      setDraft(steps);
+      setAnnouncement(
+        `${whoOf(current[i])} picked up, at ${placeOf(i)}. Use the up and down arrow keys to move it, space to drop it, escape to cancel.`,
+      );
+    };
+
+    const move = (i: number, direction: 'up' | 'down') => {
+      const to = i + (direction === 'up' ? -1 : 1);
+      if (to < 1 || to > lastIndex) return;
+      refocus.current = current[i].id;
+      setDraft(moved(current, i, to));
+      setAnnouncement(`${whoOf(current[i])} moved to ${placeOf(to)}.`);
+    };
+
+    const drop = (i: number) => {
+      const next = draft;
+      const changed = next !== null && next.map((s) => s.id).join('|') !== steps.map((s) => s.id).join('|');
+      setGrabId(null);
+      setDraft(null);
+      setAnnouncement(`${whoOf(current[i])} dropped at ${placeOf(i)}.`);
+      if (changed && next) onChange([...next]);
+    };
+
+    const cancel = (i: number) => {
+      /* The blur from our own refocus is not the person leaving. */
+      if (refocus.current) return;
+      const step = current[i];
+      const back = steps.findIndex((s) => s.id === step.id);
+      setGrabId(null);
+      setDraft(null);
+      setAnnouncement(`Move cancelled. ${whoOf(step)} is back at ${back === steps.length - 1 ? 'the last step' : `step ${back + 1}`}.`);
+    };
+
+    const dropOn = (to: number) => {
+      const from = current.findIndex((s) => s.id === dragId);
+      setDragId(null);
+      setOverId(null);
+      if (from < 1 || to < 1 || from === to) return;
+      onChange(moved(current, from, to));
+      setAnnouncement(`${whoOf(current[from])} moved to ${placeOf(to)}.`);
+    };
+
     const errorOf = (i: number): string | undefined => {
-      const step = steps[i];
+      const step = current[i];
       if (check.backToBack.includes(i)) {
         return i === lastIndex
           ? `${step.domain} comes twice in a row. Choose another domain, or add a step between them.`
@@ -142,10 +227,11 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
       return undefined;
     };
 
-    /* Laid out as a step row, its number and trailing buttons kept as empty space, so it is exactly as wide as the
+    /* Laid out as a step row, its grip, number and trailing buttons kept as empty space, so it is exactly as wide as the
        domain fields above and below it. */
     const addButton = (
       <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="size-10 shrink-0" />
         <span aria-hidden="true" className="size-6 shrink-0" />
         <Button
           ref={addRef}
@@ -185,9 +271,10 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
         </div>
 
         <ol className="m-0 flex list-none flex-col gap-3 p-0">
-          {steps.map((step, i) => {
+          {current.map((step, i) => {
             const n = i + 1;
-            const middle = i > 0 && i < lastIndex;
+            /* Every step but the first, while there are three or more: a route keeps a first and a last step. */
+            const removable = i > 0 && movable;
             const error = errorOf(i);
             const stages = step.domain ? flowStepStages(domainStages[step.domain], { start: i === 0 }) : [];
             const skip = (step.skip ?? []).filter((s) => stages.includes(s));
@@ -197,11 +284,93 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
             /* By position, not by the step's id: an id can hold anything, an id reference can't. */
             const panelId = `${ids.base}-stages-${i}`;
             const keepsLastId = `${ids.base}-keeps-last-${i}`;
+            const grabbed = grabId === step.id;
+            /* A dragged step can land on any step but the first. */
+            const target = !!dragId && i > 0;
             return (
-              <li key={step.id} className="flex flex-col gap-3">
+              <li
+                key={step.id}
+                className="flex flex-col gap-3"
+                onDragOver={
+                  target
+                    ? (event) => {
+                        event.preventDefault();
+                        if (overId !== step.id) setOverId(step.id);
+                      }
+                    : undefined
+                }
+                onDrop={
+                  target
+                    ? (event) => {
+                        event.preventDefault();
+                        dropOn(i);
+                      }
+                    : undefined
+                }
+              >
                 {i === lastIndex && addButton}
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-start gap-2">
+                  <div
+                    ref={(el) => {
+                      rows.current.set(step.id, el);
+                    }}
+                    className={cn(
+                      'flex items-start gap-2 rounded-md',
+                      (dragId === step.id || grabbed) && 'bg-surface-neutral-subtle',
+                      target && overId === step.id && dragId !== step.id && 'bg-surface-brand-faint',
+                    )}
+                  >
+                    {i > 0 && movable ? (
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          grips.current.set(step.id, el);
+                        }}
+                        aria-label={`Move ${nameOf(i).toLowerCase()}${step.domain ? `, ${step.domain}` : ''}`}
+                        aria-describedby={`${ids.base}-grip-hint`}
+                        aria-pressed={grabbed}
+                        disabled={disabled}
+                        draggable={!disabled && !grabId ? true : undefined}
+                        onClick={() => (grabbed ? drop(i) : grab(i))}
+                        onBlur={() => grabbed && cancel(i)}
+                        onKeyDown={(event) => {
+                          if (!grabbed) return;
+                          if (event.key === 'Escape') {
+                            /* Puts the step back; it doesn't close the dialog around the card. */
+                            event.preventDefault();
+                            event.stopPropagation();
+                            cancel(i);
+                            return;
+                          }
+                          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                          event.preventDefault();
+                          move(i, event.key === 'ArrowUp' ? 'up' : 'down');
+                        }}
+                        onDragStart={(event) => {
+                          /* The step's row follows the pointer, not the grip alone (`dragImageOfRow`). */
+                          dragImageOfRow(event, rows.current.get(step.id) ?? event.currentTarget);
+                          if (event.dataTransfer) {
+                            event.dataTransfer.effectAllowed = 'move';
+                            event.dataTransfer.setData('text/plain', step.id);
+                          }
+                          setDragId(step.id);
+                        }}
+                        onDragEnd={() => {
+                          setDragId(null);
+                          setOverId(null);
+                        }}
+                        className={cn(
+                          'inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-sm hover:text-text-primary',
+                          grabbed ? 'text-text-primary' : 'text-text-tertiary',
+                          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
+                          'disabled:cursor-not-allowed disabled:text-text-disabled',
+                        )}
+                      >
+                        <Icon name="dots-six-vertical" size="lg" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span aria-hidden="true" className="size-10 shrink-0" />
+                    )}
                     <span
                       aria-hidden="true"
                       className="mt-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-neutral-faint text-caption-md-medium text-text-secondary"
@@ -240,7 +409,7 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
                         Customize
                       </Button>
                     )}
-                    {middle ? (
+                    {removable ? (
                       <IconButton
                         ref={(el) => {
                           removes.current.set(step.id, el);
@@ -248,7 +417,7 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
                         size="sm"
                         variant="critical-tertiary"
                         icon="x"
-                        label={`Remove step ${n}${step.domain ? `, ${step.domain}` : ''}`}
+                        label={`Remove ${nameOf(i).toLowerCase()}${step.domain ? `, ${step.domain}` : ''}`}
                         disabled={disabled}
                         className="mt-0.5"
                         onClick={() => remove(i)}
@@ -263,7 +432,7 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
                       id={panelId}
                       role="group"
                       aria-labelledby={`${panelId}-title`}
-                      className="ml-8 flex min-w-0 flex-col gap-2 rounded-md bg-surface-neutral-faint p-3"
+                      className="ml-20 flex min-w-0 flex-col gap-2 rounded-md bg-surface-neutral-faint p-3"
                     >
                       <div className="flex flex-col gap-0.5">
                         <p id={`${panelId}-title`} className="m-0 text-label-sm-medium text-text-primary">
@@ -295,7 +464,7 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
                     </div>
                   ) : (
                     skip.length > 0 && (
-                      <div className="ml-8 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <div className="ml-20 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="text-caption-md-medium text-text-tertiary">
                           {skip.length === 1 ? '1 stage left out' : `${skip.length} stages left out`}:
                         </span>
@@ -309,6 +478,11 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
           })}
         </ol>
 
+        {movable && (
+          <span id={`${ids.base}-grip-hint`} className="sr-only">
+            Press space to pick up, then the up or down arrow keys to move, space to drop, escape to cancel
+          </span>
+        )}
         <span role="status" aria-live="polite" className="sr-only">
           {announcement}
         </span>
@@ -317,6 +491,14 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
   },
 );
 FlowStepsEditor.displayName = 'FlowStepsEditor';
+
+/** Moves the item at `from` to `to` in a copy of `list`. */
+function moved<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = list.slice();
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
 
 /** Holds a Customize button's width in the + row, unseen and out of the tab order, so the + lines up with the fields. */
 function CustomizeSpacer() {

@@ -1,11 +1,12 @@
 # FlowStepsEditor *(component)*
 
 The **Steps** card of a flow: a **Start step** and a **Last step**, each a domain to choose ("First step" and "Last step"
-until one is), a **+** between them to add steps in between, and **Customize** on a step to leave out some of its
-domain's stages.
+until one is), a **+** between them to add steps in between, a grip on every step but the first to move it, a ✕ to
+remove it, and **Customize** on a step to leave out some of its domain's stages.
 
 Part of the V2 **Flows** feature (AV VCP-14289), redesigned on 2 December 2026 (4.0.0). Before, the owning domain was a
 locked step 1 and the steps after it moved up and down; now every step is chosen, and a flow can start at any domain.
+Later the same day (4.1.0), steps after the first can be moved again by their grip, and the Last step can be removed.
 
 ## Composed of
 
@@ -36,8 +37,10 @@ They live in one place, `checkFlowSteps(steps)` in `src/lib/flow-route.ts`.
 
 | Rule | What the card does |
 |---|---|
-| A route has a Start and a Last step | Both are always there and have no ✕. "First step" and "Last step" until a domain is chosen |
-| Steps go between them | **+** adds an empty step right before the Last step and takes focus to it. A step between has a ✕ |
+| A route has a Start and a Last step | Both are always there. "First step" and "Last step" until a domain is chosen |
+| Steps go between them | **+** adds an empty step right before the Last step and takes focus to it |
+| Every step but the first can be removed | Its ✕, the Last step's too (decided 2 Dec 2026): the step before it becomes the Last step. With only two steps there is no ✕: a route needs both |
+| Every step but the first can move | By the grip at its left: see *Moving a step*. Nothing goes above the first step |
 | Every step names a domain | Once a save was tried (`showErrors`): "Choose the domain this flow starts at.", "Choose a domain for step 3, or remove it.", "Choose the domain this flow ends at." A card that has just opened says nothing |
 | A domain may come back later | Allowed: Start and Last can be the same domain, with a step between |
 | …but never twice in a row | Shown at once, at the second: "Development comes twice in a row. Choose another domain, or add a step between them." (on a step between: "…for step 3, or remove it.") |
@@ -45,8 +48,21 @@ They live in one place, `checkFlowSteps(steps)` in `src/lib/flow-route.ts`.
 
 **Nothing is fixed silently.** A repeat stays where it was put until the person changes it.
 
-To change the order, choose another domain at a step: with a Start, a Last and a few steps between, a route is quicker
-to re-pick than to drag.
+**Names follow the place.** A step moved or left at the end is the Last step; the selects, the ✕ and the grips are named
+for where each step is now.
+
+## Moving a step
+
+Every step after the first has a grip (`dots-six-vertical`) at its left (decided 2 Dec 2026, reversing the 4.0.0 "re-pick
+the domain instead"). The first step never moves, and nothing can be put above it: it is where the work starts.
+
+| With | How |
+|---|---|
+| A pointer | Drag the grip onto another step: the step takes that place. The row follows the pointer (`dragImageOfRow`), stays shaded where it was, and the step under it is tinted. The first step is no place to drop |
+| The keyboard | Focus the grip. **Space** or **Enter** picks the step up, **↑ / ↓** move it, **Space** or **Enter** drops it, **Escape** or tabbing away puts it back. An arrow key alone moves nothing |
+
+A keyboard move reaches `onChange` only when it is dropped, so Escape needs nothing undone. With one step after the first
+there is nothing to swap: no grip, and an empty column keeps the fields lined up.
 
 ## Customize: the stages of a step
 
@@ -92,6 +108,9 @@ own domain. A step that may not be customized keeps its **Customize**, inert, an
 |---|---|---|
 | Card | `surface.elevated`, `stroke.default`, `radius.md` | `bg-surface-elevated border-stroke-default rounded-md` |
 | Step number | `surface.neutral.faint`, `text.secondary`, `caption-md-medium` | `bg-surface-neutral-faint text-text-secondary text-caption-md-medium` |
+| Grip | `text.tertiary`; `text.primary` on hover and while picked up; `stroke.focused` ring | `text-text-tertiary hover:text-text-primary` |
+| Step picked up or dragged | `surface.neutral.subtle`, `radius.md` | `bg-surface-neutral-subtle rounded-md` |
+| Step a drag is over | `surface.brand.faint` | `bg-surface-brand-faint` |
 | **+** | `neutral.outline` (Button `neutral`), dashed | `border-dashed` |
 | Stages panel | `surface.neutral.faint`, `radius.md` | `bg-surface-neutral-faint rounded-md` |
 | Description, hint, "2 stages left out" | `text.tertiary` | `text-text-tertiary` |
@@ -102,23 +121,33 @@ The dark theme comes for free: every colour is a semantic token.
 
 - **One region, one name.** A `section` named by its heading ("Steps"). The steps are an ordered list.
 - **Every control is named for its step**: the selects "First step", "Step 2", "Last step"; "Customize the stages of last
-  step, Development"; "Remove step 2, Content"; the **+** "Add a step before the last step". The step number beside each
-  is decoration: the name already says it.
+  step, Development"; "Remove step 2, Content", "Remove last step, Development"; "Move step 2, Content"; the **+** "Add a
+  step before the last step". The step number beside each is decoration: the name already says it.
+- **Moving is not drag-only, and not accidental.** The grip is a real toggle `<button>` (`aria-pressed` while picked up),
+  described by a hidden hint: "Press space to pick up, then the up or down arrow keys to move, space to drop, escape to
+  cancel". Escape while a step is picked up puts it back and stops there: it doesn't close the dialog around the card.
+- **Touch:** HTML drag and drop does not fire from touch, and the arrow-key path needs a keyboard. As in `DomainItem`, a
+  touch alternative (move up / move down buttons) is an open design question; VCP has no mobile version yet.
 - **Customize says whether it is open** (`aria-expanded`, `aria-controls`). Its stages are a group named "Stages in
   Development at this step"; Completed's box is described by why it can't be unticked.
 - **An inert Customize stays a tab stop** (`aria-disabled`, not `disabled`), so the reason it is described by is heard.
 - **Errors are at their select** (Select's `error`: `aria-invalid`, described by the message), so `focusFirstInvalid`
   brings a blocked save to the first.
 - **Never drops focus.** **+** takes focus to the new step's select. Removing a step gives focus to the ✕ of the step now
-  in its place, else the one before, else the **+**.
+  in its place, else the one before (removing the Last step: the new Last step's ✕), else the **+**. A step moved with the
+  keyboard keeps focus on its grip in its new place.
 - **Each change is announced** in a polite status: "Step 3 added before the last step. Choose its domain.", "Step 2,
-  Content, removed."
+  Content, removed.", "Last step, Quality Assurance, removed. Content is the last step now.", "Development picked up, at
+  step 2. …", "Development moved to step 3.", "Development dropped at the last step.", "Move cancelled. Development is back
+  at step 2."
 
 ## Don't
 
 - **Don't fix a route for the person.** Don't merge a repeat or drop an empty step on save; show it and let them decide.
 - **Don't offer several domains for one step.** A step is one domain.
 - **Don't let Completed be left out.** A step ends there.
+- **Don't let the first step move, or anything go above it.** It is where the work starts.
+- **Don't remove a step from a route of two.** A route always has a first and a last step.
 - **Don't hide Customize from an Admin on another domain's step** without saying why: keep it inert with `customizeHint`.
 - **Don't show "Choose a domain" errors on open.** Only after a save was tried.
 - **Don't re-check the rules at the call site.** Use `checkFlowSteps`: the rules live there.
