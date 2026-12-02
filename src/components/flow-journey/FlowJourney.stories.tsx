@@ -55,7 +55,10 @@ export const PartDoneFlowContinues: Story = {
     // The return visit is its own step, and the steps the flow hasn't reached show no details.
     await expect(steps[3]).toHaveTextContent('Step 4: ProductNot reached yet');
     // Two links to Product's AVs would read the same; the step number tells them apart.
-    await expect(canvas.getByRole('link', { name: 'Step 2: Development' })).toBeInTheDocument();
+    const link = canvas.getByRole('link', { name: 'Step 2: Development' });
+    await expect(link).toBeInTheDocument();
+    // The link colour at rest: a step that opens its AV is told from one that doesn't before it is hovered.
+    await expect(link).toHaveClass('text-text-link-default');
   },
 };
 
@@ -63,22 +66,26 @@ export const PartDoneFlowContinues: Story = {
 export const ViewingTheActiveStep: Story = { args: { viewedId: 'v2' } };
 
 /**
- * A reached visit with values missing: "Not assigned yet" and "Not set", never 0. Points of 0 are shown as 0.
+ * Reached visits with values missing: "Not assigned yet" and "Not set", never 0. Points of 0 are shown as 0. With no
+ * dates, "Not set" once; with one, the arrow stays and says which end is missing.
  */
 export const MissingDetails: Story = {
   args: {
-    viewedId: 'v2',
+    viewedId: 'v3',
+    activeId: 'v3',
     visits: [
       { id: 'v1', domain: 'Product', status: 'Completed', assignee: GIO, start: '2026-11-03', due: '2026-11-05', points: 0 },
-      { id: 'v2', domain: 'Development', status: 'Accepted' },
-      { id: 'v3', domain: 'Product' },
+      { id: 'v2', domain: 'Development', status: 'Completed', assignee: QA, start: '2026-11-06', points: 2 },
+      { id: 'v3', domain: 'Quality Assurance', status: 'Accepted' },
+      { id: 'v4', domain: 'Product' },
     ],
   },
   play: async ({ canvasElement }) => {
-    const [first, second] = within(canvasElement).getAllByRole('listitem');
+    const [first, second, third] = within(canvasElement).getAllByRole('listitem');
     await expect(first).toHaveTextContent('0 pts');
-    await expect(second).toHaveTextContent('Not assigned yet');
-    await expect(second).toHaveTextContent(/Dates\s*Not set.*Not set/);
+    await expect(second).toHaveTextContent(/Dates\s*\S+\s*→\s*to\s*Not set\s*Points/);
+    await expect(third).toHaveTextContent('Not assigned yet');
+    await expect(third).toHaveTextContent(/Dates\s*Not set\s*Points/);
   },
 };
 
@@ -125,6 +132,32 @@ export const LongRoute: Story = {
       { id: 'l6', domain: 'Development' },
       { id: 'l7', domain: 'Product' },
     ],
+  },
+};
+
+/**
+ * Before the AV is accepted: the flow its initiator chose. No steps or progress yet, only the route, who chose it, and
+ * that the owner's Admin decides when accepting it.
+ */
+export const Proposed: Story = {
+  args: {
+    flowStatus: 'proposed',
+    proposedBy: 'Eve Kestrel',
+    viewedId: undefined,
+    activeId: undefined,
+    visits: ROUTE.map(({ id, domain }) => ({ id, domain })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Proposed').parentElement).toHaveTextContent(
+      'Proposed by Eve Kestrel. Product’s Admin decides when accepting it, and can change it.',
+    );
+    const route = canvas.getByRole('list', { name: 'Route of Build, test, then final review' });
+    await expect(within(route).getAllByRole('listitem')).toHaveLength(4);
+    // Nothing is under way: no journey, no statuses, no "Now here".
+    await expect(canvas.queryByRole('list', { name: /^Journey of/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Now here')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Not reached yet')).not.toBeInTheDocument();
   },
 };
 

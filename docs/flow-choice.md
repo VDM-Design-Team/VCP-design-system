@@ -33,7 +33,8 @@ Generated from the real imports — `npm test` fails if this list drifts.
 Decided 2 December 2026: **the initiator and the Admin can both choose.**
 
 1. **The initiator**, in the AV form: the **Flow** card under "Initiate to other Domains" (`variant="card"`). Their
-   choice is a proposal; the hint says the Admin sees it and can change it.
+   choice is a proposal; the hint says the Admin sees it and can change it. Until the AV is accepted, its page shows
+   it under the details (`FlowJourney` with `flowStatus="proposed"`).
 2. **The Admin**, accepting: the dialog opens on the initiator's choice (`suggested`), its option says who chose it, and
    the Admin keeps it, changes it, or keeps the work in the domain. What the Admin confirms is what happens.
 

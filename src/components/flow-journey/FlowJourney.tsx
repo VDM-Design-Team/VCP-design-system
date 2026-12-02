@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { useDateFormat } from '../../lib/format-date';
 import { Avatar } from '../../atoms/avatar';
+import { FlowRoute } from '../../atoms/flow-route';
 import { Icon } from '../../atoms/icon';
 import { Skeleton } from '../../atoms/skeleton';
 import { Tag } from '../../atoms/tag';
@@ -24,6 +25,9 @@ import { StatusTag, type AVStatus } from '../status-tag';
  *
  * A domain that comes back is its own visit, numbered by its place in the route. A visit the flow hasn't reached says
  * "Not reached yet" and shows no details; a reached visit with a value missing says "Not set", which is never 0.
+ *
+ * **Before the AV is accepted** (`flowStatus="proposed"`) the flow is only the initiator's choice: the card says who
+ * chose it and that the owner's Admin decides when accepting it, and shows the route (`FlowRoute`), with no progress.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -52,8 +56,13 @@ export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
   viewedId?: string;
   /** The visit the flow is at now. Leave it out once the flow is completed. */
   activeId?: string;
-  /** The flow's own result. `completed` only when the flow's record says the whole flow is done. */
-  flowStatus?: 'in-progress' | 'completed';
+  /**
+   * The flow's own state. `proposed`: chosen by the initiator, not accepted yet (no progress, the route only).
+   * `completed` only when the flow's record says the whole flow is done.
+   */
+  flowStatus?: 'proposed' | 'in-progress' | 'completed';
+  /** With `proposed`: who chose it, "Eve Kestrel". */
+  proposedBy?: string;
   status?: 'ready' | 'loading' | 'error';
   onRetry?: () => void;
   /** The card's `h2`. */
@@ -62,13 +71,14 @@ export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
 
 export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
   (
-    { className, flowName, visits, viewedId, activeId, flowStatus, status = 'ready', onRetry, title = 'Flow', ...props },
+    { className, flowName, visits, viewedId, activeId, flowStatus, proposedBy, status = 'ready', onRetry, title = 'Flow', ...props },
     ref,
   ) => {
     const headingId = React.useId();
     const { format } = useDateFormat();
     const completed = flowStatus === 'completed';
-    const activeAt = completed ? -1 : visits.findIndex((v) => v.id === activeId);
+    const proposed = flowStatus === 'proposed';
+    const activeAt = completed || proposed ? -1 : visits.findIndex((v) => v.id === activeId);
     const active = activeAt >= 0 ? visits[activeAt] : undefined;
     const viewed = visits.find((v) => v.id === viewedId);
     const partDone = !completed && !!active && !!viewed && viewed.id !== active.id && viewed.status === 'Completed';
@@ -96,6 +106,18 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
         <Banner tone="critical" title="The journey couldn’t load" actionLabel={onRetry ? 'Retry' : undefined} onAction={onRetry}>
           The flow itself is unaffected.
         </Banner>
+      );
+    } else if (proposed) {
+      /* Nothing is under way yet: no visits, no statuses, only the route that was chosen. */
+      const owner = visits[0]?.domain;
+      body = (
+        <>
+          <p className="m-0 text-body-sm-regular text-text-secondary">
+            <span className="text-body-sm-semibold text-text-primary">Proposed</span>
+            {proposedBy ? ` by ${proposedBy}` : ''}.{owner ? ` ${owner}’s Admin decides when accepting it, and can change it.` : ''}
+          </p>
+          <FlowRoute steps={visits.map((v) => v.domain)} emphasizeFirst label={`Route of ${flowName}`} />
+        </>
       );
     } else {
       body = (
@@ -168,7 +190,8 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                         {visit.href && !isViewed ? (
                           <a
                             href={visit.href}
-                            className="rounded-sm text-text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
+                            /* The link colour at rest, so a step that opens its AV can be told from one that doesn't. */
+                            className="rounded-sm text-text-link-default underline-offset-2 hover:text-text-link-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
                           >
                             {name}
                           </a>
@@ -214,10 +237,17 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                         </dd>
                         <dt className="text-text-tertiary">Dates</dt>
                         <dd className="m-0 text-text-secondary">
-                          {visit.start ? format(visit.start) : 'Not set'}
-                          <span aria-hidden="true"> → </span>
-                          <span className="sr-only"> to </span>
-                          {visit.due ? format(visit.due) : 'Not set'}
+                          {/* Neither date: "Not set" once. One of them: the arrow stays, so it says which end is missing. */}
+                          {visit.start || visit.due ? (
+                            <>
+                              {visit.start ? format(visit.start) : 'Not set'}
+                              <span aria-hidden="true"> → </span>
+                              <span className="sr-only"> to </span>
+                              {visit.due ? format(visit.due) : 'Not set'}
+                            </>
+                          ) : (
+                            'Not set'
+                          )}
                         </dd>
                         <dt className="text-text-tertiary">Points</dt>
                         <dd className="m-0 text-text-secondary">{visit.points === undefined ? 'Not set' : `${visit.points} ${visit.points === 1 ? 'pt' : 'pts'}`}</dd>
