@@ -63,9 +63,19 @@ export interface IconProps
   label?: string;
 }
 
+/* One `{ __html }` object per glyph, made once. React re-applies
+   `dangerouslySetInnerHTML` whenever it gets a new object, even one holding the
+   same string, so a fresh object on every render rebuilt the glyph's `<path>`
+   nodes each time the parent re-rendered. A press on the glyph that itself caused
+   a re-render (focus pausing a toast) then lost its click: the node the press
+   started on was gone before the release. The same object keeps the same nodes. */
+const MARKUP = Object.fromEntries(
+  Object.entries(ICON_PATHS).map(([name, markup]) => [name, { __html: markup }]),
+) as Record<IconName, { __html: string }>;
+
 export const Icon = React.forwardRef<SVGSVGElement, IconProps>(
   ({ name, size = 'md', label, className, ...props }, ref) => {
-    const markup = ICON_PATHS[name];
+    const markup = MARKUP[name];
     if (!markup) return null;
 
     return (
@@ -84,7 +94,7 @@ export const Icon = React.forwardRef<SVGSVGElement, IconProps>(
         {...props}
         /* The glyph data is a build-time constant from this module, never caller
            input, so there is nothing here for a caller to inject. */
-        dangerouslySetInnerHTML={{ __html: markup }}
+        dangerouslySetInnerHTML={markup}
       />
     );
   },

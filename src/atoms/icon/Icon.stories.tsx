@@ -1,6 +1,8 @@
+import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { Icon, ICON_NAMES, ICON_SIZES, CUSTOM_ICON_NAMES, type IconName } from './Icon';
+import { IconButton } from '../icon-button';
 
 const meta = {
   title: 'Atoms/Icon',
@@ -196,3 +198,42 @@ export const LightAndDark: Story = {
     </div>
   ),
 };
+
+/**
+ * Not a demo, so it is hidden: a check that the glyph's paths outlive a re-render
+ * of whatever holds the icon. Pressing a button focuses it, and a parent that
+ * re-renders on focus (a toast pauses its timer) used to swap the glyph's `<path>`
+ * nodes mid-press. A press that landed on the glyph's stroke then lost its click:
+ * the node it started on was gone before the release, so a toast's ✕ often needed
+ * a second click.
+ */
+export const KeepsItsGlyphOnReRender: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true }, ...noControls },
+  render: () => <ReRendersOnFocus />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Close' });
+    const path = button.querySelector('path');
+    await expect(path).not.toBeNull();
+    /* Pressed on the glyph itself, not the button's padding. */
+    await userEvent.click(path as SVGPathElement);
+    await expect(canvas.getByText('Focused, clicks: 1')).toBeInTheDocument();
+    await expect(button.querySelector('path')).toBe(path);
+  },
+};
+
+function ReRendersOnFocus() {
+  const [focused, setFocused] = React.useState(false);
+  const [clicks, setClicks] = React.useState(0);
+  return (
+    <div
+      className="flex items-center gap-3 text-text-primary"
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+    >
+      <IconButton icon="x" label="Close" onClick={() => setClicks((n) => n + 1)} />
+      <span className="text-body-sm-regular">{`${focused ? 'Focused' : 'Not focused'}, clicks: ${clicks}`}</span>
+    </div>
+  );
+}
