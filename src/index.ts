@@ -84,6 +84,7 @@ export * from './components/empty-state';
 export * from './components/table-empty';
 export * from './components/field';
 export * from './components/file-attachment';
+export * from './components/flow-steps-editor';
 export * from './components/gantt-tooltip';
 export * from './components/card-header';
 export * from './components/info-hint';
@@ -137,5 +138,7 @@ export { fileKind, useAttachmentFiles } from './lib/attachment-files';
 export { DateFormatProvider, useDateFormat, formatDate, formatDateTime, formatTime, formatDateRange, formatDayMonthYear, datePlaceholder } from './lib/format-date';
 /* After a blocked submit: scroll to the first `aria-invalid` field and focus it (docs/field.md). */
 export { focusFirstInvalid } from './lib/focus-first-invalid';
+export { checkFlowRoute } from './lib/flow-route';
+export type { FlowRouteCheck } from './lib/flow-route';
 /* VCP's password score and its one hard rule, so a page uses the same ones as `ChangePasswordForm`. */
 export { MIN_PASSWORD_LENGTH, scorePassword } from './lib/password-strength';
