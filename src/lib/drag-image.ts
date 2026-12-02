@@ -8,12 +8,12 @@ import type * as React from 'react';
  * drawn on its own, out of sight, handed to `setDragImage` at the spot where the pointer holds the row, and removed
  * once the browser has its picture.
  *
- * Call it from the row's `onDragStart`. The copy carries no ids and is hidden from assistive tech; it sits under the
- * nearest `.dark` so it keeps the theme, with the elevated surface, the card's radius and the menu shadow, so it reads
- * as the row lifted off the card.
+ * Call it from the row's `onDragStart`. When only a part of the row is draggable (a grip, as in `FlowStepsEditor`), pass
+ * the row as `row`. The copy carries no ids and is hidden from assistive tech; it sits under the nearest `.dark` so it
+ * keeps the theme, with the elevated surface, the card's radius and the menu shadow, so it reads as the row lifted off
+ * the card.
  */
-export function dragImageOfRow(event: React.DragEvent<HTMLElement>): void {
-  const row = event.currentTarget;
+export function dragImageOfRow(event: React.DragEvent<HTMLElement>, row: HTMLElement = event.currentTarget): void {
   if (!event.dataTransfer || typeof event.dataTransfer.setDragImage !== 'function') return;
   const box = row.getBoundingClientRect();
   const copy = row.cloneNode(true) as HTMLElement;
