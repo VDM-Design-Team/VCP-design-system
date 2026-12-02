@@ -1,0 +1,116 @@
+# FlowLibrary *(pattern)*
+
+A domain's reusable **flows** as one card: a title and what a flow is, **Add Flow**, then one row per flow with its name,
+its route and a ⋮ menu of **Edit**, **Duplicate** and **Delete**.
+
+Part of the V2 **Flows** feature (AV VCP-14289, audit briefs ADMIN-D32-01 and SA-D06-01). V2's "Handoff Flows" page was
+the functional reference; the name is **Flows**, because Handoff already means delivering finished work in VCP (decided
+2 December 2026).
+
+## Composed of
+
+| Piece | Tier |
+|---|---|
+| `Button` | atom |
+| `FlowRoute` | atom |
+| `Icon` | atom |
+| `IconButton` | atom |
+| `Select` | atom |
+| `Skeleton` | atom |
+| `Tag` | atom |
+| `CardHeader` | component |
+| `EmptyState` | component |
+| `Menu` | component |
+
+Generated from the real imports — `npm test` fails if this list drifts.
+
+## When to use
+
+| Use | For |
+|---|---|
+| `FlowLibrary` | The list of flows on the Flows page: a domain's own (Admin), or every domain's (Super Admin) |
+| `FlowRoute` | One route on its own, read-only |
+| `DomainCard` | A plain admin list of names (tags, roles, statuses) |
+| `TableCard` | Records with columns to sort and page |
+
+## Who sees what
+
+The card never decides rights. It draws what its props allow, and the page passes only what the viewer may do.
+
+| Viewer | Props | What they get |
+|---|---|---|
+| A domain's **Admin** | their domain's flows, `onAdd`, `onEdit`, `onDuplicate`, `onDelete` | Their own domain's flows, all four actions |
+| A **User** the Super Admin let in | the domain's flows, no handlers | The same list, read-only: no Add, no menus. Opening the page grants no editing |
+| A **Super Admin** | every domain's flows, `showOwner`, `domainFilter` and the handlers | Every flow with its owner, filterable by owning domain |
+
+A row with `canManage: false` has no menu even when the handlers are given: a flow the viewer may see but not change.
+
+## Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `flows` | `FlowLibraryFlow[]` | required | `{ id, name, steps, owner?, usedBy?, canManage? }`. `steps` is the route, owner first. `owner` defaults to the first step |
+| `title` | `string` | `Flows` | The card's `h2`, and the list's name |
+| `description` | `ReactNode` | what a flow is | Under the title |
+| `status` | `ready \| loading \| error` | `ready` | `loading` draws three placeholder rows; `error` draws the failure |
+| `onRetry` | `() => void` | — | The Retry after `error` |
+| `onAdd` | `() => void` | — | Draws **Add Flow**, and the same button in the empty state |
+| `addLabel` | `string` | `Add Flow` | |
+| `onEdit` / `onDuplicate` / `onDelete` | `(flow) => void` | — | Each one given adds its item to every row's ⋮ menu. The card only reports; the page opens the editor or the confirmation |
+| `showOwner` | `boolean` | `false` | Each row's owning domain as a tag: the Super Admin's view |
+| `domainFilter` | `{ options, value, onChange, allLabel? }` | — | A filter by owning domain in the header. `value` `''` is every domain |
+| `className`, rest | | | On the `<section>` |
+
+## States
+
+| State | What shows |
+|---|---|
+| Flows | One row each: name, owner (Super Admin), route, "In use on N AVs" when any unfinished AV is on it, ⋮ |
+| No flows | "No flows yet", what a flow is for, and **Add Flow** when the viewer may add |
+| Filtered to nothing | "No flows start at Governance", and how to see every flow. No Add: adding is not what the filter asked |
+| Loading | Three placeholder rows, `aria-busy`, and "Loading flows" in a status for screen readers |
+| Failed | "Flows couldn't load", that nothing changed, and **Retry** |
+
+Success and failure of an action (a flow added, deleted, duplicated) are the page's to announce, with a toast from the
+recipes (`src/components/toast/recipes.ts`).
+
+## Flows in use
+
+"In use on 3 AVs" is the number of unfinished AVs on the flow. It matters because **an AV keeps the route it started
+with** (decided 2 December 2026): editing a flow changes it only for AVs that choose it afterwards, and deleting one
+removes it from the choices while journeys already under way carry on. The edit and delete dialogs repeat the number.
+
+## Tokens
+
+| Part | Token | Utility |
+|---|---|---|
+| Card | `surface.elevated`, `radius.md`, 24 padding | `bg-surface-elevated rounded-md p-6` |
+| Description, "In use on" | `text.tertiary` | `text-text-tertiary` |
+| Row rule | `stroke.subtle` | `border-stroke-subtle` |
+| Flow glyph tile | `surface.brand.faint`, `text.brand.medium` | `bg-surface-brand-faint text-text-brand-medium` |
+| Flow name | `text.primary`, `body-sm-semibold` | `text-text-primary text-body-sm-semibold` |
+| Owner tag | `Tag` `sm`, tonal info | from `Tag` |
+
+The dark theme comes for free: every colour is a semantic token.
+
+## Accessibility
+
+- **The card is a region named by its title**, and the flows are a list named by the same title. Each flow's name is an
+  `h3`, so a screen reader can move flow by flow.
+- **Each route is its own ordered list**, named "Route of {flow}" (see `FlowRoute`).
+- **Each ⋮ is named for its flow**: "Actions for Build in Development". A column of identical "More actions" buttons
+  would be impossible to tell apart.
+- **The owner tag reads "Owned by Product"**: the words "Owned by" are visually hidden, so the tag is not just a domain
+  name floating after the flow's name.
+- **The domain filter is named "Owning domain"** and uses the lighter filter edge (`edge="neutral"`), as every filter
+  does. It is the full 40 size: no compact filters.
+- **Loading is announced** once ("Loading flows"), and the placeholder rows are hidden from assistive technology.
+
+## Don't
+
+- **Don't show Add or the menus to someone who may not use them.** Leave the handler out; never draw the control and
+  refuse afterwards.
+- **Don't delete without asking.** `onDelete` only reports the choice. The page confirms first and says how many AVs use
+  the flow.
+- **Don't merge or reorder a route's steps here.** The editor owns the route.
+- **Don't call it "Handoff Flows".** Handoff is delivery in VCP.
