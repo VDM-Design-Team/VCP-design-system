@@ -257,8 +257,8 @@ export function FlowEditorModal({
         </div>
       )}
       {tried > 0 && errors.owners && (
-        <p id={ids.ownersError} role="alert" className="m-0 flex items-center gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
-          <Icon name="warning-circle" size={16} aria-hidden="true" />
+        <p id={ids.ownersError} role="alert" className="m-0 flex items-start gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
+          <Icon name="warning-circle" size={16} className="shrink-0" aria-hidden="true" />
           {errors.owners}
         </p>
       )}
@@ -285,8 +285,8 @@ export function FlowEditorModal({
             <li key={o} className="flex flex-col gap-1">
               <FlowRoute steps={[o, ...next]} size="sm" emphasizeFirst label={`Route of the flow starting at ${o}`} />
               {clashingOrigins.includes(o) && (
-                <p id={`${ids.preview}-${o}`} className="m-0 flex items-center gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
-                  <Icon name="warning-circle" size={16} aria-hidden="true" />
+                <p id={`${ids.preview}-${o}`} className="m-0 flex items-start gap-1 text-caption-md-medium text-accent-critical-outline-content-default">
+                  <Icon name="warning-circle" size={16} className="shrink-0" aria-hidden="true" />
                   {o} can’t start this route: its next step is {o} too. Change step 2, or deselect {o}.
                 </p>
               )}

@@ -130,9 +130,10 @@ export function FlowsPage({
           status={status}
           onRetry={onRetry}
           showOwner={superAdmin}
+          title={superAdmin ? 'All flows' : `${domain}’s flows`}
           description={
             superAdmin
-              ? 'Every domain’s flows. Each belongs to the domain it starts at, and only that domain can send work along it.'
+              ? 'Each flow belongs to the domain it starts at, and only that domain can send work along it.'
               : undefined
           }
           domainFilter={superAdmin ? { options: domains, value: ownerFilter, onChange: setOwnerFilter } : undefined}

@@ -80,7 +80,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A Product Admin's page: Product's flows, all four actions. */
-export const DomainAdmin: Story = {};
+/** A domain's Admin: the page is "Flows", and the card says whose flows they are. */
+export const DomainAdmin: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('heading', { level: 1, name: 'Flows' })).toBeInTheDocument();
+    await expect(canvas.getByRole('region', { name: 'Product’s flows' })).toBeInTheDocument();
+  },
+};
 
 /**
  * Deleting a flow that AVs are on: the dialog says they keep their route, and the flow goes once the delete is done.
@@ -114,7 +121,12 @@ export const Duplicating: Story = {
 };
 
 /** The Super Admin's page: every domain's flows with their owners, the filter, and Add with a choice of starting domain or several. */
-export const SuperAdmin: Story = { args: { domain: undefined, flows: ALL_FLOWS } };
+export const SuperAdmin: Story = {
+  args: { domain: undefined, flows: ALL_FLOWS },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('region', { name: 'All flows' })).toBeInTheDocument();
+  },
+};
 
 /** A User the Super Admin let in: the list, read-only. */
 export const ReadOnly: Story = {

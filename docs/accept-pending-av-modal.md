@@ -80,8 +80,10 @@ this one, before Confirm (see `docs/flow-choice.md`).
 - **Loading and failure.** While the flows load, or if they fail, no flow can be confirmed; "Keep it in Product" still can.
 - **The choice travels with the answer** as `flowId`, and is fresh each time the dialog opens.
 
-Multipart and a flow are separate questions and the dialog asks both. Whether a multipart value's parts each follow the
-flow is the product's rule to settle, not this dialog's.
+Multipart and a flow are separate questions and the dialog asks both. **With both, each part goes through the flow**
+on its own, along the same route; the parent only tracks overall progress, as it does without a flow (decided 2
+December 2026). The dialog draws nothing extra for it: `onConfirm` carries `multipart` and `flowId` together, and the
+app sends each part along the flow.
 
 ## Benign, and drawn that way
 

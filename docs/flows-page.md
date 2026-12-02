@@ -74,11 +74,12 @@ December 2026).
 ## What it lays out
 
 The title (the page's one `h1`), then the card, in a column 32 in from the sides (`px-8 pb-8`), as the other pages lay
-it out.
+it out. The page is "Flows"; the card says whose flows they are, so the two never repeat each other: **"Product’s
+flows"** on a domain's page, **"All flows"** on the Super Admin's (decided 2 December 2026).
 
 ## Accessibility
 
-The title is the page's one `h1`; the card is a region named "Flows". A failed delete is announced in the dialog
+The title is the page's one `h1`; the card is a region named by its heading ("Product’s flows", "All flows"). A failed delete is announced in the dialog
 (`role="alert"`). Everything else is the pieces' own: see `docs/flow-library.md` and `docs/flow-editor-modal.md`.
 Every dialog hands focus back to the control that opened it when it closes. **A deleted flow's ⋮ goes with its row**, so
 after a delete focus goes on purpose: to the ⋮ of the flow now in its place, else the one before, else Add Flow.

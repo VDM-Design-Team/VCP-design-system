@@ -270,7 +270,7 @@ export const InitiatorsChoiceGone: Story = {
   },
 };
 
-/** Multipart and the flow together: the two decisions, one under the other. */
+/** Multipart and the flow together: the two decisions, one under the other. With both, each part goes through the flow. */
 export const MultipartAndFlow: Story = {
   args: { parts: PARTS, multipart: true, flow: { domain: 'Product', flows: FLOWS, suggested: { flowId: 'p-dev', name: 'Build in Development', by: 'Ali H.' } } },
 };
