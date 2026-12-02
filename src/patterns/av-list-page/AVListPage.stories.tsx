@@ -2,7 +2,6 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AVListPage, type AVListPageProps } from './AVListPage';
-import { IconButton } from '../../atoms/icon-button';
 import type { AVTableRow } from '../av-table';
 
 const row = (n: number, status: AVTableRow['status'] = { custom: 'Ready for Deploy' }): AVTableRow => ({
@@ -101,7 +100,7 @@ const meta = {
       },
     },
   },
-  args: { title: 'Assigned Values', table: { rows: [] } },
+  args: { page: 'assigned', table: { rows: [] } },
   decorators: [
     (Story) => (
       <div className="min-h-screen bg-surface-canvas">
@@ -114,16 +113,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** My Values: the totals strip, the filters, and a ⋯ in every row. */
+/** My Values (`page="my-values"`): the totals strip, the filters, and a ⋯ in every row, its menu the AV's own (`DetailCardMenu`). */
 export const MyValues: Story = {
-  args: { title: 'My Values' },
+  args: { page: 'my-values' },
   render: (args) => (
     <Page
       {...args}
       all={rows(3)}
       stats={STATS}
       filters={baseFilters()}
-      table={{ rows: [], ...pager(3), actions: (r) => <IconButton icon="dots-three" variant="tertiary" label={`Actions for ${r.ref}`} /> }}
+      table={{ rows: [], ...pager(3) }}
+      /* The pattern draws each row's ⋯: the AV's own DetailCardMenu, for its role and status. */
+      rowMenu={(r) => ({ role: 'user', status: r.status?.status, onEdit: fn(), onDelete: fn(), onMoveToBacklog: fn(), onMoveToDraft: fn(), onMoveToPending: fn() })}
     />
   ),
   play: async ({ canvasElement }) => {
@@ -143,7 +144,7 @@ export const MyValues: Story = {
  * stat with a count of 0 (Pending) cannot be pressed. The strip only reports which stat; what each one lists is this page's.
  */
 export const MyValuesFilteredByStat: Story = {
-  args: { title: 'My Values' },
+  args: { page: 'my-values' },
   render: (args) => {
     const all: AVTableRow[] = [
       { ...row(1, { status: 'Draft' }), title: 'A draft' },
@@ -210,7 +211,7 @@ export const MyValuesFilteredByStat: Story = {
 
 /** Assigned: no strip, no extra columns. */
 export const Assigned: Story = {
-  args: { title: 'Assigned Values' },
+  args: { page: 'assigned' },
   render: (args) => <Page {...args} all={rows(4)} filters={baseFilters()} table={{ rows: [], ...pager(4) }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -226,7 +227,7 @@ export const Assigned: Story = {
 
 /** Drafts: the leading checkbox column, and the bar over the table while rows are selected. Selecting is the page's; the bar only asks. */
 export const Drafts: Story = {
-  args: { title: 'Drafts' },
+  args: { page: 'drafts' },
   render: function Render(args) {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
@@ -258,7 +259,7 @@ export const Drafts: Story = {
 
 /** Manage Added Value: the filter row also has Assignee and Initiator, and rows can be selected for the bar. */
 export const Manage: Story = {
-  args: { title: 'Manage Added Value' },
+  args: { page: 'manage' },
   render: function Render(args) {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
@@ -289,11 +290,10 @@ export const Manage: Story = {
 
 /** The Archive tabs: the plain page with Priority, Tags and Date filters (no Status: each tab holds one). Only the status the rows carry changes. */
 export const ArchiveCompleted: Story = {
-  args: { title: 'Archived Values: Completed' },
+  args: { page: 'archive-completed' },
   render: (args) => <Page {...args} all={rows(3, { status: 'Completed' })} filters={archiveFilters()} table={{ rows: [], ...pager(3) }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole('heading', { level: 1, name: 'Archived Values: Completed' })).toBeVisible();
     await expect(c.getAllByText('Completed').length).toBeGreaterThanOrEqual(3);
     /* Priority, Tags and Date; no Status. */
     await openFilters(c);
@@ -305,7 +305,7 @@ export const ArchiveCompleted: Story = {
 };
 
 export const ArchiveRejected: Story = {
-  args: { title: 'Archived Values: Rejected' },
+  args: { page: 'archive-rejected' },
   render: (args) => <Page {...args} all={rows(3, { status: 'Rejected' })} filters={archiveFilters()} table={{ rows: [], ...pager(3) }} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('heading', { level: 1, name: 'Archived Values: Rejected' })).toBeVisible();
@@ -313,16 +313,41 @@ export const ArchiveRejected: Story = {
 };
 
 export const ArchiveBacklogged: Story = {
-  args: { title: 'Archived Values: Backlogged' },
+  args: { page: 'archive-backlogged' },
   render: (args) => <Page {...args} all={rows(3, { status: 'Backlog' })} filters={archiveFilters()} table={{ rows: [], ...pager(3) }} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('heading', { level: 1, name: 'Archived Values: Backlogged' })).toBeVisible();
   },
 };
 
+/**
+ * A preset keeps only what its page has, whatever is passed: Assigned is given the checkbox column, the bulk bar and a totals strip, and draws none of them (likewise an
+ * Archive tab given a Status filter has none: its preset's `filters` leave Status out). So an app cannot set a page up differently from its preset.
+ */
+export const PresetsLeaveOutWhatAPageHasNot: Story = {
+  args: { page: 'assigned' },
+  render: (args) => (
+    <Page
+      {...args}
+      all={rows(2)}
+      stats={STATS}
+      filters={baseFilters()}
+      table={{ rows: [], selectable: true, selected: [], onSelectedChange: fn(), ...pager(2) }}
+      bulk={{ count: 1, onClear: fn(), onDelete: fn(), actions: BULK_ACTIONS }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { level: 1, name: 'Assigned Values' })).toBeVisible();
+    await expect(c.queryByRole('region', { name: 'My Values statistics' })).toBeNull();
+    await expect(c.queryByLabelText('Select all rows')).toBeNull();
+    await expect(c.queryByText(/Selected/)).toBeNull();
+  },
+};
+
 /** The Development domain's Assigned: the cycle filter is there, already on the current cycle. */
 export const AssignedInDevelopment: Story = {
-  args: { title: 'Assigned Values' },
+  args: { page: 'assigned' },
   render: (args) => <Page {...args} all={rows(4)} filters={withCurrentCycle(baseFilters())} table={{ rows: [], ...pager(4) }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -336,7 +361,7 @@ export const AssignedInDevelopment: Story = {
 
 /** The Development domain's Manage: the cycle filter, on the current cycle, beside Assignee and Initiator. */
 export const ManageInDevelopment: Story = {
-  args: { title: 'Manage Added Value' },
+  args: { page: 'manage' },
   render: (args) => (
     <Page
       {...args}
@@ -364,7 +389,7 @@ export const ManageInDevelopment: Story = {
 
 /** A search that matches nothing: the table says so in the system's words, with Reset, and focus goes to the search box when Reset removes itself. */
 export const NothingMatches: Story = {
-  args: { title: 'Assigned Values' },
+  args: { page: 'assigned' },
   render: (args) => <Page {...args} all={rows(3)} filters={baseFilters()} table={{ rows: [], ...pager(0) }} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -381,7 +406,7 @@ export const NothingMatches: Story = {
 };
 
 export const DarkTheme: Story = {
-  args: { title: 'My Values' },
+  args: { page: 'my-values' },
   globals: { theme: 'dark' },
   render: (args) => <Page {...args} all={rows(3)} stats={STATS} filters={baseFilters()} table={{ rows: [], ...pager(3) }} />,
 };

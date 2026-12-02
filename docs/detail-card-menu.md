@@ -62,6 +62,7 @@ A user's menu is unchanged: one move, on a Draft.
 | `onEdit`, `onDelete` | `() => void` | — | Edit and Delete. It only reports; the page opens the editor or the confirm dialog |
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |
 | `label` | `string` | `AV options` | The button's accessible name |
+| `trigger` | `'header' \| 'row'` | `header` | `header`: the ⋮ beside an AV page's status buttons. `row`: the ⋯ in a table row's Actions column (`AVListPage`'s My Values) |
 | `className`, `ref` | | | On the wrapper |
 
 ## Tokens

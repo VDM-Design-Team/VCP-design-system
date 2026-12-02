@@ -9,6 +9,7 @@ Built to Figma's list pages in Pages & Flows: **My Values**, **Assigned**, **Dra
 
 | Piece | Tier |
 |---|---|
+| `DetailCardMenu` | component |
 | `MyValuesStats` | component |
 | `PageTitle` | component |
 | `TableEmpty` | component |
@@ -26,7 +27,32 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `AVTable` on its own | A table of Added Values inside something else (a card, a tab) |
 | `PlanningTable` | The Planning list, which is not this table |
 
-## One layout; each page passes what it has
+## Presets: `page` owns each page's setup
+
+Pass **`page`** and the pattern sets that page up itself, from `AV_LIST_PAGES`: its title, which filter fields it has, whether it has the checkbox column and the
+bulk bar, the totals strip and the ⋯ column. The page passes only its data and handlers. **Anything its page does not have is left out, even if it is passed**
+(a bulk bar given to Assigned, a Status filter given to an Archive tab), so an app cannot set a page up differently from the design, and a change to a page's
+setup here reaches every app with the release (decided by design, 2 December 2026, on top of the typed sections chosen on 12 November).
+
+```tsx
+<AVListPage page="drafts" filters={filters} table={{ rows, sort, onSortChange, selected, onSelectedChange }} bulk={bulkBarProps} />
+<AVListPage page="my-values" stats={stats} filters={filters} table={{ rows }} rowMenu={(row) => ({ role, status, onEdit, onDelete })} />
+```
+
+| `page` | Title | Filters | Checkboxes + bulk bar | Totals strip | ⋯ column |
+|---|---|---|---|---|---|
+| `my-values` | My Values | Priority, Tags, Status, Date | — | ✓ | ✓ (`rowMenu`) |
+| `assigned` | Assigned Values | Priority, Tags, Status, Date, and Cycle when passed | — | — | — |
+| `drafts` | Drafts | Priority, Tags, Status, Date | ✓ | — | — |
+| `manage` | Manage Added Value | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
+| `archive-completed`, `archive-rejected`, `archive-backlogged` | Archived Values: Completed / Rejected / Backlogged | Priority, Tags, Date | — | — | — |
+
+**The ⋯ column on My Values is the pattern's**: pass `rowMenu`, each row's `DetailCardMenu` props (role, status and the handlers), and the pattern draws the ⋯
+(`DetailCardMenu`'s `row` trigger, "Actions for VCP-1234") and its menu. The menu's contents are `DetailCardMenu`'s, as on the AV page.
+
+A `title` you pass wins over the preset's. Without `page`, nothing is preset and the page passes every section itself (the table below).
+
+## Without a preset: each page passes what it has
 
 | Page | What the page passes |
 |---|---|
@@ -71,7 +97,9 @@ The page owns the rows, the sort, the page, the search, the selection and whethe
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `title` | `string` | required | The page's `h1` |
+| `page` | `AVListPageKind` | — | The page's preset (`AV_LIST_PAGES`): its setup, above |
+| `title` | `string` | the preset's | The page's `h1`. Required without `page` |
+| `rowMenu` | `(row) => DetailCardMenuProps` | — | With `page="my-values"`: each row's ⋯ menu, drawn by the pattern |
 | `stats` | `MyValuesStatsProps` | — | The totals strip. Only My Values has one |
 | `filters` | `FilterBarProps` | — | In the table's card. Leave out: no filters |
 | `table` | `Omit<AVTableProps, 'filters'>` | required | The rows and everything `AVTable` takes |

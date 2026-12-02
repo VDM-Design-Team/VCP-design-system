@@ -3,7 +3,8 @@ import { cn } from '../../lib/cn';
 import { MyValuesStats, type MyValuesStatsProps } from '../../components/my-values-stats';
 import { PageTitle } from '../../components/page-title';
 import { TableEmpty } from '../../components/table-empty';
-import { AVTable, type AVTableProps } from '../av-table';
+import { DetailCardMenu, type DetailCardMenuProps } from '../../components/detail-card-menu';
+import { AVTable, type AVTableProps, type AVTableRow } from '../av-table';
 import { BulkActionBar, type BulkActionBarProps } from '../bulk-action-bar';
 import { FilterBar, type FilterBarProps } from '../filter-bar';
 
@@ -33,12 +34,63 @@ import { FilterBar, type FilterBarProps } from '../filter-bar';
  * **It is controlled and holds no data.** The page owns the rows, the sort, the page, the search and which filters are open; this puts them in order, 16 apart and 32 in
  * from the sides.
  *
+ * **Presets: `page` owns each page's setup** (2 December 2026). Pass `page="drafts"` (or `my-values`, `assigned`, `manage`, `archive-completed`, `archive-rejected`,
+ * `archive-backlogged`) and the pattern applies that page's own setup from `AV_LIST_PAGES`: its title, which filter fields it has, whether it has the checkbox column and the
+ * bulk bar, the totals strip and the ⋯ column. The page then passes only its data and handlers; anything its page does not have is left out even if passed. So the app
+ * and the stories share one setup, and a change to a page's setup here reaches every app with the release. Without `page` it is the typed sections as before.
+ *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add the
  * token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class. ds-lint-ignore
  */
-export interface AVListPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
-  /** The page's `h1`: "My Values", "Assigned Values", "Drafts"… */
+/** The list pages, each with its own preset. */
+export type AVListPageKind =
+  | 'my-values'
+  | 'assigned'
+  | 'drafts'
+  | 'manage'
+  | 'archive-completed'
+  | 'archive-rejected'
+  | 'archive-backlogged';
+
+type FilterField = 'status' | 'priority' | 'tags' | 'period' | 'users' | 'cycle';
+
+export interface AVListPagePreset {
   title: string;
+  /** The filter fields this page has. The search, Reset and the Filters button are every page's. */
+  filters: readonly FilterField[];
+  /** The checkbox column and the bulk bar. */
+  bulk: boolean;
+  /** The totals strip (`MyValuesStats`). */
+  stats: boolean;
+  /** The ⋯ column, each row's `DetailCardMenu`. */
+  rowMenu: boolean;
+}
+
+const BASE: readonly FilterField[] = ['priority', 'tags', 'status', 'period'];
+const ARCHIVE: readonly FilterField[] = ['priority', 'tags', 'period'];
+
+/**
+ * Each list page's setup, as Figma's list pages draw them and as the stories show them. `cycle` is only drawn when the page passes it (the Development domain).
+ */
+export const AV_LIST_PAGES: Readonly<Record<AVListPageKind, AVListPagePreset>> = {
+  'my-values': { title: 'My Values', filters: BASE, bulk: false, stats: true, rowMenu: true },
+  assigned: { title: 'Assigned Values', filters: [...BASE, 'cycle'], bulk: false, stats: false, rowMenu: false },
+  drafts: { title: 'Drafts', filters: BASE, bulk: true, stats: false, rowMenu: false },
+  manage: { title: 'Manage Added Value', filters: [...BASE, 'users', 'cycle'], bulk: true, stats: false, rowMenu: false },
+  'archive-completed': { title: 'Archived Values: Completed', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
+  'archive-rejected': { title: 'Archived Values: Rejected', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
+  'archive-backlogged': { title: 'Archived Values: Backlogged', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
+};
+
+const FIELDS: readonly FilterField[] = ['status', 'priority', 'tags', 'period', 'users', 'cycle'];
+
+export interface AVListPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
+  /** Which list page this is: its preset (`AV_LIST_PAGES`) sets the title and what the page has. Leave it out to pass every section yourself. */
+  page?: AVListPageKind;
+  /** The page's `h1`: "My Values", "Assigned Values", "Drafts"… Required without `page`; with it, the preset's title unless given. */
+  title?: string;
+  /** My Values (with `page="my-values"`): each row's ⋯ menu, `DetailCardMenu`'s props for that row. The pattern draws the ⋯ and its menu. */
+  rowMenu?: (row: AVTableRow) => Omit<DetailCardMenuProps, 'trigger' | 'label'>;
   /** The totals strip above the table. Only My Values has one. */
   stats?: MyValuesStatsProps;
   /** The search, Reset, the Filters button and the field row, in the table's card. Leave it out and the table has no filters. */
@@ -49,7 +101,31 @@ export interface AVListPageProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   bulk?: BulkActionBarProps;
 }
 
-export function AVListPage({ className, title, stats, filters, table, bulk, ...props }: AVListPageProps) {
+export function AVListPage({ className, page, title: titleProp, rowMenu, stats: statsProp, filters: filtersProp, table: tableProp, bulk: bulkProp, ...props }: AVListPageProps) {
+  const preset = page ? AV_LIST_PAGES[page] : undefined;
+  const title = titleProp ?? preset?.title ?? '';
+  /* A preset keeps only what its page has. */
+  const filters =
+    preset && filtersProp
+      ? (Object.fromEntries(
+          Object.entries(filtersProp).filter(([key]) => !FIELDS.includes(key as FilterField) || preset.filters.includes(key as FilterField)),
+        ) as FilterBarProps)
+      : filtersProp;
+  const stats = preset && !preset.stats ? undefined : statsProp;
+  const bulk = preset && !preset.bulk ? undefined : bulkProp;
+  const table: Omit<AVTableProps, 'filters'> = preset
+    ? {
+        ...tableProp,
+        selectable: preset.bulk ? (tableProp.selectable ?? !!bulk) : undefined,
+        ...(preset.bulk ? {} : { selected: undefined, onSelectedChange: undefined }),
+        actions:
+          preset.rowMenu && rowMenu
+            ? (row) => <DetailCardMenu {...rowMenu(row)} trigger="row" label={`Actions for ${row.ref}`} />
+            : preset.rowMenu
+              ? tableProp.actions
+              : undefined,
+      }
+    : tableProp;
   const root = React.useRef<HTMLDivElement>(null);
   /* When the selection empties the bar goes, and whatever had focus in it. Focus goes to the table's select-all checkbox, found in the page once it has drawn. */
   const selectAll = React.useRef<HTMLElement | null>(null);
