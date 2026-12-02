@@ -70,6 +70,10 @@ const ASSIGNED: SidebarNavItem = { key: 'assigned', label: 'Assigned', icon: 'as
 const DRAFTS: SidebarNavItem = { key: 'drafts', label: 'Drafts', icon: 'file' };
 const TASK_LOG: SidebarNavItem = { key: 'task-log', label: 'Task Log Trail', icon: 'list-dashes' };
 const MANAGE: SidebarNavItem = { key: 'manage', label: 'Manage', icon: 'rectangle-stack' };
+/* V2 Flows (AV VCP-14289): the routes that send an AV through several domains. An Admin's after Task Log Trail, a
+   super admin's before Contact List, where V2 had it (decided 2 December 2026). The `git-branch` glyph is the one
+   `FlowJourney` heads its card with. */
+const FLOWS: SidebarNavItem = { key: 'flows', label: 'Flows', icon: 'git-branch' };
 const ARCHIVE: SidebarNavItem = {
   key: 'archive',
   label: 'Archive',
@@ -98,14 +102,15 @@ const HOLIDAY_REGISTRY: SidebarNavItem = { key: 'planning/holiday-registry', lab
 /** Which rows each user type sees. From the eight `VCP_SideBar` variants, plus the user's Holiday Registry. */
 export const NAV_BY_USER_TYPE: Record<SidebarUserType, readonly SidebarNavItem[]> = {
   user: [DASHBOARD, MY_VALUES, ASSIGNED, DRAFTS, TASK_LOG, HOLIDAY_REGISTRY, ARCHIVE],
-  admin: [DASHBOARD, MY_VALUES, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, ARCHIVE],
-  'admin-dev': [DASHBOARD, MY_VALUES, PLANNING, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, ARCHIVE],
+  admin: [DASHBOARD, MY_VALUES, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, FLOWS, ARCHIVE],
+  'admin-dev': [DASHBOARD, MY_VALUES, PLANNING, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, FLOWS, ARCHIVE],
   'super-admin': [
     DASHBOARD,
     { key: 'accounts', label: 'Accounts', icon: 'users-three' },
     { key: 'domains', label: 'Domains', icon: 'globe' },
     /* Where a super admin sets each domain's points for a quarter (Figma's Domain Budget Edit, 696:54963). */
     { key: 'domain-budget', label: 'Domain Budget', icon: 'wallet' },
+    FLOWS,
     { key: 'contact-list', label: 'Contact List', icon: 'list-dashes' },
   ],
 };

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AVPage, type AVPageProps } from './AVPage';
 import { DescriptionCard } from '../../components/description-card';
+import type { FlowChoiceValue } from '../../components/flow-choice';
 import type { DetailCardValue } from '../detail-card';
 import { backloggedBanner, rejectedBanner } from './avBanners';
 
@@ -218,6 +219,69 @@ export const Editing: Story = {
     await expect(c.queryByRole('heading', { name: 'Comments' })).toBeNull();
     await expect(c.queryByRole('heading', { name: 'Deliverables' })).toBeNull();
     await expect(c.getByText('Initiate to other Domains')).toBeVisible();
+  },
+};
+
+const DESIGN_FLOWS = [
+  { id: 'd-dev', name: 'Design, then build', steps: ['Design', 'Development'] },
+  { id: 'd-dev-d', name: 'Design, build, design review', steps: ['Design', 'Development', 'Design'] },
+];
+
+/**
+ * To edit, with flows (V2 Flows, AV VCP-14289): the **Flow** card under "Initiate to other Domains". Initiating makes a
+ * copy for each domain at once; a flow sends this one through domains in turn. The Admin sees the choice when accepting.
+ */
+export const EditingWithAFlow: Story = {
+  args: {
+    ...EDIT,
+    flow: {
+      domain: 'Design',
+      flows: DESIGN_FLOWS,
+      value: { mode: 'local' },
+      onChange: fn(),
+      flowHint: 'Design works on it first, then the flow’s other domains, one after another. The Admin sees your choice when accepting it, and can change it.',
+    },
+  },
+  render: function Render(args: AVPageProps) {
+    const [value, setValue] = React.useState<FlowChoiceValue>({ mode: 'flow', flowId: 'd-dev-d' });
+    return <AVPage {...args} flow={args.flow && { ...args.flow, value, onChange: setValue }} />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const initiate = c.getByText('Initiate to other Domains');
+    const flow = c.getByRole('group', { name: 'Flow' });
+    // The Flow card comes after "Initiate to other Domains".
+    await expect(initiate.compareDocumentPosition(flow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(c.getByRole('list', { name: 'Route of Design, build, design review' })).toBeInTheDocument();
+  },
+};
+
+/**
+ * Reading an AV that goes through a flow (V2 Flows): the **Flow** card under the detail card. This is Product's visit,
+ * Completed, while the flow carries on in Development.
+ */
+export const ReadingOnAFlow: Story = {
+  args: {
+    journey: {
+      flowName: 'Build, test, then final review',
+      viewedId: 'v1',
+      activeId: 'v2',
+      flowStatus: 'in-progress',
+      visits: [
+        { id: 'v1', domain: 'Product', status: 'Completed', assignee: { name: 'John Smith' }, start: '2026-11-03', due: '2026-11-05', points: 1 },
+        { id: 'v2', domain: 'Development', status: 'In Progress', assignee: { name: 'Jane Cooper' }, start: '2026-11-06', due: '2026-11-12', points: 2, href: '#development' },
+        { id: 'v3', domain: 'Quality Assurance' },
+        { id: 'v4', domain: 'Product' },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const flow = c.getByRole('region', { name: 'Flow' });
+    // In the right column, after the detail card and before the deliverables.
+    const deliverables = c.getAllByRole('heading', { name: /Deliverables/ }).at(-1) as HTMLElement;
+    await expect(flow.compareDocumentPosition(deliverables) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(within(flow).getByText('Product’s part is completed. The flow carries on in Development.')).toBeInTheDocument();
   },
 };
 

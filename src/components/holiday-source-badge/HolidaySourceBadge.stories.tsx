@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 import { HolidaySourceBadge } from './HolidaySourceBadge';
 
 const meta = {
-  title: 'Components/Data Display/HolidaySourceBadge',
+  title: 'Components/Display/HolidaySourceBadge',
   component: HolidaySourceBadge,
   parameters: { docs: { description: { component: 'Where a Holiday Registry entry came from: Manual Entry (a pencil), Google Calendar (a calendar) or In Hubstaff (a link), as pill badges.' } } },
   args: { source: 'manual' },

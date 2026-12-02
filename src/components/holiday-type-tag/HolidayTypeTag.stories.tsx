@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 import { HolidayTypeTag, HOLIDAY_TYPES } from './HolidayTypeTag';
 
 const meta = {
-  title: 'Components/Data Display/HolidayTypeTag',
+  title: 'Components/Display/HolidayTypeTag',
   component: HolidayTypeTag,
   parameters: {
     docs: { description: { component: 'The kind of holiday a Holiday Registry row is, as a glyph and a word: Public (a globe), Team (a group) or Individual (one person).' } },
