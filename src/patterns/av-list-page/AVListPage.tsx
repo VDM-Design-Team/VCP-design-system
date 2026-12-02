@@ -10,7 +10,7 @@ import { FilterBar, type FilterBarProps } from '../filter-bar';
 
 /**
  * AVListPage — the main content of a page that lists Added Values: the title, an optional strip of totals, and the table with its filters. It goes in `AppShell`'s
- * `page` slot; the shell draws the sidebar, the top bar and the footer. Built to Figma's list pages: **My Values**, **Assigned**, **Drafts**, **Manage Added Value** and the
+ * `page` slot; the shell draws the sidebar, the top bar and the footer. Built to Figma's list pages: **My Values**, **Assigned**, **Drafts**, **Manage Added Values** and the
  * three **Archive** tabs (Completed, Rejected, Backlogged).
  *
  * **One layout, and the pages differ by what they pass** (the same typed sections as `DashboardPage`):
@@ -19,7 +19,7 @@ import { FilterBar, type FilterBarProps } from '../filter-bar';
  * - **Assigned** passes a title ("Assigned Values") and a table: the plain page.
  * - **The Archive tabs** are titled "Archived Values: Completed", "…: Rejected" and "…: Backlogged", and filter by **Priority, Tags and Date** only: each tab holds one status, so there is no Status filter.
  * - **Drafts** passes `table.selectable` (the checkbox column).
- * - **Manage Added Value** passes a `filters` with the Assignee and Initiator fields.
+ * - **Manage Added Values** passes a `filters` with the Assignee and Initiator fields.
  * - **In the Development domain**, **Manage** and **Assigned** also pass a `cycle` filter, preselected to the current cycle so nobody has to pick it (it can still be changed).
  *
  * **The filters sit inside the table's card**, above the rows (`TableCard`'s rule, as `AccountsTable` and `TaskLogTrail` do): the search, **Reset Filters** and **Filters** button, then the
@@ -76,7 +76,7 @@ export const AV_LIST_PAGES: Readonly<Record<AVListPageKind, AVListPagePreset>> =
   'my-values': { title: 'My Values', filters: BASE, bulk: false, stats: true, rowMenu: true },
   assigned: { title: 'Assigned Values', filters: [...BASE, 'cycle'], bulk: false, stats: false, rowMenu: false },
   drafts: { title: 'Drafts', filters: BASE, bulk: true, stats: false, rowMenu: false },
-  manage: { title: 'Manage Added Value', filters: [...BASE, 'users', 'cycle'], bulk: true, stats: false, rowMenu: false },
+  manage: { title: 'Manage Added Values', filters: [...BASE, 'users', 'cycle'], bulk: true, stats: false, rowMenu: false },
   'archive-completed': { title: 'Archived Values: Completed', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
   'archive-rejected': { title: 'Archived Values: Rejected', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
   'archive-backlogged': { title: 'Archived Values: Backlogged', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },

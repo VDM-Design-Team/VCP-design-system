@@ -3,7 +3,7 @@
 The main content of a page that lists Added Values: the title, an optional strip of totals, and the table with its filters. It goes in `AppShell`'s `page` slot; the shell draws the
 sidebar, the top bar and the footer.
 
-Built to Figma's list pages in Pages & Flows: **My Values**, **Assigned**, **Drafts**, **Manage Added Value** and the **Archive** tabs (Completed, Rejected, Backlogged).
+Built to Figma's list pages in Pages & Flows: **My Values**, **Assigned**, **Drafts**, **Manage Added Values** and the **Archive** tabs (Completed, Rejected, Backlogged).
 
 ## Composed of
 
@@ -44,7 +44,7 @@ setup here reaches every app with the release (decided by design, 2 December 202
 | `my-values` | My Values | Priority, Tags, Status, Date | — | ✓ | ✓ (`rowMenu`) |
 | `assigned` | Assigned Values | Priority, Tags, Status, Date, and Cycle when passed | — | — | — |
 | `drafts` | Drafts | Priority, Tags, Status, Date | ✓ | — | — |
-| `manage` | Manage Added Value | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
+| `manage` | Manage Added Values | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
 | `archive-completed`, `archive-rejected`, `archive-backlogged` | Archived Values: Completed / Rejected / Backlogged | Priority, Tags, Date | — | — | — |
 
 **The ⋯ column on My Values is the pattern's**: pass `rowMenu`, each row's `DetailCardMenu` props (role, status and the handlers), and the pattern draws the ⋯
@@ -59,7 +59,7 @@ A `title` you pass wins over the preset's. Without `page`, nothing is preset and
 | **My Values** | `stats` (the totals strip) and `table.actions` (the ⋯ column) |
 | **Assigned** | The title "Assigned Values" and the table. In the Development domain, also a `cycle` filter (below) |
 | **Drafts** | `table.selectable` (the checkbox column) and `bulk` (the bar over the table while rows are selected) |
-| **Manage Added Value** | `filters` with the Assignee and Initiator fields (`users`), and `table.selectable` with `bulk`. In the Development domain, also a `cycle` filter (below) |
+| **Manage Added Values** | `filters` with the Assignee and Initiator fields (`users`), and `table.selectable` with `bulk`. In the Development domain, also a `cycle` filter (below) |
 | **Archive** | The titles "Archived Values: Completed", "Archived Values: Rejected" and "Archived Values: Backlogged", and `filters` with **Priority, Tags and Date** only (each tab holds one status, so no Status filter). Only the status the rows carry changes |
 
 The page names itself in `title` ("My Values", "Assigned Values", "Archived Values: Completed"…): Figma's frames all say the placeholder "Page Title".
@@ -115,6 +115,7 @@ goes to the table's select-all checkbox, found by the pattern, so the page does 
 
 ## Differences from Figma
 
+- Manage's title is **Manage Added Values**, plural (Eve, 2 December 2026); Figma's frame says "Manage Added Value".
 - Figma's My Values frame draws an **ID** column; `AVTable` keeps the reference with the title, as on every other page.
 - The **Archive Backlog** frame draws the search, Reset and Filters mirrored left to right. That is a Figma slip and is not copied.
 - The reset button says **Reset Filters**, as the list pages draw it (My Values, Assigned, Drafts, Manage, the Archive tabs), on every filter row and under an empty table (design lead, 24 November 2026). The Planning list's frame still says Reset; Figma should follow.

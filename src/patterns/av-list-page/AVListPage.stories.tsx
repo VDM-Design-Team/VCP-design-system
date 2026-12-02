@@ -257,7 +257,7 @@ export const Drafts: Story = {
   },
 };
 
-/** Manage Added Value: the filter row also has Assignee and Initiator, and rows can be selected for the bar. */
+/** Manage Added Values: the filter row also has Assignee and Initiator, and rows can be selected for the bar. */
 export const Manage: Story = {
   args: { page: 'manage' },
   render: function Render(args) {
