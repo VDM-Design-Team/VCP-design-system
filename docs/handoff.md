@@ -135,15 +135,14 @@ private repo, so the prototype went public on 12 November to get the review
 rule. The npm package is still private. Anything written in either repo — PR
 text, docs, this file — is public.
 
-**The prototype has every flow and runs on 3.2.1.** All twenty flows (AV · 01–10,
+**The prototype has every flow and runs on 3.2.2.** All twenty flows (AV · 01–10,
 Planning · 01–03, Activity · 01–03, Admin · 01–04) were built as guided
 scenarios and merged into the prototype's `main` on 12 November. It moves to
 each release in a PR of its own and its screens get clicked through on that
-PR's preview.
+PR's preview. On 2 December
 [VCP-prototype#54](https://github.com/VDM-Design-Team/VCP-prototype/pull/54)
-took 3.2.1 on 2 December and dropped its own toast workaround
-(`viewportClassName="z-60"`); 3.2.2 came out the same morning and is not in
-it yet.
+took 3.2.1 and dropped its own toast workaround (`viewportClassName="z-60"`),
+and [#56](https://github.com/VDM-Design-Team/VCP-prototype/pull/56) took 3.2.2.
 
 **The September questions are settled:**
 
@@ -323,19 +322,17 @@ piece's doc says why.
 Nothing is blocked on a missing piece. In order:
 
 1. **Clear the review queue**: items 1 and 2 above.
-2. **Move the prototype to 3.2.2**, so the first press on a toast's ✕ counts
-   (#476). Its lockfile holds 3.2.1.
-3. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
+2. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
    Added Value is one problem, one solution, one acceptance criterion and **one
    Desired Outcome**: the AV page here first, then the prototype's form. And
    rejecting a handed-off AV at Review **sends it back to Pending** to be
    reworked: a prototype flow PR.
-4. **Answer issue #404**, which decides whether `EmailLayout` and the
+3. **Answer issue #404**, which decides whether `EmailLayout` and the
    website header and footer are built here at all.
-5. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
+4. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
    in #170), then flow tests from #94.
-6. **Sync Figma to 3.2.2.**
-7. **Settle inventory.md's "Still to build"**: build or drop each of the five
+5. **Sync Figma to 3.2.2.**
+6. **Settle inventory.md's "Still to build"**: build or drop each of the five
    export pieces it lists.
 
 **Flagged in the audit and still unscheduled:** `RichTextToolbar`'s
