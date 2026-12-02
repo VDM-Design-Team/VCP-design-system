@@ -6,6 +6,7 @@ import { ConfirmModal, confirmations } from '../../components/confirm-modal';
 import { DescriptionCardTitle, type DescriptionCardTitleParent } from '../../components/description-card-title';
 import { DescriptionSection, type DescriptionSectionProps } from '../../components/description-section';
 import { InitiateToOtherDomain, type InitiateToOtherDomainProps } from '../../components/initiate-to-other-domain';
+import { FlowChoice, type FlowChoiceProps } from '../../components/flow-choice';
 import { StatusHistory, type StatusHistoryProps } from '../../components/status-history';
 import { DetailCardMenu, type DetailCardMenuProps } from '../../components/detail-card-menu';
 import { PageTitle } from '../../components/page-title';
@@ -138,6 +139,11 @@ export interface AVPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   comments?: CommentSectionProps;
   /** Editing: "Initiate to other Domains", at the foot of the left column. `disabled` for an Added Value handed off from another domain. */
   initiate?: InitiateToOtherDomainProps;
+  /**
+   * Editing: the **Flow** card, under "Initiate to other Domains": keep it in the domain, or send it through one of the
+   * domain's flows (V2 Flows, AV VCP-14289). The Admin sees the choice when accepting. Drawn as a card (`variant="card"`).
+   */
+  flow?: FlowChoiceProps;
   /** The right column's detail card. */
   details?: DetailCardProps;
   /** Reading: the deliverables, under the detail card. */
@@ -206,6 +212,7 @@ export function AVPage({
   history,
   comments,
   initiate,
+  flow,
   details,
   deliverables,
   actions,
@@ -239,6 +246,7 @@ export function AVPage({
           {/* Comments are not a card, so they get room above them: 32 from the Status History, not the cards' 16. */}
           {!editing && comments && <CommentSection className="mt-4" {...comments} />}
           {editing && initiate && <InitiateToOtherDomain {...initiate} />}
+          {editing && flow && <FlowChoice variant="card" {...flow} />}
         </div>
         {(details || (!editing && deliverables)) && (
           <div className="flex min-w-0 flex-col gap-4">
