@@ -5,8 +5,8 @@ up next. **Written in roles, not names** — who holds each seat is the
 "Current holders" table in [workflow.md](workflow.md), the one place a role
 maps to a person.
 
-Last updated **1 December 2026**. Start with "Where things stand on
-1 December". Everything from 3 November and earlier is under
+Last updated **2 December 2026**. Start with "Where things stand on
+2 December". Everything from 3 November and earlier is under
 [History](#history) at the end, kept as it was written.
 
 ---
@@ -44,12 +44,27 @@ publishing.
 
 ---
 
-## Where things stand on 1 December
+## Where things stand on 2 December
 
 From 3 November to 1 December: 226 merged PRs, and fourteen releases after
-0.1.0.
+0.1.0. Two patches followed, both about toasts:
 
-**3.2.0 is the current release, and publishing is automatic now.** 0.2.0 to
+- **3.2.1 (1 December,
+  [#475](https://github.com/VDM-Design-Team/VCP-design-system/pull/475)):** a
+  toast over a dialog can be clicked
+  ([#469](https://github.com/VDM-Design-Team/VCP-design-system/pull/469)). It
+  was drawn above the dialog but **inert**, so a click on its ✕ fell through to
+  the backdrop and closed the dialog. The toast stack now renders at the end of
+  `<body>`, and `Modal` leaves it out of what it makes inert.
+- **3.2.2 (2 December,
+  [#477](https://github.com/VDM-Design-Team/VCP-design-system/pull/477)):** a
+  press on an icon's glyph is no longer lost
+  ([#476](https://github.com/VDM-Design-Team/VCP-design-system/pull/476)).
+  `Icon` gave React a new glyph object on every render, so a control that
+  re-renders on press (a toast's ✕ pausing its timer) rebuilt the shape under
+  the pointer and the browser dropped the click. The ✕ often needed two clicks.
+
+**3.2.2 is the current release, and publishing is automatic now.** 0.2.0 to
 2.0.1 were published by hand. Since
 [#430](https://github.com/VDM-Design-Team/VCP-design-system/pull/430)
 (19 November) the Publish workflow publishes the package when a release PR
@@ -120,13 +135,15 @@ private repo, so the prototype went public on 12 November to get the review
 rule. The npm package is still private. Anything written in either repo — PR
 text, docs, this file — is public.
 
-**The prototype has every flow and runs on 3.2.0.** All twenty flows (AV · 01–10,
+**The prototype has every flow and runs on 3.2.1.** All twenty flows (AV · 01–10,
 Planning · 01–03, Activity · 01–03, Admin · 01–04) were built as guided
 scenarios and merged into the prototype's `main` on 12 November. It moves to
 each release in a PR of its own and its screens get clicked through on that
-PR's preview
-([VCP-prototype#53](https://github.com/VDM-Design-Team/VCP-prototype/pull/53)
-took 3.2.0).
+PR's preview.
+[VCP-prototype#54](https://github.com/VDM-Design-Team/VCP-prototype/pull/54)
+took 3.2.1 on 2 December and dropped its own toast workaround
+(`viewportClassName="z-60"`); 3.2.2 came out the same morning and is not in
+it yet.
 
 **The September questions are settled:**
 
@@ -152,15 +169,8 @@ took 3.2.0).
 **1. One PR from the design-system owner waits on the lead's review.**
 [#470](https://github.com/VDM-Design-Team/VCP-design-system/pull/470) (In Case
 You Missed It on the Quarter dashboard; the user's dashboard as Figma draws
-it), opened 1 December. It does not conflict with `main`.
-
-The owner's other PR that day, [#469](https://github.com/VDM-Design-Team/VCP-design-system/pull/469)
-(toasts sit above a dialog's backdrop), was approved by the lead the same
-afternoon, after a fix on the branch: the toast was drawn above the dialog but
-stayed **inert**, so a click on its ✕ fell through to the backdrop and closed
-the dialog. The toast stack now renders at the end of `<body>`, and `Modal`
-leaves it out of what it makes inert. It merges once its checks pass; "What to
-build next" has what follows it.
+it), opened 1 December. It does not conflict with `main`. The owner's other PR
+that day, #469, merged after the lead's fix on the branch and went out in 3.2.1.
 
 **2. Two prototype PRs from the design-system owner.**
 [VCP-prototype#49](https://github.com/VDM-Design-Team/VCP-prototype/pull/49)
@@ -259,6 +269,12 @@ point is that something on top can be clicked, ask the browser what a real
 pointer hits there (`document.elementFromPoint`) before clicking, as #469's
 `AboveADialog` story does.
 
+**Closing a toast with a click drops focus.** Seen in the prototype on 3.2.1:
+over an open dialog, a click on a toast's ✕ removes the focused button and
+focus falls to `<body>`. One Tab brings it back into the dialog, so it is
+small, but CLAUDE.md's "Never drop focus" asks for focus to be moved on
+purpose.
+
 **`DatePicker`'s popover story still shows only its trigger.** `InAPopover`
 starts closed and has no `play`, so Chromatic and axe never see the open panel.
 `EmojiReactionPicker`, the other piece flagged in September, now has a
@@ -285,8 +301,8 @@ The repo is the source of truth ([CLAUDE.md](../CLAUDE.md)); these are the
 places the design file has not caught up.
 
 **The VCP Design Library was last synced to 3.0.0, on 25 November**, and
-published by the lead. Nothing records a sync since, so 3.0.1, 3.1.0 and 3.2.0
-are unchecked against Figma. One known difference: Figma still draws the AV
+published by the lead. Nothing records a sync since, so 3.0.1 to 3.2.2 are
+unchecked against Figma. One known difference: Figma still draws the AV
 table's multipart title in two columns (`_AV_Table_Item_AV_Title_Multipart`),
 where the code puts it on one line
 ([#443](https://github.com/VDM-Design-Team/VCP-design-system/pull/443)).
@@ -307,11 +323,8 @@ piece's doc says why.
 Nothing is blocked on a missing piece. In order:
 
 1. **Clear the review queue**: items 1 and 2 above.
-2. **Release #469, then move the prototype to it** and drop
-   `viewportClassName="z-60"` from its `ToastProvider` (`src/app/layout.tsx`).
-   The prototype has had that `z-60` since VCP-prototype#50, without #469's
-   fix: a toast over a dialog can be seen but not clicked, and its ✕ closes the
-   dialog, so Add Required Details loses what was typed.
+2. **Move the prototype to 3.2.2**, so the first press on a toast's ✕ counts
+   (#476). Its lockfile holds 3.2.1.
 3. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
    Added Value is one problem, one solution, one acceptance criterion and **one
    Desired Outcome**: the AV page here first, then the prototype's form. And
@@ -321,7 +334,7 @@ Nothing is blocked on a missing piece. In order:
    website header and footer are built here at all.
 5. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
    in #170), then flow tests from #94.
-6. **Sync Figma to 3.2.0.**
+6. **Sync Figma to 3.2.2.**
 7. **Settle inventory.md's "Still to build"**: build or drop each of the five
    export pieces it lists.
 
