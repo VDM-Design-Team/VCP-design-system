@@ -1,7 +1,8 @@
 # AcceptPendingAVModal
 
-The confirmation an admin answers to accept a pending Added Value, and the one
-decision that comes with it: whether the value is **multipart**.
+The confirmation an admin answers to accept a pending Added Value, and the
+decisions that come with it: whether the value is **multipart**, and (with
+flows) whether it stays in the domain or goes through a **flow**.
 
 Read off the Figma `Accept_Added_Value_Modal` (`5939:149041`, audit batch 4,
 11 September 2026). The node carries a designer's note — *"Used by Admins to
@@ -13,6 +14,7 @@ offered as a general accept dialog.
 | Piece | Tier | Role here |
 |---|---|---|
 | `Modal` | component | The dialog — header, focus trap, Escape, inert background |
+| `FlowChoice` | component | Keep it in the domain, or send it through a flow (with `flow`) |
 | `Checkbox` | atom | The multipart decision; its label is the whole card |
 | `Button` | atom | Cancel and Confirm; each part's **Preview** toggle |
 | `Icon` | atom | The Preview toggle's caret |
@@ -35,11 +37,12 @@ list drifts, and fails a pattern composing fewer than two pieces.
 |---|---|---|---|
 | `open` | `boolean` | required | You own it. The dialog never closes itself |
 | `onClose` | `() => void` | required | Escape, Cancel, or a backdrop click |
-| `onConfirm` | `({ multipart, titles? }) => void` | required | Accepted, **carrying the decision**. `titles` (one per part, trimmed, `''` for "use the default") comes with `parts` and multipart ticked |
+| `onConfirm` | `({ multipart, titles?, flowId? }) => void` | required | Accepted, **carrying the decisions**. `titles` (one per part, trimmed, `''` for "use the default") comes with `parts` and multipart ticked. `flowId` is the flow chosen; absent, it stays in the domain |
 | `multipart` | `boolean` | `false` | Controlled |
 | `onMultipartChange` | `(multipart: boolean) => void` | — | The tick |
 | `showMultipart` | `boolean` | `true` | The design's own boolean — it draws the dialog both ways. **This is Figma's `Domain` variant**: `Development` is the dialog with the Multipart card (`showMultipart`), `Non-Development` is the question and the two buttons alone (`showMultipart={false}`). The page knows the domain and passes the boolean, so there is no `domain` prop to keep in step with it |
 | `parts` | `{ label, preview? }[]` | — | The parts a multipart value would become, one per problem set ("Problem Set 1"). Ticking multipart then shows **Rename Individual parts**. Fewer than two: multipart is disabled, with a hint |
+| `flow` | `{ domain, flows, suggested?, status?, onRetry? }` | — | Ask whether it stays in the domain or goes through one of its flows. `flows` are the AV's domain's; `suggested` is the initiator's choice from the form (`{ flowId, name, by }`); `status` is whether they have loaded. Leave it out and there is no flow choice |
 | `title` / `confirmLabel` / `cancelLabel` | `string` | the design's wording | |
 | `loading` | `boolean` | `false` | Spins Confirm while the accept is in flight |
 
@@ -61,6 +64,24 @@ The titles are typed fresh each time the dialog opens, and untick-and-tick keeps
 
 **Fewer than two parts** (one problem set): there is nothing to split, so **Multipart Value** is disabled and adds "It needs at least
 two problem sets to split." to its description (decided 9 Nov 2026). `onConfirm` then always gets `multipart: false`.
+
+## The flow
+
+V2 Flows (AV VCP-14289, audit brief ADMIN-D23-01). With `flow`, the dialog asks a second question under multipart:
+**Keep it in Product**, or **Send it through a flow**, then which flow, with its route and the domain it goes to after
+this one, before Confirm (see `docs/flow-choice.md`).
+
+- **It opens on the initiator's choice.** The initiator can pick a flow in the AV form; the dialog opens on it and its
+  option says who chose it: "Build in Development (chosen by Ali H.)". The Admin keeps it, changes it, or keeps the work
+  in the domain. Without a choice from the initiator it opens on keeping it in the domain, as accepting always has.
+- **It never decides for the Admin.** If the initiator's flow is no longer offered, nothing is chosen in its place: a
+  warning names it, and Confirm says what is missing and moves focus to **Which flow**. It does not quietly accept as
+  local work, and it does not route anywhere the Admin didn't choose.
+- **Loading and failure.** While the flows load, or if they fail, no flow can be confirmed; "Keep it in Product" still can.
+- **The choice travels with the answer** as `flowId`, and is fresh each time the dialog opens.
+
+Multipart and a flow are separate questions and the dialog asks both. Whether a multipart value's parts each follow the
+flow is the product's rule to settle, not this dialog's.
 
 ## Benign, and drawn that way
 
@@ -128,3 +149,5 @@ elsewhere in the AV page. That is a design question, recorded in
 - **Don't add the five unassembled fields** until design says where they go.
 - **Don't reuse it for a non-admin accept.** The design note scopes it to
   admins.
+- **Don't preselect a flow the initiator didn't choose**, and don't fall back to
+  local when their flow has gone. Let the Admin decide.
