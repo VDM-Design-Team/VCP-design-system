@@ -163,7 +163,7 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                       isViewed && 'bg-surface-brand-faint',
                     )}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span className="min-w-0 text-body-sm-semibold text-text-primary">
                         {visit.href && !isViewed ? (
                           <a
@@ -177,21 +177,22 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                         )}
                       </span>
                       {reached ? (
-                        <StatusTag status={visit.status as AVStatus} />
+                        <StatusTag className="shrink-0" status={visit.status as AVStatus} />
                       ) : (
-                        <span className="text-caption-md-medium text-text-tertiary">Not reached yet</span>
+                        <span className="shrink-0 text-caption-md-medium text-text-tertiary">Not reached yet</span>
                       )}
                     </div>
 
                     {(isViewed || isActive) && (
                       <div className="flex flex-wrap gap-1">
                         {isViewed && (
-                          <Tag size="xs" variant="tonal" tone="brand">
+                          /* Never tonal: a tonal tag would vanish into the viewed row's brand tint. */
+                          <Tag size="xs" variant="outline" tone="brand">
                             You’re viewing this
                           </Tag>
                         )}
                         {isActive && (
-                          <Tag size="xs" variant="tonal" tone="info">
+                          <Tag size="xs" variant="filled" tone="info">
                             Now here
                           </Tag>
                         )}

@@ -89,6 +89,12 @@ Dates are ISO strings, shown through `useDateFormat` like every other date.
 |---|---|---|
 | Card | `surface.elevated`, `radius.md`, 24 padding | `bg-surface-elevated rounded-md p-6` |
 | Viewed visit | `surface.brand.faint` | `bg-surface-brand-faint` |
+| "You're viewing this" | `Tag` `variant="outline"` `tone="brand"` | |
+| "Now here" | `Tag` `variant="filled"` `tone="info"`, like the filled marker beside it | |
+
+Neither tag is tonal: a tonal tag would vanish into the viewed visit's brand tint, and the viewed visit can be the one the
+flow is at. "Now here" is filled rather than outlined because the info outline is under 4.5:1 in the dark theme at this
+size.
 | Completed marker | `accent.success.tonal` | `bg-accent-success-tonal-surface-default text-accent-success-tonal-content-default` |
 | Active marker | `action.primary` | `bg-action-primary-surface-default text-action-primary-content-default` |
 | Upcoming marker | `stroke.default`, `text.tertiary` | `border-stroke-default text-text-tertiary` |
