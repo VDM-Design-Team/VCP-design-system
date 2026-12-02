@@ -11,6 +11,7 @@ export * from './atoms/copy-text';
 export * from './atoms/divider';
 export * from './atoms/dropzone';
 export * from './atoms/donut-chart';
+export * from './atoms/flow-route';
 export * from './atoms/footer';
 export * from './atoms/icon';
 export * from './atoms/icon-button';
