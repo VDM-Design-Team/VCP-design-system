@@ -36,7 +36,7 @@ under whatever name or tier it had then; Notes say what changed since.
 | `Divider` | #15 | |
 | `DonutChart` | #47 | |
 | `Dropzone` | #46 | Moved from components |
-| `FlowRoute` | #— | V2 Flows (AV VCP-14289): a flow's route, domains in order |
+| `FlowRoute` | #480 | V2 Flows (AV VCP-14289): a flow's route, domains in order |
 | `Footer` | #82 | |
 | `Icon` | #10 | |
 | `IconButton` | #15 | |
@@ -308,7 +308,7 @@ Storybook lists them flat (`Patterns/<Piece>`); the groups here are by area.
 
 | Piece | First PR | Notes |
 |---|---|---|
-| `FlowLibrary` | #— | The Flows page's list: a domain's flows (Admin) or every domain's with owners and a filter (Super Admin) |
+| `FlowLibrary` | #480 | The Flows page's list: a domain's flows (Admin) or every domain's with owners and a filter (Super Admin) |
 
 **Notifications**
 
