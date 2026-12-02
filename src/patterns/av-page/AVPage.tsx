@@ -102,6 +102,11 @@ export interface AVPageHeader {
   backLabel?: string;
   /** Show the status buttons and the menu. Default: when reading, not when editing. */
   showStatusActions?: boolean;
+  /**
+   * Show the status buttons, when the actions show. Default `true`. `false` keeps the ⋮ menu without them: a Draft's page
+   * is submitted from its edit page, so it has no status buttons, but its menu (Edit, Delete) stays.
+   */
+  showStatusButtons?: boolean;
   /** Who is looking: it picks the moves and the menu's contents. */
   role?: AVProgressionRole;
   /** Where the AV is on the spine. Mutually exclusive with `step`. */
@@ -128,9 +133,10 @@ export interface AVPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   header: AVPageHeader;
   /**
    * A notice at the top of the left column, above the title, the width of the column: an Added Value that was rejected or sent back to the backlog says so,
-   * and why. `Banner`'s props; `rejectedBanner()` and `backloggedBanner()` write the two the design draws, copy included.
+   * and why. `Banner`'s props; `rejectedBanner()` and `backloggedBanner()` write the two the design draws, copy included. A list draws one under
+   * another, 16 apart: an AV initiated to other domains says so for each copy that was rejected or backlogged there.
    */
-  banner?: BannerProps;
+  banner?: BannerProps | readonly BannerProps[];
   title?: AVPageTitle;
   description?: AVPageDescription;
   multipart?: MultipartSectionProps;
@@ -166,6 +172,7 @@ function AVPageHeaderBand({
   onBack,
   backLabel,
   showStatusActions = true,
+  showStatusButtons = true,
   role,
   status,
   step,
@@ -175,7 +182,7 @@ function AVPageHeaderBand({
   actions,
 }: AVPageHeader) {
   const moves =
-    showStatusActions && role && (status || (step && chain)) ? (
+    showStatusActions && showStatusButtons && role && (status || (step && chain)) ? (
       status ? (
         <StatusProgression role={role} status={status} chain={chain} onTransition={onTransition} />
       ) : (
@@ -233,7 +240,9 @@ export function AVPage({
       <AVPageHeaderBand {...header} showStatusActions={header.showStatusActions ?? !editing} />
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 px-8 pb-8 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          {banner && <Banner {...banner} />}
+          {(Array.isArray(banner) ? banner : banner ? [banner as BannerProps] : []).map((b, i) => (
+            <Banner key={i} {...b} />
+          ))}
           {title && (
             <DescriptionCardTitle
               reference={title.reference}
@@ -247,8 +256,9 @@ export function AVPage({
               parent={title.parent}
             />
           )}
-          {DESCRIPTION_ORDER.map((type) => description?.[type] && <DescriptionSection key={type} type={type} {...description[type]} />)}
+          {/* A parent's parts come first, under the title (decided by design, 2 December 2026): they are what the AV is split into. */}
           {multipart && <MultipartSection {...multipart} />}
+          {DESCRIPTION_ORDER.map((type) => description?.[type] && <DescriptionSection key={type} type={type} {...description[type]} />)}
           {!editing && history && <StatusHistory {...history} />}
           {/* Comments are not a card, so they get room above them: 32 from the Status History, not the cards' 16. */}
           {!editing && comments && <CommentSection className="mt-4" {...comments} />}
