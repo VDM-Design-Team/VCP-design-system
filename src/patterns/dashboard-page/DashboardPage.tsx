@@ -56,7 +56,46 @@ export interface DashboardQuarterSections {
   performance?: CyclePerformanceProps;
 }
 
+/** Whose dashboard it is: each has its own preset (`DASHBOARD_AUDIENCES`). */
+export type DashboardAudience = 'admin' | 'admin-without-cycles' | 'user';
+
+export interface DashboardAudiencePreset {
+  /** The Cycle view's cards, in Figma's order; `null`: no Cycle view. */
+  cycle: readonly (keyof DashboardCycleSections)[] | null;
+  /** The Quarter view's cards; `null`: no Quarter view. */
+  quarter: readonly (keyof DashboardQuarterSections)[] | null;
+  /** The global filters on the right of the title (Cycle view). */
+  filters: boolean;
+}
+
+/**
+ * Each dashboard's setup, as Figma draws it and the stories show it (decided by design, 2 December 2026, on top of the typed sections of 12 November):
+ * - `admin`: a domain that plans in cycles (Development), both views, every card, and the filters with team and Export.
+ * - `admin-without-cycles`: a domain with no cycles (Design, Content): the Quarter view alone, Domain Budget, Value Cards and In Case You Missed it (CDL, 1 Dec 2026).
+ * - `user`: only their own figures: Value Cards, then In Case You Missed it. No team figures, no switch, no filters (Figma `ICYMI_Dashboard`, `1552:13939`).
+ */
+export const DASHBOARD_AUDIENCES: Readonly<Record<DashboardAudience, DashboardAudiencePreset>> = {
+  admin: {
+    cycle: ['summary', 'valueCards', 'missed', 'teamCapacity', 'userCapacity', 'sprintMetrics', 'burndown'],
+    quarter: ['budget', 'valueCards', 'performance'],
+    filters: true,
+  },
+  'admin-without-cycles': { cycle: null, quarter: ['budget', 'valueCards', 'missed'], filters: false },
+  user: { cycle: ['valueCards', 'missed'], quarter: null, filters: false },
+};
+
+/** Only the cards a preset's view has. */
+function pick<T extends object>(sections: T | undefined, keys: readonly (keyof T)[] | null): T | undefined {
+  if (!sections || !keys) return undefined;
+  return Object.fromEntries(Object.entries(sections).filter(([key]) => keys.includes(key as keyof T))) as T;
+}
+
 export interface DashboardPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
+  /**
+   * Whose dashboard: its preset (`DASHBOARD_AUDIENCES`) decides which views and cards there are and whether there are filters. The page passes its data; a card or view its
+   * audience doesn't have is left out even if passed. Leave it out to pass every section yourself.
+   */
+  audience?: DashboardAudience;
   /** The page's `h1`. Default "Dashboard". */
   title?: string;
   /** The Cycle view's cards. Leave it out and the dashboard has no Cycle view. */
@@ -79,15 +118,20 @@ const LABEL: Record<DashboardView, string> = { cycle: 'Cycle', quarter: 'Quarter
 export function DashboardPage({
   className,
   title = 'Dashboard',
-  cycle,
-  quarter,
-  filters,
+  audience,
+  cycle: cycleProp,
+  quarter: quarterProp,
+  filters: filtersProp,
   view,
   defaultView,
   onViewChange,
   viewsLabel,
   ...props
 }: DashboardPageProps) {
+  const preset = audience ? DASHBOARD_AUDIENCES[audience] : undefined;
+  const cycle = preset ? pick(cycleProp, preset.cycle) : cycleProp;
+  const quarter = preset ? pick(quarterProp, preset.quarter) : quarterProp;
+  const filters = preset && !preset.filters ? undefined : filtersProp;
   const available = (['cycle', 'quarter'] as const).filter((v) => (v === 'cycle' ? cycle : quarter));
   const [own, setOwn] = React.useState<DashboardView | undefined>(defaultView);
   const wanted = view !== undefined ? view : own;
