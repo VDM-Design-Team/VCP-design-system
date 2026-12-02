@@ -107,6 +107,7 @@ Grouped as Storybook groups them (`Components/<group>/<Piece>`).
 | `EmojiReactionPicker` | #48 | |
 | `EmptyState` | #38 | |
 | `FileAttachment` | #48 | |
+| `FlowStepsEditor` | #481 | V2 Flows (AV VCP-14289): a flow's steps, owner locked, V2's route rules |
 | `HolidaySourceBadge` | #285 | |
 | `HolidayTypeTag` | #285 | |
 | `InCaseYouMissedItCard` | #237 | |
@@ -214,6 +215,7 @@ Storybook lists them flat (`Patterns/<Piece>`); the groups here are by area.
 | `DashboardPage` | #378 | |
 | `DomainBudgetEditPage` | #390 | |
 | `DomainsPage` | #402 | The super admin's Domain page |
+| `FlowsPage` | #481 | V2 Flows (AV VCP-14289): a domain's flows (Admin) or every domain's (Super Admin) |
 | `HolidayRegistryPage` | #399 | |
 | `PlanningPage` | #392 | |
 | `SettingsPage` | #371 | Covers the export's `SettingsSection` |
@@ -308,6 +310,7 @@ Storybook lists them flat (`Patterns/<Piece>`); the groups here are by area.
 
 | Piece | First PR | Notes |
 |---|---|---|
+| `FlowEditorModal` | #481 | Add, edit or duplicate a flow; the Super Admin's bulk Add for several starting domains |
 | `FlowLibrary` | #480 | The Flows page's list: a domain's flows (Admin) or every domain's with owners and a filter (Super Admin) |
 
 **Notifications**

@@ -1,0 +1,92 @@
+# FlowsPage *(pattern)*
+
+The main content of the **Flows** page: the title, the list of flows, and the dialogs behind it: add, edit and duplicate
+(`FlowEditorModal`) and delete (`ConfirmDeleteModal`). It goes in `AppShell`'s `page` slot; the shell draws the sidebar,
+the top bar and the footer. In the sidebar, **Flows** sits after Task Log Trail (decided 2 December 2026).
+
+Part of the V2 **Flows** feature (AV VCP-14289).
+
+## Composed of
+
+| Piece | Tier |
+|---|---|
+| `PageTitle` | component |
+| `ConfirmDeleteModal` | pattern |
+| `FlowEditorModal` | pattern |
+| `FlowLibrary` | pattern |
+
+Generated from the real imports — `npm test` fails if this list drifts.
+
+## When to use
+
+| Use | For |
+|---|---|
+| `FlowsPage` | The whole page: **`<AppShell page={<FlowsPage flows={…} domains={…} domain="Product" onSave={…} onDelete={…} />} />`** |
+| `FlowLibrary` on its own | The list inside something else |
+| `FlowEditorModal` on its own | Adding or editing a flow from somewhere other than this page |
+
+## Two views
+
+| Viewer | Props | What they get |
+|---|---|---|
+| A domain's **Admin** | `domain` = their domain | Their domain's flows; new flows start there |
+| A **User** the Super Admin let in | `domain`, `canManage={false}` | The same list, read-only |
+| A **Super Admin** | no `domain`, every domain's flows | Every flow with its owner, a filter by owning domain, a choice of starting domain and "Create for several starting domains" |
+
+Rights are the app's to decide: the page draws what its props allow.
+
+## It holds which dialog is open, not the data
+
+The app owns the flows. The page opens and closes the dialogs and hands over what was asked:
+
+- **`onSave(result, { mode, flow })`** after Add, Edit or Duplicate. `result` is `FlowEditorModal`'s: one flow, or one
+  per starting domain.
+- **`onDelete(flow)`** after the delete was confirmed.
+
+Return a promise from either and the page shows the work in flight (Save or Delete spins, nothing closes), closes the
+dialog when it resolves, and keeps it open with the error when it rejects: the error's `message` is shown. Raising the
+toast on success is the app's (`toast(changesSaved())`, see `docs/toast.md`).
+
+The Super Admin's owner filter is applied here, to the flows given. The names each owner already uses are worked out
+from the same list, so the editor catches a clash before saving.
+
+## Deleting
+
+"Delete this flow?" names the flow and says what happens to AVs on it: "4 AVs are on this flow. They keep their route
+and carry on; the flow is no longer offered for new AVs. This can't be undone." **AVs keep their route** (decided 2
+December 2026).
+
+## Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` | `Flows` | The `h1` |
+| `flows` | `FlowLibraryFlow[]` | required | One domain's flows, or (Super Admin) every domain's |
+| `domains` | `string[]` | required | Every domain, in the order to list them |
+| `domain` | `string` | — | The domain whose page this is. Leave it out for the Super Admin's page |
+| `canManage` | `boolean` | `true` | `false` draws the list read-only, with no dialogs |
+| `status` | `ready \| loading \| error` | `ready` | Passed to `FlowLibrary` |
+| `onRetry` | `() => void` | — | The Retry after a failed load |
+| `onSave` | `(result, { mode, flow? }) => void \| Promise<void>` | required | |
+| `onDelete` | `(flow) => void \| Promise<void>` | required | |
+| `className`, rest | | | On the wrapping `div` |
+
+## What it lays out
+
+The title (the page's one `h1`), then the card, in a column 32 in from the sides (`px-8 pb-8`), as the other pages lay
+it out. The page is "Flows"; the card says whose flows they are, so the two never repeat each other: **"Product’s
+flows"** on a domain's page, **"All flows"** on the Super Admin's (decided 2 December 2026).
+
+## Accessibility
+
+The title is the page's one `h1`; the card is a region named by its heading ("Product’s flows", "All flows"). A failed delete is announced in the dialog
+(`role="alert"`). Everything else is the pieces' own: see `docs/flow-library.md` and `docs/flow-editor-modal.md`.
+Every dialog hands focus back to the control that opened it when it closes. **A deleted flow's ⋮ goes with its row**, so
+after a delete focus goes on purpose: to the ⋮ of the flow now in its place, else the one before, else Add Flow.
+
+## Don't
+
+- **Don't lay the page out again in the app.** Pass the data and the handlers.
+- **Don't close a dialog before the save is done.** Return a promise and the page does it.
+- **Don't decide rights here.** Pass `canManage` and `domain` from what the viewer may do.
+- **Don't add a second `h1`.**
