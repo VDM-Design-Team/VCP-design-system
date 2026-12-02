@@ -180,6 +180,15 @@ took 3.2.1 and dropped its own toast workaround (`viewportClassName="z-60"`),
 [#59](https://github.com/VDM-Design-Team/VCP-prototype/pull/59) moves it to
 3.4.0 and is still open. The Flows screens are not in the prototype yet.
 
+**Every role has the domain switcher now.** On 2 December the lead asked for
+it in the User and Super Admin rails too, not only the admin's
+([VCP-prototype#55](https://github.com/VDM-Design-Team/VCP-prototype/pull/55)):
+a user and an admin pick from the domains they're in, the super admin from
+every domain. It needed nothing from the design system, since `Sidebar`'s
+`showDomainSelector` was already there; the prototype only turned it on for
+every role. What a user's or the super admin's pick should change is item 10
+under "Waiting on a person".
+
 **What used to be "user flows" are Scenarios now.** "Flows" names the product
 feature, so on 2 December the prototype's user flows were renamed
 **Scenarios**, and the cards inside each (one set of conditions, such as
@@ -280,6 +289,16 @@ confirm it or drop this item.
 published at `ivory-slope-836.notion.site` on 3 November. Unpublish it so nobody
 reads it by mistake. Syncing the live page only works when the Notion connector
 is signed in to **"BESAdigital OÜ's Workspace"**.
+
+**10. What should a user's or the super admin's domain change?** Since
+[VCP-prototype#55](https://github.com/VDM-Design-Team/VCP-prototype/pull/55)
+every rail has the domain switcher, but only an admin's screens follow it (its
+Dashboard, Manage and Settings). For a user and the super admin, picking a
+domain changes the switcher and nothing else. The lead's call: which of a
+user's lists (My Values, Assigned, Drafts…) and which of the super admin's
+pages should show only the picked domain? It may be settled with the Domains
+feature (AV VCP-14294, "What to build next"). The prototype's
+`scenarios/admin-01-budgets.md` asks the same.
 
 ---
 
