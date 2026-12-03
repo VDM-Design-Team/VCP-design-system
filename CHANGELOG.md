@@ -1,5 +1,29 @@
 # Changelog
 
+## 4.1.0 — 2026-12-02
+
+### `FlowStepsEditor` — steps move by a grip, and the Last step can be removed (December 2026)
+
+Design review of the 4.0.0 Steps card, 2 Dec 2026:
+
+- **Every step but the first has a grip** at its left. Drag it onto another step, or focus it and press Space to pick the
+  step up, ↑ / ↓ to move it, Space to drop it, Escape to put it back. The first step never moves and nothing goes above
+  it; names follow the place, so a step moved to the end is the Last step. Each move is announced, and a keyboard move
+  keeps focus on the grip and reaches `onChange` only when dropped. With one step after the first there is no grip.
+- **The Last step has a ✕** too, once there are three steps or more: the step before it becomes the Last step, the
+  change is announced ("… Content is the last step now."), and focus goes to the new Last step's ✕.
+- `dragImageOfRow(event, row?)` takes the row to picture when only a grip inside it is draggable.
+
+### `FlowJourney` — a proposed flow names the Admin who decides (December 2026)
+
+Found reviewing the prototype on 4.0.0: a proposed flow's card named the route's **first step** as the domain whose
+Admin decides, which since 4.0.0 can be another domain than the AV's. `FlowJourney` takes a new optional **`domain`**,
+the AV's own (as `FlowChoice` does): "Proposed by Marvin Ode. Development’s Admin decides when accepting it, and can
+change it." When the route starts elsewhere, it adds "It goes to **Design (BESA)** first.", as the accept dialog says.
+Left out, the first step is taken, as before. New story **Proposed, starts elsewhere**.
+
+`FlowRoute`'s docs no longer call the first step the flow's owner: it is where the work starts.
+
 ## 4.0.0 — 2026-12-02
 
 ### `FlowEditorModal` / `FlowStepsEditor` / `FlowsPage` — a flow is assigned to a domain, and its steps are a card (December 2026)
