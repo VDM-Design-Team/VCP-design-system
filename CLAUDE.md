@@ -153,6 +153,11 @@ settings page"), not in CSS terms. Never push to `main`.
 
 ## Workflow (see docs/workflow.md for the human version)
 
+- **Designs start in FigJam.** A new design or a redesign is drawn in FigJam
+  first (the flow and its screens, from this design system) and reviewed there
+  with the lead until they say it's good. Only then are its missing components
+  built here and its screens in the prototype. See *Designing something new*
+  in `docs/workflow.md`.
 - One branch per task, named `feat/…`, `fix/…`, `tokens/…`, or `docs/…` —
   never per person. Branch only from a freshly pulled `origin/main`.
 - Touch only files the task requires. Never rename, move, reformat, or
