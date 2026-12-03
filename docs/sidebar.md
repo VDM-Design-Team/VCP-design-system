@@ -65,8 +65,9 @@ starts being used routinely, the vocabulary has moved and this should follow.
 | User type | Rows |
 |---|---|
 | `user` | Dashboard, My Values, Assigned, Drafts, Task Log Trail, Holiday Registry, Archive▾ |
+| `user-dev` | + Kanban Board, after My Values |
 | `admin` | Dashboard, My Values, Manage, Assigned, Drafts, Task Log Trail, Flows, Archive▾ |
-| `admin-dev` | + Planning▾ |
+| `admin-dev` | + Kanban Board, after My Values; + Planning▾ |
 | `super-admin` | Dashboard, Accounts, Domains, Domain Budget, Flows, Contact List |
 
 ▾ = has sub-items. `Archive` opens Completed / Rejected / Backlogs;
@@ -86,6 +87,12 @@ through several domains (V2 Flows, AV VCP-14289; the page is `FlowsPage`). An Ad
 super admin's before Contact List, where V2 had it (decided 2 December 2026). A user's rail has none yet: letting a
 domain's users see its flows waits on the Domains AV (VCP-14294).
 
+**Kanban Board** (`kanban`, the `kanban` glyph) is the Development domain's board of a cycle's stages (V2 Kanban,
+AV VCP-14299; the page is `KanbanPage`). It sits right after My Values for the domain's Admins and its Users, as the
+Kanban frames draw it (K1, K11; decided 3 December 2026). Only Development has it, so it is in the two `-dev` rails,
+and `user-dev` exists for it: a Development user's rail is a user's plus this row. Page access can still turn the
+page off for a domain's Users or Admins; then the rail drops the row (pass `items`).
+
 ## Sub-rows are destinations
 
 Every built-in sub-row has a key, the parent's key and its own joined by a
@@ -104,6 +111,7 @@ same way; one with its own `href`, `onNavigate` or `selected` keeps them.
 
 **`admin-dev` is not in the Claude Design export.** The export had three
 roles; the design has four, and `Admin Dev` is the only rail with `Planning`.
+`user-dev` came later, with the Kanban Board (3 December 2026).
 
 **`Status` is not a nav item.** It exists in the preset set, with its own
 dropdown, and appears in no rail — confirmed 8 Sep 2026. It is deliberately
