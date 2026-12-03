@@ -82,7 +82,14 @@ const meta = {
         'viewer',
         'reacted',
         'discarded',
+        'flow-arrived',
+        'flow-stopped',
       ] satisfies NotificationKind[],
+    },
+    domain: {
+      control: 'select',
+      options: ['Development', 'Design (BESA)', 'Quality Assurance'],
+      description: 'For `flow-arrived` and `flow-stopped` only: the domain it went to, or where its flow stopped.',
     },
     status: {
       control: 'select',
@@ -257,7 +264,7 @@ export const Reacted: Story = {
 /** Every kind of event, with the sentence the design draws for it. */
 export const Kinds: Story = {
   render: (args) => {
-    const rows: { kind: NotificationKind; status?: string; time: string; expect: RegExp }[] = [
+    const rows: { kind: NotificationKind; status?: string; domain?: string; time: string; expect: RegExp }[] = [
       { kind: 'commented', time: 'a few seconds ago', expect: /commented on/ },
       { kind: 'mention', time: 'a few seconds ago', expect: /mentioned you in a comment on/ },
       { kind: 'moved', status: 'Confirmed prod', time: '5 minutes ago', expect: /moved .* to Confirmed prod/ },
@@ -273,12 +280,14 @@ export const Kinds: Story = {
       { kind: 'viewer', time: '3 hours ago', expect: /added you as a viewer to/ },
       { kind: 'reacted', time: 'a few seconds ago', expect: /reacted to your comment on/ },
       { kind: 'discarded', time: '5 minutes ago', expect: /discarded/ },
+      { kind: 'flow-arrived', domain: 'Development', time: '5 minutes ago', expect: /handed off .* to Development, the next step of its flow\. Pending/ },
+      { kind: 'flow-stopped', domain: 'Development', time: '5 minutes ago', expect: /rejected .*, so its flow stopped at Development/ },
     ];
     return (
       <ul className="w-96">
         {rows.map((row) => (
           <li key={row.kind}>
-            <NotificationItem {...args} kind={row.kind} status={row.status} time={row.time} />
+            <NotificationItem {...args} kind={row.kind} status={row.status} domain={row.domain} time={row.time} />
           </li>
         ))}
       </ul>
@@ -286,13 +295,16 @@ export const Kinds: Story = {
   },
   play: async ({ canvasElement }) => {
     const links = within(canvasElement).getAllByRole('link');
-    /* Fourteen open their Added Value; a discarded one has no page, so its row is plain text. */
-    await expect(links).toHaveLength(14);
+    /* Sixteen open their Added Value; a discarded one has no page, so its row is plain text. */
+    await expect(links).toHaveLength(16);
     const discarded = Array.from(canvasElement.querySelectorAll('li p')).find((p) => p.textContent?.includes('discarded'));
     await expect(discarded).toHaveTextContent('John Kestrel discarded Change the notification layout for testing.');
     await expect(links[2]).toHaveTextContent('John Kestrel moved Change the notification layout for testing to Confirmed prod.');
     await expect(links[10]).toHaveTextContent(/handed off .*testing\. Ready for Review\./);
     await expect(links[11]).toHaveTextContent(/accepted & completed .*testing\./);
+    /* The flow kinds (FigJam AV · 12): the domain follows the title, with no space before the comma. */
+    await expect(links[14]).toHaveTextContent('John Kestrel handed off Change the notification layout for testing to Development, the next step of its flow. Pending.');
+    await expect(links[15]).toHaveTextContent('John Kestrel rejected Change the notification layout for testing, so its flow stopped at Development.');
   },
 };
 
@@ -340,6 +352,21 @@ export const MovedWithoutStatus: Story = {
       'John Kestrel moved Change the notification layout for testing. a few seconds ago',
     );
     await expect(row).not.toHaveTextContent(/\[Status\]| to /);
+  },
+};
+
+/**
+ * A flow row should carry its `domain`. If one arrives without it, the sentence leaves the
+ * domain out: never a placeholder, never "to undefined".
+ */
+export const FlowWithoutDomain: Story = {
+  args: { kind: 'flow-stopped', domain: undefined, unread: false },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByRole('link');
+    await expect(row).toHaveAccessibleName(
+      'John Kestrel rejected Change the notification layout for testing, so its flow stopped. a few seconds ago',
+    );
+    await expect(row).not.toHaveTextContent(/undefined/);
   },
 };
 
