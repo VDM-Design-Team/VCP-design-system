@@ -6,6 +6,8 @@ import { Select } from '../../atoms/select';
 import { Spinner } from '../../atoms/spinner';
 import { Banner } from '../banner';
 import { Field } from '../field';
+import { FlowJourney } from '../flow-journey';
+import type { AVStatus } from '../status-tag';
 
 /**
  * FlowChoice — whether an Added Value stays in its domain or goes through one of the domain's **flows**, and which.
@@ -21,8 +23,8 @@ import { Field } from '../field';
  *   says so, and the Admin picks another flow or keeps it in the domain. Work is never routed, or kept, silently.
  * - **Loading, no flows and failure** each say so. "Send it through a flow" is off only when the domain has no flows.
  * - **A flow can’t be changed when editing** (decided 3 Dec 2026). A Draft's choice can; once the AV is submitted, pass
- *   `locked` and the card shows the flow read-only: proposed and who chose it, or where it is now. `flows`, `value` and
- *   `onChange` are then not used.
+ *   `locked` and it shows the AV page's Flow card (`FlowJourney`), read-only, with one line under it: "A flow can’t be
+ *   changed when editing." `flows`, `value` and `onChange` are then not used.
  *
  * It is controlled: the caller holds the value (`initialFlowChoice` gives the starting one) and checks it with
  * `flowChoiceComplete` before going on.
@@ -73,17 +75,23 @@ export interface FlowChoiceProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   locked?: FlowChoiceLocked;
 }
 
-/** The AV's flow once it can't be changed: a submitted proposal, or a flow under way. */
+/** The AV's flow once it can't be changed: a submitted proposal, or a flow under way. Shown as `FlowJourney` shows it. */
 export interface FlowChoiceLocked {
   name: string;
   /** The route, Start step first. */
   steps: readonly string[];
-  /** `proposed`: submitted, not accepted yet. The others: where the flow is, as `FlowJourney` says it. */
+  /**
+   * `proposed`: submitted, not accepted yet, so the AV's own domain's step (`domain`) is selected. The others: where the
+   * flow is (`at`), or with `completed` its last step.
+   */
   state: 'proposed' | 'in-progress' | 'paused' | 'stopped' | 'completed';
-  /** With `proposed`: who chose it, "Eve Kestrel". */
-  proposedBy?: string;
   /** Under way: the step it is at, or with `paused`/`stopped` where it waits or stopped. 0-based. */
   at?: number;
+  /**
+   * The status in the selected step's callout: the AV's own before the flow starts, that step's AV's once under way.
+   * Left out, the state says it (`proposed` Pending, `paused` Backlog, `stopped` Rejected, `completed` Completed).
+   */
+  status?: AVStatus;
 }
 
 /** Where a choice starts: the initiator's flow if there is one, else kept in the domain. */
@@ -117,45 +125,21 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
     },
     ref,
   ) => {
-    const lockedLabelId = React.useId();
     if (locked) {
-      const step = locked.at === undefined ? undefined : locked.steps[locked.at];
-      const where =
-        locked.state === 'completed'
-          ? 'The flow is completed.'
-          : step === undefined
-            ? ''
-            : `${locked.state === 'stopped' ? 'It stopped at' : locked.state === 'paused' ? 'Paused at' : 'Now at'} ${step}, step ${(locked.at ?? 0) + 1} of ${locked.steps.length}.`;
+      /* The AV page's Flow card, read-only, and one line (decided 3 Dec 2026, FigJam AV · 12). */
       const proposal = locked.state === 'proposed';
+      const selected = proposal ? locked.steps.indexOf(domain) : locked.state === 'completed' ? locked.steps.length - 1 : (locked.at ?? -1);
       return (
-        <div
-          ref={ref}
-          role="group"
-          aria-labelledby={lockedLabelId}
-          className={cn('flex min-w-0 flex-col gap-3 font-sans', variant === 'card' && 'rounded-md bg-surface-elevated p-4', className)}
-          {...props}
-        >
-          <span id={lockedLabelId} className={cn('text-label-md-medium text-text-primary', variant === 'card' && 'text-title-sm-semibold')}>
-            {label}
-          </span>
-          <div className="flex flex-col gap-2 rounded-md border border-stroke-subtle bg-surface-neutral-faint p-3">
-            <p className="m-0 text-body-sm-regular text-text-secondary">
-              {proposal ? (
-                <>
-                  <span className="text-body-sm-semibold text-text-primary">{locked.name}</span>
-                  {locked.proposedBy ? `, proposed by ${locked.proposedBy}.` : ', proposed.'}
-                </>
-              ) : (
-                <>
-                  On <span className="text-body-sm-semibold text-text-primary">{locked.name}</span>.{where && ` ${where}`}
-                </>
-              )}
-            </p>
-            <FlowRoute steps={locked.steps} size="sm" emphasizeFirst={proposal} label={`Route of ${locked.name}`} />
-            <p className="m-0 text-caption-md-regular text-text-tertiary">
-              {proposal ? `A flow can’t be changed when editing. ${domain}’s Admin decides when accepting it.` : 'A flow can’t be changed when editing.'}
-            </p>
-          </div>
+        <div ref={ref} className={cn('min-w-0', className)} {...props}>
+          <FlowJourney
+            title={label}
+            flowName={locked.name}
+            visits={locked.steps.map((step, i) => ({ id: String(i), domain: step, status: i === selected ? locked.status : undefined }))}
+            flowStatus={locked.state}
+            activeId={proposal || locked.at === undefined ? undefined : String(locked.at)}
+            domain={domain}
+            note="A flow can’t be changed when editing."
+          />
         </div>
       );
     }

@@ -17,6 +17,8 @@ Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D23-01). V2 ha
 | `Spinner` | atom |
 | `Banner` | component |
 | `Field` | component |
+| `FlowJourney` | component |
+| `StatusTag` | component |
 
 Generated from the real imports — `npm test` fails if this list drifts.
 
@@ -47,8 +49,9 @@ Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
 
 - **A Draft needs no flow.** It saves with none; **Submit** asks for one ("Choose a flow, or keep it in …"). A Draft that
   already has one chosen keeps it, and its page says it is chosen, not proposed yet (`FlowJourney` `chosen`).
-- **A flow can't be changed when editing.** Once the AV is submitted, the edit form passes `locked` and the card shows the
-  flow read-only: proposed and who chose it, or where it is now. Only the Admin, accepting, changes a proposal.
+- **A flow can't be changed when editing.** Once the AV is submitted, the edit form passes `locked`, and the choice gives
+  way to the AV page's Flow card (`FlowJourney`), read-only, with one line under it: "A flow can't be changed when
+  editing." (Ali's Flow card redesign, approved 3 Dec 2026). Only the Admin, accepting, changes a proposal.
 - **The Backlog and a rejection keep it.** An AV moved to the Backlog or rejected before it was accepted keeps its flow
   as proposed; the Admin decides when it comes back.
 - **Users meet flows only here and on the AV page.** The Flows page is for Admins and Super Admins.
@@ -67,8 +70,8 @@ Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
 | The domain has no flows | **Send it through a flow** is off: "Product has no flows yet." |
 | Loading | "Loading Product's flows" with a spinner, under **Send it through a flow** |
 | Failed | "Flows couldn't load. No flow can be chosen until they do. Retry, or keep it in Product." with **Retry** |
-| Locked, proposed | "**Build in Development**, proposed by Eve Kestrel.", the route, and "A flow can't be changed when editing. Design (BESA)'s Admin decides when accepting it." No radios, no select |
-| Locked, under way | "On **Build in Development**. Now at Development, step 2 of 2." (or "Paused at …", "It stopped at …", "The flow is completed."), the route, and "A flow can't be changed when editing." |
+| Locked, proposed | The Flow card: the route as pills, the AV's own domain's step selected with Pending in its callout, and "A flow can't be changed when editing." No radios, no select |
+| Locked, under way | The same card with the flow's step selected (In Progress; Backlog when paused, Rejected when stopped; the last step Completed when completed), and the same line |
 
 **Nothing is routed, or kept, silently.** The component never picks a flow the person didn't, and never swaps a missing
 one for "keep it in the domain".
@@ -89,7 +92,7 @@ one for "keep it in the domain".
 | `flowHint` | `ReactNode` | what a flow does | Under **Send it through a flow**. The form adds that the Admin can change it |
 | `variant` | `default \| card` | `default` | `card` in the AV form, as a card of its own |
 | `disabled` | `boolean` | `false` | |
-| `locked` | `FlowChoiceLocked`: `{ name, steps, state, proposedBy?, at? }` | — | The AV was submitted, so its flow can't be changed: the card shows it read-only instead of the choice, and `flows`, `value` and `onChange` are not used. `state`: `proposed` (with `proposedBy`), or `in-progress`, `paused`, `stopped`, `completed` (with `at`, the 0-based step) |
+| `locked` | `FlowChoiceLocked`: `{ name, steps, state, at?, status? }` | — | The AV was submitted, so its flow can't be changed: the Flow card (`FlowJourney`) shows it read-only instead of the choice, with "A flow can't be changed when editing.", and `flows`, `value` and `onChange` are not used. `state`: `proposed` (the step of `domain` is selected), or `in-progress`, `paused`, `stopped` (with `at`, the 0-based step), `completed` (the last). `status`: the selected step's callout; left out, the state says it (Pending, Backlog, Rejected, Completed). `label` is the card's title |
 | `className`, rest | | | On the wrapping `div` |
 
 `flowChoiceComplete(value, flows)` says whether a choice can go ahead: kept in the domain, or one of `flows` chosen.
@@ -114,8 +117,9 @@ The radios, the select, the banners and the spinner bring their own. The dark th
 - **What appears comes after what caused it.** Choosing "Send it through a flow" adds the flow list below it, never above,
   and switching back removes only what is below; focus stays on the radio.
 - **The route is an ordered list** named "Route of {flow}" (see `FlowRoute`), so the order is heard.
-- **Locked, it is still a group named "Flow"**, but with nothing to operate: the sentence says why ("A flow can't be
-  changed when editing"), so a screen reader isn't left looking for the choice.
+- **Locked, it is the Flow card**, a region named by `label` ("Flow"), with nothing to operate: its line says why ("A
+  flow can't be changed when editing."), so a screen reader isn't left looking for the choice. The selected step says
+  where the AV is in words ("Design (BESA), now here: Pending"); see `FlowJourney`.
 - **Loading is a status**, announced once; the failure is a banner with its own **Retry**.
 
 ## Don't

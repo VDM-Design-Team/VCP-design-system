@@ -1,18 +1,24 @@
 ---
 bump: minor
 ---
-### `FlowJourney` / `FlowChoice` / `NotificationItem` / `AVTable` — an AV's life on a flow (December 2026)
+### `FlowJourney` / `FlowChoice` / `NotificationItem` / `AVTable` — an AV's life on a flow, and the Flow card redesigned (December 2026)
 
 How a flow looks from an AV's creation to its completion, designed on FigJam (**AV · 12 An AV's life on a flow**) and
-approved on 3 Dec 2026. Everything is added; nothing changes for existing callers.
+approved on 3 Dec 2026. While it was reviewed, Ali redesigned the AV page's Flow card, also approved on 3 Dec 2026.
 
-- **`FlowJourney`**: four new `flowStatus` values, now typed as `FlowJourneyStatus`. Before the flow starts:
-  `chosen` (a Draft's flow, not proposed yet), and `proposed-backlog` / `proposed-rejected` (an AV moved to the Backlog
-  or rejected before it was accepted keeps its flow as proposed, not started). Under way: `paused` (its AV was moved
-  to the Backlog mid-flow; "Paused here"). A visit can carry `stages` and `leftOut`: the viewed visit lists the
-  stages its step goes through when the flow left some of the domain's out.
-- **`FlowChoice`**: `locked` shows a submitted AV's flow read-only, because a flow can't be changed when editing:
-  proposed and who chose it, or where it is now (`FlowChoiceLocked`).
+- **`FlowJourney` is the new Flow card**: the route's domains as pills joined by arrows, two to a line; the step the AV
+  is at selected; and a callout above it holding the status there (`StatusTag`). No other text: the flow's name, the
+  summary sentences, each visit's assignee, dates and points, the links and the "You're viewing this" / "Now here"
+  labels are gone. Under way, the flow's step is selected on every AV of the flow; completed, the last step; before it
+  starts, the AV's own domain's step (`domain`). A new `note` puts one line under the route, and `title` takes any node.
+- **`FlowJourney`'s `flowStatus`** gains four values, now typed as `FlowJourneyStatus`: `chosen` (a Draft's flow),
+  `proposed-backlog` / `proposed-rejected` (an AV moved to the Backlog or rejected before it was accepted keeps its flow
+  as proposed) and `paused` (moved to the Backlog mid-flow). Each says its status in the callout when the visit has none:
+  Draft, Backlog, Rejected, Backlog. `flowStatus` now defaults to `in-progress`.
+- **Deprecated, ignored**: `FlowJourney`'s `viewedId` and `proposedBy`, and a visit's `assignee`, `start`, `due`,
+  `points` and `href`. They still type-check, so nothing breaks; they will be removed in the next major.
+- **`FlowChoice`**: `locked` shows a submitted AV's flow as the Flow card, read-only, with "A flow can't be changed when
+  editing." (`FlowChoiceLocked`: `name`, `steps`, `state`, `at`, and `status` for the callout).
 - **`NotificationItem`**: two kinds, `flow-arrived` ("handed off … to Development, the next step of its flow.
   Pending.") and `flow-stopped` ("rejected …, so its flow stopped at Development."), with a new `domain` prop for
   them (optional in the types, so lists passing any `NotificationKind` keep compiling).

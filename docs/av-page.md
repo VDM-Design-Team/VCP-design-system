@@ -102,7 +102,7 @@ It owns no state. The title, the cards, the comments and the status are the page
 | `multipart` / `history` | `MultipartSectionProps` / `StatusHistoryProps` | — | `history` is for reading: an editing page never draws it, even if it is passed |
 | `comments` | `CommentSectionProps` | — | Reading only |
 | `initiate` | `InitiateToOtherDomainProps` | — | Editing only. `disabled` for an Added Value handed off from another domain |
-| `journey` | `FlowJourneyProps` | — | Reading only, under the detail card: every visit of the AV's flow and where the flow is now (V2 Flows, AV VCP-14289). Before the AV is accepted, the flow its initiator chose (`flowStatus: 'proposed'`); once a domain rejects its visit, where it stopped (`'stopped'`) |
+| `journey` | `FlowJourneyProps` | — | Reading only, under the detail card: the Flow card, the route of the AV's flow with the step the AV is at selected and its status in a callout (V2 Flows, AV VCP-14289; redesigned 3 Dec 2026). Before the AV is accepted, the AV's own step (`flowStatus: 'proposed'`); once a domain rejects its visit, where it stopped (`'stopped'`) |
 | `flow` | `FlowChoiceProps` | — | Editing only, under "Initiate to other Domains": keep it in the domain or send it through one of its flows (V2 Flows, AV VCP-14289). Drawn as a card. The Admin sees the choice when accepting (`AcceptPendingAVModal`'s `flow.suggested`) |
 | `details` | `DetailCardProps` | — | The right column |
 | `deliverables` | `DeliverablesCardProps` | — | Reading only, under the detail card |

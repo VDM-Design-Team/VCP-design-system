@@ -112,7 +112,7 @@ export const InTheForm: Story = {
 
 /**
  * A flow can’t be changed when editing (FigJam AV · 12, approved 3 Dec 2026). Editing a submitted AV whose flow is only
- * proposed: the card says which flow and who chose it, read-only, and who decides.
+ * proposed: the AV page's Flow card, read-only, with the AV's own step selected, and one line under it.
  */
 export const LockedProposal: Story = {
   name: 'Locked: proposed',
@@ -120,27 +120,28 @@ export const LockedProposal: Story = {
   args: {
     variant: 'card',
     domain: 'Design (BESA)',
-    locked: { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'proposed', proposedBy: 'Eve Kestrel' },
+    locked: { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'proposed' },
   },
   render: (args) => (
-    <div className="max-w-2xl bg-surface-canvas p-6">
+    <div className="max-w-sm bg-surface-canvas p-6">
       <FlowChoice {...args} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole('group', { name: 'Flow' });
-    await expect(group).toHaveTextContent('Build in Development, proposed by Eve Kestrel.');
-    await expect(group).toHaveTextContent('A flow can’t be changed when editing. Design (BESA)’s Admin decides when accepting it.');
+    const card = canvas.getByRole('region', { name: 'Flow' });
+    const steps = within(within(card).getByRole('list', { name: 'Route of Build in Development' })).getAllByRole('listitem');
+    await expect(steps[0]).toHaveTextContent('Design (BESA), now here: Pending');
+    await expect(card).toHaveTextContent(/A flow can’t be changed when editing\.$/);
     /* Nothing to choose: no radios, no select. */
     await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('combobox')).not.toBeInTheDocument();
   },
 };
 
-const UNDER_WAY: FlowChoiceLocked = { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'in-progress', at: 1 };
+const UNDER_WAY: FlowChoiceLocked = { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'in-progress', at: 1, status: 'In Progress' };
 
-/** Editing an AV already on its flow: where the flow is now, read-only. Paused, stopped and completed say so. */
+/** Editing an AV already on its flow: where the flow is now, read-only. Paused, stopped and completed say so in the callout. */
 export const LockedUnderWay: Story = {
   name: 'Locked: under way',
   parameters: { frame: 'none' },
@@ -150,20 +151,20 @@ export const LockedUnderWay: Story = {
     locked: UNDER_WAY,
   },
   render: (args) => (
-    <div className="flex max-w-2xl flex-col gap-4 bg-surface-canvas p-6">
+    <div className="flex max-w-sm flex-col gap-4 bg-surface-canvas p-6">
       <FlowChoice {...args} />
-      <FlowChoice {...args} label="Flow (paused)" locked={{ ...UNDER_WAY, state: 'paused' }} />
-      <FlowChoice {...args} label="Flow (stopped)" locked={{ ...UNDER_WAY, state: 'stopped' }} />
-      <FlowChoice {...args} label="Flow (completed)" locked={{ ...UNDER_WAY, state: 'completed' }} />
+      <FlowChoice {...args} label="Flow (paused)" locked={{ ...UNDER_WAY, state: 'paused', status: undefined }} />
+      <FlowChoice {...args} label="Flow (stopped)" locked={{ ...UNDER_WAY, state: 'stopped', status: undefined }} />
+      <FlowChoice {...args} label="Flow (completed)" locked={{ ...UNDER_WAY, state: 'completed', at: undefined, status: undefined }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('group', { name: 'Flow' })).toHaveTextContent('On Build in Development. Now at Development, step 2 of 2.');
-    await expect(canvas.getByRole('group', { name: 'Flow (paused)' })).toHaveTextContent('Paused at Development, step 2 of 2.');
-    await expect(canvas.getByRole('group', { name: 'Flow (stopped)' })).toHaveTextContent('It stopped at Development, step 2 of 2.');
-    await expect(canvas.getByRole('group', { name: 'Flow (completed)' })).toHaveTextContent('On Build in Development. The flow is completed.');
-    await expect(canvas.getByRole('group', { name: 'Flow' })).toHaveTextContent('A flow can’t be changed when editing.');
+    await expect(canvas.getByRole('region', { name: 'Flow' })).toHaveTextContent('Development, now here: In Progress');
+    await expect(canvas.getByRole('region', { name: 'Flow (paused)' })).toHaveTextContent('Development, paused here: Backlog');
+    await expect(canvas.getByRole('region', { name: 'Flow (stopped)' })).toHaveTextContent('Development, stopped here: Rejected');
+    await expect(canvas.getByRole('region', { name: 'Flow (completed)' })).toHaveTextContent('Development, finished here: Completed');
+    await expect(canvas.getByRole('region', { name: 'Flow' })).toHaveTextContent('A flow can’t be changed when editing.');
   },
 };
 
