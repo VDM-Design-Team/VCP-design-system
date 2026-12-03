@@ -63,7 +63,7 @@ export interface DomainCardProps extends Omit<React.HTMLAttributes<HTMLElement>,
   onAdd?: () => void;
   /** Label of the add button. */
   addLabel?: string;
-  /** A row's gear, Settings, was pressed. Leave it out and no row has one. */
+  /** **Settings** was chosen in a row's ⋯ menu. Leave it out and no menu has it. */
   onSettings?: (item: DomainCardItem) => void;
   onEdit?: (item: DomainCardItem) => void;
   onDelete?: (item: DomainCardItem) => void;
@@ -251,7 +251,16 @@ export const DomainCard = React.forwardRef<HTMLElement, DomainCardProps>(
               placeholder={searchPlaceholder}
               leadingIcon={<Icon name="magnifying-glass" size="md" />}
               trailingAction={
-                query ? <IconButton icon="x" size="xs" label="Clear search" onClick={clearSearch} /> : undefined
+                /* Neutral, not the ghost button's brand blue: clearing is not an action to invite (as Modal's ✕). */
+                query ? (
+                  <IconButton
+                    icon="x"
+                    size="xs"
+                    label="Clear search"
+                    onClick={clearSearch}
+                    className="text-neutral-outline-content-default hover:text-neutral-outline-content-hover active:text-neutral-outline-content-pressed"
+                  />
+                ) : undefined
               }
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}

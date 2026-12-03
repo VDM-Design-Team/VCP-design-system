@@ -36,8 +36,8 @@ Domains and Global Tags; Design Admin: the rest) is the page's decision.
 | `items` | `{ id, label, variant?, status?, address? }[]` | required | You own it. `variant`, `status` and `address` are `DomainItem`'s |
 | `onAdd` | `() => void` | — | Draws "Add New". Omit it and there is no button |
 | `addLabel` | `string` | `Add New` | |
-| `onSettings` | `(item) => void` | — | Draws the gear, Settings, on each row: a domain's own page |
-| `onEdit` / `onDelete` | `(item) => void` | — | Draw the pencil / bin on editable rows |
+| `onSettings` | `(item) => void` | — | **Settings** first in each row's ⋯ menu: a domain's own page |
+| `onEdit` / `onDelete` | `(item) => void` | — | **Rename** / **Delete** in the ⋯ menu of editable rows |
 | `onReorder` | `(ids: string[]) => void` | — | The whole new order. The card never reorders itself |
 | `query` | `string` | `''` | The search's text. Yours, so it is kept when the person comes back from a domain's page |
 | `onQueryChange` | `(query: string) => void` | — | Draws the search field. Typing and Clear search call it |

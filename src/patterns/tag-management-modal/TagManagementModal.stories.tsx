@@ -40,8 +40,8 @@ export const AddDomainWithAddress: Story = {
     const dialog = within(await screen.findByRole('dialog', { name: 'Add a new Domain' }));
     await expect(dialog.getByText('design-ops.valuechainplus.com')).toBeVisible();
     await expect(dialog.getByRole('status')).toHaveTextContent('Available');
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Domain Name' }), 'D');
-    await expect(args.onNameChange).toHaveBeenLastCalledWith('D');
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Domain Name' }), 'Design Ops');
+    await expect(args.onNameChange).toHaveBeenLastCalledWith('Design Ops');
   },
 };
 

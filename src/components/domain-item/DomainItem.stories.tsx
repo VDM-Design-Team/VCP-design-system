@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { DomainItem } from './DomainItem';
 
 const meta = {
@@ -68,14 +68,18 @@ export const DarkTheme: Story = {
   render: AllTypes.render,
 };
 
-/** Each button is named for its row. */
+/** The ⋯ is named for its row; its menu has Rename and Delete. Choosing one closes the menu and gives focus back to the ⋯. */
 export const UsingIt: Story = {
   args: { variant: 'draggable', label: 'In Progress' },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Edit In Progress' }));
+    const more = canvas.getByRole('button', { name: 'Actions for In Progress' });
+    await userEvent.click(more);
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
     await expect(args.onEdit).toHaveBeenCalledTimes(1);
-    await userEvent.click(canvas.getByRole('button', { name: 'Delete In Progress' }));
+    await waitFor(() => expect(more).toHaveFocus());
+    await userEvent.click(more);
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Delete/ }));
     await expect(args.onDelete).toHaveBeenCalledTimes(1);
 
     const grip = canvas.getByRole('button', { name: 'Move In Progress' });
@@ -104,7 +108,7 @@ export const MovingWhileGrabbed: Story = {
 
 /**
  * A domain's row in the Super Admin's Domains list (V2 Domains AV VCP-14294, designed 3 Dec 2026): the name with its status in
- * words, the address under it, then Settings (the domain's own page), Rename and Delete.
+ * words, the address under it, then one ⋯: Settings (the domain's own page), Rename and Delete.
  */
 export const DomainRow: Story = {
   args: { label: 'Product', status: 'active', address: 'product.valuechainplus.com', onSettings: fn() },
@@ -112,11 +116,13 @@ export const DomainRow: Story = {
     const c = within(canvasElement);
     await expect(c.getByText('Active')).toBeVisible();
     await expect(c.getByText('product.valuechainplus.com')).toBeVisible();
+    /* One ⋯ on the row, nothing else to press. */
+    await expect(c.getAllByRole('button')).toHaveLength(1);
+    await userEvent.click(c.getByRole('button', { name: 'Actions for Product' }));
     /* Settings first, then Rename and Delete. */
-    const all = c.getAllByRole('button');
-    const order = ['Settings for Product', 'Edit Product', 'Delete Product'].map((name) => all.indexOf(c.getByRole('button', { name })));
-    await expect(order).toEqual([0, 1, 2]);
-    await userEvent.click(c.getByRole('button', { name: 'Settings for Product' }));
+    const items = await screen.findAllByRole('menuitem');
+    await expect(items.map((i) => i.textContent?.trim())).toEqual(['Settings', 'Rename', expect.stringContaining('Delete')]);
+    await userEvent.click(items[0]);
     await expect(args.onSettings).toHaveBeenCalledOnce();
   },
 };

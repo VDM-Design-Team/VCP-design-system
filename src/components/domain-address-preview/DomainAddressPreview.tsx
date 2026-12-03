@@ -48,12 +48,13 @@ export interface DomainAddressPreviewProps extends Omit<React.HTMLAttributes<HTM
   hint?: string;
 }
 
-const STATE: Record<Exclude<DomainAddressState, 'empty'>, { icon?: IconName; className: string }> = {
+/* `iconClassName` colours the icon alone: Failed keeps its sentence grey (Figma `2190:2804`), so only the icon says "warning". */
+const STATE: Record<Exclude<DomainAddressState, 'empty'>, { icon?: IconName; className: string; iconClassName?: string }> = {
   checking: { className: 'text-text-secondary' },
   available: { icon: 'check-circle', className: 'text-accent-success-outline-content-default' },
   taken: { icon: 'warning-circle', className: 'text-accent-critical-outline-content-default' },
   invalid: { icon: 'warning-circle', className: 'text-accent-critical-outline-content-default' },
-  failed: { icon: 'warning', className: 'text-accent-warning-outline-content-default' },
+  failed: { icon: 'warning', className: 'text-text-secondary', iconClassName: 'text-accent-warning-outline-content-default' },
 };
 
 export const DomainAddressPreview = React.forwardRef<HTMLDivElement, DomainAddressPreviewProps>(
@@ -100,7 +101,7 @@ export const DomainAddressPreview = React.forwardRef<HTMLDivElement, DomainAddre
         <div role="status" aria-live="polite" className="empty:hidden">
           {message && (
             <p className={cn('m-0 flex items-start gap-1.5 text-body-sm-regular', look?.className)}>
-              {look?.icon && <Icon name={look.icon} size="sm" aria-hidden="true" className="mt-0.5 shrink-0" />}
+              {look?.icon && <Icon name={look.icon} size="sm" aria-hidden="true" className={cn('mt-0.5 shrink-0', look.iconClassName)} />}
               <span>
                 {message}
                 {state === 'failed' && onRetry && (

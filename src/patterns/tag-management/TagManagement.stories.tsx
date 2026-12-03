@@ -5,6 +5,13 @@ import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
 import type { DomainCardItem } from '../domain-card';
 import { TagManagement, type TagManagementList, type TagManagementProps } from './TagManagement';
 
+/** A row's actions are in its ⋯ menu: open it, then choose. */
+async function chooseAction(scope: ReturnType<typeof within>, row: string, action: string | RegExp) {
+  await userEvent.click(scope.getByRole('button', { name: `Actions for ${row}` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: action }));
+}
+
+
 const rows = (...labels: string[]): DomainCardItem[] => labels.map((label) => ({ id: label, label }));
 
 const DOMAINS: TagManagementList = { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Design', 'BESA Content', 'BESA Partner') };
@@ -142,11 +149,11 @@ export const EachListSaysItsOwnWord: Story = {
     await expect(within(add).getByLabelText('Role Name')).toBeVisible();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await userEvent.click(card.getByRole('button', { name: 'Edit Design Lead' }));
+    await chooseAction(card, 'Design Lead', 'Rename');
     await expect(await screen.findByRole('dialog', { name: 'Rename Role' })).toBeVisible();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await userEvent.click(card.getByRole('button', { name: 'Delete Design Lead' }));
+    await chooseAction(card, 'Design Lead', /Delete/);
     const question = await screen.findByRole('alertdialog', { name: 'Are you sure you want to delete this role?' });
     await expect(within(question).getByRole('textbox', { name: 'Role' })).toHaveValue('Design Lead');
     /* A list with no word of its own is still a tag list. */
@@ -168,12 +175,12 @@ export const AddingADomain: Story = {
   },
 };
 
-/** The pencil renames: the same form, starting as the current name. */
+/** Rename, in a row's ⋯ menu: the same form, starting as the current name. */
 export const RenamingATag: Story = {
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('button', { name: 'Edit Bug' }));
+    await chooseAction(c, 'Bug', 'Rename');
     const dialog = await screen.findByRole('dialog', { name: 'Rename Tag' });
     const name = within(dialog).getByLabelText('Tag Name');
     await expect(name).toHaveValue('Bug');
@@ -191,7 +198,7 @@ export const DeletingATag: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const card = within(c.getByRole('heading', { name: 'Global Tags' }).closest('section')!);
-    await userEvent.click(card.getByRole('button', { name: 'Delete Bug' }));
+    await chooseAction(card, 'Bug', /Delete/);
     const dialog = await screen.findByRole('alertdialog', { name: 'Are you sure you want to delete this tag?' });
     await expect(within(dialog).getByRole('textbox', { name: 'Tag' })).toHaveValue('Bug');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
@@ -205,7 +212,7 @@ export const DeletingADomain: Story = {
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('button', { name: 'Delete BESA Partner' }));
+    await chooseAction(c, 'BESA Partner', /Delete/);
     const dialog = await screen.findByRole('alertdialog', { name: 'Are you sure you want to delete this domain?' });
     await expect(within(dialog).getByRole('textbox', { name: 'Domain' })).toHaveValue('BESA Partner');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
@@ -254,14 +261,14 @@ export const Reordering: Story = {
   },
 };
 
-/** Without the callbacks the cards only read: no Add New, no pencil, no bin. */
+/** Without the callbacks the cards only read: no Add New, no ⋯. */
 export const ReadOnly: Story = {
   args: { lists: SUPER_ADMIN },
   render: (args) => <TagManagement lists={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByRole('button', { name: 'Add New' })).toBeNull();
-    await expect(c.queryByRole('button', { name: /^Edit / })).toBeNull();
+    await expect(c.queryByRole('button', { name: /^Actions for / })).toBeNull();
   },
 };
 
@@ -327,7 +334,7 @@ export const DomainsListV2: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole('searchbox', { name: 'Search domains by name or address' })).toBeVisible();
     await expect(c.getByText('Inactive')).toBeVisible();
-    await expect(c.getByRole('button', { name: 'Settings for Product' })).toBeVisible();
+    await chooseAction(c, 'Product', 'Settings');
   },
 };
 

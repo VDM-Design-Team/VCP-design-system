@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { DomainCard, type DomainCardItem } from './DomainCard';
 
 const meta = {
@@ -185,7 +185,7 @@ function SearchableDomains({ initial = '', ...args }: React.ComponentProps<typeo
 
 /**
  * The Super Admin's Domains list (V2 Domains AV VCP-14294, designed 3 Dec 2026): a search in the card, each domain's status in
- * words and its address, and Settings, Rename and Delete on every row. Inactive domains stay in the list.
+ * words and its address, and one ⋯ on every row: Settings, Rename and Delete. Inactive domains stay in the list.
  */
 export const DomainsWithSearch: Story = {
   args: { title: 'Domains', items: DOMAINS, onAdd: fn(), onSettings: fn(), onEdit: fn(), onDelete: fn() },
@@ -199,7 +199,8 @@ export const DomainsWithSearch: Story = {
     await userEvent.type(search, 'DEV');
     await expect(c.getAllByRole('listitem')).toHaveLength(1);
     await expect(c.getByRole('status')).toHaveTextContent('1 match');
-    await userEvent.click(c.getByRole('button', { name: 'Settings for Development' }));
+    await userEvent.click(c.getByRole('button', { name: 'Actions for Development' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }));
     await expect(args.onSettings).toHaveBeenCalledWith(expect.objectContaining({ id: 'development' }));
     /* The ✕ empties it and keeps focus in the field. */
     await userEvent.click(c.getByRole('button', { name: 'Clear search' }));

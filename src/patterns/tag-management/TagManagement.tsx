@@ -24,7 +24,7 @@ import { TagManagementModal, type TagManagementModalProps } from '../tag-managem
  *   why (a toast, say) and the person can try again. A callback that returns nothing closes the dialog at once.
  * - **The Domains list** (V2 Domains AV VCP-14294, designed 3 Dec 2026). A list's rows can carry a `status` and an `address`; a list
  *   with `onQueryChange` gets a search (its `query` is the page's, so it is kept when the person comes back); `onSettings` puts a
- *   gear on a domain list's rows; and `domainAddress` shows, in "Add a new Domain", the address the name makes (`DomainAddressPreview`).
+ *   **Settings** in the ⋯ menu of a domain list's rows; and `domainAddress` shows, in "Add a new Domain", the address the name makes (`DomainAddressPreview`).
  * - **Focus is never dropped.** A closed dialog gives focus back to what opened it, and a deleted row takes that with it, so after a delete focus
  *   goes to the card's **Add New**.
  *
@@ -67,7 +67,7 @@ export interface TagManagementProps extends Omit<React.HTMLAttributes<HTMLDivEle
   onDelete?: (list: TagManagementList, item: DomainCardItem) => Pending;
   /** A list's draggable rows were moved: the whole new order of that list's ids. */
   onReorder?: (list: TagManagementList, ids: string[]) => void;
-  /** A domain's gear, Settings, was pressed: open its page. Only `kind: 'domain'` lists get the gear. */
+  /** **Settings** was chosen in a domain's ⋯ menu: open its page. Only `kind: 'domain'` lists get it. */
   onSettings?: (list: TagManagementList, item: DomainCardItem) => void;
   /**
    * "Add a new Domain": the address the typed name makes, and whether it can be had (`DomainAddressPreview`'s props), with

@@ -30,7 +30,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `available` | the address | ✓ "Available", green |
 | `taken` | the address | ⓘ "Design already has this address. Choose another name." (`takenBy`), red |
 | `invalid` | "—" | ⓘ "This name can’t make an address: …" (`invalidReason`), red |
-| `failed` | the address | ⚠ "The address couldn’t be checked." and **Try again** (`onRetry`) |
+| `failed` | the address | ⚠ "The address couldn’t be checked." and **Try again** (`onRetry`). The sentence stays grey, only the icon is amber; Try again keeps its underline, since blue on the grey sentence is 2.1:1 and colour alone wouldn't mark it as a link |
 
 Under every state: "Made from the name as you type it. It can’t be edited, and it stays the same if the domain is renamed later."
 
