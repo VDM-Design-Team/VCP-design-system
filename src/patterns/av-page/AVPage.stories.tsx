@@ -88,7 +88,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The main content of an Added Value’s page, to read or to edit: the header, then the left column (title, the four description blocks, multipart, status history, ' +
+          'The main content of an Added Value’s page, to read or to edit: the header, then the left column (title, multipart, the four description blocks, status history, ' +
           'comments or initiate) and the right (the detail card and the deliverables). The page passes each piece’s own props; a section shows only when it is passed.',
       },
     },
@@ -171,6 +171,58 @@ export const BackloggedInAnotherDomain: Story = {
     const c = within(canvasElement);
     await expect(c.getByText('This Added Value was moved to the backlog in Development Domain')).toBeVisible();
     await expect(c.getByText('Waiting on the new design tokens.')).toBeVisible();
+  },
+};
+
+/** An AV initiated to other domains, turned down in two of them: one banner for each, one under another, above the title. */
+export const SeveralBanners: Story = {
+  args: {
+    banner: [
+      rejectedBanner({ domain: 'Development', message: 'Out of scope for this cycle.' }),
+      backloggedBanner({ domain: 'Content', message: 'Waiting on the new copy guidelines.' }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const rejected = c.getByText('This Added Value was rejected in Development Domain');
+    const backlogged = c.getByText('This Added Value was moved to the backlog in Content Domain');
+    await expect(rejected).toBeVisible();
+    await expect(backlogged).toBeVisible();
+    /* In the order given, both above the title. */
+    await expect(rejected.compareDocumentPosition(backlogged) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(backlogged.compareDocumentPosition(c.getByRole('heading', { name: 'Some Title Here' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+};
+
+/** A parent of a multipart set: its parts come first, under the title, then the four blocks. */
+export const ReadingAParent: Story = {
+  args: {
+    multipart: {
+      hint: 'This Added Value is split into parts. Each part is tracked on its own; the Added Value is done when every part is completed.',
+      parts: [
+        { id: 1, title: '(1/2) Parent AV Title is Here', status: 'Completed' },
+        { id: 2, title: '(2/2) Parent AV Title is Here', status: 'In Progress' },
+      ],
+      onOpenPart: fn(),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(inOrder(c, ['Some Title Here', 'Multipart', 'Problems', 'Solutions', 'Acceptance', 'Desired outcome', 'Status History'])).toBe(true);
+  },
+};
+
+/** `header.showStatusButtons: false`: a Draft's page keeps its ⋮ menu but has no status buttons (it is submitted from its edit page). */
+export const MenuWithoutStatusButtons: Story = {
+  args: {
+    ...VIEW,
+    header: { ...VIEW.header, status: 'Draft', role: 'admin', showStatusButtons: false },
+    details: { ...VIEW.details!, value: { ...VIEWING, status: 'Draft' } },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('button', { name: 'AV options' })).toBeVisible();
+    await expect(c.queryByRole('button', { name: /^(Submit|Move to)/ })).toBeNull();
   },
 };
 

@@ -41,12 +41,12 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | | Reading | Editing |
 |---|---|---|
 | **Header** | `PageTitle` `size="sm"`: the back arrow and the reference, and on the right the status buttons and then the ⋮ menu (`DetailCardMenu`) | `PageTitle` `md`: the back arrow and "Added Value Creation", no buttons and no menu |
-| **Left column** | Title (the reference over the title) · Problems · Solutions · Acceptance Criteria / Deliverables · Desired outcome · Multipart · Status History · **Comments** | A **Title** field · the four blocks · Multipart · **Initiate to other Domains** · **Flow** (no Status History: it is for reading only) |
+| **Left column** | Title (the reference over the title) · Multipart · Problems · Solutions · Acceptance Criteria / Deliverables · Desired outcome · Status History · **Comments** | A **Title** field · Multipart · the four blocks · **Initiate to other Domains** · **Flow** (no Status History: it is for reading only) |
 | **Right column** | The **Detail card**, the **Flow** card for an AV on a flow (or, before it is accepted, the flow its initiator proposed), then the **Deliverables card** | The **Detail card** |
 | **Bottom** | — | **Discard** (red text), then the status buttons (**Save as Draft**, **Submit**), at the right |
 
 The columns are 2 : 1 on a wide page and stack on a narrow one (it responds to its own width, not the screen's). 16 between them and between the cards, 32 in from the sides. **Comments** sits 32 below the Status History card, not 16: it is not a card, so the cards' gap left it crowded (decided 17 November 2026).
-**Multipart** sits after the four blocks in both modes: Figma's frames do not show a Multipart card, so that place is a reading of the pieces' docs, not a drawing.
+**Multipart** sits right under the title in both modes, before the four blocks: a parent's parts are what it is split into, so they come first (decided by design, 2 December 2026; until then it sat after the blocks). Figma's frames do not show a Multipart card.
 
 ## Typed sections: the page passes each piece's own props
 
@@ -86,6 +86,8 @@ Figma's `AV Was Rejected/Backlogged` page draws the page with a `Banner` the wid
 
 `rejectedBanner()` and `backloggedBanner()` carry the headline copy and the tone (and `live: 'off'`, since a banner on a page is read in document order); the page passes the reason or feedback, which is whatever the person who turned it down wrote (for a backlog, the feedback `MoveToBacklogModal` collects). Which AVs get one, and where the text comes from, is the page's: the pattern holds no data. Any other `Banner` can go in the same slot.
 
+**Several at once:** pass a list, and they stack in its order, 16 apart, above the title. An AV initiated to other domains says so for each copy that was rejected or backlogged there ("…rejected in Development Domain", "…moved to the backlog in Content Domain").
+
 ## It is controlled and holds no data
 
 It owns no state. The title, the cards, the comments and the status are the page's; this puts them in order.
@@ -95,8 +97,8 @@ It owns no state. The title, the cards, the comments and the status are the page
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `mode` | `'view' \| 'edit'` | `view` | Reading or editing |
-| `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers: its contents come from `role` and `status`). The buttons and the menu show when reading, not when editing (`showStatusActions`) |
-| `banner` | `BannerProps` | — | A notice above the title, the column's width: an AV that was rejected or backlogged says so, and why. `rejectedBanner()` and `backloggedBanner()` write the two the design draws |
+| `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers: its contents come from `role` and `status`). The buttons and the menu show when reading, not when editing (`showStatusActions`). `showStatusButtons: false` keeps the menu without the buttons: a Draft's page, which is submitted from its edit page |
+| `banner` | `BannerProps \| BannerProps[]` | — | A notice above the title, the column's width: an AV that was rejected or backlogged says so, and why. `rejectedBanner()` and `backloggedBanner()` write the two the design draws. A list stacks them, in order |
 | `title` | `{ reference?, value, onChange?, label?, placeholder?, error?, disabled?, parent? }` | — | `DescriptionCardTitle`'s states: editing with no `onChange` is read-only; `disabled` greys the field; `parent` marks a multipart child |
 | `description` | `{ problem?, solution?, deliverable?, 'desired-outcome'? }` | — | Each is `DescriptionSection`'s props without `type` |
 | `multipart` / `history` | `MultipartSectionProps` / `StatusHistoryProps` | — | `history` is for reading: an editing page never draws it, even if it is passed |
