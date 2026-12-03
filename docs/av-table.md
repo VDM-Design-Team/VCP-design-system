@@ -148,11 +148,20 @@ Two colour decisions (17 November 2026):
 ### The flow tag
 
 An AV on a flow (V2 Flows, FigJam AV · 12, approved 3 Dec 2026) carries `flow: { name, step, of, state? }`: a
-neutral `Tag` (`sm`, tonal) with the git-branch glyph, among the details after the domain tag. It reads
-"Build in Development · 1/2": the flow's name and this AV's place in the route (each step is its own AV). `state`
-adds a word when the flow isn't simply under way: "· Paused" (its AV is in the Backlog), "· Stopped" (a step was
-rejected), "· Completed". The tag stays neutral in every state: the words say it, and the AV's own status column
-already carries the colour. A screen reader hears "Flow: " before the name.
+neutral `Tag` (`sm`, tonal) with the git-branch glyph, among the details after the domain tag. It reads "2/2": the step
+**the flow** is at, not this AV's own (each step is its own AV). `state` adds a word when the flow isn't simply under
+way: "· Paused" (the AV at its step is in the Backlog), "· Stopped" (where a step was rejected), "· Completed" (the last
+step). The tag stays neutral in every state: the words say it, and the AV's own status column already carries the
+colour.
+
+Two decisions from reviewing #506 (3 Dec 2026):
+
+- **Every AV of a flow shows the same tag**, as it shows the same Flow card (`FlowJourney`). Design's AV, its part
+  done, reads "2/2 · Paused" while the flow waits at Development, not "1/2". Which step the row itself is shows in its
+  domain tag.
+- **The flow's name is heard, not shown.** With it ("Build in Development · 1/2") a flow row's details ran 418–520px
+  against a 412px title column at 1280, under the next column. A screen reader hears "Flow: Build in Development, 2/2 ·
+  Paused"; the name shows on the AV form, where the flow is chosen.
 
 An AV whose flow is only chosen or proposed (not accepted yet) has no tag: the flow hasn't started.
 

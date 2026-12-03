@@ -45,7 +45,7 @@ One step at most is selected (filled), with a callout above it holding the statu
 | Completed (`completed`) | The last step | Completed | Only from the flow's own record |
 | Before it starts (`chosen`, `proposed`, `proposed-backlog`, `proposed-rejected`) | The AV's own domain's step (`domain`): where the AV is now | Draft, Pending, Backlog, Rejected | A route that starts elsewhere selects that domain's step, not the first; a domain not on the route selects nothing (Q4) |
 
-The callout holds `StatusTag`, so each status keeps its own colour (Q3). A visit's own `status` is shown when it has one;
+The callout holds `StatusTag` at `sm` (24 high, smaller than the 32 pill under it; Ali, 3 Dec 2026), so each status keeps its own colour (Q3). A visit's own `status` is shown when it has one;
 otherwise the flow's state says it, as in the table. The steps are plain, not links to each domain's AV (Q2).
 
 **Two steps to a line.** A route of more than two steps goes on to a new line every two steps, so it reads as pairs, and
@@ -87,7 +87,7 @@ a selected step on a later line has its callout's room above it. A domain that c
 | The selected step | `action.primary` | `bg-action-primary-surface-default text-action-primary-content-default` |
 | Arrow between steps | `text.tertiary` | `text-text-tertiary` |
 | Callout | `surface.elevated`, `stroke.default` edge, `radius.sm`, the menu shadow | `bg-surface-elevated border-stroke-default rounded-sm shadow-menu` |
-| Callout's status | `StatusTag` | |
+| Callout's status | `StatusTag`, `sm` | |
 
 The dark theme comes for free: every colour is a semantic token.
 

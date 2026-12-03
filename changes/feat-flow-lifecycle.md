@@ -9,7 +9,7 @@ approved on 3 Dec 2026. While it was reviewed, Ali redesigned the AV page's Flow
 - **`FlowJourney` is the new Flow card**: the route's domains as pills joined by arrows, two to a line; the step the AV
   is at selected; and a callout above it holding the status there (`StatusTag`). No other text: the flow's name, the
   summary sentences, each visit's assignee, dates and points, the links and the "You're viewing this" / "Now here"
-  labels are gone. Under way, the flow's step is selected on every AV of the flow; completed, the last step; before it
+  labels are gone. The callout's tag is `StatusTag` `sm`. Under way, the flow's step is selected on every AV of the flow; completed, the last step; before it
   starts, the AV's own domain's step (`domain`). A new `note` puts one line under the route, and `title` takes any node.
 - **`FlowJourney`'s `flowStatus`** gains four values, now typed as `FlowJourneyStatus`: `chosen` (a Draft's flow),
   `proposed-backlog` / `proposed-rejected` (an AV moved to the Backlog or rejected before it was accepted keeps its flow
@@ -22,7 +22,8 @@ approved on 3 Dec 2026. While it was reviewed, Ali redesigned the AV page's Flow
 - **`NotificationItem`**: two kinds, `flow-arrived` ("handed off … to Development, the next step of its flow.
   Pending.") and `flow-stopped` ("rejected …, so its flow stopped at Development."), with a new `domain` prop for
   them (optional in the types, so lists passing any `NotificationKind` keep compiling).
-- **`AVTable`**: a row's `flow` (`AVTableFlow`) adds a neutral tag after the domain: "Build in Development · 1/2",
-  with "· Paused", "· Stopped" or "· Completed" when the flow isn't simply under way.
+- **`AVTable`**: a row's `flow` (`AVTableFlow`) adds a neutral tag after the domain with the step the flow is at,
+  "2/2", and "· Paused", "· Stopped" or "· Completed" when the flow isn't simply under way. Every AV of the flow shows
+  the same tag, like the Flow card. The flow's name is for screen readers only, so the row stays on one line.
 
 Nobody stops a flow on purpose: it stops only when a step is rejected.

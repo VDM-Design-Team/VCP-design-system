@@ -190,7 +190,8 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                       /* The callout, above the step and pointing at it. After the name in the reading order. */
                       <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-stroke-default bg-surface-elevated p-1 shadow-menu">
                         <span className="sr-only">, {HERE[flowStatus] ?? 'now here'}: </span>
-                        <StatusTag status={atStatus} />
+                        {/* `sm`: the callout sits above a 32 pill, so it stays the smaller of the two (Ali, 3 Dec 2026). */}
+                        <StatusTag status={atStatus} size="sm" />
                         <span
                           aria-hidden="true"
                           className="absolute left-1/2 top-full -mt-1 size-2 -translate-x-1/2 rotate-45 border-b border-r border-stroke-default bg-surface-elevated"

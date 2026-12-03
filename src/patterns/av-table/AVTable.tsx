@@ -71,8 +71,13 @@ export type AVMultipart =
     }
   | { kind: 'parent'; /** How many parts are completed. */ completed: number; total: number };
 
-/** The flow an AV is on, for its row's tag. `step` is 1-based: this AV's place in the route. */
+/**
+ * The flow an AV is on, for its row's tag. Every AV of the flow carries the same tag, as every one shows the same Flow
+ * card: `step` (1-based) is the step the flow is at, not this AV's own (decided 3 Dec 2026); with `stopped`, where it
+ * stopped; with `completed`, the last.
+ */
 export interface AVTableFlow {
+  /** Not shown, to keep the row on one line (decided 3 Dec 2026): a screen reader hears it before the step. */
   name: string;
   step: number;
   of: number;
@@ -99,8 +104,8 @@ export interface AVTableRow {
   /** The AV was sent back to the backlog: a grey info glyph at the end of the details, `reason` in its tooltip. */
   backlogged?: { reason: string };
   /**
-   * The AV is on a flow: a tag on the details line, after the domain, with the flow's name and the step this AV is
-   * ("Build in Development · 1/2"). `state` says, in words, when it isn't simply under way ("· Paused").
+   * The AV is on a flow: a tag on the details line, after the domain, with the step the flow is at ("2/2"), and a word
+   * when it isn't simply under way ("2/2 · Paused"). The same on every AV of the flow; the flow's name is heard, not shown.
    */
   flow?: AVTableFlow;
   /** Counts under the title. Omit or pass 0 and the glyph disappears. */
@@ -352,8 +357,9 @@ export function AVTable({
                 size="sm"
                 icon={<Icon name="git-branch" size="sm" aria-hidden="true" />}
               >
-                <span className="sr-only">Flow: </span>
-                {row.flow.name} · {row.flow.step}/{row.flow.of}
+                {/* The name is heard, not shown: with it the details ran under the next column (decided 3 Dec 2026). */}
+                <span className="sr-only">Flow: {row.flow.name}, </span>
+                {row.flow.step}/{row.flow.of}
                 {row.flow.state === 'paused' ? ' · Paused' : row.flow.state === 'stopped' ? ' · Stopped' : row.flow.state === 'completed' ? ' · Completed' : ''}
               </Tag>
             )}
