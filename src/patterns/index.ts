@@ -31,6 +31,7 @@ export * from './handoff-av-modal';
 export * from './holiday-modal';
 export * from './holiday-table';
 export * from './in-case-you-missed-it';
+export * from './kanban-board';
 export * from './comment-section';
 export * from './planning-filters';
 export * from './report-problem-modal';

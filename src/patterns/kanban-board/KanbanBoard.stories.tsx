@@ -1,0 +1,330 @@
+import * as React from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, fireEvent, screen, userEvent, waitFor, within } from 'storybook/test';
+import { KanbanBoard, type KanbanBoardCard, type KanbanBoardColumn } from './KanbanBoard';
+
+/* The Development stages, as the board frames draw them (K1). */
+const STAGES = [
+  ['todo', 'To Do'],
+  ['progress', 'In Progress'],
+  ['review', 'For Review'],
+  ['for-qa', 'For QA'],
+  ['in-qa', 'In QA'],
+  ['deploy', 'Ready for Deploy (For Merging)'],
+  ['handoff', 'Handoff'],
+  ['completed', 'Completed'],
+] as const;
+type Stage = (typeof STAGES)[number][0];
+
+/* An Admin may move a card to any stage but Completed; only Handoff goes on to Completed (through the review). */
+const adminMoves = (from: Stage) =>
+  STAGES.map(([id]) => id).filter((id) => id !== from && (id !== 'completed' || from === 'handoff'));
+
+const av = (n: number, title: string, from: Stage, extra: Partial<KanbanBoardCard> = {}): KanbanBoardCard => ({
+  id: `VCP-${n}`,
+  reference: `VCP-${n}`,
+  title,
+  href: `#VCP-${n}`,
+  tags: ['VCP'],
+  urgency: 'Normal',
+  type: 'Type 2',
+  points: 3,
+  people: ['Amy Lee'],
+  dueDate: '2026-12-09',
+  moveTo: adminMoves(from),
+  canEdit: true,
+  canDelete: true,
+  ...extra,
+});
+
+const BOARD: Record<Stage, KanbanBoardCard[]> = {
+  todo: [
+    av(14321, 'Export the AV list as CSV with the filters you set', 'todo'),
+    av(14318, 'Show the cycle’s capacity on the Planning list', 'todo', { urgency: 'High', type: 'Type 3', points: 5, people: ['Jon Park'], dueDate: '2026-12-10' }),
+  ],
+  progress: [
+    av(14299, '[VCP v2] Kanban board for the Development domain', 'progress', { urgency: 'High', points: 8, people: ['Amy Lee', 'Ravi Shah'], dueDate: '2026-12-04', dueProximity: 'due-soon' }),
+    av(14289, '[VCP v2] Flows: send AVs through domain routes', 'progress', { urgency: 'Urgent', points: 13, people: ['Jon Park'], dueDate: '2026-12-08' }),
+  ],
+  review: [av(14294, '[VCP v2] Domains: per-domain settings and status', 'review', { people: ['Ravi Shah'], points: 5 })],
+  'for-qa': [av(14262, 'Task Log Trail: filter by person', 'for-qa', { type: 'Type 3', dueDate: '2026-12-02', dueProximity: 'overdue' })],
+  'in-qa': [],
+  deploy: [av(14241, 'Email templates: the domain logo in the header', 'deploy', { people: ['Ravi Shah'] })],
+  handoff: [av(14233, 'Holiday Registry: import public holidays per country', 'handoff', { urgency: 'Low', type: 'Type 1', points: 2, people: ['Mia Chen'] })],
+  completed: [],
+};
+
+/** The same board with each card changed by `change`. */
+const mapBoard = (change: (card: KanbanBoardCard) => KanbanBoardCard) =>
+  Object.fromEntries(STAGES.map(([id]) => [id, BOARD[id].map(change)])) as Record<Stage, KanbanBoardCard[]>;
+
+const columnsOf = (board: Record<Stage, KanbanBoardCard[]>): KanbanBoardColumn[] =>
+  STAGES.map(([id, name]) => ({ id, name, cards: board[id] }));
+
+/** The board with the page's half: a move takes the card out of one stage and puts it in another. */
+function Live({
+  initial = BOARD,
+  onMove,
+  onAction,
+  ...rest
+}: { initial?: Record<Stage, KanbanBoardCard[]> } & Partial<React.ComponentProps<typeof KanbanBoard>>) {
+  const [board, setBoard] = React.useState(initial);
+  return (
+    <KanbanBoard
+      {...rest}
+      columns={columnsOf(board)}
+      onAction={onAction}
+      onMove={(cardId, to, index) => {
+        onMove?.(cardId, to, index);
+        setBoard((current) => {
+          const next = { ...current } as Record<Stage, KanbanBoardCard[]>;
+          let moving: KanbanBoardCard | undefined;
+          for (const [id] of STAGES) {
+            const at = next[id].findIndex((c) => c.id === cardId);
+            if (at >= 0) {
+              moving = next[id][at];
+              next[id] = next[id].filter((c) => c.id !== cardId);
+            }
+          }
+          if (!moving) return current;
+          const target = [...next[to as Stage]];
+          target.splice(index, 0, { ...moving, moveTo: adminMoves(to as Stage) });
+          next[to as Stage] = target;
+          return next;
+        });
+      }}
+    />
+  );
+}
+
+const meta = {
+  title: 'Patterns/KanbanBoard',
+  component: KanbanBoard,
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'The stages of a cycle side by side, each with its Added Values as cards, and the moves between them: ' +
+          'drag a card, pick it up with the keyboard (Space, Left/Right, Space; Escape cancels), or use ⋯ → Move ' +
+          'to…. The board decides from each card’s data what this person may do; the page passes the rules in ' +
+          'and moves the card. Kanban frames K1–K18, decided 3 Dec 2026.',
+      },
+    },
+  },
+  decorators: [
+    (Story, { parameters }) => (
+      <div className={parameters.theme === 'dark' ? 'dark' : undefined}>
+        <div className="bg-surface-canvas p-8">
+          <Story />
+        </div>
+      </div>
+    ),
+  ],
+  args: { columns: columnsOf(BOARD), onMove: fn(), onAction: fn() },
+  argTypes: { columns: { control: false } },
+} satisfies Meta<typeof KanbanBoard>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const cardEl = (canvasElement: HTMLElement, id: string) =>
+  canvasElement.querySelector<HTMLElement>(`[data-kanban-card="${id}"]`) as HTMLElement;
+const columnOf = (el: HTMLElement) => el.closest<HTMLElement>('[data-kanban-column]')?.dataset.kanbanColumn;
+const live = (canvasElement: HTMLElement) => canvasElement.querySelector('[aria-live]') as HTMLElement;
+
+/** An Admin's board (Figma K1): every stage, its count, its cards. The row scrolls sideways. */
+export const Default: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { name: 'To Do, 2 added values' })).toBeVisible();
+    await expect(c.getByRole('heading', { name: 'In QA, 0 added values' })).toBeInTheDocument();
+    /* A movable card says how to move it. */
+    const card = cardEl(canvasElement, 'VCP-14321');
+    await expect(card).toHaveAccessibleDescription(/Press Space to pick the card up/);
+  },
+};
+
+/** Keyboard: Space picks the card up, Right chooses the next stage, Space drops it. Focus goes with it. */
+export const KeyboardMove: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    const card = cardEl(canvasElement, 'VCP-14321');
+    card.focus();
+    await userEvent.keyboard(' ');
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent('Picked up Export the AV list as CSV with the filters you set, in To Do.'));
+    await expect(card).toHaveAttribute('data-state', 'lifted');
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent('is over In Progress.'));
+    const progress = canvasElement.querySelector('[data-kanban-column="progress"]') as HTMLElement;
+    await expect(progress).toHaveAttribute('data-drop-state', 'over');
+    await userEvent.keyboard(' ');
+    await expect(args.onMove).toHaveBeenCalledWith('VCP-14321', 'progress', 2);
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent('moved to In Progress.'));
+    /* The card is in its new stage, and still has focus. */
+    await waitFor(() => expect(columnOf(document.activeElement as HTMLElement)).toBe('progress'));
+    await expect(document.activeElement).toHaveAttribute('data-kanban-card', 'VCP-14321');
+  },
+};
+
+/** Escape puts the card back where it was, and says so. */
+export const KeyboardCancel: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    const card = cardEl(canvasElement, 'VCP-14294');
+    card.focus();
+    await userEvent.keyboard(' {ArrowRight}{ArrowRight}{Escape}');
+    await waitFor(() =>
+      expect(live(canvasElement)).toHaveTextContent(
+        'Moving [VCP v2] Domains: per-domain settings and status was cancelled. It stays where it was.',
+      ),
+    );
+    await expect(args.onMove).not.toHaveBeenCalled();
+    await expect(card).toHaveAttribute('data-state', 'default');
+    await expect(document.activeElement).toBe(card);
+  },
+};
+
+/** A stage the card may not go to fades, is said to be off limits, and refuses the drop (K5). */
+export const CannotGoThere: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    const card = cardEl(canvasElement, 'VCP-14241');
+    card.focus();
+    await userEvent.keyboard(' ');
+    const completed = canvasElement.querySelector('[data-kanban-column="completed"]') as HTMLElement;
+    await expect(completed).toHaveAttribute('data-drop-state', 'cannot-drop');
+    await expect(completed).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent("is over Completed. It can't go there."));
+    await userEvent.keyboard(' ');
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent("can't move to Completed. It stays where it was."));
+    await expect(args.onMove).not.toHaveBeenCalled();
+  },
+};
+
+/** ⋯ → Move to… lists only the stages this card may go to. */
+export const MoveToFromTheMenu: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'More actions for VCP-14241' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Move to/ }));
+    await expect(screen.queryByRole('menuitem', { name: 'Completed' })).toBeNull();
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Handoff' }));
+    await expect(args.onMove).toHaveBeenCalledWith('VCP-14241', 'handoff', 1);
+    await waitFor(() => expect(columnOf(cardEl(canvasElement, 'VCP-14241'))).toBe('handoff'));
+  },
+};
+
+/** The menu's other choices go to the page. */
+export const MenuActions: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'More actions for VCP-14262' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy Link' }));
+    await expect(args.onAction).toHaveBeenCalledWith('VCP-14262', 'copy-link');
+  },
+};
+
+/** Drag with the pointer: the card follows it, the stage under it lights up, the drop moves it (K5). */
+export const PointerDrag: Story = {
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    const card = cardEl(canvasElement, 'VCP-14262');
+    const from = card.getBoundingClientRect();
+    const target = (canvasElement.querySelector('[data-kanban-column="in-qa"]') as HTMLElement).getBoundingClientRect();
+    const start = { clientX: from.left + 20, clientY: from.top + 12 };
+    const end = { clientX: target.left + target.width / 2, clientY: target.top + 80 };
+    fireEvent.pointerDown(card, { ...start, button: 0, buttons: 1, pointerId: 7 });
+    fireEvent.pointerMove(card, { clientX: start.clientX + 10, clientY: start.clientY + 10, buttons: 1, pointerId: 7 });
+    fireEvent.pointerMove(card, { ...end, buttons: 1, pointerId: 7 });
+    const inQa = canvasElement.querySelector('[data-kanban-column="in-qa"]') as HTMLElement;
+    await waitFor(() => expect(inQa).toHaveAttribute('data-drop-state', 'over'));
+    await expect(inQa.querySelector('[data-kanban-gap]')).not.toBeNull();
+    fireEvent.pointerUp(card, { ...end, button: 0, pointerId: 7 });
+    await expect(args.onMove).toHaveBeenCalledWith('VCP-14262', 'in-qa', 0);
+    await waitFor(() => expect(columnOf(cardEl(canvasElement, 'VCP-14262'))).toBe('in-qa'));
+  },
+};
+
+/**
+ * A User (Figma K11): they may move only their own AVs, and not delete. Someone else’s card takes no focus,
+ * has no grab cursor, and its menu has only Copy and View Details.
+ */
+export const UserView: Story = {
+  render: (args) => (
+    <Live
+      onMove={args.onMove}
+      onAction={args.onAction}
+      initial={mapBoard((c) =>
+        c.id === 'VCP-14262'
+          ? { ...c, moveTo: ['in-qa'], canEdit: true, canDelete: false }
+          : { ...c, moveTo: [], canEdit: false, canDelete: false },
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(cardEl(canvasElement, 'VCP-14321')).not.toHaveAttribute('tabindex');
+    await expect(cardEl(canvasElement, 'VCP-14262')).toHaveAttribute('tabindex', '0');
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'More actions for VCP-14321' }));
+    await screen.findByRole('menuitem', { name: 'View Details' });
+    await expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    await expect(screen.queryByRole('menuitem', { name: /Move to/ })).toBeNull();
+    await expect(screen.queryByRole('menuitem', { name: /^Delete/ })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+/** With a search on (K7): counts read shown/total, and empty stages say "No matches" with Clear filters. */
+export const Filtered: Story = {
+  args: {
+    filtered: true,
+    onClearFilters: fn(),
+    columns: STAGES.map(([id, name]) => ({
+      id,
+      name,
+      cards: BOARD[id].filter((c) => c.title.includes('[VCP v2]')),
+      total: BOARD[id].length,
+    })),
+  },
+  play: async ({ args, canvasElement }) => {
+    const c = within(canvasElement);
+    /* Every card in In Progress matches, so its count is just "2". */
+    await expect(c.getByRole('heading', { name: 'In Progress, 2 added values' })).toBeInTheDocument();
+    await expect(c.getByRole('heading', { name: 'To Do, 0 of 2 added values' })).toBeInTheDocument();
+    const todo = canvasElement.querySelector('[data-kanban-column="todo"]') as HTMLElement;
+    await userEvent.click(within(todo).getByRole('button', { name: 'Clear filters' }));
+    await expect(args.onClearFilters).toHaveBeenCalled();
+  },
+};
+
+/** A deleted card’s focus goes to the card that took its place, not to the page. */
+export const FocusAfterDelete: Story = {
+  render: function Render() {
+    const [board, setBoard] = React.useState(BOARD);
+    return (
+      <KanbanBoard
+        columns={columnsOf(board)}
+        onAction={(id, action) => {
+          if (action !== 'delete') return;
+          setBoard((current) =>
+            Object.fromEntries(STAGES.map(([s]) => [s, current[s].filter((c) => c.id !== id)])) as Record<Stage, KanbanBoardCard[]>,
+          );
+        }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'More actions for VCP-14299' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^Delete/ }));
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-kanban-card', 'VCP-14289'));
+  },
+};
+
+/** Tokens throughout, so dark is free. */
+export const Dark: Story = {
+  parameters: { theme: 'dark' },
+  render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
+};
