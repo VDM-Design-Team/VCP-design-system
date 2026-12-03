@@ -68,6 +68,7 @@ export * from './components/cycle-summary';
 export * from './components/date-picker';
 export * from './components/detail-card-menu';
 export * from './components/detail-row';
+export * from './components/domain-address-preview';
 export * from './components/domain-item';
 export * from './components/domain-status-tag';
 export * from './components/dropdown-stepper';
