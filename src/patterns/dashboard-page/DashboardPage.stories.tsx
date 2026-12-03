@@ -180,13 +180,17 @@ export const ControlledView: Story = {
 };
 
 /** A Development user: the same Cycle view without the team's capacity, and filters without a team or Export (from the product's description, not a Figma frame). */
+/**
+ * A user's dashboard, as Figma draws it (`ICYMI_Dashboard`, 1552:13939): Value Cards for their own Added Values, then In Case You Missed It. No team
+ * figures, no switch and no filters.
+ */
 export const DevelopmentUser: Story = {
-  args: { cycle: { ...CYCLE, teamCapacity: undefined }, filters: globalFilters(false) },
+  args: { cycle: { valueCards: CYCLE.valueCards, missed: CYCLE.missed }, quarter: undefined, filters: undefined },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.queryByRole('heading', { name: 'Team Capacity' })).toBeNull();
-    await expect(c.queryByRole('button', { name: /Export/ })).toBeNull();
-    await expect(c.getByRole('heading', { name: 'Cycle Summary' })).toBeVisible();
+    await expect(headings(c)).toEqual(['Dashboard', 'Value Cards', 'In Case You Missed it']);
+    await expect(c.queryByRole('radiogroup')).toBeNull();
+    await expect(c.queryByRole('group', { name: /filters/i })).toBeNull();
   },
 };
 
@@ -210,6 +214,19 @@ export const QuarterOnly: Story = {
 };
 
 /** Asked for the Quarter view on a dashboard that has none: the first view it does have shows. */
+/**
+ * A domain that plans no cycles (Design, Content): the Quarter view only, with In Case You Missed It after Value Cards.
+ */
+export const QuarterOnlyWithMissed: Story = {
+  args: { cycle: undefined, quarter: { ...QUARTER, missed: CYCLE.missed } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const order = headings(c);
+    await expect(order.indexOf('In Case You Missed it')).toBe(order.indexOf('Value Cards') + 1);
+    await expect(c.queryByRole('radiogroup')).toBeNull();
+  },
+};
+
 export const AViewItDoesNotHave: Story = {
   args: { quarter: undefined, view: 'quarter' },
   play: async ({ canvasElement }) => {

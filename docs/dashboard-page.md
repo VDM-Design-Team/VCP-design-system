@@ -36,10 +36,13 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | View | Cards, top to bottom |
 |---|---|
 | **Cycle** | Cycle Summary · Value Cards · In Case You Missed it · Team Capacity · User Capacity · Sprint Metrics · Cycle Burndown |
-| **Quarter** | Domain Budget · Value Cards · Cycle Performance |
+| **Quarter** | Domain Budget · Value Cards · In Case You Missed it *(optional)* · Cycle Performance |
 
 The global filters (cycle, year, team, Reset, Export) are on the right of the title **in the Cycle view only**. The Quarter view has none: the budget and the chart carry
 their own pickers, as Figma draws it.
+
+In Case You Missed It is about the person's own late work, not about cycles, so a domain that plans no cycles (Design, Content: Quarter view only) still has it,
+after Value Cards (`quarter.missed`). Figma's Content dashboard (`696:58732`) has no strip only because it was drawn before the strip existed *(design lead, 1 Dec 2026)*.
 
 ## Typed sections: the page passes each card's own props
 
@@ -63,8 +66,8 @@ their own pickers, as Figma draws it.
 | Role | What the page passes |
 |---|---|
 | **Development admin** | `cycle` and `quarter`, `filters` with a team and Export |
-| **Development user** | The same, without `cycle.teamCapacity`, and `filters` without a team or `exportLabel` (from the product's description, not a Figma frame) |
-| **Design admin** | Not designed yet |
+| **Development user** | `cycle` with only `valueCards` (their own Added Values) and `missed`; no `quarter`, no `filters`. One view, so no switch (Figma's `ICYMI_Dashboard`, `1552:13939`) |
+| **A domain with no cycles** (Design, Content) | `quarter` only, with `missed` after Value Cards |
 | **Super admin** | Not this pattern: no switch, its own `SuperAdminMetrics` |
 
 With only `cycle` (or only `quarter`) there is **no switch**: there is nothing to switch to. Asking for a view the dashboard does not have shows the first one it does.
@@ -79,7 +82,7 @@ uncontrolled from `defaultView`. Each card keeps its own `loading` and `empty` s
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `cycle` | `DashboardCycleSections` | — | `summary`, `valueCards`, `missed`, `teamCapacity`, `userCapacity`, `sprintMetrics`, `burndown`. Leave out: no Cycle view |
-| `quarter` | `DashboardQuarterSections` | — | `budget`, `valueCards`, `performance`. Leave out: no Quarter view |
+| `quarter` | `DashboardQuarterSections` | — | `budget`, `valueCards`, `missed`, `performance`. Leave out: no Quarter view |
 | `filters` | `DashboardFiltersProps` | — | The global filters, on the right of the title, Cycle view only |
 | `view` / `defaultView` | `'cycle' \| 'quarter'` | first view | Controlled / uncontrolled |
 | `onViewChange` | `(view) => void` | — | The switch was used |
