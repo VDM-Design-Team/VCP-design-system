@@ -188,6 +188,86 @@ export const ProposedStartsElsewhere: Story = {
   },
 };
 
+/** The route only, before the flow starts: the four states around a proposal (FigJam AV · 12, approved 3 Dec 2026). */
+const NOT_STARTED = { proposedBy: 'Eve Kestrel', domain: 'Product', viewedId: undefined, activeId: undefined, visits: ROUTE.map(({ id, domain }) => ({ id, domain })) };
+
+/** A Draft's flow: chosen, not proposed yet. Nobody else sees the Draft; the Admin decides once it is submitted. */
+export const Chosen: Story = {
+  args: { ...NOT_STARTED, flowStatus: 'chosen' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Chosen').parentElement).toHaveTextContent(
+      'Chosen by Eve Kestrel, not proposed yet. When the AV is submitted, Product’s Admin sees it and decides.',
+    );
+    await expect(canvas.getByRole('list', { name: 'Route of Build, test, then final review' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('list', { name: /^Journey of/ })).not.toBeInTheDocument();
+  },
+};
+
+/** Moved to the Backlog before it was accepted: the flow stays proposed, not started. */
+export const ProposedInBacklog: Story = {
+  name: 'Proposed, in the Backlog',
+  args: { ...NOT_STARTED, flowStatus: 'proposed-backlog' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Proposed').parentElement).toHaveTextContent(
+      'Proposed by Eve Kestrel, not started: the AV is in the Backlog. When it is moved to Pending, Product’s Admin decides when accepting it.',
+    );
+    await expect(canvas.queryByText('Now here')).not.toBeInTheDocument();
+  },
+};
+
+/** Rejected before it was accepted: the flow stays proposed, not started, and is decided again if the AV is reopened. */
+export const ProposedRejected: Story = {
+  name: 'Proposed, rejected',
+  args: { ...NOT_STARTED, flowStatus: 'proposed-rejected' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Proposed').parentElement).toHaveTextContent(
+      'Proposed by Eve Kestrel, not started: the AV was rejected before it was accepted. If it is reopened, Product’s Admin decides again.',
+    );
+  },
+};
+
+/**
+ * Paused: Development's AV was moved to the Backlog mid-flow. The flow waits there, labelled "Paused here", and carries
+ * on when the AV is moved out. Seen from Product's visit, whose part is done.
+ */
+export const Paused: Story = {
+  args: { flowStatus: 'paused', visits: ROUTE.map((v) => (v.id === 'v2' ? { ...v, status: 'Backlog' as const } : v)), viewedId: 'v1', activeId: 'v2' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Paused').parentElement).toHaveTextContent(
+      'Paused at Development, step 2 of 4: Development’s AV is in the Backlog. The flow carries on when it is moved out.',
+    );
+    await expect(canvas.getByText(/^Product’s part is completed\./)).toHaveTextContent('Product’s part is completed. The flow is paused at Development.');
+    const steps = within(canvas.getByRole('list', { name: 'Journey of Build, test, then final review' })).getAllByRole('listitem');
+    await expect(steps[1]).toHaveTextContent('Paused here');
+    await expect(canvas.queryByText('Now here')).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * A step whose flow leaves some of the domain's stages out (the flow editor's Customize): the visit you are viewing
+ * lists the stages it goes through, and the ones left out.
+ */
+export const StagesAtThisStep: Story = {
+  args: {
+    viewedId: 'v2',
+    visits: ROUTE.map((v) =>
+      v.id === 'v2'
+        ? { ...v, stages: ['Pending', 'In Progress', 'For review', 'Ready for deploy', 'Handoff', 'Completed'], leftOut: ['For QA', 'In QA'] }
+        : v,
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const stages = canvas.getByRole('list', { name: 'Stages of Development at step 2' });
+    await expect(within(stages).getAllByRole('listitem')).toHaveLength(6);
+    await expect(canvas.getByText('2 stages left out: For QA, In QA')).toBeInTheDocument();
+  },
+};
+
 /** Development handed off; Quality Assurance's Admin rejected its visit, so the flow's record says it stopped there. */
 const STOPPED: FlowJourneyVisit[] = [
   { id: 'v1', domain: 'Product', status: 'Completed', assignee: GIO, start: '2026-11-03', due: '2026-11-05', points: 1, href: '#product-1' },

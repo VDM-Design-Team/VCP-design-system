@@ -71,6 +71,14 @@ export type AVMultipart =
     }
   | { kind: 'parent'; /** How many parts are completed. */ completed: number; total: number };
 
+/** The flow an AV is on, for its row's tag. `step` is 1-based: this AV's place in the route. */
+export interface AVTableFlow {
+  name: string;
+  step: number;
+  of: number;
+  state?: 'paused' | 'stopped' | 'completed';
+}
+
 export interface AVTableRow {
   /** The row's identity — used for selection. Give it the AV's real id. */
   id: string;
@@ -90,6 +98,11 @@ export interface AVTableRow {
   rejected?: { reason: string };
   /** The AV was sent back to the backlog: a grey info glyph at the end of the details, `reason` in its tooltip. */
   backlogged?: { reason: string };
+  /**
+   * The AV is on a flow: a tag on the details line, after the domain, with the flow's name and the step this AV is
+   * ("Build in Development · 1/2"). `state` says, in words, when it isn't simply under way ("· Paused").
+   */
+  flow?: AVTableFlow;
   /** Counts under the title. Omit or pass 0 and the glyph disappears. */
   attachments?: number;
   comments?: number;
@@ -316,7 +329,7 @@ export function AVTable({
         );
         /* BESA Passed sits right after the reference, in Figma's `_AV_Table_ID`. */
         const besa = row.besaPassed && <Flag text="BESA Passed" tone="success" icon="seal-check" />;
-        const details = (multipart || row.domain || row.attachments || row.comments || row.rejected || row.backlogged) && (
+        const details = (multipart || row.domain || row.flow || row.attachments || row.comments || row.rejected || row.backlogged) && (
           <div className="flex w-max items-center gap-2">
             {multipart && (
               <MultipartTableTag
@@ -330,6 +343,18 @@ export function AVTable({
             {row.domain && (
               <Tag tone="brand" size="sm">
                 {row.domain}
+              </Tag>
+            )}
+            {row.flow && (
+              <Tag
+                tone="neutral"
+                variant="tonal"
+                size="sm"
+                icon={<Icon name="git-branch" size="sm" aria-hidden="true" />}
+              >
+                <span className="sr-only">Flow: </span>
+                {row.flow.name} · {row.flow.step}/{row.flow.of}
+                {row.flow.state === 'paused' ? ' · Paused' : row.flow.state === 'stopped' ? ' · Stopped' : row.flow.state === 'completed' ? ' · Completed' : ''}
               </Tag>
             )}
             {multipart?.kind === 'child' && (

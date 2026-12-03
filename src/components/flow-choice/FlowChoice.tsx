@@ -20,6 +20,9 @@ import { Field } from '../field';
  *   option says who chose it. If it is no longer one of the domain's flows, nothing is chosen in its place: a warning
  *   says so, and the Admin picks another flow or keeps it in the domain. Work is never routed, or kept, silently.
  * - **Loading, no flows and failure** each say so. "Send it through a flow" is off only when the domain has no flows.
+ * - **A flow can’t be changed when editing** (decided 3 Dec 2026). A Draft's choice can; once the AV is submitted, pass
+ *   `locked` and the card shows the flow read-only: proposed and who chose it, or where it is now. `flows`, `value` and
+ *   `onChange` are then not used.
  *
  * It is controlled: the caller holds the value (`initialFlowChoice` gives the starting one) and checks it with
  * `flowChoiceComplete` before going on.
@@ -66,6 +69,21 @@ export interface FlowChoiceProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   /** `card` for the AV form, where it is a card of its own beside "Initiate to other Domains". */
   variant?: 'default' | 'card';
   disabled?: boolean;
+  /** The AV was submitted, so its flow can't be changed: the card shows it read-only in place of the choice. */
+  locked?: FlowChoiceLocked;
+}
+
+/** The AV's flow once it can't be changed: a submitted proposal, or a flow under way. */
+export interface FlowChoiceLocked {
+  name: string;
+  /** The route, Start step first. */
+  steps: readonly string[];
+  /** `proposed`: submitted, not accepted yet. The others: where the flow is, as `FlowJourney` says it. */
+  state: 'proposed' | 'in-progress' | 'paused' | 'stopped' | 'completed';
+  /** With `proposed`: who chose it, "Eve Kestrel". */
+  proposedBy?: string;
+  /** Under way: the step it is at, or with `paused`/`stopped` where it waits or stopped. 0-based. */
+  at?: number;
 }
 
 /** Where a choice starts: the initiator's flow if there is one, else kept in the domain. */
@@ -94,10 +112,53 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
       flowHint,
       variant = 'default',
       disabled = false,
+      locked,
       ...props
     },
     ref,
   ) => {
+    const lockedLabelId = React.useId();
+    if (locked) {
+      const step = locked.at === undefined ? undefined : locked.steps[locked.at];
+      const where =
+        locked.state === 'completed'
+          ? 'The flow is completed.'
+          : step === undefined
+            ? ''
+            : `${locked.state === 'stopped' ? 'It stopped at' : locked.state === 'paused' ? 'Paused at' : 'Now at'} ${step}, step ${(locked.at ?? 0) + 1} of ${locked.steps.length}.`;
+      const proposal = locked.state === 'proposed';
+      return (
+        <div
+          ref={ref}
+          role="group"
+          aria-labelledby={lockedLabelId}
+          className={cn('flex min-w-0 flex-col gap-3 font-sans', variant === 'card' && 'rounded-md bg-surface-elevated p-4', className)}
+          {...props}
+        >
+          <span id={lockedLabelId} className={cn('text-label-md-medium text-text-primary', variant === 'card' && 'text-title-sm-semibold')}>
+            {label}
+          </span>
+          <div className="flex flex-col gap-2 rounded-md border border-stroke-subtle bg-surface-neutral-faint p-3">
+            <p className="m-0 text-body-sm-regular text-text-secondary">
+              {proposal ? (
+                <>
+                  <span className="text-body-sm-semibold text-text-primary">{locked.name}</span>
+                  {locked.proposedBy ? `, proposed by ${locked.proposedBy}.` : ', proposed.'}
+                </>
+              ) : (
+                <>
+                  On <span className="text-body-sm-semibold text-text-primary">{locked.name}</span>.{where && ` ${where}`}
+                </>
+              )}
+            </p>
+            <FlowRoute steps={locked.steps} size="sm" emphasizeFirst={proposal} label={`Route of ${locked.name}`} />
+            <p className="m-0 text-caption-md-regular text-text-tertiary">
+              {proposal ? `A flow can’t be changed when editing. ${domain}’s Admin decides when accepting it.` : 'A flow can’t be changed when editing.'}
+            </p>
+          </div>
+        </div>
+      );
+    }
     const flowMode = value.mode === 'flow';
     const chosen = flowMode ? flows.find((f) => f.id === value.flowId) : undefined;
     const noFlows = status === 'ready' && flows.length === 0;

@@ -41,6 +41,18 @@ Decided 2 December 2026: **the initiator and the Admin can both choose.**
 Only the domain's own flows are offered: a flow is assigned to one domain, and only that domain can send work along it.
 Its route can start at that domain or another (since 4.0.0): then the work goes to the Start step's domain first.
 
+## When it can be changed
+
+Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
+
+- **A Draft needs no flow.** It saves with none; **Submit** asks for one ("Choose a flow, or keep it in …"). A Draft that
+  already has one chosen keeps it, and its page says it is chosen, not proposed yet (`FlowJourney` `chosen`).
+- **A flow can't be changed when editing.** Once the AV is submitted, the edit form passes `locked` and the card shows the
+  flow read-only: proposed and who chose it, or where it is now. Only the Admin, accepting, changes a proposal.
+- **The Backlog and a rejection keep it.** An AV moved to the Backlog or rejected before it was accepted keeps its flow
+  as proposed; the Admin decides when it comes back.
+- **Users meet flows only here and on the AV page.** The Flows page is for Admins and Super Admins.
+
 ## States
 
 | State | What shows |
@@ -55,6 +67,8 @@ Its route can start at that domain or another (since 4.0.0): then the work goes 
 | The domain has no flows | **Send it through a flow** is off: "Product has no flows yet." |
 | Loading | "Loading Product's flows" with a spinner, under **Send it through a flow** |
 | Failed | "Flows couldn't load. No flow can be chosen until they do. Retry, or keep it in Product." with **Retry** |
+| Locked, proposed | "**Build in Development**, proposed by Eve Kestrel.", the route, and "A flow can't be changed when editing. Design (BESA)'s Admin decides when accepting it." No radios, no select |
+| Locked, under way | "On **Build in Development**. Now at Development, step 2 of 2." (or "Paused at …", "It stopped at …", "The flow is completed."), the route, and "A flow can't be changed when editing." |
 
 **Nothing is routed, or kept, silently.** The component never picks a flow the person didn't, and never swaps a missing
 one for "keep it in the domain".
@@ -75,6 +89,7 @@ one for "keep it in the domain".
 | `flowHint` | `ReactNode` | what a flow does | Under **Send it through a flow**. The form adds that the Admin can change it |
 | `variant` | `default \| card` | `default` | `card` in the AV form, as a card of its own |
 | `disabled` | `boolean` | `false` | |
+| `locked` | `FlowChoiceLocked`: `{ name, steps, state, proposedBy?, at? }` | — | The AV was submitted, so its flow can't be changed: the card shows it read-only instead of the choice, and `flows`, `value` and `onChange` are not used. `state`: `proposed` (with `proposedBy`), or `in-progress`, `paused`, `stopped`, `completed` (with `at`, the 0-based step) |
 | `className`, rest | | | On the wrapping `div` |
 
 `flowChoiceComplete(value, flows)` says whether a choice can go ahead: kept in the domain, or one of `flows` chosen.
@@ -99,6 +114,8 @@ The radios, the select, the banners and the spinner bring their own. The dark th
 - **What appears comes after what caused it.** Choosing "Send it through a flow" adds the flow list below it, never above,
   and switching back removes only what is below; focus stays on the radio.
 - **The route is an ordered list** named "Route of {flow}" (see `FlowRoute`), so the order is heard.
+- **Locked, it is still a group named "Flow"**, but with nothing to operate: the sentence says why ("A flow can't be
+  changed when editing"), so a screen reader isn't left looking for the choice.
 - **Loading is a status**, announced once; the failure is a banner with its own **Retry**.
 
 ## Don't
@@ -107,3 +124,6 @@ The radios, the select, the banners and the spinner bring their own. The dark th
 - **Don't fall back silently** when the initiator's flow has gone: say so, and let the Admin choose.
 - **Don't offer another domain's flows.** Only the AV's domain can send it along its own flows.
 - **Don't merge it with "Initiate to other Domains".** A copy for each domain and one AV in turn are different things.
+- **Don't let a submitted AV's flow be changed in its edit form.** Pass `locked`; a disabled choice would look changeable
+  later, and only the Admin changes a proposal, when accepting.
+- **Don't require a flow to save a Draft.** Ask for one at Submit.

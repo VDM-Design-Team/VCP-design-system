@@ -30,9 +30,19 @@ import { StatusTag, type AVStatus } from '../status-tag';
  * chose it and that the Admin of the AV's own domain (`domain`) decides when accepting it, and shows the route
  * (`FlowRoute`), with no progress. A route that starts at another domain says so: "It goes to Design (BESA) first."
  *
+ * **Around that proposal** (decided 3 Dec 2026, FigJam AV · 12): a Draft's flow is only `chosen`, not proposed yet. An
+ * AV moved to the Backlog (`proposed-backlog`) or rejected (`proposed-rejected`) before it was accepted keeps its flow
+ * as proposed, not started: the card says why and who decides when it comes back.
+ *
  * **A flow that stopped** (`flowStatus="stopped"`, from the flow's record: a domain's Admin rejected its visit) says where
  * it stopped, `activeId` being that visit, labelled "Stopped here". The visits after it say "Not reached": the flow
- * won't get there unless it is reopened.
+ * won't get there unless it is reopened. Nobody stops a flow on purpose (decided 3 Dec 2026).
+ *
+ * **A flow that waits** (`flowStatus="paused"`: its AV was moved to the Backlog mid-flow) says where it waits,
+ * `activeId` being that visit, labelled "Paused here", and that it carries on when the AV is moved out.
+ *
+ * **The step's own stages.** A flow can leave some of a domain's stages out at a step (the flow editor's Customize).
+ * The viewed visit then lists the stages it goes through (`stages`) and the ones left out (`leftOut`).
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -50,7 +60,24 @@ export interface FlowJourneyVisit {
   points?: number;
   /** The visit's own AV page. */
   href?: string;
+  /**
+   * The stages this step goes through, in order, when the flow customized them ("Pending", "In Progress", …). Shown on
+   * the visit you are viewing only.
+   */
+  stages?: readonly string[];
+  /** With `stages`: the domain's stages this step leaves out ("For QA", "In QA"). */
+  leftOut?: readonly string[];
 }
+
+export type FlowJourneyStatus =
+  | 'chosen'
+  | 'proposed'
+  | 'proposed-backlog'
+  | 'proposed-rejected'
+  | 'in-progress'
+  | 'paused'
+  | 'stopped'
+  | 'completed';
 
 export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
   /** The flow's name. */
@@ -59,18 +86,26 @@ export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
   visits: readonly FlowJourneyVisit[];
   /** The visit this page is. */
   viewedId?: string;
-  /** The visit the flow is at now, or with `stopped`, where it stopped. Leave it out once the flow is completed. */
+  /**
+   * The visit the flow is at now, or with `stopped` where it stopped, or with `paused` where it waits. Leave it out once
+   * the flow is completed, and before it starts.
+   */
   activeId?: string;
   /**
-   * The flow's own state. `proposed`: chosen by the initiator, not accepted yet (no progress, the route only).
-   * `completed` only when the flow's record says the whole flow is done. `stopped`: it won't go on from `activeId`
-   * (its domain rejected it), also from the flow's record.
+   * The flow's own state. Before it starts, the route only, no progress:
+   * - `chosen`: on a Draft, not proposed yet;
+   * - `proposed`: submitted, not accepted yet;
+   * - `proposed-backlog` / `proposed-rejected`: still proposed, its AV moved to the Backlog or rejected before it was
+   *   accepted.
+   *
+   * Under way: `in-progress`; `paused`, waiting at `activeId` while its AV is in the Backlog; `stopped`, it won't go on
+   * from `activeId` (its domain rejected it). `completed` only when the flow's record says the whole flow is done.
    */
-  flowStatus?: 'proposed' | 'in-progress' | 'completed' | 'stopped';
-  /** With `proposed`: who chose it, "Eve Kestrel". */
+  flowStatus?: FlowJourneyStatus;
+  /** Before it starts: who chose it, "Eve Kestrel". */
   proposedBy?: string;
   /**
-   * With `proposed`: the AV's own domain, the one the flow is assigned to, whose Admin decides when accepting it. Since
+   * Before it starts: the AV's own domain, the one the flow is assigned to, whose Admin decides when accepting it. Since
    * 4.0.0 a route can start at another domain, so pass it. Left out, the route's first step is taken.
    */
   domain?: string;
@@ -88,8 +123,13 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
     const headingId = React.useId();
     const { format } = useDateFormat();
     const completed = flowStatus === 'completed';
-    const proposed = flowStatus === 'proposed';
+    /* Before the flow starts, every state shows the route only. */
+    const chosen = flowStatus === 'chosen';
+    const inBacklog = flowStatus === 'proposed-backlog';
+    const wasRejected = flowStatus === 'proposed-rejected';
+    const proposed = flowStatus === 'proposed' || chosen || inBacklog || wasRejected;
     const stopped = flowStatus === 'stopped';
+    const paused = flowStatus === 'paused';
     const activeAt = completed || proposed ? -1 : visits.findIndex((v) => v.id === activeId);
     const active = activeAt >= 0 ? visits[activeAt] : undefined;
     const viewed = visits.find((v) => v.id === viewedId);
@@ -124,7 +164,27 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
          the route may start elsewhere (4.0.0), and then the work goes there first, as FlowChoice says. */
       const start = visits[0]?.domain;
       const decides = domain ?? start;
-      body = (
+      body = chosen ? (
+        <>
+          <p className="m-0 text-body-sm-regular text-text-secondary">
+            <span className="text-body-sm-semibold text-text-primary">Chosen</span>
+            {proposedBy ? ` by ${proposedBy}` : ''}, not proposed yet. When the AV is submitted, {decides ?? 'its domain'}’s Admin sees it and decides.
+          </p>
+          <FlowRoute steps={visits.map((v) => v.domain)} emphasizeFirst label={`Route of ${flowName}`} />
+        </>
+      ) : inBacklog || wasRejected ? (
+        /* The choice stays with an AV moved to the Backlog or rejected before it was accepted (decided 3 Dec 2026). */
+        <>
+          <p className="m-0 text-body-sm-regular text-text-secondary">
+            <span className="text-body-sm-semibold text-text-primary">Proposed</span>
+            {proposedBy ? ` by ${proposedBy}` : ''}, not started:{' '}
+            {inBacklog
+              ? `the AV is in the Backlog. When it is moved to Pending, ${decides ?? 'its domain'}’s Admin decides when accepting it.`
+              : `the AV was rejected before it was accepted. If it is reopened, ${decides ?? 'its domain'}’s Admin decides again.`}
+          </p>
+          <FlowRoute steps={visits.map((v) => v.domain)} emphasizeFirst label={`Route of ${flowName}`} />
+        </>
+      ) : (
         <>
           <p className="m-0 text-body-sm-regular text-text-secondary">
             <span className="text-body-sm-semibold text-text-primary">Proposed</span>
@@ -158,6 +218,11 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                   {visits.length}.
                 </span>
               </>
+            ) : paused && active ? (
+              <span>
+                <span className="text-body-sm-semibold text-text-primary">Paused</span> at {active.domain}, step {activeAt + 1} of {visits.length}:{' '}
+                {active.domain}’s AV is in the Backlog. The flow carries on when it is moved out.
+              </span>
             ) : active ? (
               <span>
                 <span className="text-body-sm-semibold text-text-primary">In progress:</span> now at {active.domain}, step {activeAt + 1} of {visits.length}.
@@ -169,7 +234,11 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
           {partDone && viewed && active && (
             <p className="m-0 rounded-md bg-surface-neutral-faint px-3 py-2 text-body-sm-regular text-text-secondary">
               {viewed.domain}’s part is completed.{' '}
-              {stopped ? `The flow stopped at ${active.domain}.` : `The flow carries on in ${active.domain}.`}
+              {stopped
+                ? `The flow stopped at ${active.domain}.`
+                : paused
+                  ? `The flow is paused at ${active.domain}.`
+                  : `The flow carries on in ${active.domain}.`}
             </p>
           )}
 
@@ -251,6 +320,10 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                             <Tag size="xs" variant="filled" tone="critical">
                               Stopped here
                             </Tag>
+                          ) : paused ? (
+                            <Tag size="xs" variant="filled" tone="warning">
+                              Paused here
+                            </Tag>
                           ) : (
                             <Tag size="xs" variant="filled" tone="info">
                               Now here
@@ -289,6 +362,18 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                         <dt className="text-text-tertiary">Points</dt>
                         <dd className="m-0 text-text-secondary">{visit.points === undefined ? 'Not set' : `${visit.points} ${visit.points === 1 ? 'pt' : 'pts'}`}</dd>
                       </dl>
+                    )}
+                    {isViewed && visit.stages && visit.stages.length > 0 && (
+                      /* The step's own stages, when the flow customized them. */
+                      <div className="mt-1 flex flex-col gap-1.5 border-t border-stroke-subtle pt-2">
+                        <span className="text-caption-md-medium text-text-tertiary">Stages at this step</span>
+                        <FlowRoute steps={visit.stages} size="sm" label={`Stages of ${visit.domain} at step ${n}`} />
+                        {visit.leftOut && visit.leftOut.length > 0 && (
+                          <span className="text-caption-md-regular text-text-secondary">
+                            {visit.leftOut.length === 1 ? '1 stage left out' : `${visit.leftOut.length} stages left out`}: {visit.leftOut.join(', ')}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                 </li>
