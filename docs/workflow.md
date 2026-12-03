@@ -18,29 +18,41 @@ this document.
 
 ## Designing something new
 
-A new design or a redesign is drawn on the board before anything is built.
+A new design or a redesign is settled in Figma before anything else moves.
+Each step starts only once the one before it is final, so a change costs one
+edit, not one in every place.
 
-1. **Claude draws it in FigJam first**, on the
-   [VCP Flows & Scenarios](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios)
-   board, using this design system: a page with the flow, then its screens
-   one by one, in the board's format (a numbered key, violet for what the
-   user presses, red dashed for what the system shows, a big name above
-   each flow). The screens come from real components, rendered from a local
-   draft that isn't pushed. Anything the design system doesn't have yet is
-   drafted from its atoms and tokens and marked on the board as new.
-2. **The lead goes through the page and gives feedback**, and Claude changes
-   the page. This repeats until the lead says it's good.
-3. **Then it's built.** Missing components join this repo the usual way
-   (branch, PR, checks, review, below), and the screens go into the
-   prototype.
+1. **The design, in Figma.** Claude designs the screens in Figma, in
+   [VCP Pages - Flows](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows),
+   with the components of the
+   [VCP Design Library](https://www.figma.com/design/k0XgoZM8Q23EP4489CqwIc/VCP-Design-Library).
+   Anything the library doesn't have yet is drafted from its parts and
+   tokens and marked as new. The lead and Claude go through **every
+   detail**: each part, each component, each state. The design changes here,
+   and only here, until the lead says it's final.
+2. **The flow, in FigJam.** From the final design, Claude draws the flow on
+   the [VCP Flows & Scenarios](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios)
+   board: a page with the flow, then its screens one by one, in the board's
+   format (a numbered key, violet for what the user presses, red dashed for
+   what the system shows, a big name above each flow). The lead goes through
+   it until they say it's good.
+3. **The components**, if the design needs new ones or changes to existing
+   ones. They join this repo the usual way (branch, PR, checks, review,
+   below).
+4. **The prototype**: the screens, built from those components.
+5. **The scenarios**, last: the prototype's cases and their write-ups.
 
-No PR is opened for a design before step 2 is done. Bug fixes, and changes
-that raise no design question, skip the board. Once it's built, this repo is
-the source of truth again and the board follows it
+**Nothing downstream moves while the design is changing.** No PR is opened
+and nothing is merged for it, and the FigJam flow, the prototype and the
+scenarios are not updated after each change: each is made once, when the
+step before it is final. A design change that comes up later, while it's
+being built, goes back to the Figma design first. Bug fixes, and changes
+that raise no design question, skip these steps. Once it's built, this repo
+is the source of truth again, and Figma and the board follow it
 (see [The Figma leg](#the-figma-leg)).
 
-  > "Design a way to cancel a flow halfway. Draw it in FigJam first: the
-  > flow and the screens."
+  > "Design a way to cancel a flow halfway. Start in Figma: just the design,
+  > every detail, before any flow or code."
 
 ## Branches
 
