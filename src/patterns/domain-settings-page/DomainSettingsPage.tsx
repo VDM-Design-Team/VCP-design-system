@@ -506,7 +506,8 @@ export function DomainSettingsPage({
                   label="All domains, including ones added later"
                   checked={announce.allDomains}
                   onChange={(allDomains) => setAnnouncements({ allDomains })}
-                  className="-ml-3 border-b border-stroke-subtle"
+                  size="md"
+                  className="-ml-2.5 border-b border-stroke-subtle"
                 />
                 {otherDomains.map((d) => (
                   <Checkbox
@@ -521,7 +522,8 @@ export function DomainSettingsPage({
                     checked={announce.allDomains || announce.domains.includes(d.id)}
                     disabled={announce.allDomains}
                     onChange={(ticked) => tickDomain(d.id, ticked)}
-                    className="-ml-3"
+                    size="md"
+                    className="-ml-2.5"
                   />
                 ))}
               </div>
