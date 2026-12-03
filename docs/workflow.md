@@ -16,6 +16,32 @@ this document.
    component takes longer than that to review, split it into independently
    mergeable PRs.
 
+## Designing something new
+
+A new design or a redesign is drawn on the board before anything is built.
+
+1. **Claude draws it in FigJam first**, on the
+   [VCP Flows & Scenarios](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios)
+   board, using this design system: a page with the flow, then its screens
+   one by one, in the board's format (a numbered key, violet for what the
+   user presses, red dashed for what the system shows, a big name above
+   each flow). The screens come from real components, rendered from a local
+   draft that isn't pushed. Anything the design system doesn't have yet is
+   drafted from its atoms and tokens and marked on the board as new.
+2. **The lead goes through the page and gives feedback**, and Claude changes
+   the page. This repeats until the lead says it's good.
+3. **Then it's built.** Missing components join this repo the usual way
+   (branch, PR, checks, review, below), and the screens go into the
+   prototype.
+
+No PR is opened for a design before step 2 is done. Bug fixes, and changes
+that raise no design question, skip the board. Once it's built, this repo is
+the source of truth again and the board follows it
+(see [The Figma leg](#the-figma-leg)).
+
+  > "Design a way to cancel a flow halfway. Draw it in FigJam first: the
+  > flow and the screens."
+
 ## Branches
 
 Branches are named for the **change**, never the person:
