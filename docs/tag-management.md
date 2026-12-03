@@ -65,11 +65,20 @@ cannot be closed.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `lists` | `TagManagementList[]` | required | `{ id, title, items, kind?, noun?, addLabel? }`; `kind` is `tag` (default) or `domain`; `noun` is the word for one row ("Role", "Project"), which the dialogs say instead of "Tag" |
+| `lists` | `TagManagementList[]` | required | `{ id, title, items, kind?, noun?, addLabel?, query?, onQueryChange?, searchPlaceholder?, searchHint? }`; `kind` is `tag` (default) or `domain`; `noun` is the word for one row ("Role", "Project"), which the dialogs say instead of "Tag"; `onQueryChange` gives the card a search (see `DomainCard`); a row may carry a `status` and an `address` |
 | `onAdd` | `(list, name) => void \| Promise` | — | A name was submitted. Leave out: no Add New |
 | `onRename` | `(list, item, name) => void \| Promise` | — | A new name was saved. Leave out: no pencils |
 | `onDelete` | `(list, item) => void \| Promise` | — | A deletion was confirmed. Leave out: no bins |
 | `onReorder` | `(list, ids) => void` | — | A list's draggable rows moved |
+| `onSettings` | `(list, item) => void` | — | A domain's gear, Settings: open its page. Only `kind: 'domain'` lists get the gear |
+| `domainAddress` | `DomainAddressPreviewProps & { onNameChange? }` | — | "Add a new Domain": the address the typed name makes and whether it can be had. The page makes and checks it from `onNameChange`, and checks again in `onAdd` (reject to keep the dialog open) |
+
+## The Domains list (V2)
+
+The Super Admin's Domains list, V2 Domains AV VCP-14294, designed 3 Dec 2026 and drawn on the FigJam board as Admin · 06
+Domain settings. The Domains card gets a search (its `query` is the page's, so it is kept when the person comes back from a
+domain's page); each row says Active or Inactive and its address; the gear opens the domain's own page; and "Add a new Domain"
+shows the address the name makes. Inactive domains stay in the list.
 
 ## Layout
 
@@ -95,3 +104,4 @@ the same height. It responds to its own width, not the screen's, so it fits wher
 - Don't open the dialogs yourself; they are this pattern's. If you need one elsewhere, use `TagManagementModal` directly.
 - Don't use a domain's delete question for a tag (its wording says "domain"): give the list its `kind`.
 - Don't let a role, a status or a project be called a tag: give the list its `noun`.
+- Don't hide inactive domains from the Domains list: they stay, with their status in words.

@@ -3,6 +3,8 @@ import { cn } from '../../lib/cn';
 import { Icon } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { Tag } from '../../atoms/tag';
+import { DomainStatusTag, type DomainStatus } from '../domain-status-tag';
+import { TruncatedText } from '../truncated-text';
 
 /**
  * DomainItem — one row in a Tag Management card: a name, with edit and delete
@@ -26,6 +28,11 @@ import { Tag } from '../../atoms/tag';
  * The row is 40 tall, the same as the 40 `IconButton`s in it, so the buttons
  * meet the touch minimum without growing the row past the design.
  *
+ * **A domain's row** (the Super Admin's Domains list, V2 Domains AV VCP-14294, designed 3 Dec 2026) adds three things, each
+ * only when given: its `status` as a `DomainStatusTag` after the name, in words, since inactive domains stay in the list; its
+ * `address` on a second line, cut with "…" when it does not fit (`TruncatedText` says the whole of it); and a gear,
+ * **Settings**, before the pencil, which opens the domain's own page (`onSettings`).
+ *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class. ds-lint-ignore
@@ -38,6 +45,12 @@ export interface DomainItemProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   variant?: DomainItemVariant;
   /** The tag on a `locked` row. */
   lockedLabel?: string;
+  /** A domain's status, as a `DomainStatusTag` after the name. */
+  status?: DomainStatus;
+  /** A domain's address, on a line under the name: "product.valuechainplus.com". */
+  address?: string;
+  /** Renders the gear, Settings, before the pencil: it opens the domain's own page. */
+  onSettings?: () => void;
   /** Renders the pencil (default and draggable rows). */
   onEdit?: () => void;
   /** Renders the bin (default and draggable rows). */
@@ -68,6 +81,9 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
       label,
       variant = 'default',
       lockedLabel = 'Default',
+      status,
+      address,
+      onSettings,
       onEdit,
       onDelete,
       grabbed,
@@ -90,6 +106,7 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
         ref={ref}
         className={cn(
           'flex min-h-10 items-center justify-between gap-4 bg-surface-elevated pr-7 font-sans transition-colors',
+          address && 'py-1',
           draggable ? 'pl-5' : 'pl-7',
           (dragging || grabbed) && 'bg-surface-neutral-subtle',
           dropTarget && 'bg-surface-brand-faint',
@@ -134,14 +151,20 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
               </span>
             </>
           )}
-          <span
-            className={cn(
-              'truncate text-title-sm-regular',
-              locked ? 'text-text-tertiary' : 'text-text-primary',
-            )}
-          >
-            {label}
-          </span>
+          <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className={cn(
+                  'truncate text-title-sm-regular',
+                  locked ? 'text-text-tertiary' : 'text-text-primary',
+                )}
+              >
+                {label}
+              </span>
+              {status && <DomainStatusTag status={status} className="shrink-0" />}
+            </div>
+            {address && <TruncatedText className="text-body-sm-regular text-text-secondary">{address}</TruncatedText>}
+          </div>
         </div>
 
         {locked ? (
@@ -149,8 +172,9 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
             {lockedLabel}
           </Tag>
         ) : (
-          (onEdit || onDelete) && (
+          (onSettings || onEdit || onDelete) && (
             <div className="flex shrink-0 items-center">
+              {onSettings && <IconButton icon="gear-six" label={`Settings for ${label}`} onClick={onSettings} />}
               {onEdit && (
                 <IconButton icon="note-pencil" label={`Edit ${label}`} onClick={onEdit} />
               )}

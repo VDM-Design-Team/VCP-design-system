@@ -30,6 +30,31 @@ export const AddTag: Story = {};
 
 export const AddDomain: Story = { args: { type: 'domain' } };
 
+/**
+ * V2 (VCP-14294, designed 3 Dec 2026): under the name, the address it makes, read-only, and whether it can be had. Submit stays on
+ * whatever the check says: it checks again.
+ */
+export const AddDomainWithAddress: Story = {
+  args: { type: 'domain', address: { state: 'available', address: 'design-ops.valuechainplus.com' }, onNameChange: fn() },
+  play: async ({ args }) => {
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add a new Domain' }));
+    await expect(dialog.getByText('design-ops.valuechainplus.com')).toBeVisible();
+    await expect(dialog.getByRole('status')).toHaveTextContent('Available');
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Domain Name' }), 'D');
+    await expect(args.onNameChange).toHaveBeenLastCalledWith('D');
+  },
+};
+
+/** A taken address doesn't turn Submit off: Submit checks again, and the page keeps the dialog open. */
+export const AddDomainAddressTaken: Story = {
+  args: { type: 'domain', address: { state: 'taken', address: 'design.valuechainplus.com', takenBy: 'Design' } },
+  play: async () => {
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add a new Domain' }));
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Domain Name' }), 'Design');
+    await expect(dialog.getByRole('button', { name: 'Submit' })).toBeEnabled();
+  },
+};
+
 export const DeleteDomain: Story = { args: { type: 'delete-domain', initialName: 'Design' } };
 
 /** Not in the Figma: the pencil's dialog is the add form, reused — name prefilled, Save off until it changes. */

@@ -101,3 +101,35 @@ export const MovingWhileGrabbed: Story = {
     await expect(args.onCancel).toHaveBeenCalledTimes(1);
   },
 };
+
+/**
+ * A domain's row in the Super Admin's Domains list (V2 Domains AV VCP-14294, designed 3 Dec 2026): the name with its status in
+ * words, the address under it, then Settings (the domain's own page), Rename and Delete.
+ */
+export const DomainRow: Story = {
+  args: { label: 'Product', status: 'active', address: 'product.valuechainplus.com', onSettings: fn() },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText('Active')).toBeVisible();
+    await expect(c.getByText('product.valuechainplus.com')).toBeVisible();
+    /* Settings first, then Rename and Delete. */
+    const all = c.getAllByRole('button');
+    const order = ['Settings for Product', 'Edit Product', 'Delete Product'].map((name) => all.indexOf(c.getByRole('button', { name })));
+    await expect(order).toEqual([0, 1, 2]);
+    await userEvent.click(c.getByRole('button', { name: 'Settings for Product' }));
+    await expect(args.onSettings).toHaveBeenCalledOnce();
+  },
+};
+
+/** An inactive domain stays in the list, its status in words. A long address is cut, and says the whole of it on hover and focus. */
+export const InactiveDomainRow: Story = {
+  args: {
+    label: 'Besa Digital Funnels',
+    status: 'inactive',
+    address: 'besa-digital-funnels.valuechainplus.com',
+    onSettings: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText('Inactive')).toBeVisible();
+  },
+};

@@ -270,3 +270,87 @@ export const DarkTheme: Story = {
   render: (args) => <Harness initial={args.lists} />,
   globals: { theme: 'dark' },
 };
+
+const V2_DOMAINS: TagManagementList = {
+  id: 'domains',
+  title: 'Domains',
+  kind: 'domain',
+  items: [
+    { id: 'product', label: 'Product', status: 'active', address: 'product.valuechainplus.com' },
+    { id: 'development', label: 'Development', status: 'active', address: 'development.valuechainplus.com' },
+    { id: 'design', label: 'Design', status: 'active', address: 'design.valuechainplus.com' },
+    { id: 'funnels', label: 'Besa Digital Funnels', status: 'inactive', address: 'besa-digital-funnels.valuechainplus.com' },
+  ],
+};
+
+/** The address a name makes. A placeholder until engineering confirms how domains are provisioned. */
+const addressOf = (name: string) => `${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.valuechainplus.com`;
+
+/**
+ * What the Domains page does in V2: it holds the search and checks each new name's address. A name whose address another domain
+ * has comes back Taken, and Submit (which checks again) keeps the dialog open.
+ */
+function DomainsV2Harness({ onSettings }: { onSettings?: TagManagementProps['onSettings'] }) {
+  const [items, setItems] = React.useState(V2_DOMAINS.items);
+  const [query, setQuery] = React.useState('');
+  const [name, setName] = React.useState('');
+  const [checked, setChecked] = React.useState('');
+  React.useEffect(() => {
+    const id = window.setTimeout(() => setChecked(name), 300);
+    return () => window.clearTimeout(id);
+  }, [name]);
+  const owner = items.find((i) => i.address === addressOf(name));
+  const state = !name.trim() ? 'empty' : checked !== name ? 'checking' : owner ? 'taken' : 'available';
+  return (
+    <TagManagement
+      lists={[{ ...V2_DOMAINS, items, query, onQueryChange: setQuery }]}
+      onSettings={onSettings}
+      onRename={() => {}}
+      onDelete={() => {}}
+      onAdd={async (_list, added) => {
+        if (items.some((i) => i.address === addressOf(added))) throw new Error('taken');
+        setItems((all) => [...all, { id: added, label: added, status: 'active', address: addressOf(added) }]);
+        setName('');
+      }}
+      domainAddress={{ state, address: addressOf(name), takenBy: owner?.label, onNameChange: setName }}
+    />
+  );
+}
+
+/**
+ * V2's Domains list (VCP-14294, designed 3 Dec 2026; FigJam Admin · 06): each domain's status and address, Settings on each row,
+ * a search in the card, and "Add a new Domain" with the address the name makes.
+ */
+export const DomainsListV2: Story = {
+  render: () => <DomainsV2Harness onSettings={fn()} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('searchbox', { name: 'Search domains by name or address' })).toBeVisible();
+    await expect(c.getByText('Inactive')).toBeVisible();
+    await expect(c.getByRole('button', { name: 'Settings for Product' })).toBeVisible();
+  },
+};
+
+/** "Add a new Domain": Checking, then Available; a name another domain's address already has is Taken, and Submit keeps the dialog open. */
+export const AddingADomainWithItsAddress: Story = {
+  render: () => <DomainsV2Harness />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole('button', { name: 'Add New' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add a new Domain' }));
+    await expect(dialog.getByText('Type a name to see its address')).toBeVisible();
+    const field = dialog.getByRole('textbox', { name: 'Domain Name' });
+    await userEvent.type(field, 'Design');
+    await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent('Design already has this address. Choose another name.'));
+    /* Submit stays on, checks again, and the dialog stays open. */
+    await userEvent.click(dialog.getByRole('button', { name: 'Submit' }));
+    await expect(screen.getByRole('dialog', { name: 'Add a new Domain' })).toBeVisible();
+    await userEvent.type(field, ' Ops');
+    await expect(dialog.getByRole('status')).toHaveTextContent('Checking the address…');
+    await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent('Available'));
+    await expect(dialog.getByText('design-ops.valuechainplus.com')).toBeVisible();
+    await userEvent.click(dialog.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(c.getByText('Design Ops')).toBeVisible();
+  },
+};
