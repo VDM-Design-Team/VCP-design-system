@@ -88,7 +88,7 @@ export interface FlowChoiceLocked {
   /** Under way: the step it is at, or with `paused`/`stopped` where it waits or stopped. 0-based. */
   at?: number;
   /**
-   * The status in the selected step's callout: the AV's own before the flow starts, that step's AV's once under way.
+   * The status in the selected step's tooltip: the AV's own before the flow starts, that step's AV's once under way.
    * Left out, the state says it (`proposed` Pending, `paused` Backlog, `stopped` Rejected, `completed` Completed).
    */
   status?: AVStatus;

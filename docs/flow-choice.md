@@ -70,7 +70,7 @@ Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
 | The domain has no flows | **Send it through a flow** is off: "Product has no flows yet." |
 | Loading | "Loading Product's flows" with a spinner, under **Send it through a flow** |
 | Failed | "Flows couldn't load. No flow can be chosen until they do. Retry, or keep it in Product." with **Retry** |
-| Locked, proposed | The Flow card: the route as pills, the AV's own domain's step selected with Pending in its callout, and "A flow can't be changed when editing." No radios, no select |
+| Locked, proposed | The Flow card: the route as pills, the AV's own domain's step selected with Pending in its tooltip, and "A flow can't be changed when editing." No radios, no select |
 | Locked, under way | The same card with the flow's step selected (In Progress; Backlog when paused, Rejected when stopped; the last step Completed when completed), and the same line |
 
 **Nothing is routed, or kept, silently.** The component never picks a flow the person didn't, and never swaps a missing
@@ -92,7 +92,7 @@ one for "keep it in the domain".
 | `flowHint` | `ReactNode` | what a flow does | Under **Send it through a flow**. The form adds that the Admin can change it |
 | `variant` | `default \| card` | `default` | `card` in the AV form, as a card of its own |
 | `disabled` | `boolean` | `false` | |
-| `locked` | `FlowChoiceLocked`: `{ name, steps, state, at?, status? }` | — | The AV was submitted, so its flow can't be changed: the Flow card (`FlowJourney`) shows it read-only instead of the choice, with "A flow can't be changed when editing.", and `flows`, `value` and `onChange` are not used. `state`: `proposed` (the step of `domain` is selected), or `in-progress`, `paused`, `stopped` (with `at`, the 0-based step), `completed` (the last). `status`: the selected step's callout; left out, the state says it (Pending, Backlog, Rejected, Completed). `label` is the card's title |
+| `locked` | `FlowChoiceLocked`: `{ name, steps, state, at?, status? }` | — | The AV was submitted, so its flow can't be changed: the Flow card (`FlowJourney`) shows it read-only instead of the choice, with "A flow can't be changed when editing.", and `flows`, `value` and `onChange` are not used. `state`: `proposed` (the step of `domain` is selected), or `in-progress`, `paused`, `stopped` (with `at`, the 0-based step), `completed` (the last). `status`: the selected step's tooltip; left out, the state says it (Pending, Backlog, Rejected, Completed). `label` is the card's title |
 | `className`, rest | | | On the wrapping `div` |
 
 `flowChoiceComplete(value, flows)` says whether a choice can go ahead: kept in the domain, or one of `flows` chosen.

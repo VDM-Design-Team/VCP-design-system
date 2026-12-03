@@ -2,17 +2,19 @@ import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Icon } from '../../atoms/icon';
 import { Skeleton } from '../../atoms/skeleton';
+import { Tooltip } from '../../atoms/tooltip';
 import { Banner } from '../banner';
 import { StatusTag, type AVStatus } from '../status-tag';
 
 /**
  * FlowJourney — the **Flow** card of an Added Value that goes through a flow: the route's domains as pills joined by
- * arrows, the step the AV is at selected, and a callout above it with the AV's status there. Nothing else: no flow name,
- * no sentences, no per-step details (Ali's redesign, drawn on FigJam AV · 12 and approved on 3 Dec 2026). On the AV page,
+ * arrows, and the step the AV is at selected, with the AV's status there in a tooltip on hover and focus. Nothing else:
+ * no flow name, no sentences, no per-step details (Ali's redesign, drawn on FigJam AV · 12 and approved on 3 Dec 2026;
+ * the status moved from a callout always above the step into the tooltip the same day, to save the card a line). On the AV page,
  * in the right column; read-only on the edit page through `FlowChoice`'s `locked`, with `note`. Part of the V2 Flows
  * feature (AV VCP-14289, audit brief ADMIN-D34-01).
  *
- * Which step is selected, and what its callout says:
+ * Which step is selected, and what its tooltip says:
  *
  * - **Under way** (`in-progress`, `paused`, `stopped`): the step the flow is at (`activeId`), with that visit's status.
  *   The same card on every AV of the flow: on an earlier step's AV, its part done, the flow's step is still the one
@@ -22,10 +24,11 @@ import { StatusTag, type AVStatus } from '../status-tag';
  *   domain (`domain`), where the AV is now, with its status: Draft, Pending, Backlog, Rejected. A route that starts
  *   elsewhere selects that domain's step, not the first; a domain that isn't on the route selects nothing.
  *
- * The callout holds `StatusTag`, so the status keeps its own colour. With no status given, the flow's state says it
- * (`paused` is Backlog, `stopped` Rejected, `proposed` Pending…).
+ * The tooltip holds `StatusTag`, so the status keeps its own colour. With no status given, the flow's state says it
+ * (`paused` is Backlog, `stopped` Rejected, `proposed` Pending…). The selected step is a tab stop, so the keyboard opens
+ * it too; a screen reader hears the status in the words after the step's name, so the tooltip doesn't describe it again.
  *
- * More than two steps go two to a line, so a route reads as pairs and the callout always has room above its step.
+ * More than two steps go two to a line, so a route reads as pairs.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -33,7 +36,7 @@ import { StatusTag, type AVStatus } from '../status-tag';
 export interface FlowJourneyVisit {
   id: string;
   domain: string;
-  /** The visit's own status: shown in the callout when this is the selected step. */
+  /** The visit's own status: shown in the tooltip when this is the selected step. */
   status?: AVStatus;
   /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
   assignee?: { name: string; src?: string };
@@ -102,7 +105,7 @@ const STATE_STATUS: Partial<Record<FlowJourneyStatus, AVStatus>> = {
   completed: 'Completed',
 };
 
-/** What a screen reader hears before the callout's status: the words the picture leaves out. */
+/** What a screen reader hears before the selected step's status: the words the picture leaves out. */
 const HERE: Partial<Record<FlowJourneyStatus, string>> = {
   paused: 'paused here',
   stopped: 'stopped here',
@@ -142,7 +145,7 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
     let body: React.ReactNode;
     if (status === 'loading') {
       body = (
-        <div aria-busy="true" className="pt-10">
+        <div aria-busy="true">
           <span role="status" className="sr-only">
             Loading the flow
           </span>
@@ -160,45 +163,45 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
       );
     } else {
       body = (
-        /* items-end: the selected step's line grows by the callout's room above it, and every pill keeps one baseline.
-           The lines are spaced by each step's own margin, not a row gap, so the hidden break adds no extra space and
-           every line is the same distance apart. */
-        <ol aria-label={`Route of ${flowName}`} className="mx-0 -my-1 flex list-none flex-wrap items-end gap-x-2 p-0">
+        /* The lines are spaced by each step's own margin, not a row gap, so the hidden break adds no extra space and every
+           line is the same distance apart. */
+        <ol aria-label={`Route of ${flowName}`} className="mx-0 -my-1 flex list-none flex-wrap items-center gap-x-2 p-0">
           {visits.map((visit, i) => {
             const here = i === at;
+            const pill = (
+              <span
+                tabIndex={here && atStatus ? 0 : undefined}
+                className={cn(
+                  'inline-flex h-8 items-center whitespace-nowrap rounded-pill border px-3 text-label-sm-medium',
+                  here
+                    ? 'border-transparent bg-action-primary-surface-default text-action-primary-content-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused'
+                    : 'border-stroke-default bg-surface-elevated text-text-secondary',
+                )}
+              >
+                {visit.domain}
+              </span>
+            );
             return (
               // Visits repeat by design (a return visit), so the index is part of the key.
               <React.Fragment key={`${i}-${visit.id}`}>
                 {/* Two steps to a line (Ali, 3 Dec 2026). The break is hidden, so the list counts only the steps. */}
                 {i > 0 && i % 2 === 0 && <li aria-hidden="true" role="presentation" className="h-0 basis-full" />}
-                {/* The callout's room: on the first line it may reach into the gap under the title, as drawn; on a later
-                    line all of it, so it keeps clear of the steps above. */}
-                <li className={cn('my-1 flex items-center gap-2', here && atStatus && (i < 2 ? 'pt-10' : 'pt-12'))} aria-current={here ? 'step' : undefined}>
+                <li className="my-1 flex items-center gap-2" aria-current={here ? 'step' : undefined}>
                   {i > 0 && <Icon name="arrow-right" size={16} aria-hidden="true" className="shrink-0 text-text-tertiary" />}
-                  <span className="relative">
-                    <span
-                      className={cn(
-                        'inline-flex h-8 items-center whitespace-nowrap rounded-pill border px-3 text-label-sm-medium',
-                        here
-                          ? 'border-transparent bg-action-primary-surface-default text-action-primary-content-default'
-                          : 'border-stroke-default bg-surface-elevated text-text-secondary',
-                      )}
-                    >
-                      {visit.domain}
+                  {here && atStatus ? (
+                    /* The status on hover and focus (Ali, 3 Dec 2026): always above the step, it took the card a line.
+                       `sm`, smaller than the pill. Not a description: the words below already say it. */
+                    <Tooltip content={<StatusTag status={atStatus} size="sm" />} describe={false}>
+                      {pill}
+                    </Tooltip>
+                  ) : (
+                    pill
+                  )}
+                  {here && atStatus && (
+                    <span className="sr-only">
+                      , {HERE[flowStatus] ?? 'now here'}: {atStatus}
                     </span>
-                    {here && atStatus && (
-                      /* The callout, above the step and pointing at it. After the name in the reading order. */
-                      <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-stroke-default bg-surface-elevated p-1 shadow-menu">
-                        <span className="sr-only">, {HERE[flowStatus] ?? 'now here'}: </span>
-                        {/* `sm`: the callout sits above a 32 pill, so it stays the smaller of the two (Ali, 3 Dec 2026). */}
-                        <StatusTag status={atStatus} size="sm" />
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-1/2 top-full -mt-1 size-2 -translate-x-1/2 rotate-45 border-b border-r border-stroke-default bg-surface-elevated"
-                        />
-                      </span>
-                    )}
-                  </span>
+                  )}
                 </li>
               </React.Fragment>
             );

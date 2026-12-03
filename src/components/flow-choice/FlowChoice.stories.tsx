@@ -141,7 +141,7 @@ export const LockedProposal: Story = {
 
 const UNDER_WAY: FlowChoiceLocked = { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'in-progress', at: 1, status: 'In Progress' };
 
-/** Editing an AV already on its flow: where the flow is now, read-only. Paused, stopped and completed say so in the callout. */
+/** Editing an AV already on its flow: where the flow is now, read-only. Paused, stopped and completed say so on the selected step. */
 export const LockedUnderWay: Story = {
   name: 'Locked: under way',
   parameters: { frame: 'none' },

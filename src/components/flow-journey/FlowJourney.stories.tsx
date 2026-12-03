@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { FlowJourney, type FlowJourneyVisit } from './FlowJourney';
 
 /** Design (BESA) → Development: Design (BESA)'s flow "Build in Development", from FigJam AV · 12. */
@@ -25,6 +25,12 @@ const selected = (canvasElement: HTMLElement, flowName: string) =>
     .getAllByRole('listitem')
     .find((li) => li.getAttribute('aria-current') === 'step');
 
+/** The selected step's status tooltip: drawn in a portal, outside the canvas, and shown by its positioner's opacity. */
+const statusTooltip = () => {
+  const bubble = within(document.body).getByRole('tooltip');
+  return { bubble, isOpen: () => bubble.parentElement?.classList.contains('opacity-100') ?? false };
+};
+
 const meta = {
   title: 'Components/Display/FlowJourney',
   component: FlowJourney,
@@ -32,8 +38,8 @@ const meta = {
     docs: {
       description: {
         component:
-          'The Flow card of an AV on a flow: the route’s domains as pills joined by arrows, the step the AV is at selected, and a callout above it ' +
-          'with the AV’s status there. Nothing else. Designed on FigJam AV · 12, approved 3 Dec 2026.',
+          'The Flow card of an AV on a flow: the route’s domains as pills joined by arrows, and the step the AV is at selected, with the AV’s ' +
+          'status there in a tooltip on hover and focus. Nothing else. Designed on FigJam AV · 12, approved 3 Dec 2026.',
       },
     },
   },
@@ -85,8 +91,8 @@ export const SeenFromAnEarlierStep: Story = {
 };
 
 /**
- * More than two steps go two to a line, here with the flow at step 3 on the second line: the callout has its room above
- * it, and the list still counts only the steps.
+ * More than two steps go two to a line, here with the flow at step 3 on the second line. The list still counts only the
+ * steps.
  */
 export const TwoToALine: Story = {
   args: { flowName: 'Build, test, then final review', visits: FOUR.map((v) => (v.id === 'v3' ? { ...v, status: 'Review' as const } : v.id === 'v2' ? { ...v, status: 'Completed' as const } : v)), activeId: 'v3' },
@@ -158,14 +164,20 @@ export const Stopped: Story = {
   },
 };
 
-/** The stopped flow in the dark theme: the selected pill and the callout's tag keep their contrast. */
+/** The stopped flow in the dark theme, its step focused: the selected pill and the tooltip's tag keep their contrast. */
 export const StoppedInDark: Story = {
   args: { flowStatus: 'stopped', visits: TWO.map((v) => (v.id === 'v2' ? { ...v, status: 'Rejected' as const } : v)) },
   render: (args) => (
-    <div className="dark bg-surface-canvas p-4">
+    <div className="dark bg-surface-canvas p-4 pt-16">
       <FlowJourney {...args} />
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    within(canvasElement).getByText('Development').focus();
+    const { bubble, isOpen } = statusTooltip();
+    await waitFor(() => expect(isOpen()).toBe(true));
+    await expect(bubble).toHaveTextContent('Rejected');
+  },
 };
 
 /** Before it starts, on a Draft: the AV's own step is selected, Draft (the state says it when the visit has no status). */
@@ -196,7 +208,7 @@ export const ProposedStartsElsewhere: Story = {
   },
 };
 
-/** The AV's domain isn't on the route: no step is selected, and no callout. */
+/** The AV's domain isn't on the route: no step is selected, and no status to show. */
 export const ProposedDomainNotOnRoute: Story = {
   name: 'Proposed, its domain not on the route',
   args: { flowStatus: 'proposed', domain: 'Product', activeId: undefined, visits: routeOnly(TWO) },
@@ -229,6 +241,44 @@ export const VisitStatusWins: Story = {
   args: { flowStatus: 'proposed', domain: 'Design (BESA)', activeId: undefined, visits: [{ id: 'v1', domain: 'Design (BESA)', status: 'Initiated' }, { id: 'v2', domain: 'Development' }] },
   play: async ({ canvasElement }) => {
     await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Design (BESA), now here: Initiated');
+  },
+};
+
+/**
+ * The status shows on hover and on keyboard focus (Ali, 3 Dec 2026), in the system's `Tooltip`, so the card keeps no
+ * room for it. The selected step is the only tab stop, and Escape closes the tooltip with focus left on the step. A
+ * screen reader hears the status in the step's own words, so the tooltip doesn't describe the step a second time.
+ */
+export const StatusOnHoverAndFocus: Story = {
+  decorators: [
+    /* Room above the card for the tooltip, so it opens on its own side in the snapshot. */
+    (Story) => (
+      <div className="pt-16">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = canvas.getByText('Development');
+    const { bubble, isOpen } = statusTooltip();
+    await expect(bubble).toHaveTextContent('In Progress');
+    await expect(isOpen()).toBe(false);
+    // Not a description of the step: its words already say the status.
+    await expect(pill).not.toHaveAttribute('aria-describedby');
+    // The keyboard opens it, and Escape closes it, leaving focus on the step.
+    await userEvent.tab();
+    await expect(pill).toHaveFocus();
+    await waitFor(() => expect(isOpen()).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(isOpen()).toBe(false));
+    await expect(pill).toHaveFocus();
+    // Only the selected step is a tab stop.
+    await expect(canvas.getByText('Design (BESA)')).not.toHaveAttribute('tabindex');
+    pill.blur();
+    // Hover opens it too, after the tooltip's delay.
+    await userEvent.hover(pill);
+    await waitFor(() => expect(isOpen()).toBe(true));
   },
 };
 
