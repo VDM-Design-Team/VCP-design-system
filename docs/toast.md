@@ -94,6 +94,7 @@ this on 5 November 2026, over the rule above. It holds only on these terms:
 | `title` | `ReactNode` | — | The headline. One clause. Left out, `false` or blank, nothing renders for it |
 | `children` | `ReactNode` | — | Supporting detail. Usually unnecessary. Left out, `false` or blank, no description renders and the row is centred |
 | `toneLabel` | `string` | `Information` / `Success` / `Warning` / `Error` | The word the tone glyph is announced as. Set it to localise; never to `''` |
+| `showIcon` | `boolean` | `true` | Shows the tone glyph. Off, the words, the timer bar and the controls stay, and the tone word ("Information: ") is announced from visually hidden text. The card is neutral, so off, the tone is no longer seen: only for an `info` toast whose tone is not the message (a pointer, a reminder), never for `warning` or `critical` |
 | `actionLabel` | `string` | — | Renders one action; left out or blank, there is no button. **Suppresses auto-dismiss**, unless `duration` is at least `MIN_ACTION_TOAST_DURATION` (15000) |
 | `onAction` | `() => void` | — | Fired by the action. Raised through `toast()`, pressing it **also closes the toast**, after `onAction` has run (the Undo is done, so "deleted" is no longer true). A bare `<Toast>` does not close itself: it has no queue |
 | `onDismiss` | `() => void` | — | Renders the close control, and is what the timer calls |
@@ -116,7 +117,7 @@ test can assert on the timer without reaching into React.
 | `onDismiss` | `(id: string) => void` | — | Viewport only |
 | `politeLabel` / `assertiveLabel` | `string` | `Notifications` / `Errors` | Names on the two regions |
 
-`toast(options)` takes `tone`, `title`, `description`, `toneLabel`,
+`toast(options)` takes `tone`, `title`, `description`, `toneLabel`, `showIcon`,
 `actionLabel`, `onAction`, `dismissLabel`, `duration`, `announce`, and returns
 an id. `duration` defaults to `DEFAULT_TOAST_DURATION` (6000) there — not to
 `null` as it does on a bare `<Toast>` — **except for a `critical` toast, which stays
@@ -361,6 +362,8 @@ So nothing about the tone rests on colour:
 - **Each glyph carries the tone as its accessible name**, so the tone survives
   into the announcement as a word: *"Error, Save failed, we could not reach the
   server"*. Override with `toneLabel` to localise; never set it to `''`.
+  With `showIcon={false}` the glyph goes but the word stays, as visually hidden
+  text before the title.
 - **The text always says what happened.** `<Toast tone="critical" />` with no
   title is a red rectangle that means nothing to anyone.
 
@@ -488,6 +491,9 @@ Dark comes for free: every colour above is a semantic token that
   will ignore it, and the reason is worth knowing: a control on a short timer is
   not a control. Use `MIN_ACTION_TOAST_DURATION` or more, or none.
 - **Don't move focus to a toast**, and don't make the toast itself focusable.
+- **Don't turn the glyph off (`showIcon={false}`) on a `warning` or `critical`
+  toast.** The card is neutral, so the glyph is the only place the tone is seen.
+  It is for an `info` toast whose tone is not the message.
 - **Don't use `announce: false` on a toast that is the only place its message
   lives.** A screen reader user would never hear it. It is for a toast that
   repeats something already announced, like a field error.

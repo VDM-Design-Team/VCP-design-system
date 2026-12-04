@@ -42,9 +42,15 @@ const meta = {
     tone: 'info',
     title: 'Draft saved',
     children: 'Your changes are safe. Nothing else to do.',
+    showIcon: true,
   },
   argTypes: {
     tone: { control: 'select', options: TONES },
+    showIcon: {
+      control: 'boolean',
+      name: 'icon',
+      description: 'Shows the tone glyph. Off, the tone word is still announced in hidden text.',
+    },
     duration: { control: false },
     onDismiss: { control: false },
     onAction: { control: false },
@@ -293,6 +299,61 @@ export const Stacked: Story = {
  * title sat at the top with the taller X visibly lower.) With both a title and a
  * message the controls stay on the first line, as the design draws it.
  */
+/**
+ * The glyph is optional (`showIcon={false}`), for an `info` toast whose tone is not
+ * the message: a pointer to something, with an action. The words, the action and the
+ * dismiss control stay, and the tone word is announced from hidden text. Never for
+ * `warning` or `critical`: the card is neutral, so the glyph is where the tone is seen.
+ */
+export const WithoutIcon: Story = {
+  args: {
+    showIcon: false,
+    title: 'Linked case: Hand off several',
+    children: 'AV-09.handoff',
+    actionLabel: 'Start',
+    onAction: fn(),
+    onDismiss: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const toast = canvasElement.querySelector('[data-tone]') as HTMLElement;
+    /* No tone glyph: the only svg left is the dismiss X's. */
+    await expect(toast.querySelectorAll('svg')).toHaveLength(1);
+    await expect(toast.querySelector('.sr-only')).toHaveTextContent('Information:');
+    await expect(within(toast).getByRole('button', { name: 'Start' })).toBeVisible();
+  },
+};
+
+/**
+ * Raised through `toast({ showIcon: false })`, the option reaches the Toast.
+ */
+export const WithoutIconThroughProvider: Story = {
+  render: () => {
+    const Raise = () => {
+      const { toast } = useToast();
+      return (
+        <Button onClick={() => toast({ title: 'Linked case: Hand off several', showIcon: false })}>
+          Raise
+        </Button>
+      );
+    };
+    return (
+      <ToastProvider>
+        <Raise />
+      </ToastProvider>
+    );
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Raise' }));
+    const toast = await waitFor(() => {
+      const el = document.querySelector('[data-tone]') as HTMLElement | null;
+      if (!el) throw new Error('no toast yet');
+      return el;
+    });
+    await expect(toast.querySelectorAll('svg')).toHaveLength(1);
+    await expect(toast.querySelector('.sr-only')).toHaveTextContent('Information:');
+  },
+};
+
 export const TitleOnlyIsCentred: Story = {
   /* The default args carry a message; this story is about having none. */
   args: { children: undefined },

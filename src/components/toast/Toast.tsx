@@ -143,6 +143,15 @@ export interface ToastProps
    */
   toneLabel?: string;
   /**
+   * Shows the tone glyph. Defaults to `true`. Off, the toast keeps its words, its
+   * timer bar and its controls, and the tone word ("Information: ") is announced
+   * from visually hidden text, so assistive tech does not lose it. The card is
+   * neutral, so without the glyph the tone is no longer *seen*: use it for an
+   * `info` toast whose tone is not the message (a pointer, a reminder), never for
+   * `warning` or `critical`.
+   */
+  showIcon?: boolean;
+  /**
    * Label for a single inline action. **A Toast with an action does not
    * auto-dismiss** unless `duration` is at least `MIN_ACTION_TOAST_DURATION`
    * (15 seconds): an action the user has to catch before it vanishes is not usable,
@@ -187,6 +196,7 @@ export const Toast = React.forwardRef<HTMLDivElement, ToastProps>(function Toast
     title,
     children,
     toneLabel,
+    showIcon = true,
     actionLabel,
     onAction,
     onDismiss,
@@ -333,14 +343,18 @@ export const Toast = React.forwardRef<HTMLDivElement, ToastProps>(function Toast
     >
       {/* Named, not decorative: this glyph is the only thing carrying the tone,
           so the tone has to survive into the announcement as a word. */}
-      <Icon
-        name={TONE_ICON[tone]}
-        size="md"
-        label={toneLabel ?? TONE_LABEL[tone]}
-        className={cn('shrink-0', TONE_COLOUR[tone])}
-      />
+      {showIcon && (
+        <Icon
+          name={TONE_ICON[tone]}
+          size="md"
+          label={toneLabel ?? TONE_LABEL[tone]}
+          className={cn('shrink-0', TONE_COLOUR[tone])}
+        />
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Without the glyph, its name moves here so the tone is still announced (as Banner does). */}
+        {!showIcon && <span className="sr-only">{toneLabel ?? TONE_LABEL[tone]}: </span>}
         {hasTitle && <p className="text-body-sm-semibold text-text-primary">{title}</p>}
         {hasMessage && <div className="text-body-sm-medium">{children}</div>}
       </div>

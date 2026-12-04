@@ -28,6 +28,8 @@ export interface ToastOptions {
   /** Supporting detail. Named `description` here because `children` has no meaning in an options object. */
   description?: React.ReactNode;
   toneLabel?: string;
+  /** Shows the tone glyph. Defaults to `true`; see `Toast`'s `showIcon` for when to turn it off. */
+  showIcon?: boolean;
   /** Adding an action switches auto-dismiss off, unless `duration` is at least `MIN_ACTION_TOAST_DURATION` — see `Toast`. */
   actionLabel?: string;
   onAction?: () => void;
@@ -343,6 +345,7 @@ function renderToast(item: ToastRecord, onDismiss?: (id: string) => void, still 
       tone={item.tone}
       title={item.title}
       toneLabel={item.toneLabel}
+      showIcon={item.showIcon}
       actionLabel={item.actionLabel}
       /* Pressing the action closes the toast, after it has run: the Undo is done, or the Retry is on its way, so
          the message is no longer true. Figma's undo flow: "user clicks undo, the snackbar disappears". */
