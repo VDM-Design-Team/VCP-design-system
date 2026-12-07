@@ -31,7 +31,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 Pass **`page`** and the pattern sets that page up itself, from `AV_LIST_PAGES`: its title, which filter fields it has, whether it has the checkbox column and the
 bulk bar, the totals strip and the ⋯ column. The page passes only its data and handlers. **Anything its page does not have is left out, even if it is passed**
-(a bulk bar given to Assigned, a Status filter given to an Archive tab), so an app cannot set a page up differently from the design, and a change to a page's
+(a bulk bar or a Status filter given to an Archive tab), so an app cannot set a page up differently from the design, and a change to a page's
 setup here reaches every app with the release (decided by design, 2 December 2026, on top of the typed sections chosen on 12 November).
 
 ```tsx
@@ -42,13 +42,17 @@ setup here reaches every app with the release (decided by design, 2 December 202
 | `page` | Title | Filters | Checkboxes + bulk bar | Totals strip | ⋯ column |
 |---|---|---|---|---|---|
 | `my-values` | My Values | Priority, Tags, Status, Date | — | ✓ | ✓ (`rowMenu`) |
-| `assigned` | Assigned Values | Priority, Tags, Status, Date, and Cycle when passed | — | — | — |
+| `assigned` | Assigned Values | Priority, Tags, Status, Date, and Cycle when passed | ✓ | — | — |
 | `drafts` | Drafts | Priority, Tags, Status, Date | ✓ | — | — |
 | `manage` | Manage Added Values | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
 | `archive-completed`, `archive-rejected`, `archive-backlogged` | Archived Values: Completed / Rejected / Backlogged | Priority, Tags, Date | — | — | — |
 
 **The ⋯ column on My Values is the pattern's**: pass `rowMenu`, each row's `DetailCardMenu` props (role, status and the handlers), and the pattern draws the ⋯
 (`DetailCardMenu`'s `row` trigger, "Actions for VCP-1234") and its menu. The menu's contents are `DetailCardMenu`'s, as on the AV page.
+
+**Assigned has the checkboxes and the bulk bar, for everyone**: Figma draws the bar on "Assigned Added Values" (`1707:168089`) with no role rules, as the
+prototype's bulk actions do (AV · 09). The frame named "Assigned Page" (`350:46136`) is the generic list, titled "Page Title", with nothing selected *(design lead,
+9 November 2026, confirmed 7 December)*.
 
 A `title` you pass wins over the preset's. Without `page`, nothing is preset and the page passes every section itself (the table below).
 
@@ -57,7 +61,7 @@ A `title` you pass wins over the preset's. Without `page`, nothing is preset and
 | Page | What the page passes |
 |---|---|
 | **My Values** | `stats` (the totals strip) and `table.actions` (the ⋯ column) |
-| **Assigned** | The title "Assigned Values" and the table. In the Development domain, also a `cycle` filter (below) |
+| **Assigned** | The title "Assigned Values", `table.selectable` and `bulk`, as Drafts. In the Development domain, also a `cycle` filter (below) |
 | **Drafts** | `table.selectable` (the checkbox column) and `bulk` (the bar over the table while rows are selected) |
 | **Manage Added Values** | `filters` with the Assignee and Initiator fields (`users`), and `table.selectable` with `bulk`. In the Development domain, also a `cycle` filter (below) |
 | **Archive** | The titles "Archived Values: Completed", "Archived Values: Rejected" and "Archived Values: Backlogged", and `filters` with **Priority, Tags and Date** only (each tab holds one status, so no Status filter). Only the status the rows carry changes |

@@ -16,7 +16,8 @@ import { FilterBar, type FilterBarProps } from '../filter-bar';
  * **One layout, and the pages differ by what they pass** (the same typed sections as `DashboardPage`):
  *
  * - **My Values** passes `stats` (the totals strip, `MyValuesStats`) and `table.actions` (the ⋯ column).
- * - **Assigned** passes a title ("Assigned Values") and a table: the plain page.
+ * - **Assigned** passes a title ("Assigned Values"), `table.selectable` and `bulk`: everyone's Assigned has the checkboxes and the bulk bar, as Figma draws the bar on it
+ *   (`1707:168089`) with no role rules (design lead, 9 November 2026, confirmed 7 December).
  * - **The Archive tabs** are titled "Archived Values: Completed", "…: Rejected" and "…: Backlogged", and filter by **Priority, Tags and Date** only: each tab holds one status, so there is no Status filter.
  * - **Drafts** passes `table.selectable` (the checkbox column).
  * - **Manage Added Values** passes a `filters` with the Assignee and Initiator fields.
@@ -74,7 +75,7 @@ const ARCHIVE: readonly FilterField[] = ['priority', 'tags', 'period'];
  */
 export const AV_LIST_PAGES: Readonly<Record<AVListPageKind, AVListPagePreset>> = {
   'my-values': { title: 'My Values', filters: BASE, bulk: false, stats: true, rowMenu: true },
-  assigned: { title: 'Assigned Values', filters: [...BASE, 'cycle'], bulk: false, stats: false, rowMenu: false },
+  assigned: { title: 'Assigned Values', filters: [...BASE, 'cycle'], bulk: true, stats: false, rowMenu: false },
   drafts: { title: 'Drafts', filters: BASE, bulk: true, stats: false, rowMenu: false },
   manage: { title: 'Manage Added Values', filters: [...BASE, 'users', 'cycle'], bulk: true, stats: false, rowMenu: false },
   'archive-completed': { title: 'Archived Values: Completed', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },

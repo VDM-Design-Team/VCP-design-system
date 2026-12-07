@@ -209,13 +209,26 @@ export const MyValuesFilteredByStat: Story = {
   },
 };
 
-/** Assigned: no strip, no extra columns. */
+/** Assigned: no strip; the checkboxes and the bulk bar, for everyone (AV · 09). */
 export const Assigned: Story = {
   args: { page: 'assigned' },
-  render: (args) => <Page {...args} all={rows(4)} filters={baseFilters()} table={{ rows: [], ...pager(4) }} />,
+  render: function Render(args) {
+    const [selected, setSelected] = React.useState<string[]>([]);
+    return (
+      <Page
+        {...args}
+        all={rows(4)}
+        filters={baseFilters()}
+        table={{ rows: [], selectable: true, selected, onSelectedChange: setSelected, ...pager(4) }}
+        bulk={{ count: selected.length, onClear: () => setSelected([]), onDelete: fn(), actions: BULK_ACTIONS }}
+      />
+    );
+  },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByRole('region', { name: 'My Values statistics' })).toBeNull();
+    /* Everyone's Assigned has the checkboxes, for the bulk bar (AV · 09). */
+    await expect(c.getByLabelText('Select all rows')).toBeVisible();
     await expect(c.getAllByRole('row')).toHaveLength(1 + 4);
     /* The search narrows what the page lists; the page owns it. */
     await userEvent.type(c.getByRole('searchbox', { name: 'Search by title or ID' }), 'VCP-12341');
@@ -321,11 +334,11 @@ export const ArchiveBacklogged: Story = {
 };
 
 /**
- * A preset keeps only what its page has, whatever is passed: Assigned is given the checkbox column, the bulk bar and a totals strip, and draws none of them (likewise an
- * Archive tab given a Status filter has none: its preset's `filters` leave Status out). So an app cannot set a page up differently from its preset.
+ * A preset keeps only what its page has, whatever is passed: an Archive tab is given the checkbox column, the bulk bar and a totals strip, and draws none of them
+ * (nor a Status filter: its preset's `filters` leave Status out). So an app cannot set a page up differently from its preset.
  */
 export const PresetsLeaveOutWhatAPageHasNot: Story = {
-  args: { page: 'assigned' },
+  args: { page: 'archive-completed' },
   render: (args) => (
     <Page
       {...args}
@@ -338,7 +351,7 @@ export const PresetsLeaveOutWhatAPageHasNot: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole('heading', { level: 1, name: 'Assigned Values' })).toBeVisible();
+    await expect(c.getByRole('heading', { level: 1, name: 'Archived Values: Completed' })).toBeVisible();
     await expect(c.queryByRole('region', { name: 'My Values statistics' })).toBeNull();
     await expect(c.queryByLabelText('Select all rows')).toBeNull();
     await expect(c.queryByText(/Selected/)).toBeNull();
