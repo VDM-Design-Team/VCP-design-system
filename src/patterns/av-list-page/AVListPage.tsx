@@ -160,7 +160,9 @@ export function AVListPage({ className, page, title: titleProp, rowMenu, stats: 
         <div className="relative min-w-0">
           <AVTable {...table} empty={empty} filters={filters ? <FilterBar {...filters} /> : undefined} />
           {bulk && (
-            <div className={cn('sticky bottom-6 flex justify-center', bulk.count > 0 && 'mt-6')}>
+            /* `z-20`: a sticky box is a layer of its own, and without a z-index it sits under the table's header hints (`z-10`), so the
+               bar's menus, which open upwards, went under the ⓘ glyphs. Above them, it carries its menus over the whole table. */
+            <div className={cn('sticky bottom-6 z-20 flex justify-center', bulk.count > 0 && 'mt-6')}>
               <BulkActionBar {...bulk} returnFocusRef={bulk.returnFocusRef ?? selectAll} />
             </div>
           )}
