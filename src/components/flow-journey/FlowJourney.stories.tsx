@@ -39,7 +39,8 @@ const meta = {
       description: {
         component:
           'The Flow card of an AV on a flow: the route’s domains as pills joined by arrows, and the step the AV is at selected, with the AV’s ' +
-          'status there in a tooltip on hover and focus. Nothing else. Designed on FigJam AV · 12, approved 3 Dec 2026.',
+          'status there in a callout on hover and focus. Nothing else. Designed on FigJam AV · 12, approved 3 Dec 2026. ' +
+          'While the flow waits at an inactive domain, one line under the steps says so (Figma VCP Pages - Flows, 05).',
       },
     },
   },
@@ -246,8 +247,9 @@ export const VisitStatusWins: Story = {
 
 /**
  * The status shows on hover and on keyboard focus (Ali, 3 Dec 2026), in the system's `Tooltip`, so the card keeps no
- * room for it. The selected step is the only tab stop, and Escape closes the tooltip with focus left on the step. A
- * screen reader hears the status in the step's own words, so the tooltip doesn't describe the step a second time.
+ * room for it: its `callout`, 2 all round with a pointer at the step (Ali, 7 Dec 2026, Figma 05b). The selected step is
+ * the only tab stop, and Escape closes it with focus left on the step. A screen reader hears the status in the step's
+ * own words, so the callout doesn't describe the step a second time.
  */
 export const StatusOnHoverAndFocus: Story = {
   decorators: [
@@ -263,6 +265,8 @@ export const StatusOnHoverAndFocus: Story = {
     const pill = canvas.getByText('Development');
     const { bubble, isOpen } = statusTooltip();
     await expect(bubble).toHaveTextContent('In Progress');
+    // The callout's pointer, which a screen reader skips.
+    await expect(bubble.querySelector('[aria-hidden="true"]')).not.toBeNull();
     await expect(isOpen()).toBe(false);
     // Not a description of the step: its words already say the status.
     await expect(pill).not.toHaveAttribute('aria-describedby');
@@ -279,6 +283,67 @@ export const StatusOnHoverAndFocus: Story = {
     // Hover opens it too, after the tooltip's delay.
     await userEvent.hover(pill);
     await waitFor(() => expect(isOpen()).toBe(true));
+  },
+};
+
+/** Product → Marketing → Product: Product's flow "Marketing first" (Figma VCP Pages - Flows, 05). */
+const MARKETING_FIRST: FlowJourneyVisit[] = [
+  { id: 'm1', domain: 'Product', status: 'Completed' },
+  { id: 'm2', domain: 'Marketing', status: 'Pending' },
+  { id: 'm3', domain: 'Product' },
+];
+
+/** The warning line under the steps: the paragraph that holds the glyph. */
+const waitingLine = (canvasElement: HTMLElement) =>
+  within(canvasElement).queryByText((_, el) => el?.tagName === 'P' && /is inactive\. The flow waits there/.test(el.textContent ?? ''));
+
+/**
+ * The flow is under way at a domain that is inactive (Figma 05a, 7 Dec 2026): nobody on the route can move it on, so the
+ * card says so under the steps, with a warning glyph. The one time the card says something at rest.
+ */
+export const WaitsAtAnInactiveDomain: Story = {
+  args: {
+    flowName: 'Marketing first',
+    visits: MARKETING_FIRST,
+    activeId: 'm2',
+    unavailableDomains: { Marketing: 'inactive' },
+  },
+  play: async ({ canvasElement }) => {
+    const line = waitingLine(canvasElement);
+    await expect(line).toHaveTextContent('Marketing is inactive. The flow waits there until it is active again.');
+    await expect(selected(canvasElement, 'Marketing first')).toHaveTextContent('Marketing, now here: Pending');
+  },
+};
+
+/** Paused there (its AV in the Backlog), it still waits for the domain: the same line. */
+export const PausedAtAnInactiveDomain: Story = {
+  args: { ...WaitsAtAnInactiveDomain.args, flowStatus: 'paused' },
+  play: async ({ canvasElement }) => {
+    await expect(waitingLine(canvasElement)).toBeInTheDocument();
+  },
+};
+
+/**
+ * No line when nothing waits: the flow is at a domain where Flows is off (AVs already on a flow finish it), and the
+ * inactive domain is a step it hasn't reached yet.
+ */
+export const NoLineUntilItWaits: Story = {
+  args: {
+    flowName: 'Build, test, then final review',
+    visits: FOUR.map((v, i) => (i === 2 ? { ...v, domain: 'Marketing' } : v)),
+    activeId: 'v2',
+    unavailableDomains: { Development: 'flows-off', Marketing: 'inactive' },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(waitingLine(canvasElement)).toBeNull();
+  },
+};
+
+/** Stopped or completed at an inactive domain, it isn't waiting for anything: no line. */
+export const NoLineWhenStopped: Story = {
+  args: { ...WaitsAtAnInactiveDomain.args, flowStatus: 'stopped' },
+  play: async ({ canvasElement }) => {
+    await expect(waitingLine(canvasElement)).toBeNull();
   },
 };
 

@@ -76,6 +76,7 @@ export * from './components/domain-budget-summary';
 export * from './components/domain-access-table';
 export * from './components/module-row';
 export * from './components/page-access-table';
+export * from './components/remove-from-flow-modal';
 export * from './components/save-bar';
 export * from './components/domain-label';
 export * from './components/deliverable-link';

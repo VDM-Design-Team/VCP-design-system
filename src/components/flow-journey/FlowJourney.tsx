@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import type { FlowUnavailableDomains } from '../../lib/flow-route';
 import { Icon } from '../../atoms/icon';
 import { Skeleton } from '../../atoms/skeleton';
 import { Tooltip } from '../../atoms/tooltip';
@@ -8,9 +9,10 @@ import { StatusTag, type AVStatus } from '../status-tag';
 
 /**
  * FlowJourney — the **Flow** card of an Added Value that goes through a flow: the route's domains as pills joined by
- * arrows, and the step the AV is at selected, with the AV's status there in a tooltip on hover and focus. Nothing else:
+ * arrows, and the step the AV is at selected, with the AV's status there in a callout on hover and focus. Nothing else:
  * no flow name, no sentences, no per-step details (Ali's redesign, drawn on FigJam AV · 12 and approved on 3 Dec 2026;
- * the status moved from a callout always above the step into the tooltip the same day, to save the card a line). On the AV page,
+ * the status moved from a callout always above the step to hover and focus the same day, to save the card a line, and
+ * on 7 Dec it went back into the callout's shape, with its pointer: `Tooltip`'s `callout`). On the AV page,
  * in the right column; read-only on the edit page through `FlowChoice`'s `locked`, with `note`. Part of the V2 Flows
  * feature (AV VCP-14289, audit brief ADMIN-D34-01).
  *
@@ -24,9 +26,14 @@ import { StatusTag, type AVStatus } from '../status-tag';
  *   domain (`domain`), where the AV is now, with its status: Draft, Pending, Backlog, Rejected. A route that starts
  *   elsewhere selects that domain's step, not the first; a domain that isn't on the route selects nothing.
  *
- * The tooltip holds `StatusTag`, so the status keeps its own colour. With no status given, the flow's state says it
+ * The callout holds `StatusTag`, so the status keeps its own colour. With no status given, the flow's state says it
  * (`paused` is Backlog, `stopped` Rejected, `proposed` Pending…). The selected step is a tab stop, so the keyboard opens
- * it too; a screen reader hears the status in the words after the step's name, so the tooltip doesn't describe it again.
+ * it too; a screen reader hears the status in the words after the step's name, so the callout doesn't describe it again.
+ *
+ * **The one line at rest** (designed 7 Dec 2026, Figma VCP Pages - Flows, 05): while the flow is under way at a domain
+ * that is inactive (`unavailableDomains`), nobody on the route can move it on, so the card says so under the steps, with
+ * a warning glyph: "Marketing is inactive. The flow waits there until it is active again." A domain where Flows is off
+ * changes nothing here: AVs already on a flow finish it.
  *
  * More than two steps go two to a line, so a route reads as pairs.
  *
@@ -88,6 +95,11 @@ export interface FlowJourneyProps extends Omit<React.HTMLAttributes<HTMLElement>
   title?: React.ReactNode;
   /** One line under the route: the edit page's "A flow can’t be changed when editing." */
   note?: React.ReactNode;
+  /**
+   * Domains where Flows is off or that are inactive, the same map as `FlowsPage`'s. While the flow is under way
+   * (`in-progress` or `paused`) at an inactive one, a warning line under the steps says it waits there.
+   */
+  unavailableDomains?: FlowUnavailableDomains;
   /** @deprecated Every AV of the flow shows the same card since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
   viewedId?: string;
   /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
@@ -125,6 +137,7 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
       onRetry,
       title = 'Flow',
       note,
+      unavailableDomains = {},
       // Deprecated and ignored; taken out so they don't land on the <section>.
       viewedId: _viewedId,
       proposedBy: _proposedBy,
@@ -141,6 +154,11 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
         ? visits.length - 1
         : visits.findIndex((v) => v.id === activeId);
     const atStatus = at >= 0 ? (visits[at].status ?? STATE_STATUS[flowStatus]) : undefined;
+    /* Under way at an inactive domain: the flow waits there (Domain settings, decision 10). */
+    const waitsAt =
+      (flowStatus === 'in-progress' || flowStatus === 'paused') && at >= 0 && unavailableDomains[visits[at].domain] === 'inactive'
+        ? visits[at].domain
+        : undefined;
 
     let body: React.ReactNode;
     if (status === 'loading') {
@@ -190,8 +208,9 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
                   {i > 0 && <Icon name="arrow-right" size={16} aria-hidden="true" className="shrink-0 text-text-tertiary" />}
                   {here && atStatus ? (
                     /* The status on hover and focus (Ali, 3 Dec 2026): always above the step, it took the card a line.
-                       `sm`, smaller than the pill. Not a description: the words below already say it. */
-                    <Tooltip content={<StatusTag status={atStatus} size="sm" />} describe={false}>
+                       In the callout, pointing at the step (Ali, 7 Dec 2026). `sm`, smaller than the pill. Not a
+                       description: the words below already say it. */
+                    <Tooltip variant="callout" content={<StatusTag status={atStatus} size="sm" />} describe={false}>
                       {pill}
                     </Tooltip>
                   ) : (
@@ -224,6 +243,15 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
           </h2>
         </div>
         {body}
+        {waitsAt && status === 'ready' && (
+          <p className="m-0 flex items-start gap-1 text-body-sm-regular text-text-secondary">
+            {/* The glyph is the picture's; the words say it. `mt-0.5` sets the 16 glyph on the first line's 20. */}
+            <Icon name="warning" size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-warning-tonal-content-default" />
+            <span>
+              {waitsAt} is inactive. The flow waits there until it is active again.
+            </span>
+          </p>
+        )}
         {note && status === 'ready' && <p className="m-0 text-body-sm-regular text-text-secondary">{note}</p>}
       </section>
     );

@@ -186,6 +186,36 @@ export const CancelAsksFirst: Story = {
   },
 };
 
+/**
+ * Editing a flow no AV uses whose step can't take new AVs (Figma: VCP Pages - Flows, 02c): Flows is off in Quality
+ * Assurance. The step says so; Quality Assurance and the inactive Marketing are listed but can't be chosen. Saving is
+ * still allowed.
+ */
+export const StepCantTakeNewAVs: Story = {
+  args: {
+    owner: 'Product',
+    mode: 'edit',
+    domains: ['Product', 'Development', 'Quality Assurance', 'Marketing'],
+    domainStages: {},
+    unavailableDomains: { 'Quality Assurance': 'flows-off', Marketing: 'inactive' },
+    flow: { name: 'Test before release', owner: 'Product', steps: ['Product', 'Quality Assurance'] },
+  },
+  play: async ({ args }) => {
+    const d = await dialog('Edit Flow');
+    await expect(d.getByRole('combobox', { name: 'Last step' })).toHaveAccessibleDescription(
+      'Flows is off in Quality Assurance. While this step is here, the flow can’t take new AVs. Choose another domain.',
+    );
+    for (const option of d.getAllByRole('option', { name: 'Marketing (inactive)' })) await expect(option).toBeDisabled();
+    await userEvent.click(d.getByRole('button', { name: 'Save Changes' }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Test before release',
+      owner: 'Product',
+      route: ['Product', 'Quality Assurance'],
+      skip: [[], []],
+    });
+  },
+};
+
 /** Cancel with nothing changed closes at once: there is nothing to lose. */
 export const CancelUnchanged: Story = {
   args: { mode: 'edit', flow: { name: 'Build and check', steps: ['Development', 'Quality Assurance'] } },

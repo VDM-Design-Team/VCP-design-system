@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { checkFlowSteps, flowStepStages, toFlowSteps, type FlowStep } from '../../lib/flow-route';
+import { checkFlowSteps, flowStepStages, toFlowSteps, type FlowStep, type FlowUnavailableDomains } from '../../lib/flow-route';
 import { focusFirstInvalid } from '../../lib/focus-first-invalid';
 import { Icon } from '../../atoms/icon';
 import { Input } from '../../atoms/input';
@@ -27,6 +27,9 @@ import { Modal } from '../../components/modal';
  *   save (`error`) keeps everything that was entered and says so.
  * - **Rules are checked on Save, never fixed silently.** No name, a name the domain already uses, a step with no domain,
  *   or no domain assigned: each is shown at its field and focus goes to the first. A domain twice in a row shows at once.
+ * - **Domains that can't take new AVs** (`unavailableDomains`: Flows off, or inactive) are listed but not choosable, and
+ *   a step on one is warned (`FlowStepsEditor`). Saving is still allowed: the flow just can't take new AVs until the
+ *   step changes or the domain can take them again.
  * - **A flow AVs use keeps its steps; its name can always change** (decided 7 Dec 2026, replacing 4.0.0's "an AV keeps
  *   the route it started with"). Editing a flow in use (`flow.usedBy`) opens with the name editable and the steps
  *   read-only under "It's in use on 3 AVs, so its steps can't change". "3 AVs" opens the list of them (`flow.usedOn`,
@@ -81,6 +84,8 @@ export interface FlowEditorModalProps {
   domains: readonly string[];
   /** Each domain's own stages after In Progress, for Customize: `{ Development: ['For review', …] }`. */
   domainStages?: Readonly<Record<string, readonly string[]>>;
+  /** Domains that can't take new AVs, and why: `{ 'Quality Assurance': 'flows-off', Marketing: 'inactive' }`. */
+  unavailableDomains?: FlowUnavailableDomains;
   /** The flow names each domain already uses, to catch a clash before saving: `{ Development: ['Build and check'] }`. */
   takenNames?: Readonly<Record<string, readonly string[]>>;
   onSave: (result: FlowEditorResult) => void;
@@ -120,6 +125,7 @@ export function FlowEditorModal({
   owner: adminDomain,
   domains,
   domainStages = {},
+  unavailableDomains,
   takenNames = {},
   onSave,
   saving = false,
@@ -243,6 +249,7 @@ export function FlowEditorModal({
             customizeHint={superAdmin ? undefined : `You can customize the steps in ${adminDomain}, your domain.`}
             showErrors={tried > 0}
             disabled={saving}
+            unavailableDomains={unavailableDomains}
             readOnly={inUse > 0}
             notice={lockedNotice}
           />

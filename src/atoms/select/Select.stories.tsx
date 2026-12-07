@@ -97,6 +97,37 @@ export const WithError: Story = {
   },
 };
 
+/**
+ * A warning: the value is allowed but worth a second look. Amber edge, the caution under it in the warning colour, read
+ * with the select. Not invalid: nothing blocks a save. An error, when there is one, wins.
+ */
+export const WithWarning: Story = {
+  render: (args) => (
+    <div className="flex w-72 flex-col gap-4">
+      <Select
+        {...args}
+        aria-label="Step 2"
+        value="Quality Assurance"
+        options={['Product', { value: 'Quality Assurance', label: 'Quality Assurance (Flows is off)', disabled: true }]}
+        warning="Flows is off in Quality Assurance. Choose another domain."
+        fullWidth
+      />
+      <Select {...args} aria-label="Both" warning="A warning." error="An error wins." fullWidth />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole('combobox', { name: 'Step 2' });
+    await expect(select).not.toHaveAttribute('aria-invalid');
+    await expect(select).toHaveAccessibleDescription('Flows is off in Quality Assurance. Choose another domain.');
+    await expect(canvas.queryByRole('alert', { name: /Flows is off/ })).not.toBeInTheDocument();
+    const both = canvas.getByRole('combobox', { name: 'Both' });
+    await expect(both).toHaveAttribute('aria-invalid', 'true');
+    await expect(both).toHaveAccessibleDescription('An error wins.');
+    await expect(canvas.queryByText('A warning.')).not.toBeInTheDocument();
+  },
+};
+
 /** Same treatment as Input: critical border, `aria-invalid`, message from Field. */
 export const Invalid: Story = {
   render: (args) => (
