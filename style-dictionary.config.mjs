@@ -31,13 +31,27 @@ registerGdlFormats(StyleDictionary);
  * components' classes without an @source of its own. Storybook and the
  * preview import Tailwind themselves, the same way an app does. */
 const gdlTheme = StyleDictionary.hooks.formats['gdl/tailwind-theme'];
+
+/* Tailwind v4's preflight leaves a <button> on the arrow cursor, as the browser does (v3 gave it the hand).
+ * Pieces had been adding `cursor-pointer` one by one, so some controls showed the hand and others (Button,
+ * IconButton, a Combobox's trigger) did not. This puts the hand on every enabled button in one place, for every
+ * app that imports theme.css; a disabled one keeps the arrow. It's the rule Tailwind's upgrade guide gives, plus
+ * `aria-disabled`. In `@layer base`, so any piece's own `cursor-*` class still wins. */
+const POINTER_CURSOR = `
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+`;
 StyleDictionary.registerFormat({
   name: 'vcp/tailwind-theme',
   format: async (args) => {
     const css = await gdlTheme(args);
     const themed = css.replace('@import "tailwindcss";\n', '@source "./index.js";\n');
     if (themed === css) throw new Error('vcp/tailwind-theme: GDL\'s theme no longer starts with @import "tailwindcss" — update this wrapper.');
-    return themed;
+    return themed + POINTER_CURSOR;
   },
 });
 
