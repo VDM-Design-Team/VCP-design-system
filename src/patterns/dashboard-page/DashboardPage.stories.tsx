@@ -179,18 +179,22 @@ export const ControlledView: Story = {
   },
 };
 
-/** A Development user: the same Cycle view without the team's capacity, and filters without a team or Export (from the product's description, not a Figma frame). */
 /**
  * A user's dashboard, as Figma draws it (`ICYMI_Dashboard`, 1552:13939): Value Cards for their own Added Values, then In Case You Missed It. No team
- * figures, no switch and no filters.
+ * figures, no switch and no filters. Value Cards' "whose" select offers only their own: All, Initiated, Assigned, and no Team (design lead, 7 Dec 2026).
  */
 export const DevelopmentUser: Story = {
-  args: { cycle: { valueCards: CYCLE.valueCards, missed: CYCLE.missed }, quarter: undefined, filters: undefined },
+  args: {
+    cycle: { valueCards: { ...VALUE_CARDS, filter: { ...VALUE_CARDS.filter, options: ['All', 'Initiated', 'Assigned'] } }, missed: CYCLE.missed },
+    quarter: undefined,
+    filters: undefined,
+  },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(headings(c)).toEqual(['Dashboard', 'Value Cards', 'In Case You Missed it']);
     await expect(c.queryByRole('radiogroup')).toBeNull();
     await expect(c.queryByRole('group', { name: /filters/i })).toBeNull();
+    await expect(c.queryByRole('option', { name: 'Team' })).toBeNull();
   },
 };
 
@@ -213,7 +217,6 @@ export const QuarterOnly: Story = {
   },
 };
 
-/** Asked for the Quarter view on a dashboard that has none: the first view it does have shows. */
 /**
  * A domain that plans no cycles (Design, Content): the Quarter view only, with In Case You Missed It after Value Cards.
  */
@@ -227,6 +230,7 @@ export const QuarterOnlyWithMissed: Story = {
   },
 };
 
+/** Asked for the Quarter view on a dashboard that has none: the first view it does have shows. */
 export const AViewItDoesNotHave: Story = {
   args: { quarter: undefined, view: 'quarter' },
   play: async ({ canvasElement }) => {
