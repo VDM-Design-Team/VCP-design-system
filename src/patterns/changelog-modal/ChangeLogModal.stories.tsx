@@ -78,6 +78,48 @@ export const SingleEntry: Story = { args: { entries: [ENTRIES[2]] } };
 export const DarkTheme: Story = { globals: { theme: 'dark' } };
 
 /**
+ * Opening by itself on page load, as it does when there are announcements the
+ * user hasn't seen. Nothing opened it, so there is no trigger to go back to:
+ * `returnFocusRef` names the page heading instead, and the heading takes
+ * `tabIndex={-1}` so it can hold focus without joining the Tab order. Without
+ * it, "Got It" would drop focus on `<body>`.
+ */
+export const OpensOnLoad: Story = {
+  parameters: { layout: 'padded' },
+  render: function OpensOnLoadStory(args) {
+    const [open, setOpen] = React.useState(true);
+    const heading = React.useRef<HTMLHeadingElement>(null);
+    return (
+      <div className="flex flex-col gap-2">
+        <h1 ref={heading} tabIndex={-1} className="text-heading-lg-semibold text-text-primary">
+          Dashboard
+        </h1>
+        <p className="text-body-md-regular text-text-secondary">
+          The page the user landed on. The announcements opened over it.
+        </p>
+        <ChangeLogModal
+          {...args}
+          open={open}
+          onClose={() => setOpen(false)}
+          returnFocusRef={heading}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = await screen.findByRole('dialog');
+
+    /* "Got It" closes it, and focus lands on the heading — not on <body>. */
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Got It' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.getByRole('heading', { level: 1, name: 'Dashboard' })).toHaveFocus(),
+    );
+  },
+};
+
+/**
  * Paging through it. The arrows and the dots read one index, so they never
  * disagree, and the carousel wraps at both ends.
  */

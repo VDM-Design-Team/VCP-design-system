@@ -64,6 +64,7 @@ self-contained carousel could not have drawn this dialog.
 | `entries` | `ChangeLogEntry[]` | required | Newest first. One is shown at a time |
 | `onViewChangeLog` | `() => void` | — | "View Change Log" — takes the user to the full log |
 | `index` / `onIndexChange` | `number` / `(i) => void` | — | Controlled paging. Uncontrolled when omitted |
+| `returnFocusRef` | `RefObject<HTMLElement \| null>` | — | Where focus goes on close, passed to `Modal`. **Required in practice when it opens on load** — see Accessibility. Leave it out when a button opens it
 
 `ChangeLogEntry` is `{ kind, title, date, version, hint?, heading?, items }`.
 `date` is already formatted — the caller owns what a date looks like.
@@ -83,9 +84,19 @@ which is never what they meant.
   keyboard.
 - **Moving is announced** by `Carousel`'s slide live region, which is safe here
   because nothing rotates itself.
-- **Interaction test.** `PagingThroughIt` is a `play` story and runs under
-  `npm test`: the arrows, the dots reading the same index, the wrap, and that
-  reopening returns to the newest.
+- **Name where focus goes when it opens on load.** This popup often opens by
+  itself — on whatever page the user lands on, because there are announcements
+  they haven't seen. Then nothing opened it, so there is no trigger to return
+  to: `Modal` would send focus to `<body>` on "Got It", and a screen reader user
+  lands at the top of the page with no idea what happened. Pass
+  `returnFocusRef` pointing at the page heading, and give the heading
+  `tabIndex={-1}` so it can take focus without joining the Tab order. When a
+  button opens it ("What's new"), leave the prop out — focus goes back to that
+  button, which is already right.
+- **Interaction tests.** `PagingThroughIt` and `OpensOnLoad` are `play` stories
+  and run under `npm test`. `PagingThroughIt`: the arrows, the dots reading the
+  same index, the wrap, and that reopening returns to the newest.
+  `OpensOnLoad`: "Got It" sends focus to the page heading, not `<body>`.
 
 ## Deviations from the design
 
@@ -103,3 +114,5 @@ which is never what they meant.
   one line each; anything longer belongs behind "View Change Log".
 - **Don't show it with an empty `entries`.** It renders nothing rather than an
   empty dialog, but the decision not to open it is the caller's.
+- **Don't open it on load without `returnFocusRef`.** With no trigger, closing
+  it drops focus on `<body>`.
