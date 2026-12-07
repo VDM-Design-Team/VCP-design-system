@@ -47,6 +47,7 @@ Settled in October 2026. If you are tempted to change it, read the reasons first
 | `edge` | `strong \| neutral` | `strong` | The resting edge: `stroke.strong` (3:1) or `neutral.outline.border.default` (about 2.6:1 on white, lighter). `neutral` is a deliberate exception for a row of filters; an error, a warning and focus still win |
 | `invalid` | `boolean` | — | Critical border + `aria-invalid`. Pair with a visible message (`Field`'s `error`, or this component's own `error`) |
 | `error` | `ReactNode` | — | A message under the select in the critical colour (`accent.critical.outline.content`, as `Field`'s). Implies `invalid` and is announced with the select (`aria-describedby`, merged with any a `Field` set). **Inside a `Field`, use the `Field`'s `error`, not both** |
+| `warning` | `ReactNode` | — | A message under the select in the warning colour (`accent.warning.outline.content`), with the warning edge (`accent.warning.outline.border`), as `SearchSelect`'s. Not invalid: the form can still be sent. An `error` wins. Announced with the select (`aria-describedby`) |
 | `size` | `sm \| compact \| md` | `md` | 32 / 36 / 40. `sm` and `md` are Input's scale (the export's `small`/`large` renamed to match the system); `compact` (36) is a toolbar's select beside a small Button (36) and a medium SegmentedControl (36), as the dashboard's header row has them |
 | `emphasis` | `medium \| regular` | `medium` | The weight of a chosen value. **A filter passes `regular`**, so a row of filters sits quietly; the default (`medium`) is what a chosen value in a form reads as. The placeholder is regular either way |
 | `fullWidth` | `boolean` | — | — |
@@ -55,6 +56,11 @@ Settled in October 2026. If you are tempted to change it, read the reasons first
 
 Everything else (`id`, `name`, `required`, `aria-*`) is forwarded to the
 `<select>`, which is what `Field` labels when it wraps one.
+
+**A message that comes and goes: pass `null`, not `undefined`.** With `error` or `warning` set at all (even to
+`null`), the select sits in a wrapper that stays put, so a message appearing or clearing never rebuilds the
+`<select>` and focus stays on it. `FlowStepsEditor` does this: choosing a domain can raise or clear a message while
+the person is still on the select. Leave both out only for a select that never shows one.
 
 ## Tokens
 
@@ -71,6 +77,8 @@ pointer-transparent so clicks land on the control.
 | Option text in the popup | `text.primary` on `surface.elevated` (where the browser honours it) | 20.17 / 14.63 |
 | Option group label | `text.tertiary` | 7.58 / 9.85 |
 | Error message | `accent.critical.outline.content`, `caption-md-medium` | as `Field`'s |
+| Warning edge | `accent.warning.outline.border.default` | as `SearchSelect`'s; `npm run check:field-contrast` covers it |
+| Warning message | `accent.warning.outline.content.default`, `caption-md-medium` | as `SearchSelect`'s |
 
 The placeholder grey is applied with `:has(option[data-placeholder]:checked)` on the `<select>`, because a native
 select shows its placeholder as the selected option. It keys on the **placeholder option itself**, not on an empty
@@ -89,6 +97,8 @@ covers the shared shell.
   The message itself belongs to `Field`'s `error`.
 - With `error`, the message is tied to the select with `aria-describedby` and the border and text turn
   critical; colour is never the only signal, because the message says what is wrong.
+- With `warning`, the message is tied the same way, but the select is **not** `aria-invalid`: nothing is wrong
+  with the value, it has a consequence. The message is not `role="alert"` either; it is read with the select.
 - The open list is platform UI — do not try to theme it, and do not promise
   designs that style it. The option colours set here are a best effort: Chromium on Windows and Linux
   and Firefox honour them, while Safari and macOS Chrome draw their own menu.

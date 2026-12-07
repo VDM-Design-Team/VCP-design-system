@@ -26,6 +26,8 @@ import { Icon } from '../icon';
  *
  * `error` puts a message under the select in the critical colour, as
  * `SearchSelect` does. Inside a `Field`, let the `Field` carry the message.
+ * `warning` is the same in the warning colour, with an amber edge: the value is
+ * allowed but worth a second look. An error wins over it.
  *
  * The caret is the system's own glyph, not the export's data-URI SVG — a
  * pointer-events-none sibling, so clicks land on the control beneath it.
@@ -55,16 +57,20 @@ const shell = cva(
       },
       invalid: {
         true: 'border-accent-critical-outline-border-default',
-        false: 'focus-within:border-stroke-focused',
+        false: '',
       },
+      /* A `warning`: the amber edge holds through focus, as an error's red does. Set from `warning`, never a prop. */
+      caution: { true: '', false: '' },
       edge: { strong: '', neutral: '' },
       fullWidth: { true: 'flex w-full', false: '' },
     },
     compoundVariants: [
-      { invalid: false, edge: 'strong', className: 'border-stroke-strong' },
-      { invalid: false, edge: 'neutral', className: 'border-neutral-outline-border-default' },
+      { invalid: false, caution: true, className: 'border-accent-warning-outline-border-default' },
+      { invalid: false, caution: false, className: 'focus-within:border-stroke-focused' },
+      { invalid: false, caution: false, edge: 'strong', className: 'border-stroke-strong' },
+      { invalid: false, caution: false, edge: 'neutral', className: 'border-neutral-outline-border-default' },
     ],
-    defaultVariants: { size: 'md', invalid: false, fullWidth: false, edge: 'strong' },
+    defaultVariants: { size: 'md', invalid: false, caution: false, fullWidth: false, edge: 'strong' },
   },
 );
 
@@ -121,7 +127,7 @@ export interface SelectOption {
 
 export interface SelectProps
   extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange' | 'size'>,
-    VariantProps<typeof shell> {
+    Omit<VariantProps<typeof shell>, 'caution'> {
   /** Strings are shorthand for `{ value, label }`. Ignored when `children` given. */
   options?: ReadonlyArray<string | SelectOption>;
   /** Fires with the chosen value. */
@@ -145,6 +151,12 @@ export interface SelectProps
    * instead, not both.
    */
   error?: React.ReactNode;
+  /**
+   * A caution under the select, in the warning colour, with an amber edge: the value is allowed but worth a second look
+   * ("Flows is off in Quality Assurance…"). Announced with the select (`aria-describedby`). `error` wins if both are set.
+   * While a message can come and go, pass `null` rather than leaving the prop out, so the select keeps focus when it changes.
+   */
+  warning?: React.ReactNode;
   /** Escape hatch for `<optgroup>` — replaces `options` when given. */
   children?: React.ReactNode;
   /**
@@ -165,6 +177,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       invalid,
       edge,
       error,
+      warning,
       fullWidth,
       options = [],
       onChange,
@@ -179,12 +192,15 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     const errorId = React.useId();
     /* Invalid by the prop, by an `error`, or by the `aria-invalid` a `Field` with an error puts on its control. */
     const isInvalid = !!invalid || !!error || props['aria-invalid'] === true || props['aria-invalid'] === 'true';
-    /* Keep a describedby a `Field` already set, and add the error's. */
+    /* An error wins over a warning: one message under the field, never two. */
+    const isWarning = !isInvalid && !!warning;
+    const message = error ? error : isWarning ? warning : undefined;
+    /* Keep a describedby a `Field` already set, and add the message's. */
     const describedBy =
-      [props['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ') || undefined;
+      [props['aria-describedby'], message ? errorId : undefined].filter(Boolean).join(' ') || undefined;
 
     const field = (
-      <div className={cn(shell({ size, invalid: isInvalid, fullWidth, edge }), className)}>
+      <div className={cn(shell({ size, invalid: isInvalid, caution: isWarning, fullWidth, edge }), className)}>
         <select
           ref={ref}
           disabled={disabled}
@@ -224,20 +240,26 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       </div>
     );
 
-    /* The wrapper exists only when there is a message, so the DOM is unchanged otherwise. */
-    if (!error) return field;
+    /* The wrapper exists only for a caller that passes `error` or `warning`, so the DOM is unchanged otherwise. A caller
+       whose message comes and goes passes `null` meanwhile: the wrapper stays, so the <select> is never rebuilt and never
+       loses focus when its message appears or clears. */
+    if (error === undefined && warning === undefined) return field;
     return (
       /* A column stretches its children, so the wrapper hugs the field unless the field is full width:
          a select sized to its content must not jump to its container's width when an error appears. */
       <div className={cn(fullWidth ? 'flex w-full flex-col' : 'inline-flex flex-col')}>
         {field}
-        <p
-          id={errorId}
-          role="alert"
-          className="mt-1.5 text-caption-md-medium text-accent-critical-outline-content-default"
-        >
-          {error}
-        </p>
+        {error ? (
+          <p id={errorId} role="alert" className="mt-1.5 text-caption-md-medium text-accent-critical-outline-content-default">
+            {error}
+          </p>
+        ) : (
+          isWarning && (
+            <p id={errorId} className="mt-1.5 text-caption-md-medium text-accent-warning-outline-content-default">
+              {warning}
+            </p>
+          )
+        )}
       </div>
     );
   },

@@ -99,6 +99,49 @@ export const ReadOnly: Story = {
   },
 };
 
+/** Flows is off in Quality Assurance and Marketing is inactive, for the stories below. */
+const PRODUCT_DOMAINS = ['Product', 'Development', 'Quality Assurance', 'Marketing'];
+const BLOCKED = { 'Quality Assurance': 'flows-off', Marketing: 'inactive' } as const;
+
+/**
+ * Domains that can't take new AVs (designed 7 Dec 2026): listed, not choosable, the reason in brackets. The step already
+ * on Quality Assurance says so in the warning colour; with two steps it can't be removed, so it says to choose another
+ * domain. A warning, not an error: nothing is invalid.
+ */
+export const UnavailableDomains: Story = {
+  args: { domains: PRODUCT_DOMAINS, unavailableDomains: BLOCKED, steps: steps('Product', 'Quality Assurance'), canCustomize: everyStep },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const last = canvas.getByRole('combobox', { name: 'Last step' });
+    await expect(last).toHaveDisplayValue('Quality Assurance (Flows is off)');
+    await expect(last).not.toHaveAttribute('aria-invalid');
+    await expect(last).toHaveAccessibleDescription(
+      'Flows is off in Quality Assurance. While this step is here, the flow can’t take new AVs. Choose another domain.',
+    );
+    const options = Array.from(canvas.getByRole('combobox', { name: 'First step' }).querySelectorAll('option'));
+    await expect(options.filter((o) => o.disabled && !o.hidden).map((o) => o.textContent)).toEqual([
+      'Quality Assurance (Flows is off)',
+      'Marketing (inactive)',
+    ]);
+    await userEvent.selectOptions(last, 'Development');
+    /* The warning cleared without rebuilding the select: the same element, still focused. */
+    await expect(last).toBeInTheDocument();
+    await expect(last).toHaveFocus();
+    await expect(last).not.toHaveAccessibleDescription(/Flows is off/);
+  },
+};
+
+/** A step on an inactive domain that can be removed: the warning says so. */
+export const UnavailableStepRemovable: Story = {
+  args: { domains: PRODUCT_DOMAINS, unavailableDomains: BLOCKED, steps: steps('Product', 'Marketing', 'Product') },
+  play: async ({ canvasElement }) => {
+    const step = within(canvasElement).getByRole('combobox', { name: 'Step 2' });
+    await expect(step).toHaveAccessibleDescription(
+      'Marketing is inactive. While this step is here, the flow can’t take new AVs. Choose another domain, or remove the step.',
+    );
+  },
+};
+
 /**
  * A Super Admin customizes every step. Development leaves out For QA and In QA: an AV there goes from For review straight to
  * Ready for deploy. Completed can't be left out. Closed again, the step says what it left out.
