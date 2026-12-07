@@ -102,11 +102,6 @@ export interface AVPageHeader {
   backLabel?: string;
   /** Show the status buttons and the menu. Default: when reading, not when editing. */
   showStatusActions?: boolean;
-  /**
-   * Show the status buttons, when the actions show. Default `true`. `false` keeps the ⋮ menu without them: a Draft's page
-   * is submitted from its edit page, so it has no status buttons, but its menu (Edit, Delete) stays.
-   */
-  showStatusButtons?: boolean;
   /** Who is looking: it picks the moves and the menu's contents. */
   role?: AVProgressionRole;
   /** Where the AV is on the spine. Mutually exclusive with `step`. */
@@ -172,7 +167,6 @@ function AVPageHeaderBand({
   onBack,
   backLabel,
   showStatusActions = true,
-  showStatusButtons = true,
   role,
   status,
   step,
@@ -181,8 +175,10 @@ function AVPageHeaderBand({
   menu,
   actions,
 }: AVPageHeader) {
+  /* A Draft's page has no status buttons, only its ⋮ menu (Edit, Delete): a Draft is submitted from its edit page (Figma's
+     `AV in Draft Status`, 1331:26533). The pattern owns the rule, so no page has to remember it. */
   const moves =
-    showStatusActions && showStatusButtons && role && (status || (step && chain)) ? (
+    showStatusActions && status !== 'Draft' && role && (status || (step && chain)) ? (
       status ? (
         <StatusProgression role={role} status={status} chain={chain} onTransition={onTransition} />
       ) : (

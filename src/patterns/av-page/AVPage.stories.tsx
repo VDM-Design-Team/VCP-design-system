@@ -212,20 +212,6 @@ export const ReadingAParent: Story = {
   },
 };
 
-/** `header.showStatusButtons: false`: a Draft's page keeps its ⋮ menu but has no status buttons (it is submitted from its edit page). */
-export const MenuWithoutStatusButtons: Story = {
-  args: {
-    ...VIEW,
-    header: { ...VIEW.header, status: 'Draft', role: 'admin', showStatusButtons: false },
-    details: { ...VIEW.details!, value: { ...VIEWING, status: 'Draft' } },
-  },
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    await expect(c.getByRole('button', { name: 'AV options' })).toBeVisible();
-    await expect(c.queryByRole('button', { name: /^(Submit|Move to)/ })).toBeNull();
-  },
-};
-
 /** `actions.confirmDiscard`: Discard asks first ("Are you sure you want to discard this Added Value?"), and `onDiscard` fires only on Confirm. */
 export const DiscardAsksFirst: Story = {
   args: { ...EDIT, actions: { ...EDIT.actions!, onDiscard: fn(), confirmDiscard: true } },
@@ -337,7 +323,10 @@ export const ReadingOnAFlow: Story = {
   },
 };
 
-/** A draft being read: the same page with the draft's buttons, and only the sections it has. */
+/**
+ * A draft being read: its ⋮ menu and no status buttons, as Figma draws it (`AV in Draft Status`, 1331:26533): a Draft is submitted from its
+ * edit page. The pattern leaves them out for a Draft by itself. Only the sections it has.
+ */
 export const ReadingADraft: Story = {
   args: {
     ...VIEW,
@@ -352,6 +341,9 @@ export const ReadingADraft: Story = {
     await expect(c.queryByRole('heading', { name: 'Comments' })).toBeNull();
     await expect(c.queryByRole('heading', { name: 'Status History (3)' })).toBeNull();
     await expect(c.getByRole('heading', { name: 'Some Title Here' })).toBeVisible();
+    await expect(c.getByRole('button', { name: 'AV options' })).toBeVisible();
+    await expect(c.queryByRole('group', { name: /^Move this Added Value on/ })).toBeNull();
+    await expect(c.queryByRole('button', { name: /^(Save as Draft|Submit)$/ })).toBeNull();
   },
 };
 

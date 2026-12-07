@@ -40,7 +40,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | | Reading | Editing |
 |---|---|---|
-| **Header** | `PageTitle` `size="sm"`: the back arrow and the reference, and on the right the status buttons and then the ⋮ menu (`DetailCardMenu`) | `PageTitle` `md`: the back arrow and "Added Value Creation", no buttons and no menu |
+| **Header** | `PageTitle` `size="sm"`: the back arrow and the reference, and on the right the status buttons and then the ⋮ menu (`DetailCardMenu`). A **Draft** has the ⋮ menu and no status buttons: it is submitted from its edit page (Figma's `AV in Draft Status`, `1331:26533`) | `PageTitle` `md`: the back arrow and "Added Value Creation", no buttons and no menu |
 | **Left column** | Title (the reference over the title) · Multipart · Problems · Solutions · Acceptance Criteria / Deliverables · Desired outcome · Status History · **Comments** | A **Title** field · Multipart · the four blocks · **Initiate to other Domains** · **Flow** (no Status History: it is for reading only) |
 | **Right column** | The **Detail card**, the **Flow** card for an AV on a flow (or, before it is accepted, the flow its initiator proposed), then the **Deliverables card** | The **Detail card** |
 | **Bottom** | — | **Discard** (red text), then the status buttons (**Save as Draft**, **Submit**), at the right |
@@ -97,7 +97,7 @@ It owns no state. The title, the cards, the comments and the status are the page
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `mode` | `'view' \| 'edit'` | `view` | Reading or editing |
-| `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers: its contents come from `role` and `status`). The buttons and the menu show when reading, not when editing (`showStatusActions`). `showStatusButtons: false` keeps the menu without the buttons: a Draft's page, which is submitted from its edit page |
+| `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers: its contents come from `role` and `status`). The buttons and the menu show when reading, not when editing (`showStatusActions`). A Draft gets the menu without the buttons, by itself |
 | `banner` | `BannerProps \| BannerProps[]` | — | A notice above the title, the column's width: an AV that was rejected or backlogged says so, and why. `rejectedBanner()` and `backloggedBanner()` write the two the design draws. A list stacks them, in order |
 | `title` | `{ reference?, value, onChange?, label?, placeholder?, error?, disabled?, parent? }` | — | `DescriptionCardTitle`'s states: editing with no `onChange` is read-only; `disabled` greys the field; `parent` marks a multipart child |
 | `description` | `{ problem?, solution?, deliverable?, 'desired-outcome'? }` | — | Each is `DescriptionSection`'s props without `type` |
