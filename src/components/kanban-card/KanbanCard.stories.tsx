@@ -151,8 +151,17 @@ export const LongTitle: Story = {
       'both cycles on its page, on the Planning table and on the Kanban Board without counting its points twice',
   },
   play: async ({ canvasElement }) => {
-    const title = canvasElement.querySelector('p') as HTMLElement;
-    await expect(title.className).toContain('line-clamp-3');
+    /* The clamp is on the link, so the title still stops at three lines… */
+    const link = within(canvasElement).getByRole('link');
+    await expect(link.className).toContain('line-clamp-3');
+    await expect(link.scrollHeight).toBeGreaterThan(link.clientHeight);
+    /* …and nothing between the link and the card clips its focus ring. */
+    const card = within(canvasElement).getByRole('group');
+    for (let el = link.parentElement; el && el !== card; el = el.parentElement) {
+      await expect(getComputedStyle(el).overflow).toBe('visible');
+    }
+    for (let i = 0; i < 4 && document.activeElement !== link; i++) await userEvent.tab();
+    await expect(link).toHaveFocus();
   },
 };
 

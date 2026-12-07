@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Button } from '../../atoms/button';
+import { Tooltip } from '../../atoms/tooltip';
+import { useIsTruncated } from '../truncated-text';
 
 /**
  * KanbanColumn — one stage of the Kanban Board: its name and count, then its
@@ -26,6 +28,11 @@ import { Button } from '../../atoms/button';
  * The heading's text is drawn once for the eye and written out once for the
  * ear ("In Progress, 3 added values"), so the name reads without a stray
  * pause and the count pill is not read twice.
+ *
+ * A name too long for its header ("Ready for Deploy (For Merging)") ends in "…",
+ * as Figma draws it, and says itself whole in a `Tooltip` on hover and focus,
+ * the way `TruncatedText` does: the heading is a tab stop only while it is cut
+ * (decided 7 Dec 2026).
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -83,6 +90,8 @@ export const KanbanColumn = React.forwardRef<HTMLDivElement, KanbanColumnProps>(
   ) => {
     const headingId = React.useId();
     const Heading = `h${headingLevel}` as 'h2' | 'h3';
+    const headingRef = React.useRef<HTMLHeadingElement>(null);
+    const cut = useIsTruncated(headingRef, [name]);
     const cards = React.Children.toArray(children);
     const showTotal = total !== undefined && total !== count;
     const countText = showTotal ? `${count}/${total}` : String(count);
@@ -115,10 +124,21 @@ export const KanbanColumn = React.forwardRef<HTMLDivElement, KanbanColumnProps>(
         {...props}
       >
         <div className="flex items-center gap-2 border-b border-stroke-default p-3">
-          <Heading id={headingId} className="min-w-0 flex-1 truncate text-label-sm-semibold text-text-primary">
-            <span aria-hidden="true">{name}</span>
-            <span className="sr-only">{`${name}, ${countWords}`}</span>
-          </Heading>
+          {/* The heading already reads the whole name, so the tooltip does not describe it again. */}
+          <Tooltip content={name} describe={false} disabled={!cut} className="min-w-0 flex-1">
+            <Heading
+              ref={headingRef}
+              id={headingId}
+              tabIndex={cut ? 0 : undefined}
+              className={cn(
+                'min-w-0 flex-1 truncate text-label-sm-semibold text-text-primary',
+                cut && 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
+              )}
+            >
+              <span aria-hidden="true">{name}</span>
+              <span className="sr-only">{`${name}, ${countWords}`}</span>
+            </Heading>
+          </Tooltip>
           <span
             aria-hidden="true"
             className="shrink-0 rounded-pill bg-neutral-tonal-surface-default px-2 text-caption-md-medium text-neutral-tonal-content-default"
