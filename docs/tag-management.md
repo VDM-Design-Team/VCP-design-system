@@ -40,18 +40,18 @@ Generated from the real imports — `npm test` fails if this list drifts.
 **Which lists a person sees is the page's choice.** Super Admin has Domains and Global Tags; Design Admin has the other five. Pass only those.
 
 It is **controlled**: `lists` is the truth, and the four callbacks only ask. Leave a callback out and its control goes: no `onAdd`, no **Add New**; no `onRename`,
-no pencil; no `onDelete`, no bin.
+no Rename; no `onDelete`, no Delete; with neither, no ⋯.
 
 ## What it does
 
 | Press | Dialog |
 |---|---|
 | **Add New** on a tag list | "Add a new Tag": one Tag Name field, Submit |
-| **Add New** on a list with a `noun` (`'Role'`) | "Add a new Role": one Role Name field. The pencil says "Rename Role" and the bin asks "…delete this role?" |
+| **Add New** on a list with a `noun` (`'Role'`) | "Add a new Role": one Role Name field. Rename says "Rename Role" and Delete asks "…delete this role?" |
 | **Add New** on a `kind: 'domain'` list | "Add a new Domain" |
-| A row's pencil | The same form, "Rename Tag", starting as the current name, Save |
-| A tag's bin | "Are you sure you want to delete this tag?" (`ConfirmDeleteModal`, with the tag's name) |
-| A domain's bin | "Are you sure you want to delete this domain?" (`TagManagementModal`) |
+| A row's ⋯ → Rename | The same form, "Rename Tag", starting as the current name, Save |
+| A tag's ⋯ → Delete | "Are you sure you want to delete this tag?" (`ConfirmDeleteModal`, with the tag's name) |
+| A domain's ⋯ → Delete | "Are you sure you want to delete this domain?" (`TagManagementModal`) |
 
 Draggable rows (Status) reorder as in `DomainCard`: by pointer, or Space, arrow keys, Space on the grip. `onReorder` gets the whole new order of that list.
 
@@ -65,11 +65,23 @@ cannot be closed.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `lists` | `TagManagementList[]` | required | `{ id, title, items, kind?, noun?, addLabel? }`; `kind` is `tag` (default) or `domain`; `noun` is the word for one row ("Role", "Project"), which the dialogs say instead of "Tag" |
+| `lists` | `TagManagementList[]` | required | `{ id, title, items, kind?, noun?, addLabel?, query?, onQueryChange?, searchPlaceholder?, searchHint? }`; `kind` is `tag` (default) or `domain`; `noun` is the word for one row ("Role", "Project"), which the dialogs say instead of "Tag"; `onQueryChange` gives the card a search (see `DomainCard`); a row may carry a `status` and an `address` |
 | `onAdd` | `(list, name) => void \| Promise` | — | A name was submitted. Leave out: no Add New |
-| `onRename` | `(list, item, name) => void \| Promise` | — | A new name was saved. Leave out: no pencils |
+| `onRename` | `(list, item, name) => void \| Promise` | — | A new name was saved. Leave out: no Rename |
 | `onDelete` | `(list, item) => void \| Promise` | — | A deletion was confirmed. Leave out: no bins |
 | `onReorder` | `(list, ids) => void` | — | A list's draggable rows moved |
+| `onSettings` | `(list, item) => void` | — | **Settings** in a domain's ⋯ menu: open its page. Only `kind: 'domain'` lists get it |
+| `domainAddress` | `DomainAddressPreviewProps & { onNameChange? }` | — | "Add a new Domain": the address the typed name makes and whether it can be had. The page makes and checks it from `onNameChange`, and checks again in `onAdd` (reject to keep the dialog open) |
+
+## The Domains list (V2)
+
+The Super Admin's Domains list, V2 Domains AV VCP-14294, designed 3 Dec 2026 and drawn on the FigJam board as Admin · 06
+Domain settings. The Domains card gets a search (its `query` is the page's, so it is kept when the person comes back from a
+domain's page); each row says Active or Inactive and its address; its ⋯ has Settings, which opens the domain's own page, then Rename and Delete; and "Add a new Domain"
+shows the address the name makes. Inactive domains stay in the list.
+
+**Every list's rows end in one ⋯** (review of DS #509, 3 Dec 2026; Figma `2195:3867`, `2244:5585`): Rename and Delete in its menu,
+and Settings first on a domain's. A pencil and a bin on every row, and a gear on domains, were too many repeated icons.
 
 ## Layout
 
@@ -78,7 +90,7 @@ the same height. It responds to its own width, not the screen's, so it fits wher
 
 ## Differences from Figma, on purpose
 
-- Figma draws only the **domain's** delete question. A tag's bin asks the same question in the system's one delete confirmation, worded for a tag. Figma
+- Figma draws only the **domain's** delete question. A tag's Delete asks the same question in the system's one delete confirmation, worded for a tag. Figma
   does not draw the **rename** dialog either: it is the add form, reused (see `TagManagementModal`).
 - The seven card titles in Figma are placeholders ("Tag"); the names are the ones `DomainCard` documents.
 
@@ -95,3 +107,4 @@ the same height. It responds to its own width, not the screen's, so it fits wher
 - Don't open the dialogs yourself; they are this pattern's. If you need one elsewhere, use `TagManagementModal` directly.
 - Don't use a domain's delete question for a tag (its wording says "domain"): give the list its `kind`.
 - Don't let a role, a status or a project be called a tag: give the list its `noun`.
+- Don't hide inactive domains from the Domains list: they stay, with their status in words.

@@ -77,6 +77,9 @@ never decides on its own that it can move.
   cancels. The card itself has no key handling; that is the board's.
 - **The ⋯ button names the AV**: "More actions for VCP-14262", so a column of
   them is not a list of identical "More actions".
+- **The title's focus ring is whole.** The three-line clamp is on the link
+  itself, not the paragraph around it: a clamp hides whatever is outside its
+  box, and on the paragraph it cut the link's ring to slivers.
 - **Points are read in words**: "8 pts" is drawn and hidden; "8 points" is
   read.
 - The ⋯ button is the `xs` `IconButton`, as in V2's card. That is under the

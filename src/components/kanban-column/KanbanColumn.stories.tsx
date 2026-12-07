@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { KanbanCard } from '../kanban-card';
 import { KanbanColumn } from './KanbanColumn';
 
@@ -60,6 +60,8 @@ export const Default: Story = {
     /* The column's own list: one item per card (each card's tags are a list of their own). */
     const list = canvasElement.querySelector('[role="list"]') as HTMLElement;
     await expect(list.querySelectorAll(':scope > [role="listitem"]')).toHaveLength(3);
+    /* A name that fits is not a tab stop and has no tooltip. */
+    await expect(c.getByRole('heading', { level: 2 })).not.toHaveAttribute('tabindex');
   },
 };
 
@@ -104,9 +106,25 @@ export const FilteredNoMatches: Story = {
   },
 };
 
-/** A long stage name stays on one line and ends in an ellipsis; the count never moves. */
+/**
+ * A long stage name — a real one, Development's "Ready for Deploy (For Merging)" — stays on one line and ends in an
+ * ellipsis, as Figma draws it; the count never moves. Hover or focus the name and a tooltip says it whole. The heading is
+ * a tab stop only while it is cut, so a keyboard user can reach the full name too.
+ */
 export const LongName: Story = {
-  args: { name: 'Waiting for the business owner’s sign-off', count: 12, children: CARDS[0] },
+  args: { name: 'Ready for Deploy (For Merging)', count: 1, children: CARDS[0] },
+  play: async ({ canvasElement }) => {
+    const heading = within(canvasElement).getByRole('heading', { level: 2, name: 'Ready for Deploy (For Merging), 1 added value' });
+    await waitFor(() => expect(heading).toHaveAttribute('tabindex', '0'));
+    await expect(heading.scrollWidth).toBeGreaterThan(heading.clientWidth);
+    await userEvent.tab();
+    await expect(heading).toHaveFocus();
+    /* The card's avatars have tooltips of their own; this is the name's, and it is open. */
+    const tip = await screen.findByRole('tooltip', { name: 'Ready for Deploy (For Merging)' });
+    await waitFor(() => expect(tip.parentElement).not.toHaveClass('opacity-0'));
+    /* The heading already reads the whole name, so the tooltip does not describe it a second time. */
+    await expect(heading).not.toHaveAttribute('aria-describedby');
+  },
 };
 
 /**
