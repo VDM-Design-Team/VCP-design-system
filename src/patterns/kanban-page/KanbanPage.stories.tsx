@@ -4,8 +4,26 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { KanbanBoardCard, KanbanBoardColumn } from '../kanban-board';
 import { KanbanPage, type KanbanPageFilters, type KanbanPageState } from './KanbanPage';
 
-const STAGES = ['To Do', 'In Progress', 'For Review', 'For QA', 'In QA', 'Ready for Deploy (For Merging)', 'Handoff', 'Completed'];
-const ids = STAGES.map((s) => s.toLowerCase().replace(/[^a-z]+/g, '-'));
+/* The Development stages, as the board frames draw them (K1): V2's nine. */
+const STAGES = [
+  'To Do',
+  'In Progress',
+  'For Review',
+  'For QA',
+  'In QA',
+  'Ready for Deploy (For Merging)',
+  'Confirmed Prod',
+  'Handoff',
+  'Completed',
+];
+const ids = STAGES.map((s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, ''));
+
+/* V2's moves, as K2 and K3 draw them (and the board's stories have them): a card in the chain may go to any other
+   stage of the chain; a Handoff card only on to Completed; a Completed card does not move. Handoff is reached from the
+   AV's page (the handoff form), not by dragging. */
+const CHAIN = ids.filter((id) => id !== 'handoff' && id !== 'completed');
+const movesFrom = (from: string): string[] =>
+  from === 'handoff' ? ['completed'] : from === 'completed' ? [] : CHAIN.filter((id) => id !== from);
 
 const card = (n: number, title: string, extra: Partial<KanbanBoardCard> = {}): KanbanBoardCard => ({
   id: `VCP-${n}`,
@@ -18,7 +36,6 @@ const card = (n: number, title: string, extra: Partial<KanbanBoardCard> = {}): K
   points: 3,
   people: ['Amy Lee'],
   dueDate: '2026-12-09',
-  moveTo: ids.slice(0, 7),
   canEdit: true,
   canDelete: true,
   ...extra,
@@ -33,7 +50,7 @@ const CARDS: Record<string, KanbanBoardCard[]> = {
 const COLUMNS: KanbanBoardColumn[] = STAGES.map((name, i) => ({
   id: ids[i],
   name,
-  cards: (CARDS[ids[i]] ?? []).map((c) => ({ ...c, moveTo: ids.filter((id) => id !== ids[i] && id !== 'completed') })),
+  cards: (CARDS[ids[i]] ?? []).map((c) => ({ ...c, moveTo: movesFrom(ids[i]) })),
 }));
 
 const CYCLES = [
@@ -118,6 +135,9 @@ export const Default: Story = {
     await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
     await expect([...canvasElement.querySelectorAll('label')].map((l) => l.textContent)).toEqual(['Assignee', 'Team', 'Urgency', 'Tags']);
     await expect(c.getByRole('heading', { name: 'To Do, 2 added values' })).toBeVisible();
+    /* V2's nine stages, Confirmed Prod among them. */
+    await expect(c.getAllByRole('heading', { level: 2 })).toHaveLength(9);
+    await expect(c.getByRole('heading', { level: 2, name: 'Confirmed Prod, 0 added values' })).toBeInTheDocument();
   },
 };
 

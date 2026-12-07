@@ -299,7 +299,8 @@ export const RegularForFilters: Story = {
  */
 export const LeadingIcon: Story = {
   render: () => (
-    <div className="w-72">
+    /* 304, as the Kanban Board gives it: the code and both dates fit. */
+    <div className="w-76">
       <SearchSelect
         aria-label="Cycle"
         edge="neutral"
@@ -319,6 +320,9 @@ export const LeadingIcon: Story = {
     const field = canvasElement.querySelector('button[aria-haspopup="listbox"]') as HTMLElement;
     await expect(field).toHaveAccessibleName(/^Cycle/);
     await expect(field).toHaveTextContent('C46 (27/11/2026 - 10/12/2026)');
+    /* At 304 nothing is cut. */
+    const text = field.querySelector('.truncate') as HTMLElement;
+    await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
     /* The glyph is drawn, not read. */
     await expect(field.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   },
