@@ -103,7 +103,7 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
         align="right"
         trigger={
           trigger === 'row' ? (
-            <IconButton icon="dots-three" variant="tertiary" label={label} />
+            <IconButton icon="dots-three" variant="neutral-tertiary" label={label} />
           ) : (
             <IconButton
               icon="dots-three-outline-vertical-fill"

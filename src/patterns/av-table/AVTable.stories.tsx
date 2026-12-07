@@ -206,7 +206,7 @@ export const WithActions: Story = {
         {...args}
         onOpen={() => {}}
         actions={(row) => (
-          <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="tertiary" />
+          <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="neutral-tertiary" />
         )}
       />
     </div>
@@ -228,7 +228,7 @@ export const FullyLoaded: Story = {
           onDeleteSelected={() => setSelected([])}
           onOpen={() => {}}
           actions={(row) => (
-            <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="tertiary" />
+            <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="neutral-tertiary" />
           )}
           page={page}
           pageCount={25}
