@@ -24,6 +24,7 @@ const meta = {
     onMoveToBacklog: fn(),
     onMoveToDraft: fn(),
     onMoveToPending: fn(),
+    onRemoveFromFlow: fn(),
   },
   argTypes: {
     role: { control: 'inline-radio', options: ['user', 'admin'] },
@@ -144,6 +145,52 @@ export const NoMoves: Story = {
     for (const name of ['Completed AV options', 'Rejected AV options', 'In progress AV options']) {
       await userEvent.click(within(canvasElement).getByRole('button', { name }));
       await expect(names()).toEqual(['Edit', 'Delete']);
+      await userEvent.keyboard('{Escape}');
+    }
+  },
+};
+
+/**
+ * An admin on their domain's AV whose flow is under way (Figma VCP Pages - Flows, 07a, 7 Dec 2026): Completed there, so no
+ * moves, then Edit, **Remove from flow** and Delete. The page asks first (`RemoveFromFlowModal`).
+ */
+export const AdminOnAFlow: Story = {
+  args: { role: 'admin', status: 'Completed', flow: 'under-way' },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'AV options' }));
+    await expect(names()).toEqual(['Edit', 'Remove from flow', 'Delete']);
+  },
+};
+
+/**
+ * Remove from flow is an admin's, on a live flow, and never on a Draft (its flow is only chosen). With moves it comes after
+ * them and Edit, before Delete. It only reports.
+ */
+export const RemoveFromFlowOnlyWhereLive: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { role: 'admin', status: 'Pending', flow: 'proposed' },
+  render: (args) => (
+    <div className="flex gap-4">
+      <DetailCardMenu {...args} label="Admin, proposed" />
+      <DetailCardMenu {...args} role="user" label="User, proposed" />
+      <DetailCardMenu {...args} status="Draft" label="Admin, Draft" />
+      <DetailCardMenu {...args} flow={undefined} label="Admin, no flow" />
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Admin, proposed' }));
+    await expect(names()).toEqual(['Move to Backlog', 'Move to Draft', 'Edit', 'Remove from flow', 'Delete']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Remove from flow' }));
+    await expect(args.onRemoveFromFlow).toHaveBeenCalledTimes(1);
+    for (const [name, expected] of [
+      ['User, proposed', ['Edit', 'Delete']],
+      ['Admin, Draft', ['Move to Backlog', 'Edit', 'Delete']],
+      ['Admin, no flow', ['Move to Backlog', 'Move to Draft', 'Edit', 'Delete']],
+    ] as const) {
+      await userEvent.click(canvas.getByRole('button', { name }));
+      await expect(names()).toEqual(expected);
       await userEvent.keyboard('{Escape}');
     }
   },
