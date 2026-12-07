@@ -90,6 +90,76 @@ export const Loading: Story = { args: { status: 'loading', suggested: ALI, value
 /** The flows couldn't load: Retry, or keep it in Product. No flow can be confirmed meanwhile. */
 export const Failed: Story = { args: { status: 'error', onRetry: () => {}, suggested: ALI, value: initialFlowChoice(ALI) } };
 
+/** Product's flows (VCP Pages - Flows, 03): Flows is off in Quality Assurance, and Marketing is inactive. */
+const PRODUCT_FLOWS = [
+  { id: 'p-dev', name: 'Build in Development', steps: ['Product', 'Development'] },
+  { id: 'p-dqp', name: 'Build, test, then final review', steps: ['Product', 'Development', 'Quality Assurance', 'Product'] },
+  { id: 'p-mkt', name: 'Marketing first', steps: ['Product', 'Marketing', 'Product'] },
+];
+const BLOCKED = { 'Quality Assurance': 'flows-off', Marketing: 'inactive' } as const;
+const flowOptions = (canvas: ReturnType<typeof within>): HTMLOptionElement[] =>
+  Array.from((canvas.getByRole('combobox', { name: /^Which flow/ }) as HTMLSelectElement).options).filter((o) => !o.hidden);
+
+/**
+ * Flows that can't take new AVs (designed 7 Dec 2026, Figma 03a): listed, not choosable, "(can't take new AVs)" and no
+ * reason, as an initiator doesn't see domain settings. The one that can is chosen as usual.
+ */
+export const CantTakeNewAVs: Story = {
+  args: { flows: PRODUCT_FLOWS, unavailableDomains: BLOCKED, value: { mode: 'flow', flowId: 'p-dev' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(flowOptions(canvas).map((o) => [o.textContent, o.disabled])).toEqual([
+      ['Build in Development', false],
+      ['Build, test, then final review (can’t take new AVs)', true],
+      ['Marketing first (can’t take new AVs)', true],
+    ]);
+    await expect(canvas.getByRole('list', { name: 'Route of Build in Development' })).toBeInTheDocument();
+    await expect(canvas.getByRole('combobox', { name: /^Which flow/ })).not.toHaveAttribute('aria-invalid');
+  },
+};
+
+/** None of the domain's flows can take new AVs (Figma 03b): "Send it through a flow" is off, and one line says why. */
+export const NoneCanTakeNewAVs: Story = {
+  args: { flows: PRODUCT_FLOWS.slice(1), unavailableDomains: BLOCKED },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('radio', { name: 'Keep it in Product' })).toBeChecked();
+    await expect(canvas.getByRole('radio', { name: 'Send it through a flow' })).toBeDisabled();
+    await expect(canvas.getByText('None of Product’s flows can take new AVs right now, so it stays in Product.')).toBeInTheDocument();
+  },
+};
+
+/**
+ * A Draft's flow that has stopped taking new AVs since it was chosen: the error shows at once, with the reason, and the
+ * route doesn't.
+ */
+export const ChosenFlowCantTakeNewAVs: Story = {
+  args: { flows: PRODUCT_FLOWS, unavailableDomains: BLOCKED, value: { mode: 'flow', flowId: 'p-dqp' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole('combobox', { name: /^Which flow/ });
+    await expect(select).toHaveDisplayValue('Build, test, then final review (can’t take new AVs)');
+    await expect(select).toHaveAttribute('aria-invalid', 'true');
+    await expect(select).toHaveAccessibleDescription(
+      'Build, test, then final review can’t take new AVs: Flows is off in Quality Assurance. Choose another flow, or keep it in Product.',
+    );
+    await expect(canvas.queryByRole('list', { name: /^Route of/ })).not.toBeInTheDocument();
+  },
+};
+
+/** Choosing another flow clears the error at once, focus stays on the select, and the new route shows. */
+export const ChoosingAnotherFlowClearsTheError: Story = {
+  args: { flows: PRODUCT_FLOWS, unavailableDomains: BLOCKED, value: { mode: 'flow', flowId: 'p-dqp' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole('combobox', { name: /^Which flow/ });
+    await userEvent.selectOptions(select, 'p-dev');
+    await expect(select).toHaveFocus();
+    await expect(select).not.toHaveAttribute('aria-invalid');
+    await expect(canvas.getByRole('list', { name: 'Route of Build in Development' })).toBeInTheDocument();
+  },
+};
+
 /**
  * In the AV form, as its own card beside "Initiate to other Domains". The initiator's choice is a starting point for
  * the Admin, and the hint says so.

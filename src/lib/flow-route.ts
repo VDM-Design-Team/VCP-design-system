@@ -131,9 +131,12 @@ export function flowBlocks(
   return blocks;
 }
 
+/** The reason without its full stop, to follow a colon: "Flows is off in Quality Assurance", "Marketing is inactive". */
+export const flowBlockCause = ({ domain, reason }: { domain: string; reason: FlowDomainBlock }) =>
+  reason === 'flows-off' ? `Flows is off in ${domain}` : `${domain} is inactive`;
+
 /** The reason in one sentence, the same wherever it shows: "Flows is off in Quality Assurance.", "Marketing is inactive." */
-export const flowBlockReason = ({ domain, reason }: { domain: string; reason: FlowDomainBlock }) =>
-  reason === 'flows-off' ? `Flows is off in ${domain}.` : `${domain} is inactive.`;
+export const flowBlockReason = (block: { domain: string; reason: FlowDomainBlock }) => `${flowBlockCause(block)}.`;
 
 /** The reason after a domain's name in a list of domains: "Quality Assurance (Flows is off)", "Marketing (inactive)". */
 export const flowBlockLabel = (domain: string, reason: FlowDomainBlock) =>
