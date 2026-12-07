@@ -1,5 +1,91 @@
 # Changelog
 
+## 4.3.0 — 2026-12-07
+
+### `KanbanPage`, the Kanban Board in the Sidebar, and what the page needed (December 2026)
+
+The Kanban Board page (V2 AV 13, VCP-14299), read off the Figma frames decided
+on 3 December 2026.
+
+- **`KanbanPage`** (new pattern): the title, the filter row with the cycle, and
+  the board; or the empty cycle panel (with Plan this cycle for people who can
+  plan), "No cycle selected", the loading skeleton, or the error banner with
+  Retry, which keeps focus on the board area.
+- **`Sidebar`**: a Kanban Board row after My Values in the `admin-dev` rail,
+  and a new `user-dev` rail (a user's, plus Kanban Board) for the Development
+  domain's Users.
+- **`FilterBar`**: `cycle.placement: 'top'` puts the cycle in the top row,
+  always shown, with its dates and a calendar; `priority.label` renames the
+  priority field ("Urgency"); `fieldOrder` sets the fields' order.
+- **`SearchSelect`**: `leadingIcon`, a decorative glyph before the value.
+- **Icons**: `kanban` and `tray`, with their fill weights.
+
+### `KanbanBoard` — the Kanban Board's stages and moves (December 2026)
+
+A new pattern for the Kanban Board (V2 AV 13, VCP-14299): the stages of a
+cycle side by side as `KanbanColumn`s of `KanbanCard`s, and the moves between
+them.
+
+- **Drag** a card with the pointer (K5): it leaves its stage and follows,
+  tilted; its own stage and the stages it may go to get a dashed edge, the
+  one under it a solid edge and the gap where it would land, the others fade,
+  and the counts follow the card.
+- **Keyboard:** Space picks a card up, Left and Right choose a stage, Space
+  drops, Escape cancels, Enter opens the AV. Each step is said in a live
+  region, and focus follows the card.
+- **The ⋯ menu** is built per card: Copy › Copy ID, Copy Link; View Details;
+  Edit; Move to… › the stages it may go to; Delete (one list, as K2).
+- The board is controlled: the page passes what each person may do
+  (`moveTo`, `canEdit`, `canDelete`) and moves cards in `onMove`.
+
+### `KanbanCard` / `KanbanColumn` — the Kanban Board's card and column (December 2026)
+
+Two new components for the Kanban Board (V2 AV 13, VCP-14299), read off the
+Figma designs decided on 3 December 2026: V2's board, drawn with our pieces.
+
+- **`KanbanCard`**: one Added Value: its ID and a ⋯ menu, the title (three
+  lines at most, a link to the AV), tags, Urgency, Type and points, the people
+  on it and its due date. `movable` lets the board offer it for dragging;
+  `state="lifted"` is how it looks while dragged. The card draws; the board
+  decides what its menu holds and whether it can move.
+- **`KanbanColumn`**: one stage: its name and count ("matches/total" with a
+  filter on), its cards, or "No added values" ("No matches" with Clear
+  filters when filtered). While a card is dragged it shows `can-drop`,
+  `over` or `cannot-drop`, and the `gap` where the card would land. A stage
+  name too long for the header ("Ready for Deploy (For Merging)") ends in
+  "…" and shows whole in a tooltip on hover and focus.
+
+The board itself (`KanbanBoard`, with drag, keyboard moves and the menus) and
+the page (`KanbanPage`) follow in their own change.
+
+### `FlowJourney` / `FlowChoice` / `NotificationItem` / `AVTable` — an AV's life on a flow, and the Flow card redesigned (December 2026)
+
+How a flow looks from an AV's creation to its completion, designed on FigJam (**AV · 12 An AV's life on a flow**) and
+approved on 3 Dec 2026. While it was reviewed, Ali redesigned the AV page's Flow card, also approved on 3 Dec 2026.
+
+- **`FlowJourney` is the new Flow card**: the route's domains as pills joined by arrows, two to a line; the step the AV
+  is at selected, with the status there (`StatusTag` `sm`) in a `Tooltip` on hover and keyboard focus. The selected
+  step is the card's one tab stop, and a screen reader hears the status in its words. No other text: the flow's name, the
+  summary sentences, each visit's assignee, dates and points, the links and the "You're viewing this" / "Now here"
+  labels are gone. Under way, the flow's step is selected on every AV of the flow; completed, the last step; before it
+  starts, the AV's own domain's step (`domain`). A new `note` puts one line under the route, and `title` takes any node.
+- **`FlowJourney`'s `flowStatus`** gains four values, now typed as `FlowJourneyStatus`: `chosen` (a Draft's flow),
+  `proposed-backlog` / `proposed-rejected` (an AV moved to the Backlog or rejected before it was accepted keeps its flow
+  as proposed) and `paused` (moved to the Backlog mid-flow). Each says its status in the tooltip when the visit has none:
+  Draft, Backlog, Rejected, Backlog. `flowStatus` now defaults to `in-progress`.
+- **Deprecated, ignored**: `FlowJourney`'s `viewedId` and `proposedBy`, and a visit's `assignee`, `start`, `due`,
+  `points` and `href`. They still type-check, so nothing breaks; they will be removed in the next major.
+- **`FlowChoice`**: `locked` shows a submitted AV's flow as the Flow card, read-only, with "A flow can't be changed when
+  editing." (`FlowChoiceLocked`: `name`, `steps`, `state`, `at`, and `status` for the tooltip).
+- **`NotificationItem`**: two kinds, `flow-arrived` ("handed off … to Development, the next step of its flow.
+  Pending.") and `flow-stopped` ("rejected …, so its flow stopped at Development."), with a new `domain` prop for
+  them (optional in the types, so lists passing any `NotificationKind` keep compiling).
+- **`AVTable`**: a row's `flow` (`AVTableFlow`) adds a neutral tag after the domain with the step the flow is at,
+  "2/2", and "· Paused", "· Stopped" or "· Completed" when the flow isn't simply under way. Every AV of the flow shows
+  the same tag, like the Flow card. The flow's name is for screen readers only, so the row stays on one line.
+
+Nobody stops a flow on purpose: it stops only when a step is rejected.
+
 ## 4.2.0 — 2026-12-03
 
 ### `DomainSettingsPage`, `ModuleRow`, `PageAccessTable`, `SaveBar`, `Button` `critical-secondary` — a domain's own page (December 2026)
