@@ -151,8 +151,8 @@ export const AcceptPendingOther: Story = {
   },
 };
 
-/** Accept: development asks **Require Cypress Test Script**, design asks **Copy to Dev**, anything else asks nothing. */
-export const AcceptDevelopmentAndDesign: Story = {
+/** Accept: development asks **Require Cypress Test Script**, Product (`design`) asks **Copy to Dev**, anything else asks nothing. */
+export const AcceptDevelopmentAndProduct: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept" domain="development" items={ITEMS} />,
@@ -161,7 +161,7 @@ export const AcceptDevelopmentAndDesign: Story = {
   },
 };
 
-export const AcceptDesign: Story = {
+export const AcceptProduct: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept" domain="design" items={ITEMS} />,
   play: async () => {
     await expect((await dialog('Accept 2 Added Values')).getByRole('checkbox', { name: 'Copy to Dev' })).toBeVisible();

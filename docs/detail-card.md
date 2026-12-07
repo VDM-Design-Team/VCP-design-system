@@ -66,7 +66,7 @@ current status on the right, in the order given. Initiating to another domain ad
 names are the page's data (the same list `InitiateToOtherDomain` takes: Product, Development, Content,
 Governance, Partners, Quality Assurance), and a status is a spine status or a domain's own step.
 
-**`domain`** trims it: **Design has no Cycle**; Development has every field. A field with no value is
+**`domain`** trims it: **Product has no Cycle**; Development has every field. A field with no value is
 left out of a read card.
 
 Not built here: **UI Changes** (the Modify / New UI / No UI section) is not wanted in an AV's detail card any more (design, 16 Nov 2026; confirmed 17 November 2026), and
@@ -77,7 +77,7 @@ Not built here: **UI Changes** (the Modify / New UI / No UI section) is not want
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `type` | `'viewing' \| 'initiated' \| 'editing' \| 'new'` | required | Which card; fixes the fields |
-| `domain` | `'design' \| 'development'` | `development` | Design has no Cycle |
+| `domain` | `'design' \| 'development'` | `development` | Product (`'design'`) has no Cycle |
 | `value` | `DetailCardValue` | required | Every field optional; the card draws the ones its type has. Dates are ISO `yyyy-mm-dd` |
 | `onChange` | `(value) => void` | — | Editing and new: the whole value, changed |
 | `options` | `{ people, roles, cycles, projects, categories, tags }` | — | The dropdowns' choices. `people` and `roles` feed the add / edit form (roles default to QA, Design and Assignee). A cycle carries its code and dates, so the read card draws a `CycleTag` |
@@ -136,7 +136,7 @@ Storybook: *Patterns/DetailCard → Chips Hold Their Lines On Hover*.
 
 ## Assignee availability
 
-**Development only** (Design is not checked): availability comes from capacity planning, which only Development has. Decided 13 Nov 2026, together with the rules below. The repo's behaviour, not the older Figma frame (`Assignee Busy Warning`, which draws assignees as rows), is the reference.
+**Development only** (Product is not checked): availability comes from capacity planning, which only Development has. Decided 13 Nov 2026, together with the rules below. The repo's behaviour, not the older Figma frame (`Assignee Busy Warning`, which draws assignees as rows), is the reference.
 
 Give a person in `options.people` an `availability` (`'available' | 'busy' | 'unavailable'`) and, for busy or unavailable, `until` ("May 17": when they are free again). With any of them set, the Assignee form uses `AssigneeSelectionDropdown` instead of the plain user field; without, nothing changes.
 

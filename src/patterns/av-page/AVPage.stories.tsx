@@ -224,7 +224,7 @@ export const Editing: Story = {
 
 const DESIGN_FLOWS = [
   { id: 'd-dev', name: 'Design, then build', steps: ['Design', 'Development'] },
-  { id: 'd-dev-d', name: 'Design, build, design review', steps: ['Design', 'Development', 'Design'] },
+  { id: 'd-dev-d', name: 'Design, build, design review', steps: ['Product', 'Development', 'Product'] },
 ];
 
 /**
@@ -235,11 +235,11 @@ export const EditingWithAFlow: Story = {
   args: {
     ...EDIT,
     flow: {
-      domain: 'Design',
+      domain: 'Product',
       flows: DESIGN_FLOWS,
       value: { mode: 'local' },
       onChange: fn(),
-      flowHint: 'Design works on it first, then the flow’s other domains, one after another. The Admin sees your choice when accepting it, and can change it.',
+      flowHint: 'Product works on it first, then the flow’s other domains, one after another. The Admin sees your choice when accepting it, and can change it.',
     },
   },
   render: function Render(args: AVPageProps) {

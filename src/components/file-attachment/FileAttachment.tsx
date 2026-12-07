@@ -36,7 +36,7 @@ import { DOMAINS, DomainLabel, type DomainKey } from '../domain-label';
  *   neutral-tonal pill (20 high, 8 either side, 2 above and below, 4 between,
  *   `caption-sm-medium`, inverse 1 border) inset 4 from the card's top-left
  *   corner — glyph then code. Six domains, and this component owns that mapping
- *   (below): Design DS, Development DV, Governance GV, Content CN, Partners PT,
+ *   (below): Product DS, Development DV, Governance GV, Content CN, Partners PT,
  *   QA QA. `domainLabel` / `domainIcon` remain for a code outside the six.
  *
  * The export made the tile a clickable `<div>` and only mounted the remove

@@ -95,7 +95,7 @@ export interface AVTableRow {
    * chip on a child, and a coloured edge at the far left of a parent's row. See `AVMultipart`. Deliberately not Figma's two-column cell: see `docs/av-table.md`.
    */
   multipart?: AVMultipart;
-  /** The domain badge beside the title — "VCP", "Design". */
+  /** The domain badge beside the title — "VCP", "Product". */
   domain?: string;
   /** The AV has passed BESA: a green seal after the reference, "BESA Passed" in its tooltip. */
   besaPassed?: boolean;

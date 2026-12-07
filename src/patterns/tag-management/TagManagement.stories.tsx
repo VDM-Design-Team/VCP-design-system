@@ -14,7 +14,7 @@ async function chooseAction(scope: ReturnType<typeof within>, row: string, actio
 
 const rows = (...labels: string[]): DomainCardItem[] => labels.map((label) => ({ id: label, label }));
 
-const DOMAINS: TagManagementList = { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Design', 'BESA Content', 'BESA Partner') };
+const DOMAINS: TagManagementList = { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Product', 'BESA Content', 'BESA Partner') };
 const GLOBAL: TagManagementList = { id: 'global-tags', title: 'Global Tags', items: rows('Bug', 'New Feature', 'Improvement') };
 const DOMAIN_TAGS: TagManagementList = { id: 'domain-tags', title: 'Domain Tags', items: rows('General Design') };
 const ROLES: TagManagementList = { id: 'roles', title: 'Roles', noun: 'Role', items: rows('Product Designer', 'Senior Product Designer', 'Design Lead') };
@@ -33,9 +33,9 @@ const STATUS: TagManagementList = {
 const ASSIGNEE_TYPES: TagManagementList = { id: 'assignee-types', title: 'Assignee Types', noun: 'Assignee Type', items: rows('Designer', 'Reviewer') };
 const PROJECTS: TagManagementList = { id: 'projects', title: 'Projects', noun: 'Project', items: rows('VCP', 'BESA', 'Design System') };
 
-/** Super Admin sees Domains and Global Tags; Design Admin the rest. Which lists show is the page's choice. */
+/** Super Admin sees Domains and Global Tags; Product Admin the rest. Which lists show is the page's choice. */
 const SUPER_ADMIN = [DOMAINS, GLOBAL];
-const DESIGN_ADMIN = [DOMAIN_TAGS, ROLES, STATUS, ASSIGNEE_TYPES, PROJECTS];
+const PRODUCT_ADMIN = [DOMAIN_TAGS, ROLES, STATUS, ASSIGNEE_TYPES, PROJECTS];
 
 /** What a page does: it owns the lists and changes them when it is asked. */
 function Harness({ initial, request, ...props }: Omit<TagManagementProps, 'lists'> & { initial: readonly TagManagementList[]; request?: () => Promise<unknown> | void }) {
@@ -107,9 +107,9 @@ export const SuperAdmin: Story = {
   },
 };
 
-/** Design Admin: the other five. The fourth and fifth wrap under the first three. */
-export const DesignAdmin: Story = {
-  args: { lists: DESIGN_ADMIN },
+/** Product Admin: the other five. The fourth and fifth wrap under the first three. */
+export const ProductAdmin: Story = {
+  args: { lists: PRODUCT_ADMIN },
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -139,7 +139,7 @@ export const AddingATag: Story = {
  * Figma draws only "Add New Tag"; without the word every list that is not a domain would say Tag.
  */
 export const EachListSaysItsOwnWord: Story = {
-  args: { lists: DESIGN_ADMIN },
+  args: { lists: PRODUCT_ADMIN },
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -273,7 +273,7 @@ export const ReadOnly: Story = {
 };
 
 export const DarkTheme: Story = {
-  args: { lists: DESIGN_ADMIN },
+  args: { lists: PRODUCT_ADMIN },
   render: (args) => <Harness initial={args.lists} />,
   globals: { theme: 'dark' },
 };
@@ -285,7 +285,6 @@ const V2_DOMAINS: TagManagementList = {
   items: [
     { id: 'product', label: 'Product', status: 'active', address: 'product.valuechainplus.com' },
     { id: 'development', label: 'Development', status: 'active', address: 'development.valuechainplus.com' },
-    { id: 'design', label: 'Design', status: 'active', address: 'design.valuechainplus.com' },
     { id: 'funnels', label: 'Besa Digital Funnels', status: 'inactive', address: 'besa-digital-funnels.valuechainplus.com' },
   ],
 };
@@ -347,17 +346,17 @@ export const AddingADomainWithItsAddress: Story = {
     const dialog = within(await screen.findByRole('dialog', { name: 'Add a new Domain' }));
     await expect(dialog.getByText('Type a name to see its address')).toBeVisible();
     const field = dialog.getByRole('textbox', { name: 'Domain Name' });
-    await userEvent.type(field, 'Design');
-    await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent('Design already has this address. Choose another name.'));
+    await userEvent.type(field, 'Product');
+    await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent('Product already has this address. Choose another name.'));
     /* Submit stays on, checks again, and the dialog stays open. */
     await userEvent.click(dialog.getByRole('button', { name: 'Submit' }));
     await expect(screen.getByRole('dialog', { name: 'Add a new Domain' })).toBeVisible();
     await userEvent.type(field, ' Ops');
     await expect(dialog.getByRole('status')).toHaveTextContent('Checking the address…');
     await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent('Available'));
-    await expect(dialog.getByText('design-ops.valuechainplus.com')).toBeVisible();
+    await expect(dialog.getByText('product-ops.valuechainplus.com')).toBeVisible();
     await userEvent.click(dialog.getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await expect(c.getByText('Design Ops')).toBeVisible();
+    await expect(c.getByText('Product Ops')).toBeVisible();
   },
 };

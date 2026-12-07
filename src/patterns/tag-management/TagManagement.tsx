@@ -10,7 +10,7 @@ import { TagManagementModal, type TagManagementModalProps } from '../tag-managem
  * (Add New Tag, Add New Domain, Delete Domain).
  *
  * **The page passes the lists; this draws them and runs the dialogs.** A card's **Add New** opens "Add a new Tag" (or Domain), a row's pencil opens
- * the same form to rename it, and a row's bin asks before deleting. Which lists a person sees (Super Admin: Domains and Global Tags; Design Admin:
+ * the same form to rename it, and a row's bin asks before deleting. Which lists a person sees (Super Admin: Domains and Global Tags; Product Admin:
  * the rest) is the page's choice: pass only those.
  *
  * - **A list's `kind`** is `tag` (the default) or `domain`. It picks the delete question: a domain's is the system's

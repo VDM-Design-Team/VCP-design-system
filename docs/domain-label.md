@@ -29,7 +29,7 @@ the same domain two ways.
 
 | `domain` | Glyph | Code | Tooltip |
 |---|---|---|---|
-| `design` | pen nib | DS | Added by Design |
+| `design` | pen nib | DS | Added by Product |
 | `development` | code | DV | Added by Development |
 | `governance` | bank | GV | Added by Governance |
 | `content` | image | CN | Added by Content |
@@ -55,7 +55,7 @@ colour is the same for every domain. No new tokens.
 ## Accessibility
 
 - It is not a control: no click, no focus. The tooltip is a hover aid only.
-- The words are always in the page for a screen reader, "Added by Design.", unless `decorative`.
+- The words are always in the page for a screen reader, "Added by Product.", unless `decorative`.
 - The glyph and code are decorative to a screen reader; the sentence carries the meaning.
 
 ## Don't

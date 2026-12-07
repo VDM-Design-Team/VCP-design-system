@@ -37,7 +37,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 />
 ```
 
-**Which lists a person sees is the page's choice.** Super Admin has Domains and Global Tags; Design Admin has the other five. Pass only those.
+**Which lists a person sees is the page's choice.** Super Admin has Domains and Global Tags; Product Admin has the other five. Pass only those.
 
 It is **controlled**: `lists` is the truth, and the four callbacks only ask. Leave a callback out and its control goes: no `onAdd`, no **Add New**; no `onRename`,
 no Rename; no `onDelete`, no Delete; with neither, no ⋯.

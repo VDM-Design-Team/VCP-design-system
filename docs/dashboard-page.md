@@ -64,7 +64,7 @@ their own pickers, as Figma draws it.
 |---|---|
 | **Development admin** | `cycle` and `quarter`, `filters` with a team and Export |
 | **Development user** | The same, without `cycle.teamCapacity`, and `filters` without a team or `exportLabel` (from the product's description, not a Figma frame) |
-| **Design admin** | Not designed yet |
+| **Product admin** | Not designed yet |
 | **Super admin** | Not this pattern: no switch, its own `SuperAdminMetrics` |
 
 With only `cycle` (or only `quarter`) there is **no switch**: there is nothing to switch to. Asking for a view the dashboard does not have shows the first one it does.

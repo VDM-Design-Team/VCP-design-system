@@ -11,7 +11,7 @@ const meta = {
       description: {
         component:
           'The small pill that says which domain something came from: a glyph and two letters. Six domains, abbreviated, ' +
-          'with or without a tooltip that spells it out ("Added by Design"). The component owns the domain → glyph, code and name mapping.',
+          'with or without a tooltip that spells it out ("Added by Product"). The component owns the domain → glyph, code and name mapping.',
       },
     },
   },
@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>;
 /** One domain. The words are there for a screen reader even without the tooltip. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText('Added by Design.')).toBeInTheDocument();
+    await expect(within(canvasElement).getByText('Added by Product.')).toBeInTheDocument();
   },
 };
 

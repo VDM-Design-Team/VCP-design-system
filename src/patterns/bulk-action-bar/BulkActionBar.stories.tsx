@@ -49,9 +49,9 @@ const DEVELOPMENT_STATUSES: MenuItem[] = [
   review('review', 'Review'),
   { key: 'backlog', label: 'Backlog' },
 ];
-/* **Design** has the same idea with its own steps, and a submenu where it has a review. Figma does not draw this list: it is built from the status progression (Design Review),
+/* **Product** has the same idea with its own steps, and a submenu where it has a review. Figma does not draw this list: it is built from the status progression (Design Review),
    so the steps and where the submenus sit are for design to confirm. */
-const DESIGN_STATUSES: MenuItem[] = [
+const PRODUCT_STATUSES: MenuItem[] = [
   { key: 'draft', label: 'Save as Draft' },
   { key: 'submit', label: 'Submit' },
   review('pending-review', 'Pending Review'),
@@ -142,9 +142,9 @@ export const StatusMenuDevelopment: Story = {
   },
 };
 
-/** **Design** has the same idea with its own steps (and a submenu where it has a review). Figma does not draw this list, so the steps are for design to confirm. */
-export const StatusMenuDesign: Story = {
-  args: { actions: actionsFor(DESIGN_STATUSES) },
+/** **Product** has the same idea with its own steps (and a submenu where it has a review). Figma does not draw this list, so the steps are for design to confirm. */
+export const StatusMenuProduct: Story = {
+  args: { actions: actionsFor(PRODUCT_STATUSES) },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Status' }));
     const menu = await screen.findByRole('menu', { name: 'Move to Status' });
@@ -208,7 +208,7 @@ export const WithoutDelete: Story = {
 const ROWS: AVTableRow[] = [
   { id: 'a', ref: 'VCP-12345', title: 'Collapsible Sidebar for Improved Table Workspace in VCP Admin Dashboard', domain: 'VCP', urgency: 'Normal', type: 'Type 3', status: { custom: 'Ready for Deploy' }, due: { label: 'October 1, 2025' }, lastUpdated: '7 days ago' },
   { id: 'b', ref: 'VCP-12346', title: 'Rework the notification bell so unread state survives a reload', domain: 'VCP', urgency: 'Normal', type: 'Type 3', status: { status: 'Review' }, due: { label: 'October 1, 2025' }, lastUpdated: '2 days ago' },
-  { id: 'c', ref: 'VCP-12347', title: 'Audit every empty state for copy that blames the reader', domain: 'Design', urgency: 'Low', type: 'Type 1', status: { status: 'Draft' }, due: { label: 'October 1, 2025' }, lastUpdated: 'yesterday' },
+  { id: 'c', ref: 'VCP-12347', title: 'Audit every empty state for copy that blames the reader', domain: 'Product', urgency: 'Low', type: 'Type 1', status: { status: 'Draft' }, due: { label: 'October 1, 2025' }, lastUpdated: 'yesterday' },
 ];
 
 /* A choice waiting for its confirmation: what is being changed, to what, and how that reads in the tag. */

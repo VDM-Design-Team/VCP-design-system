@@ -63,7 +63,7 @@ export const SuperAdminAdd: Story = {
 
 /**
  * A Development Admin adds a flow. There is nothing to assign: it says the flow will be created only in Development.
- * They can customize the Development step, not the Design one.
+ * They can customize the Development step, not the Product one.
  */
 export const AdminAdd: Story = {
   play: async ({ args }) => {

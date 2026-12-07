@@ -2,7 +2,7 @@
 
 What an Added Value delivers: the links to it and the files attached.
 
-Read off Figma's `Deliverables_Card` (`3234:10776`): View and Edit, for the Design and Development domains.
+Read off Figma's `Deliverables_Card` (`3234:10776`): View and Edit, for the Product and Development domains.
 
 ## Composed of
 

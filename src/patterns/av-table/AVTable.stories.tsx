@@ -40,7 +40,7 @@ const ROWS: AVTableRow[] = [
     id: 'av-3',
     ref: 'VCP-12511',
     title: 'Audit every empty state for copy that blames the reader',
-    domain: 'Design',
+    domain: 'Product',
     comments: 12,
     due: { date: '2027-03-04' },
     urgency: 'Low',
