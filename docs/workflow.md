@@ -57,8 +57,11 @@ is the source of truth again, and Figma and the board follow it
 ## Contributing from outside the design team
 
 Developers, and anyone else outside the design team, can design too, with
-any tool and in any way. The one rule: **design with this repo**, from its
-components and tokens as they are on `main`.
+any tool and in any way, and deliver it in whatever format suits them. The
+one rule: **design with this repo**, from its components and tokens as they
+are on `main`. That is what keeps every screen visually coherent and carries
+the UX already built into the system (states, focus, spacing, wording) into
+the new work, whoever made it and however it's delivered.
 
 What a contributor makes is a **sketch**: a proposal, not a finished
 design. It comes as a pull request like any other: a branch, the template,

@@ -156,7 +156,10 @@ settings page"), not in CSS terms. Never push to `main`.
 - **Is the person you're working with on the design team?** If you can't
   tell, ask. For anyone outside it (a developer, a PM), a new feature or
   change is a **sketch**: a proposal built only from this repo's components
-  and tokens on `main`. It goes the usual way (branch, draft PR, checks,
+  and tokens on `main`, in whatever format they want to deliver it. Using
+  the system is the one rule: it keeps screens visually coherent and brings
+  the UX already built into the components (states, focus, spacing,
+  wording). Never hand-build something a component already does. It goes the usual way (branch, draft PR, checks,
   ready for review), and the PR says it's a sketch for the design team.
   Don't run the design team's steps yourself: no Figma design, no FigJam
   flow, no prototype screens, no scenarios.
