@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { flowBlockReason, flowBlocks, type FlowDomainBlock, type FlowUnavailableDomains } from '../../lib/flow-route';
 import { Button } from '../../atoms/button';
 import { FlowRoute } from '../../atoms/flow-route';
 import { Icon } from '../../atoms/icon';
@@ -27,6 +28,10 @@ import { Menu, type MenuItem } from '../../components/menu';
  * - **It is controlled and holds no data.** `status` says whether the list is `loading`, `ready` or failed (`error`,
  *   with `onRetry`). The page asks for confirmation before deleting, opens the editor, and announces the result with a
  *   toast.
+ * - **A flow that can't take new AVs** (designed 7 Dec 2026): its route passes a domain in `unavailableDomains` (Flows
+ *   off, or inactive). It keeps its place and its ⋯, and gets a **Can't take new AVs** tag beside its name and one line
+ *   under its route per such domain: "Flows is off in Quality Assurance. AVs already under way on this flow still finish
+ *   the route." or "Marketing is inactive. AVs that reach its step wait there until it is active again."
  * - **"In use on 3 AVs"** under a route (`usedBy`): AVs that proposed the flow or are on it. Such a flow keeps its steps
  *   and can't be deleted until they are removed from it (decided 7 Dec 2026); the page's dialogs list them (`usedOn`).
  *
@@ -82,6 +87,8 @@ export interface FlowLibraryProps extends Omit<React.HTMLAttributes<HTMLElement>
   onDelete?: (flow: FlowLibraryFlow) => void;
   /** Show each flow's owning domain: the Super Admin's view of every domain's flows. */
   showOwner?: boolean;
+  /** Domains that can't take new AVs, and why: a flow through one is tagged, with the reason under its route. */
+  unavailableDomains?: FlowUnavailableDomains;
   /** A domain filter in the header: the Super Admin's view. */
   domainFilter?: FlowLibraryDomainFilter;
 }
@@ -90,6 +97,18 @@ const DEFAULT_DESCRIPTION =
   'Each flow sends an Added Value through domains in order. A domain can come back later in the route, never twice in a row.';
 
 const avs = (n: number) => `${n} ${n === 1 ? 'AV' : 'AVs'}`;
+
+/**
+ * What it means for the AVs, after the reason: those under way carry on past Flows off, and wait at an inactive domain.
+ * No number: `usedBy` counts proposed AVs too, and those can't be accepted onto the flow, so they won't finish it
+ * (decided 7 Dec 2026).
+ */
+const blockConsequence = (reason: FlowDomainBlock, inUse: boolean) =>
+  reason === 'inactive'
+    ? 'AVs that reach its step wait there until it is active again.'
+    : inUse
+      ? 'AVs already under way on this flow still finish the route.'
+      : '';
 
 export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
   (
@@ -106,6 +125,7 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
       onDuplicate,
       onDelete,
       showOwner = false,
+      unavailableDomains,
       domainFilter,
       ...props
     },
@@ -200,6 +220,7 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
         <ul aria-labelledby={headingId} className="m-0 flex list-none flex-col p-0">
           {flows.map((flow) => {
             const owner = flow.owner ?? flow.steps[0];
+            const blocks = flowBlocks(flow.steps, unavailableDomains);
             const items = manages && flow.canManage !== false ? menuFor(flow) : [];
             return (
               <li key={flow.id} className="flex items-start gap-4 border-t border-stroke-subtle py-4 first:border-t-0">
@@ -215,8 +236,23 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
                         {owner}
                       </Tag>
                     )}
+                    {blocks.length > 0 && (
+                      <Tag size="sm" variant="tonal" tone="warning">
+                        Can’t take new AVs
+                      </Tag>
+                    )}
                   </div>
                   <FlowRoute steps={flow.steps} label={`Route of ${flow.name}`} />
+                  {blocks.map((block) => (
+                    <p key={block.domain} className="m-0 flex items-start gap-1 text-body-sm-regular text-text-secondary">
+                      <Icon name="warning" size={16} className="mt-0.5 shrink-0 text-accent-warning-outline-content-default" aria-hidden="true" />
+                      <span>
+                        {[flowBlockReason(block), blockConsequence(block.reason, (flow.usedBy ?? flow.usedOn?.length ?? 0) > 0)]
+                          .filter(Boolean)
+                          .join(' ')}
+                      </span>
+                    </p>
+                  ))}
                   {!!flow.usedBy && <p className="m-0 text-caption-md-regular text-text-tertiary">In use on {avs(flow.usedBy)}</p>}
                 </div>
                 {items.length > 0 && (
