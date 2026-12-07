@@ -153,11 +153,15 @@ settings page"), not in CSS terms. Never push to `main`.
 
 ## Workflow (see docs/workflow.md for the human version)
 
-- **Designs start in FigJam.** A new design or a redesign is drawn in FigJam
-  first (the flow and its screens, from this design system) and reviewed there
-  with the lead until they say it's good. Only then are its missing components
-  built here and its screens in the prototype. See *Designing something new*
-  in `docs/workflow.md`.
+- **Designs start in Figma.** A new design or a redesign goes in this order,
+  each step only once the one before it is final: (1) the design in Figma,
+  from the VCP Design Library, every part, component and state confirmed with
+  the lead; (2) the flow in FigJam, reviewed until the lead says it's good;
+  (3) the components here, if it needs any; (4) the prototype; (5) its
+  scenarios. While the design is changing, nothing downstream moves: no PR, no
+  merge, no redrawn flow, no prototype or scenario update after each change.
+  A change that comes up while it's being built goes back to Figma first. See
+  *Designing something new* in `docs/workflow.md`.
 - One branch per task, named `feat/…`, `fix/…`, `tokens/…`, or `docs/…` —
   never per person. Branch only from a freshly pulled `origin/main`.
 - Touch only files the task requires. Never rename, move, reformat, or
