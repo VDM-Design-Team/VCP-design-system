@@ -217,7 +217,7 @@ export const SuperAdminAdds: Story = {
   },
 };
 
-/** A User the Super Admin let in: the list, read-only. */
+/** Read-only (`canManage={false}`): the list with no Add and no menus. Not a User's view: Flows is for Admins and Super Admins only. */
 export const ReadOnly: Story = {
   args: { canManage: false },
   play: async ({ canvasElement }) => {
