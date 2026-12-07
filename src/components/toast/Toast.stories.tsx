@@ -9,6 +9,7 @@ import {
   changesSaved,
   discarded,
   missingInput,
+  removedFromFlow,
   undoDeletion,
   unavailableAssignee,
 } from './recipes';
@@ -878,6 +879,9 @@ function RecipeButtons() {
       <Button variant="secondary" size="sm" onClick={() => toast(undoDeletion('Problem set', () => {}))}>
         Undo deletion
       </Button>
+      <Button variant="secondary" size="sm" onClick={() => toast(removedFromFlow())}>
+        Removed from flow
+      </Button>
     </div>
   );
 }
@@ -903,6 +907,9 @@ export const Recipes: Story = {
     const undo = await screen.findByText('Problem set deleted');
     await expect(undo.closest('[data-tone]')).toHaveAttribute('data-tone', 'info');
     await expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Removed from flow' }));
+    const removed = (await screen.findByText('Removed from the flow', { selector: 'p' })).closest('[data-tone]');
+    await expect(removed).toHaveAttribute('data-tone', 'success');
 
     /* A critical toast stays until it is dismissed: no timer. A blocked Submit is the one
        critical toast that times out, because the error under the field stays. */

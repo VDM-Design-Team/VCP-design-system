@@ -27,6 +27,10 @@ import { Menu, type MenuItem } from '../menu';
  * The moves sit above a divider, then Edit, then Delete in the critical colour. No icons: the design's menu is words only. It only reports:
  * each action's handler is the page's.
  *
+ * **Remove from flow** (designed 7 Dec 2026, Figma VCP Pages - Flows, 07): an admin's, after Edit and before Delete, while the AV's
+ * flow is still live on it (`flow`: proposed, or under way) and it isn't a Draft. It is how an Admin frees a flow so its steps can be
+ * edited or it can be deleted. The page asks first (`RemoveFromFlowModal`).
+ *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class. ds-lint-ignore
@@ -42,6 +46,14 @@ export interface DetailCardMenuProps {
   onMoveToDraft?: () => void;
   onMoveToPending?: () => void;
   onEdit?: () => void;
+  /**
+   * The AV's flow is still live on it: `proposed` (Pending, Backlog or Rejected, not accepted yet) or `under-way`. Pass it only on
+   * the AV of the domain the flow is assigned to; an admin then gets **Remove from flow**. Leave it out when the AV isn't on a flow,
+   * or its flow is completed or stopped. A Draft never gets it: its flow is only chosen.
+   */
+  flow?: 'proposed' | 'under-way';
+  /** Remove from flow. It only reports; the page asks first (`RemoveFromFlowModal`). */
+  onRemoveFromFlow?: () => void;
   onDelete?: () => void;
   /** The button's accessible name. Default "AV options". */
   label?: string;
@@ -76,6 +88,8 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
       onMoveToDraft,
       onMoveToPending,
       onEdit,
+      flow,
+      onRemoveFromFlow,
       onDelete,
       label = 'AV options',
       trigger = 'header',
@@ -86,11 +100,14 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
     const handlers = { backlog: onMoveToBacklog, draft: onMoveToDraft, pending: onMoveToPending };
     const labels = { backlog: 'Move to Backlog', draft: 'Move to Draft', pending: 'Move to Pending' };
     const moves = movesFor(role, status);
+    /* An admin's, on a live flow; a Draft's flow is only chosen, so there is nothing to remove. */
+    const removable = role === 'admin' && !!flow && status !== 'Draft';
 
     const items: MenuItem[] = [
       ...moves.map((move) => ({ key: move, label: labels[move], onClick: handlers[move] })),
       ...(moves.length > 0 ? [{ divider: true as const, key: 'divider' }] : []),
       { key: 'edit', label: 'Edit', onClick: onEdit },
+      ...(removable ? [{ key: 'remove-from-flow', label: 'Remove from flow', onClick: onRemoveFromFlow }] : []),
       { key: 'delete', label: 'Delete', tone: 'critical' as const, icon: false as const, onClick: onDelete },
     ];
 

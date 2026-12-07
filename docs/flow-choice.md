@@ -12,6 +12,7 @@ Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D23-01). V2 ha
 | Piece | Tier |
 |---|---|
 | `FlowRoute` | atom |
+| `Icon` | atom |
 | `RadioGroup` | atom |
 | `Select` | atom |
 | `Spinner` | atom |
@@ -56,6 +57,21 @@ Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
   as proposed; the Admin decides when it comes back.
 - **Users meet flows only here and on the AV page.** The Flows page is for Admins and Super Admins.
 
+## Flows that can't take new AVs
+
+Decided 7 December 2026 (Figma VCP Pages - Flows, 03 and 04). A flow whose route passes a domain where **Flows is off**,
+or that is **inactive**, can't take new AVs. Pass those domains as `unavailableDomains`, the same map as `FlowsPage`'s.
+
+| Where | What |
+|---|---|
+| **Which flow** | Such a flow is listed, in its place, but can't be chosen: "Marketing first (can't take new AVs)". **No reason** in the option: an initiator doesn't see domain settings, and the Admin's Flows page says why |
+| None can take new AVs | **Send it through a flow** is off, **Keep it in Product** is chosen, and one line says why: "None of Product's flows can take new AVs right now, so it stays in Product." The AV can still be submitted |
+| A flow chosen before it stopped taking new AVs | The initiator's proposal in the accept dialog, or a Draft's choice: it stays chosen, with the error **at once** under **Which flow**, the reason included: "Marketing first can't take new AVs: Marketing is inactive. Choose another flow, or keep it in Product." (Flows off: "…: Flows is off in Quality Assurance."; when no other flow can: "Keep it in Product.") No route under it. The error goes as soon as another flow, or the domain, is chosen |
+
+Until then the choice is not complete: `flowChoiceComplete(value, flows, unavailableDomains)` is `false`, so the accept
+dialog's Confirm and the form's Submit take focus to **Which flow** instead of going ahead. Nothing is switched for the
+person: the flow they (or the initiator) chose stays until they choose again.
+
 ## States
 
 | State | What shows |
@@ -68,6 +84,9 @@ Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
 | The initiator's choice has gone | Nothing chosen in its place. A warning: "The flow Ali H. chose is no longer offered — “Straight to Development” isn't one of Product's flows any more. Choose another, or keep it in Product." |
 | Confirm tried with no flow | "Choose a flow, or keep it in Product." at **Which flow** (`showRequired`) |
 | The domain has no flows | **Send it through a flow** is off: "Product has no flows yet." |
+| Some flows can't take new AVs | Listed, not choosable: "Marketing first (can't take new AVs)" |
+| None can | **Send it through a flow** is off, and "None of Product's flows can take new AVs right now, so it stays in Product." |
+| The chosen flow can't take new AVs | The error at once: "Marketing first can't take new AVs: Marketing is inactive. Choose another flow, or keep it in Product." No route |
 | Loading | "Loading Product's flows" with a spinner, under **Send it through a flow** |
 | Failed | "Flows couldn't load. No flow can be chosen until they do. Retry, or keep it in Product." with **Retry** |
 | Locked, proposed | The Flow card: the route as pills, the AV's own domain's step selected with Pending in its tooltip, and "A flow can't be changed when editing." No radios, no select |
@@ -93,9 +112,11 @@ one for "keep it in the domain".
 | `variant` | `default \| card` | `default` | `card` in the AV form, as a card of its own |
 | `disabled` | `boolean` | `false` | |
 | `locked` | `FlowChoiceLocked`: `{ name, steps, state, at?, status? }` | — | The AV was submitted, so its flow can't be changed: the Flow card (`FlowJourney`) shows it read-only instead of the choice, with "A flow can't be changed when editing.", and `flows`, `value` and `onChange` are not used. `state`: `proposed` (the step of `domain` is selected), or `in-progress`, `paused`, `stopped` (with `at`, the 0-based step), `completed` (the last). `status`: the selected step's tooltip; left out, the state says it (Pending, Backlog, Rejected, Completed). `label` is the card's title |
+| `unavailableDomains` | `Record<domain, 'flows-off' \| 'inactive'>` | `{}` | Domains where Flows is off or that are inactive. A flow through one is listed but can't be chosen; chosen already, it shows the error |
 | `className`, rest | | | On the wrapping `div` |
 
-`flowChoiceComplete(value, flows)` says whether a choice can go ahead: kept in the domain, or one of `flows` chosen.
+`flowChoiceComplete(value, flows, unavailableDomains?)` says whether a choice can go ahead: kept in the domain, or one of
+`flows` chosen that can take new AVs (with `unavailableDomains` and the flows' `steps`).
 
 ## Tokens
 
@@ -105,6 +126,7 @@ one for "keep it in the domain".
 | Card title | `title-sm-semibold` | `text-title-sm-semibold` |
 | Route panel | `surface.neutral.faint`, `stroke.subtle` | `bg-surface-neutral-faint border-stroke-subtle` |
 | "After … it goes to" | `text.secondary`, the next domain `text.primary` medium | `text-text-secondary`, `text-text-primary text-body-sm-medium` |
+| "None of Product's flows can take new AVs…" | `text.secondary`, `body-sm-regular`; its info icon `text.tertiary` | `text-text-secondary text-body-sm-regular` |
 
 The radios, the select, the banners and the spinner bring their own. The dark theme comes for free.
 
@@ -121,6 +143,10 @@ The radios, the select, the banners and the spinner bring their own. The dark th
   flow can't be changed when editing."), so a screen reader isn't left looking for the choice. The selected step says
   where the AV is in words ("Design (BESA), now here: Pending"); see `FlowJourney`.
 - **Loading is a status**, announced once; the failure is a banner with its own **Retry**.
+- **A flow that can't take new AVs is a disabled option whose label says so**, not a greyed one alone. Chosen already, the
+  select is `aria-invalid` and described by the error from the start, so it is heard with **Which flow**, before anything
+  is pressed.
+- **"None of … can take new AVs" follows the disabled answer**, in reading order, so the reason comes right after it.
 
 ## Don't
 
@@ -131,3 +157,5 @@ The radios, the select, the banners and the spinner bring their own. The dark th
 - **Don't let a submitted AV's flow be changed in its edit form.** Pass `locked`; a disabled choice would look changeable
   later, and only the Admin changes a proposal, when accepting.
 - **Don't require a flow to save a Draft.** Ask for one at Submit.
+- **Don't hide a flow that can't take new AVs, or swap it for another.** List it, say it can't take new AVs, and when it
+  is the one chosen, show why and let the person choose again.

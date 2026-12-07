@@ -53,6 +53,14 @@ offers an admin:
 
 A user's menu is unchanged: one move, on a Draft.
 
+### Remove from flow
+
+Designed 7 Dec 2026 (Figma VCP Pages - Flows, 07a). An admin gets **Remove from flow** after Edit and before Delete while
+the AV's flow is still live on it: pass `flow` (`proposed` or `under-way`) on the AV of the domain the flow is assigned
+to. A Completed AV whose flow is under way reads Edit · Remove from flow · Delete; a Pending one with a proposed flow,
+Move to Backlog, Move to Draft · Edit · Remove from flow · Delete. A user never gets it, and neither does a Draft (its flow
+is only chosen). The page asks first (`RemoveFromFlowModal`), then raises `toast(removedFromFlow())`.
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -61,6 +69,8 @@ A user's menu is unchanged: one move, on a Draft.
 | `status` | `string` | — | A user gets a move only on a Draft; an admin on everything but Completed. Without a status there are no moves |
 | `onEdit`, `onDelete` | `() => void` | — | Edit and Delete. It only reports; the page opens the editor or the confirm dialog |
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |
+| `flow` | `'proposed' \| 'under-way'` | — | The AV's flow is still live on it. Only on the flow's own domain's AV; an admin then gets Remove from flow |
+| `onRemoveFromFlow` | `() => void` | — | Remove from flow. It only reports; the page asks first (`RemoveFromFlowModal`) |
 | `label` | `string` | `AV options` | The button's accessible name |
 | `trigger` | `'header' \| 'row'` | `header` | `header`: the ⋮ beside an AV page's status buttons. `row`: the grey ⋯ (`neutral-tertiary`) in a table row's Actions column (`AVListPage`'s My Values), as every table's row menu is |
 | `className`, `ref` | | | On the wrapper |
@@ -85,5 +95,7 @@ no icons, as the design draws it; Delete turns its warning glyph off (`icon: fal
 
 - **Don't decide the menu's contents on the page.** Pass the role and the status.
 - **Don't make Delete act at once.** It reports; confirm in a dialog.
+- **Don't pass `flow` on another domain's AV of the flow,** or once the flow is completed or stopped. Remove from flow is the
+  flow's own domain's, while the flow is live.
 - **Don't move to the Backlog without asking why.** Move to Backlog opens `MoveToBacklogModal`, whose feedback is required.
 - **Don't add a second menu to the same page header.** This is the one for the AV.
