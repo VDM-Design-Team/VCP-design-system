@@ -74,15 +74,27 @@ export type AVMultipart =
 /**
  * The flow an AV is on, for its row's tag. Every AV of the flow carries the same tag, as every one shows the same Flow
  * card: `step` (1-based) is the step the flow is at, not this AV's own (decided 3 Dec 2026); with `stopped`, where it
- * stopped; with `completed`, the last.
+ * stopped; with `completed`, the last; with `waiting`, the step at an inactive domain where it waits (7 Dec 2026).
  */
 export interface AVTableFlow {
   /** Not shown, to keep the row on one line (decided 3 Dec 2026): a screen reader hears it before the step. */
   name: string;
   step: number;
   of: number;
-  state?: 'paused' | 'stopped' | 'completed';
+  /**
+   * The word after the step when the flow isn't simply under way: `paused` (its AV is in the Backlog), `stopped`,
+   * `completed`, or `waiting` (it is at a domain that is inactive, and waits there until it is active again).
+   */
+  state?: 'paused' | 'stopped' | 'completed' | 'waiting';
 }
+
+/** The word each flow state adds to the tag. */
+const FLOW_STATE_WORD: Record<NonNullable<AVTableFlow['state']>, string> = {
+  paused: 'Paused',
+  stopped: 'Stopped',
+  completed: 'Completed',
+  waiting: 'Waiting',
+};
 
 export interface AVTableRow {
   /** The row's identity — used for selection. Give it the AV's real id. */
@@ -105,7 +117,8 @@ export interface AVTableRow {
   backlogged?: { reason: string };
   /**
    * The AV is on a flow: a tag on the details line, after the domain, with the step the flow is at ("2/2"), and a word
-   * when it isn't simply under way ("2/2 · Paused"). The same on every AV of the flow; the flow's name is heard, not shown.
+   * when it isn't simply under way ("2/2 · Paused", "2/3 · Waiting"). The same on every AV of the flow; the flow's name
+   * is heard, not shown.
    */
   flow?: AVTableFlow;
   /** Counts under the title. Omit or pass 0 and the glyph disappears. */
@@ -360,7 +373,7 @@ export function AVTable({
                 {/* The name is heard, not shown: with it the details ran under the next column (decided 3 Dec 2026). */}
                 <span className="sr-only">Flow: {row.flow.name}, </span>
                 {row.flow.step}/{row.flow.of}
-                {row.flow.state === 'paused' ? ' · Paused' : row.flow.state === 'stopped' ? ' · Stopped' : row.flow.state === 'completed' ? ' · Completed' : ''}
+                {row.flow.state ? ` · ${FLOW_STATE_WORD[row.flow.state]}` : ''}
               </Tag>
             )}
             {multipart?.kind === 'child' && (

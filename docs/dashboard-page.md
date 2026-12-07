@@ -36,10 +36,13 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | View | Cards, top to bottom |
 |---|---|
 | **Cycle** | Cycle Summary · Value Cards · In Case You Missed it · Team Capacity · User Capacity · Sprint Metrics · Cycle Burndown |
-| **Quarter** | Domain Budget · Value Cards · Cycle Performance |
+| **Quarter** | Domain Budget · Value Cards · In Case You Missed it *(optional)* · Cycle Performance |
 
 The global filters (cycle, year, team, Reset, Export) are on the right of the title **in the Cycle view only**. The Quarter view has none: the budget and the chart carry
 their own pickers, as Figma draws it.
+
+In Case You Missed It is about the person's own late work, not about cycles, so a domain that plans no cycles (Product, Content: Quarter view only) still has it,
+after Value Cards (`quarter.missed`). Figma's Content dashboard (`696:58732`) has no strip only because it was drawn before the strip existed *(design lead, 1 Dec 2026)*.
 
 ## Typed sections: the page passes each card's own props
 
@@ -58,13 +61,33 @@ their own pickers, as Figma draws it.
 
 `cycle.summary` is `CycleSummary`'s props, `quarter.budget` is `DomainBudgetSummary`'s, and so on. This only puts them in order, 16 apart, 32 in from the sides.
 
+## Presets: `audience` owns each role's setup
+
+Pass **`audience`** and the pattern keeps only that role's views and cards, from `DASHBOARD_AUDIENCES`, and whether it has the filters. The page passes its data;
+**a card or view its audience doesn't have is left out, even if passed**, so an app can't set a role's dashboard up differently from the design, and a change to a role's
+dashboard here reaches every app with the release (decided by design, 2 December 2026, on top of the typed sections chosen on 12 November).
+
+| `audience` | Cycle view | Quarter view | Filters |
+|---|---|---|---|
+| `admin` (a domain that plans in cycles: Development) | Cycle Summary · Value Cards · In Case You Missed it · Team Capacity · User Capacity · Sprint Metrics · Cycle Burndown | Domain Budget · Value Cards · Cycle Performance | ✓ (team and Export are the page's `filters`) |
+| `admin-without-cycles` (Product, Content) | — | Domain Budget · Value Cards · In Case You Missed it | — |
+| `user` | Value Cards · In Case You Missed it (their own figures) | — | — |
+
+One view means no switch. The super admin's dashboard is not this pattern (`SuperAdminMetrics`).
+
+```tsx
+<DashboardPage audience={isAdmin ? (plansInCycles ? 'admin' : 'admin-without-cycles') : 'user'} cycle={cycleSections} quarter={quarterSections} filters={filters} />
+```
+
+## Without a preset
+
 **A card shows only when the page gives it, and a view only when the page gives its sections.** That is how roles differ:
 
 | Role | What the page passes |
 |---|---|
 | **Development admin** | `cycle` and `quarter`, `filters` with a team and Export |
-| **Development user** | The same, without `cycle.teamCapacity`, and `filters` without a team or `exportLabel` (from the product's description, not a Figma frame) |
-| **Product admin** | Not designed yet |
+| **Development user** | `cycle` with only `valueCards` (their own Added Values) and `missed`; no `quarter`, no `filters`. One view, so no switch (Figma's `ICYMI_Dashboard`, `1552:13939`). Value Cards' "whose" select offers only their own: All, Initiated, Assigned, no Team *(design lead, 7 Dec 2026)* |
+| **A domain with no cycles** (Product, Content) | `quarter` only, with `missed` after Value Cards |
 | **Super admin** | Not this pattern: no switch, its own `SuperAdminMetrics` |
 
 With only `cycle` (or only `quarter`) there is **no switch**: there is nothing to switch to. Asking for a view the dashboard does not have shows the first one it does.
@@ -79,10 +102,11 @@ uncontrolled from `defaultView`. Each card keeps its own `loading` and `empty` s
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `cycle` | `DashboardCycleSections` | — | `summary`, `valueCards`, `missed`, `teamCapacity`, `userCapacity`, `sprintMetrics`, `burndown`. Leave out: no Cycle view |
-| `quarter` | `DashboardQuarterSections` | — | `budget`, `valueCards`, `performance`. Leave out: no Quarter view |
+| `quarter` | `DashboardQuarterSections` | — | `budget`, `valueCards`, `missed`, `performance`. Leave out: no Quarter view |
 | `filters` | `DashboardFiltersProps` | — | The global filters, on the right of the title, Cycle view only |
 | `view` / `defaultView` | `'cycle' \| 'quarter'` | first view | Controlled / uncontrolled |
 | `onViewChange` | `(view) => void` | — | The switch was used |
+| `audience` | `DashboardAudience` | — | The role's preset (`DASHBOARD_AUDIENCES`): its views, cards and filters, above |
 | `title` | `string` | `Dashboard` | The page's `h1` |
 | `viewsLabel` | `string` | `Dashboard view` | The switch's accessible name |
 

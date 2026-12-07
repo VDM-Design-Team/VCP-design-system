@@ -30,6 +30,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `checkFlowSteps` (`lib/flow-route`) | Checking a route without drawing it: before a save, on the server's answer |
 | `flowStepStages` (`lib/flow-route`) | The stages of one step, in order, to know what a `skip` can name |
 | `toFlowSteps` (`lib/flow-route`) | Steps from a saved route; with nothing, an empty Start and Last |
+| `flowBlocks`, `flowBlockReason`, `flowBlockLabel` (`lib/flow-route`) | Which domains on a route can't take new AVs, and the words for why |
 
 ## The rules
 
@@ -51,7 +52,27 @@ They live in one place, `checkFlowSteps(steps)` in `src/lib/flow-route.ts`.
 **Names follow the place.** A step moved or left at the end is the Last step; the selects, the ✕ and the grips are named
 for where each step is now.
 
-## Moving a step
+## Read-only: a flow in use
+
+`readOnly` draws the route as it is, to read, not change: each step a number and its domain, with no domain lists,
+grips, Customize, ✕ or **+**. The description shortens to "The work goes through these domains in order." Say why in
+`notice`, under it. `FlowEditorModal` uses it for a flow AVs use (decided 7 December 2026): "It's in use on 3 AVs, so
+its steps can't change." The stages each step leaves out are kept as saved and not shown. `onChange` is never called.
+
+## A domain that can't take new AVs
+
+`unavailableDomains` names the domains where Flows is off or that are inactive: `{ Marketing: 'inactive', Content:
+'flows-off' }` (decided 7 December 2026). A flow through one can't take new AVs, so the card:
+
+| Where | What |
+|---|---|
+| Each step's list | Still lists the domain, in its place, as an option that can't be chosen: "Marketing (inactive)", "Content (Flows is off)" (`flowBlockLabel`) |
+| A step already on one | Keeps it, with an amber edge and a **warning**, not an error: "Marketing is inactive. While this step is here, the flow can't take new AVs. Choose another domain, or remove the step." On a step that can't be removed (a route of two), the last sentence is "Choose another domain." Flows off reads "Flows is off in Content." |
+| Saving | Still allowed: the warning blocks nothing. The flow keeps its route, and the Flows page tags it "Can't take new AVs" |
+
+Choosing another domain clears the warning; focus stays on the select. Read-only (a flow in use) shows no warning: its
+steps can't change, and the Flows page says why the flow can't take new AVs.
+
 
 Every step after the first has a grip (`dots-six-vertical`) at its left (decided 2 Dec 2026, reversing the 4.0.0 "re-pick
 the domain instead"). The first step never moves, and nothing can be put above it: it is where the work starts.
@@ -98,8 +119,11 @@ own domain. A step that may not be customized keeps its **Customize**, inert, an
 | `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress |
 | `showErrors` | `boolean` | `false` | Say which steps still need a domain. Set it once a save was tried |
 | `title` | `string` | `Steps` | The card's heading |
-| `description` | `ReactNode` | "The work goes through these domains in order. A domain can come back later, never twice in a row." | Under the heading |
+| `description` | `ReactNode` | "The work goes through these domains in order. A domain can come back later, never twice in a row." (read-only: the first sentence only) | Under the heading |
 | `disabled` | `boolean` | `false` | Every select and button: while a save is in flight |
+| `readOnly` | `boolean` | `false` | The route to read, not change: numbered domains, no controls. Say why in `notice` |
+| `notice` | `ReactNode` | — | Under the description, above the steps: why they can't change, and anything that goes with it |
+| `unavailableDomains` | `Record<domain, 'flows-off' \| 'inactive'>` | `{}` | Domains a flow can't take new AVs through: listed but not choosable, and a warning on a step already on one. See above |
 | `className`, rest | | | On the `<section>` |
 
 ## Tokens
@@ -114,12 +138,15 @@ own domain. A step that may not be customized keeps its **Customize**, inert, an
 | **+** | `neutral.outline` (Button `neutral`), dashed | `border-dashed` |
 | Stages panel | `surface.neutral.faint`, `radius.md` | `bg-surface-neutral-faint rounded-md` |
 | Description, hint, "2 stages left out" | `text.tertiary` | `text-text-tertiary` |
+| A step on a domain that can't take new AVs | `accent.warning.outline.border` edge, `accent.warning.outline.content` message (Select's `warning`) | — |
 
 The dark theme comes for free: every colour is a semantic token.
 
 ## Accessibility
 
 - **One region, one name.** A `section` named by its heading ("Steps"). The steps are an ordered list.
+- **Read-only, the route is a list named "Route"**, each step read as "Step 1: Development". There is nothing to tab to
+  in the card but what the caller puts in `notice`.
 - **Every control is named for its step**: the selects "First step", "Step 2", "Last step"; "Customize the stages of last
   step, Development"; "Remove step 2, Content", "Remove last step, Development"; "Move step 2, Content"; the **+** "Add a
   step before the last step". The step number beside each is decoration: the name already says it.
@@ -133,6 +160,9 @@ The dark theme comes for free: every colour is a semantic token.
 - **An inert Customize stays a tab stop** (`aria-disabled`, not `disabled`), so the reason it is described by is heard.
 - **Errors are at their select** (Select's `error`: `aria-invalid`, described by the message), so `focusFirstInvalid`
   brings a blocked save to the first.
+- **A warning is at its select too** (Select's `warning`: described by the message, not `aria-invalid`), so it is heard
+  with the step and doesn't stop a save. A domain that can't be chosen is a `disabled` option whose label says why
+  ("Marketing (inactive)"): the reason isn't colour or greying alone.
 - **Never drops focus.** **+** takes focus to the new step's select. Removing a step gives focus to the ✕ of the step now
   in its place, else the one before (removing the Last step: the new Last step's ✕), else the **+**. A step moved with the
   keyboard keeps focus on its grip in its new place.
@@ -148,6 +178,10 @@ The dark theme comes for free: every colour is a semantic token.
 - **Don't let Completed be left out.** A step ends there.
 - **Don't let the first step move, or anything go above it.** It is where the work starts.
 - **Don't remove a step from a route of two.** A route always has a first and a last step.
+- **Don't draw a flow in use as a disabled editor.** Greyed-out lists say "not now"; `readOnly` says "this is the
+  route", with the reason beside it.
 - **Don't hide Customize from an Admin on another domain's step** without saying why: keep it inert with `customizeHint`.
 - **Don't show "Choose a domain" errors on open.** Only after a save was tried.
+- **Don't hide a domain that can't take new AVs**, and don't make its step an error. List it with the reason, warn on a
+  step already there, and let the Admin save.
 - **Don't re-check the rules at the call site.** Use `checkFlowSteps`: the rules live there.

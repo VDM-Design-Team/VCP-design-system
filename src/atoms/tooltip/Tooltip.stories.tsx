@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Tooltip } from './Tooltip';
+import { Badge } from '../badge';
 import { Button } from '../button';
 import { IconButton } from '../icon-button';
 import { A11Y_CONFIG } from '../../lib/story-a11y';
@@ -477,5 +478,60 @@ export const StaysOnScreen: Story = {
     await expect(box.top).toBeGreaterThanOrEqual(0);
     await expect(box.left).toBeGreaterThanOrEqual(0);
     await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+  },
+};
+
+/**
+ * `variant="callout"`: for one small piece that brings its own padding, a status tag (the Flow card's status,
+ * `FlowJourney`). 2 all round and a pointer at the trigger, on the side it took (Ali, 7 Dec 2026). Shown open on both
+ * of its usual sides.
+ */
+export const Callout: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div className="flex items-center gap-16 px-12 py-16">
+      <Tooltip {...args} variant="callout" defaultOpen placement="top" content={<Badge tone="warning" size="sm">Pending</Badge>}>
+        <Button variant="secondary">Above</Button>
+      </Tooltip>
+      <Tooltip {...args} variant="callout" defaultOpen placement="bottom" content={<Badge tone="info" size="sm">In Progress</Badge>}>
+        <Button variant="secondary">Below</Button>
+      </Tooltip>
+    </div>
+  ),
+};
+
+/**
+ * **Flow:** a callout at the right edge of the screen slides left to stay on it, and its pointer still aims at the
+ * middle of its trigger, not the middle of the bubble.
+ */
+export const CalloutPointsAtItsTrigger: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { layout: 'fullscreen', chromatic: { disableSnapshot: true }, controls: { disable: true } },
+  render: (args) => (
+    <div className="fixed inset-x-0 top-16 flex justify-end p-1">
+      <Tooltip {...args} variant="callout" content={<Badge tone="warning" size="sm">Waiting for the release window</Badge>}>
+        <IconButton icon="download-simple" label="Download" variant="tertiary" size="sm" />
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const download = within(canvasElement).getByRole('button', { name: 'Download' });
+    await userEvent.tab();
+    await expect(download).toHaveFocus();
+    await described(download);
+    await waitFor(() => expect(isOpen(download)).toBe(true));
+    const bubble = bubbleOf(download);
+    const box = bubble.getBoundingClientRect();
+    const trigger = download.getBoundingClientRect();
+    /* It slid: its middle is left of the trigger's. */
+    await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+    await expect(box.left + box.width / 2).toBeLessThan(trigger.left + trigger.width / 2);
+    /* The pointer is hidden from assistive tech, and its middle is the trigger's. */
+    const tip = bubble.querySelector('[aria-hidden="true"]') as HTMLElement;
+    const at = tip.getBoundingClientRect();
+    await waitFor(() => expect(Math.abs(at.left + at.width / 2 - (trigger.left + trigger.width / 2))).toBeLessThan(0.5));
+    /* Below the bubble, above the trigger. */
+    await expect(at.top).toBeGreaterThan(box.top);
+    await expect(at.bottom).toBeLessThanOrEqual(trigger.top);
   },
 };

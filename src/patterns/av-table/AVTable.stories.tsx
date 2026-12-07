@@ -206,7 +206,7 @@ export const WithActions: Story = {
         {...args}
         onOpen={() => {}}
         actions={(row) => (
-          <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="tertiary" />
+          <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="neutral-tertiary" />
         )}
       />
     </div>
@@ -228,7 +228,7 @@ export const FullyLoaded: Story = {
           onDeleteSelected={() => setSelected([])}
           onOpen={() => {}}
           actions={(row) => (
-            <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="tertiary" />
+            <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="neutral-tertiary" />
           )}
           page={page}
           pageCount={25}
@@ -527,6 +527,29 @@ export const OnAFlow: Story = {
     /* The name is only in visually hidden text. */
     const name = canvas.getByText((_, el) => el?.textContent === 'Flow: Build, test, then a final review in Product, ' && el.tagName === 'SPAN');
     await expect(name).toHaveClass('sr-only');
+  },
+};
+
+/**
+ * A flow waiting at an inactive domain (Figma VCP Pages - Flows, 05c, 7 Dec 2026): the tag's fourth word, "Waiting".
+ * Product's AV, its part done, and Marketing's, Pending there, carry the same tag.
+ */
+export const OnAFlowThatWaits: Story = {
+  args: {
+    rows: [
+      { ...ROWS[0], id: 'fw-1', ref: 'VCP-1250', domain: 'Product', status: { status: 'Completed' }, flow: { name: 'Marketing first', step: 2, of: 3, state: 'waiting' } },
+      { ...ROWS[1], id: 'fw-2', ref: 'VCP-1251', domain: 'Marketing', status: { status: 'Pending' }, flow: { name: 'Marketing first', step: 2, of: 3, state: 'waiting' } },
+    ],
+  },
+  render: (args) => (
+    <div className="bg-surface-canvas p-6">
+      <AVTable {...args} onOpen={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tags = canvas.getAllByText((_, el) => el?.textContent === 'Flow: Marketing first, 2/3 · Waiting');
+    await expect(new Set(tags.map((el) => el.closest('tr'))).size).toBe(2);
   },
 };
 
