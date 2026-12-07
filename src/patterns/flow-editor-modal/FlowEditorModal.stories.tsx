@@ -3,10 +3,10 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
 import { FlowEditorModal } from './FlowEditorModal';
 
-const DOMAINS = ['Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
+const DOMAINS = ['Product', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
 const DOMAIN_STAGES = {
   Development: ['For review', 'For QA', 'In QA', 'Ready for deploy', 'Confirmed prod'],
-  'Design (BESA)': ['In design', 'Design review'],
+  'Product': ['In design', 'Design review'],
 };
 
 const meta = {
@@ -36,8 +36,8 @@ const dialog = async (name: string) => within(await screen.findByRole('dialog', 
 export const NewFlow: Story = { args: { owner: undefined } };
 
 /**
- * A Super Admin adds a flow: the name, then the steps (Design first, then Development), then the domain it is for. They
- * customize Development's step, leaving out For QA and In QA. The route starts at Design though the flow is Development's.
+ * A Super Admin adds a flow: the name, then the steps (Product first, then Development), then the domain it is for. They
+ * customize Development's step, leaving out For QA and In QA. The route starts at Product though the flow is Development's.
  */
 export const SuperAdminAdd: Story = {
   args: { owner: undefined },
@@ -45,7 +45,7 @@ export const SuperAdminAdd: Story = {
     const d = await dialog('Add Flow');
     await waitFor(() => expect(d.getByRole('textbox', { name: /^Name/ })).toHaveFocus());
     await userEvent.keyboard('Design, then build');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Design (BESA)');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Product');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Development');
     await userEvent.click(d.getByRole('button', { name: 'Customize the stages of last step, Development' }));
     await userEvent.click(d.getByRole('checkbox', { name: 'For QA' }));
@@ -55,7 +55,7 @@ export const SuperAdminAdd: Story = {
     await expect(args.onSave).toHaveBeenCalledWith({
       name: 'Design, then build',
       owner: 'Development',
-      route: ['Design (BESA)', 'Development'],
+      route: ['Product', 'Development'],
       skip: [[], ['For QA', 'In QA']],
     });
   },
@@ -175,7 +175,7 @@ export const Saving: Story = {
 export const SaveFailed: Story = {
   args: {
     mode: 'edit',
-    flow: { name: 'Design, then build', steps: ['Design (BESA)', 'Development', 'Quality Assurance'] },
+    flow: { name: 'Design, then build', steps: ['Product', 'Development', 'Quality Assurance'] },
     error: 'The connection dropped before the flow was saved.',
   },
 };

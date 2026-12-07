@@ -396,7 +396,7 @@ export const InitiatedToSeveralDomains: Story = {
       ...VIEWING,
       status: 'Initiated',
       initiatedTo: [
-        { domain: 'Design (BESA)', status: 'Initiated' },
+        { domain: 'Product', status: 'Initiated' },
         { domain: 'Development', status: 'In Progress' },
         { domain: 'Content', status: 'Draft' },
         { domain: 'Governance', status: 'Pending' },

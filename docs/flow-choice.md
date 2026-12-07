@@ -63,7 +63,7 @@ Decided 3 Dec 2026 (FigJam **AV · 12 An AV's life on a flow**):
 | Kept in the domain | The two answers; nothing more |
 | Send it through a flow, none chosen | **Which flow** with "Choose a flow" |
 | A flow chosen | Its route, the Start step first, and "After Product's part it goes to **Development**, whose Admin accepts it, assigns it and sets its dates." |
-| A flow that starts at another domain | Its route, and "It goes to **Design (BESA)** first, whose Admin accepts it, assigns it and sets its dates." |
+| A flow that starts at another domain | Its route, and "It goes to **Development** first, whose Admin accepts it, assigns it and sets its dates." |
 | The initiator's choice | Chosen to begin with; its option reads "Build in Development (chosen by Ali H.)" |
 | The initiator's choice has gone | Nothing chosen in its place. A warning: "The flow Ali H. chose is no longer offered — “Straight to Development” isn't one of Product's flows any more. Choose another, or keep it in Product." |
 | Confirm tried with no flow | "Choose a flow, or keep it in Product." at **Which flow** (`showRequired`) |
@@ -119,7 +119,7 @@ The radios, the select, the banners and the spinner bring their own. The dark th
 - **The route is an ordered list** named "Route of {flow}" (see `FlowRoute`), so the order is heard.
 - **Locked, it is the Flow card**, a region named by `label` ("Flow"), with nothing to operate: its line says why ("A
   flow can't be changed when editing."), so a screen reader isn't left looking for the choice. The selected step says
-  where the AV is in words ("Design (BESA), now here: Pending"); see `FlowJourney`.
+  where the AV is in words ("Product, now here: Pending"); see `FlowJourney`.
 - **Loading is a status**, announced once; the failure is a banner with its own **Retry**.
 
 ## Don't

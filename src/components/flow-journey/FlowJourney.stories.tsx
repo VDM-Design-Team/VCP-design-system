@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { FlowJourney, type FlowJourneyVisit } from './FlowJourney';
 
-/** Design (BESA) → Development: Design (BESA)'s flow "Build in Development", from FigJam AV · 12. */
+/** Product → Development: Product's flow "Build in Development", from FigJam AV · 12. */
 const TWO: FlowJourneyVisit[] = [
-  { id: 'v1', domain: 'Design (BESA)', status: 'Completed' },
+  { id: 'v1', domain: 'Product', status: 'Completed' },
   { id: 'v2', domain: 'Development', status: 'In Progress' },
 ];
 
@@ -70,7 +70,7 @@ export const InProgress: Story = {
     await expect(steps[1]).toHaveTextContent('Development, now here: In Progress');
     await expect(steps[0]).not.toHaveAttribute('aria-current');
     // Only the selected step says a status.
-    await expect(steps[0]).toHaveTextContent(/^Design \(BESA\)$/);
+    await expect(steps[0]).toHaveTextContent(/^Product$/);
     // The flow's name names the route for a screen reader; it isn't shown.
     await expect(canvas.queryByText('Build in Development')).not.toBeInTheDocument();
     await expect(canvas.queryByText(/step \d of \d|Now at|Proposed by/)).not.toBeInTheDocument();
@@ -80,7 +80,7 @@ export const InProgress: Story = {
 };
 
 /**
- * On Design (BESA)'s AV, its part done: the same card. The step the flow is at now is selected, not the AV you are on
+ * On Product's AV, its part done: the same card. The step the flow is at now is selected, not the AV you are on
  * (decided 3 Dec 2026). `viewedId` is no longer used.
  */
 export const SeenFromAnEarlierStep: Story = {
@@ -182,17 +182,17 @@ export const StoppedInDark: Story = {
 
 /** Before it starts, on a Draft: the AV's own step is selected, Draft (the state says it when the visit has no status). */
 export const Chosen: Story = {
-  args: { flowStatus: 'chosen', domain: 'Design (BESA)', activeId: undefined, visits: routeOnly(TWO) },
+  args: { flowStatus: 'chosen', domain: 'Product', activeId: undefined, visits: routeOnly(TWO) },
   play: async ({ canvasElement }) => {
-    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Design (BESA), now here: Draft');
+    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Product, now here: Draft');
   },
 };
 
 /** Submitted, not accepted yet: the AV's own step, Pending. */
 export const Proposed: Story = {
-  args: { flowStatus: 'proposed', domain: 'Design (BESA)', activeId: undefined, visits: routeOnly(TWO) },
+  args: { flowStatus: 'proposed', domain: 'Product', activeId: undefined, visits: routeOnly(TWO) },
   play: async ({ canvasElement }) => {
-    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Design (BESA), now here: Pending');
+    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Product, now here: Pending');
   },
 };
 
@@ -211,7 +211,7 @@ export const ProposedStartsElsewhere: Story = {
 /** The AV's domain isn't on the route: no step is selected, and no status to show. */
 export const ProposedDomainNotOnRoute: Story = {
   name: 'Proposed, its domain not on the route',
-  args: { flowStatus: 'proposed', domain: 'Product', activeId: undefined, visits: routeOnly(TWO) },
+  args: { flowStatus: 'proposed', domain: 'Content', activeId: undefined, visits: routeOnly(TWO) },
   play: async ({ canvasElement }) => {
     await expect(selected(canvasElement, 'Build in Development')).toBeUndefined();
     await expect(within(canvasElement).queryByText('Pending')).not.toBeInTheDocument();
@@ -221,26 +221,26 @@ export const ProposedDomainNotOnRoute: Story = {
 /** Moved to the Backlog before it was accepted: the flow stays proposed, and the AV's step says Backlog. */
 export const ProposedInBacklog: Story = {
   name: 'Proposed, in the Backlog',
-  args: { flowStatus: 'proposed-backlog', domain: 'Design (BESA)', activeId: undefined, visits: routeOnly(TWO) },
+  args: { flowStatus: 'proposed-backlog', domain: 'Product', activeId: undefined, visits: routeOnly(TWO) },
   play: async ({ canvasElement }) => {
-    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Design (BESA), now here: Backlog');
+    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Product, now here: Backlog');
   },
 };
 
 /** Rejected before it was accepted: the flow stays proposed, and the AV's step says Rejected. */
 export const ProposedRejected: Story = {
   name: 'Proposed, rejected',
-  args: { flowStatus: 'proposed-rejected', domain: 'Design (BESA)', activeId: undefined, visits: routeOnly(TWO) },
+  args: { flowStatus: 'proposed-rejected', domain: 'Product', activeId: undefined, visits: routeOnly(TWO) },
   play: async ({ canvasElement }) => {
-    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Design (BESA), now here: Rejected');
+    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Product, now here: Rejected');
   },
 };
 
 /** A visit's own status wins over the state's: a proposal whose AV is Initiated says so. */
 export const VisitStatusWins: Story = {
-  args: { flowStatus: 'proposed', domain: 'Design (BESA)', activeId: undefined, visits: [{ id: 'v1', domain: 'Design (BESA)', status: 'Initiated' }, { id: 'v2', domain: 'Development' }] },
+  args: { flowStatus: 'proposed', domain: 'Product', activeId: undefined, visits: [{ id: 'v1', domain: 'Product', status: 'Initiated' }, { id: 'v2', domain: 'Development' }] },
   play: async ({ canvasElement }) => {
-    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Design (BESA), now here: Initiated');
+    await expect(selected(canvasElement, 'Build in Development')).toHaveTextContent('Product, now here: Initiated');
   },
 };
 
@@ -274,7 +274,7 @@ export const StatusOnHoverAndFocus: Story = {
     await waitFor(() => expect(isOpen()).toBe(false));
     await expect(pill).toHaveFocus();
     // Only the selected step is a tab stop.
-    await expect(canvas.getByText('Design (BESA)')).not.toHaveAttribute('tabindex');
+    await expect(canvas.getByText('Product')).not.toHaveAttribute('tabindex');
     pill.blur();
     // Hover opens it too, after the tooltip's delay.
     await userEvent.hover(pill);

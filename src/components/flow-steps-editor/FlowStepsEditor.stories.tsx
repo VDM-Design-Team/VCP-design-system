@@ -4,11 +4,11 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { toFlowSteps } from '../../lib/flow-route';
 import { FlowStepsEditor, type FlowStep, type FlowStepsEditorProps } from './FlowStepsEditor';
 
-const DOMAINS = ['Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
+const DOMAINS = ['Product', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
 /** Each domain's own stages after In Progress, as VCP's boards have them. */
 const DOMAIN_STAGES = {
   Development: ['For review', 'For QA', 'In QA', 'Ready for deploy', 'Confirmed prod'],
-  'Design (BESA)': ['In design', 'Design review'],
+  'Product': ['In design', 'Design review'],
 };
 const ADMIN_HINT = 'You can customize the steps in Development, your domain.';
 const steps = (...domains: string[]): FlowStep[] => domains.map((domain, i) => ({ id: `s${i}-${domain}`, domain }));
@@ -65,8 +65,8 @@ export const NewFlow: Story = {
   },
 };
 
-/** Design, then Development, then Quality Assurance. The route starts where the work starts, not where the flow is assigned. */
-export const Chosen: Story = { args: { steps: steps('Design (BESA)', 'Development', 'Quality Assurance') } };
+/** Product, then Development, then Quality Assurance. The route starts where the work starts, not where the flow is assigned. */
+export const Chosen: Story = { args: { steps: steps('Product', 'Development', 'Quality Assurance') } };
 
 /** The same domain at Start and Last, with a step between: allowed. */
 export const StartAndLastTheSame: Story = { args: { steps: steps('Development', 'Quality Assurance', 'Development') } };
@@ -76,7 +76,7 @@ export const StartAndLastTheSame: Story = { args: { steps: steps('Development', 
  * Ready for deploy. Completed can't be left out. Closed again, the step says what it left out.
  */
 export const SuperAdminCustomizes: Story = {
-  args: { steps: steps('Design (BESA)', 'Development'), canCustomize: everyStep },
+  args: { steps: steps('Product', 'Development'), canCustomize: everyStep },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const customize = canvas.getByRole('button', { name: 'Customize the stages of last step, Development' });
@@ -116,11 +116,11 @@ export const SuperAdminCustomizes: Story = {
 
 /** The Start step has Draft too: an AV is drafted where its flow starts. */
 export const StartStepHasDraft: Story = {
-  args: { steps: steps('Design (BESA)', 'Development'), canCustomize: everyStep },
+  args: { steps: steps('Product', 'Development'), canCustomize: everyStep },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Customize the stages of first step, Design (BESA)' }));
-    const stages = canvas.getByRole('group', { name: 'Stages in Design (BESA) at this step' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Customize the stages of first step, Product' }));
+    const stages = canvas.getByRole('group', { name: 'Stages in Product at this step' });
     await expect(within(stages).getByRole('checkbox', { name: 'Draft' })).toBeChecked();
     await expect(within(stages).getByRole('checkbox', { name: 'Design review' })).toBeEnabled();
   },
@@ -130,7 +130,7 @@ export const StartStepHasDraft: Story = {
 export const Customized: Story = {
   args: {
     steps: [
-      { id: 'a', domain: 'Design (BESA)' },
+      { id: 'a', domain: 'Product' },
       { id: 'b', domain: 'Development', skip: ['For QA', 'In QA'] },
     ],
     canCustomize: everyStep,
@@ -138,18 +138,18 @@ export const Customized: Story = {
 };
 
 /**
- * An Admin of Development customizes only the steps in Development. Design's **Customize** stays, inert, and points to
+ * An Admin of Development customizes only the steps in Development. Product's **Customize** stays, inert, and points to
  * why; a step with no domain yet has nothing to customize.
  */
 export const AdminCustomizesOwnDomain: Story = {
   args: {
-    steps: steps('Design (BESA)', '', 'Development'),
+    steps: steps('Product', '', 'Development'),
     canCustomize: developmentOnly,
     customizeHint: ADMIN_HINT,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const design = canvas.getByRole('button', { name: 'Customize the stages of first step, Design (BESA)' });
+    const design = canvas.getByRole('button', { name: 'Customize the stages of first step, Product' });
     await expect(design).toHaveAttribute('aria-disabled', 'true');
     await expect(design).toHaveAccessibleDescription(ADMIN_HINT);
     // Still a tab stop, so the hint is heard; pressing it does nothing.
@@ -197,7 +197,7 @@ export const MissingAfterSave: Story = {
  * the ✕ of the step now in its place, else the one before, else the **+**. Every change is announced. Focus never drops.
  */
 export const AddRemoveAndFocus: Story = {
-  args: { steps: steps('Design (BESA)', 'Development') },
+  args: { steps: steps('Product', 'Development') },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const add = canvas.getByRole('button', { name: 'Add a step before the last step' });
@@ -227,13 +227,13 @@ export const AddRemoveAndFocus: Story = {
  * goes to the new Last step's ✕, else, with only two steps left, to the **+**.
  */
 export const RemoveLastStep: Story = {
-  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  args: { steps: steps('Product', 'Development', 'Content', 'Quality Assurance') },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const status = canvas.getByRole('status');
     await userEvent.click(canvas.getByRole('button', { name: 'Remove last step, Quality Assurance' }));
     await expect(status).toHaveTextContent('Last step, Quality Assurance, removed. Content is the last step now.');
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content']);
+    await expect(order(canvas)).toEqual(['Product', 'Development', 'Content']);
     await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Content');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove last step, Content' })).toHaveFocus());
 
@@ -255,7 +255,7 @@ const order = (canvas: ReturnType<typeof within>) =>
  * `onChange` hear of it. Escape puts it back. Focus stays on the grip, and each move is announced.
  */
 export const ReorderByKeyboard: Story = {
-  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  args: { steps: steps('Product', 'Development', 'Content', 'Quality Assurance') },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const status = canvas.getByRole('status');
@@ -266,28 +266,28 @@ export const ReorderByKeyboard: Story = {
 
     // Not picked up: an arrow key moves nothing.
     await userEvent.keyboard('{ArrowDown}');
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await expect(order(canvas)).toEqual(['Product', 'Development', 'Content', 'Quality Assurance']);
 
     await userEvent.keyboard(' ');
     await expect(grip).toHaveAttribute('aria-pressed', 'true');
     await expect(status).toHaveTextContent('Development picked up, at step 2.');
     // Nothing goes above the first step.
     await userEvent.keyboard('{ArrowUp}');
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await expect(order(canvas)).toEqual(['Product', 'Development', 'Content', 'Quality Assurance']);
     await userEvent.keyboard('{ArrowDown}');
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Content', 'Development', 'Quality Assurance']);
+    await expect(order(canvas)).toEqual(['Product', 'Content', 'Development', 'Quality Assurance']);
     await expect(status).toHaveTextContent('Development moved to step 3.');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Move step 3, Development' })).toHaveFocus());
 
     // Escape puts it back.
     await userEvent.keyboard('{Escape}');
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await expect(order(canvas)).toEqual(['Product', 'Development', 'Content', 'Quality Assurance']);
     await expect(status).toHaveTextContent('Move cancelled. Development is back at step 2.');
 
     // To the end: it is the Last step now.
     await userEvent.keyboard(' {ArrowDown}{ArrowDown} ');
     await expect(status).toHaveTextContent('Development dropped at the last step.');
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Content', 'Quality Assurance', 'Development']);
+    await expect(order(canvas)).toEqual(['Product', 'Content', 'Quality Assurance', 'Development']);
     await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Development');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Move last step, Development' })).toHaveFocus());
   },
@@ -310,29 +310,29 @@ async function dragStep(canvas: ReturnType<typeof within>, from: string, to: HTM
  * pointer. Dropping on the first step does nothing.
  */
 export const ReorderByDragging: Story = {
-  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  args: { steps: steps('Product', 'Development', 'Content', 'Quality Assurance') },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await dragStep(canvas, 'Move last step, Quality Assurance', canvas.getByRole('combobox', { name: 'Step 2' }));
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Quality Assurance', 'Development', 'Content']);
+    await expect(order(canvas)).toEqual(['Product', 'Quality Assurance', 'Development', 'Content']);
     await expect(canvas.getByRole('status')).toHaveTextContent('Quality Assurance moved to step 2.');
 
     // The first step is no place to drop.
     await dragStep(canvas, 'Move step 3, Development', canvas.getByRole('combobox', { name: 'First step' }));
-    await expect(order(canvas)).toEqual(['Design (BESA)', 'Quality Assurance', 'Development', 'Content']);
+    await expect(order(canvas)).toEqual(['Product', 'Quality Assurance', 'Development', 'Content']);
   },
 };
 
 /** A long route: every step keeps its controls, and the list grows down. */
 export const LongRoute: Story = {
   args: {
-    steps: steps('Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance', 'Development'),
+    steps: steps('Product', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance', 'Development'),
     canCustomize: everyStep,
   },
 };
 
 /** While a save is in flight nothing can change. */
-export const Disabled: Story = { args: { steps: steps('Design (BESA)', 'Development'), canCustomize: everyStep, disabled: true } };
+export const Disabled: Story = { args: { steps: steps('Product', 'Development'), canCustomize: everyStep, disabled: true } };
 
 /** Every colour is a semantic token, so the dark theme comes for free via `.dark`. */
 export const LightAndDark: Story = {
@@ -340,7 +340,7 @@ export const LightAndDark: Story = {
   parameters: { frame: 'none' },
   render: () => {
     const initial = (): FlowStep[] => [
-      { id: 'a', domain: 'Design (BESA)' },
+      { id: 'a', domain: 'Product' },
       { id: 'b', domain: 'Development', skip: ['For QA', 'In QA'] },
       { id: 'c', domain: 'Development' },
     ];

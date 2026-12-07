@@ -33,7 +33,7 @@ import { Checkbox } from '../../atoms/checkbox';
 export interface InitiateDomainOption {
   /** What `onChange` reports for it. */
   value: string;
-  /** The domain's name as it reads in the sentence — "Design (BESA)". */
+  /** The domain's name as it reads in the sentence — "Product". */
   name: string;
   disabled?: boolean;
 }

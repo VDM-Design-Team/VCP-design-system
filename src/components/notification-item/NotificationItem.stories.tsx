@@ -88,7 +88,7 @@ const meta = {
     },
     domain: {
       control: 'select',
-      options: ['Development', 'Design (BESA)', 'Quality Assurance'],
+      options: ['Development', 'Product', 'Quality Assurance'],
       description: 'For `flow-arrived` and `flow-stopped` only: the domain it went to, or where its flow stopped.',
     },
     status: {
