@@ -89,6 +89,7 @@ export * from './components/empty-state';
 export * from './components/table-empty';
 export * from './components/field';
 export * from './components/file-attachment';
+export * from './components/flow-av-list';
 export * from './components/flow-choice';
 export * from './components/flow-journey';
 export * from './components/flow-steps-editor';

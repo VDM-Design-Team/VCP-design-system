@@ -33,6 +33,10 @@ import { Select } from '../../atoms/select';
  *   its place, else the one before, else the **+**. A step moved with the keyboard keeps focus on its grip. Each change
  *   is announced.
  *
+ * - **Read-only while AVs use the flow** (`readOnly`, decided 7 Dec 2026): the route as numbered domains, with no domain
+ *   lists, grips, Customize, ✕ or +. The caller says why in `notice`, under the description: Edit Flow's "It's in use on
+ *   3 AVs, so its steps can't change". Stages left out stay as they were saved.
+ *
  * It is controlled: `steps` are the caller's, and every change comes back through `onChange` with the whole new list.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
@@ -57,9 +61,14 @@ export interface FlowStepsEditorProps extends Omit<React.HTMLAttributes<HTMLElem
   /** Under the heading. */
   description?: React.ReactNode;
   disabled?: boolean;
+  /** The route as it is, to read, not change: a flow AVs use. Say why in `notice`. */
+  readOnly?: boolean;
+  /** Under the description, above the steps: why they can't change, and anything that goes with it. */
+  notice?: React.ReactNode;
 }
 
 const DEFAULT_DESCRIPTION = 'The work goes through these domains in order. A domain can come back later, never twice in a row.';
+const READ_ONLY_DESCRIPTION = 'The work goes through these domains in order.';
 
 export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProps>(
   (
@@ -73,13 +82,16 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
       domainStages = {},
       showErrors = false,
       title = 'Steps',
-      description = DEFAULT_DESCRIPTION,
+      description: descriptionProp,
       disabled = false,
+      readOnly = false,
+      notice,
       ...props
     },
     ref,
   ) => {
     const ids = { heading: React.useId(), hint: React.useId(), base: React.useId() };
+    const description = descriptionProp === undefined ? (readOnly ? READ_ONLY_DESCRIPTION : DEFAULT_DESCRIPTION) : descriptionProp;
     const [open, setOpen] = React.useState<string | null>(null);
     const [announcement, setAnnouncement] = React.useState('');
     const selects = React.useRef(new Map<string, HTMLSelectElement | null>());
@@ -250,17 +262,45 @@ export const FlowStepsEditor = React.forwardRef<HTMLElement, FlowStepsEditorProp
       </div>
     );
 
+    const card = cn('flex min-w-0 flex-col gap-4 rounded-md border border-stroke-default bg-surface-elevated p-4 font-sans', className);
+    const heading = (
+      <h3 id={ids.heading} className="m-0 text-body-md-semibold text-text-primary">
+        {title}
+      </h3>
+    );
+
+    if (readOnly) {
+      return (
+        <section ref={ref} aria-labelledby={ids.heading} className={card} {...props}>
+          <div className="flex flex-col gap-1">
+            {heading}
+            {description && <p className="m-0 text-body-sm-regular text-text-tertiary">{description}</p>}
+          </div>
+          {notice}
+          <ol className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Route">
+            {steps.map((step, i) => (
+              <li key={step.id} className="flex min-h-10 items-center gap-3 pl-5">
+                <span
+                  aria-hidden="true"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-neutral-faint text-caption-md-medium text-text-secondary"
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0 text-body-md-regular text-text-primary">
+                  <span className="sr-only">{`Step ${i + 1}: `}</span>
+                  {step.domain}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    }
+
     return (
-      <section
-        ref={ref}
-        aria-labelledby={ids.heading}
-        className={cn('flex min-w-0 flex-col gap-4 rounded-md border border-stroke-default bg-surface-elevated p-4 font-sans', className)}
-        {...props}
-      >
+      <section ref={ref} aria-labelledby={ids.heading} className={card} {...props}>
         <div className="flex flex-col gap-1">
-          <h3 id={ids.heading} className="m-0 text-body-md-semibold text-text-primary">
-            {title}
-          </h3>
+          {heading}
           {description && <p className="m-0 text-body-sm-regular text-text-tertiary">{description}</p>}
           {canCustomize && customizeHint && (
             <p id={ids.hint} className="m-0 flex items-start gap-1 text-body-sm-regular text-text-tertiary">
