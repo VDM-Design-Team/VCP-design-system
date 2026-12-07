@@ -90,7 +90,7 @@ export const SuperAdmin: Story = {
   },
 };
 
-/** A User the Super Admin let in: the same list, with no Add and no menus. Opening the page grants no editing. */
+/** Read-only: no handlers, so the same list with no Add and no menus. Not a User's view: Flows is for Admins and Super Admins only. */
 export const ReadOnly: Story = {
   args: { onAdd: undefined, onEdit: undefined, onDuplicate: undefined, onDelete: undefined },
   play: async ({ canvasElement }) => {

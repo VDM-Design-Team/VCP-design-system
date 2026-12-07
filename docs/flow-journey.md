@@ -140,6 +140,7 @@ The dark theme comes for free: every colour is a semantic token.
   that starts at another domain.
 - **Don't merge a return visit into the first.** Product twice is two steps.
 - **Don't make the steps links.** They are plain (decided 3 Dec 2026).
-- **Don't offer a way to stop a flow on purpose.** A flow stops only when a step is rejected (decided 3 Dec 2026).
+- **Don't put a way to stop the flow on the card.** An Admin ends it with Remove from flow, in the AV's ⋮ menu
+  (`DetailCardMenu`, 7 Dec 2026).
 - **Don't show "paused" for an AV that is simply waiting in Pending.** `paused` is only for an AV moved to the Backlog
   mid-flow.
