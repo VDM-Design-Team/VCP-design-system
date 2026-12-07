@@ -97,6 +97,8 @@ export * from './components/card-header';
 export * from './components/info-hint';
 export * from './components/in-case-you-missed-it-card';
 export * from './components/inline-edit';
+export * from './components/kanban-card';
+export * from './components/kanban-column';
 export * from './components/menu';
 export * from './components/multipart-parent-chip';
 export * from './components/multipart-table-tag';
