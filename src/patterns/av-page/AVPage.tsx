@@ -128,9 +128,10 @@ export interface AVPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   header: AVPageHeader;
   /**
    * A notice at the top of the left column, above the title, the width of the column: an Added Value that was rejected or sent back to the backlog says so,
-   * and why. `Banner`'s props; `rejectedBanner()` and `backloggedBanner()` write the two the design draws, copy included.
+   * and why. `Banner`'s props; `rejectedBanner()` and `backloggedBanner()` write the two the design draws, copy included. A list draws one under
+   * another, 16 apart: an AV initiated to other domains says so for each copy that was rejected or backlogged there.
    */
-  banner?: BannerProps;
+  banner?: BannerProps | readonly BannerProps[];
   title?: AVPageTitle;
   description?: AVPageDescription;
   multipart?: MultipartSectionProps;
@@ -174,8 +175,10 @@ function AVPageHeaderBand({
   menu,
   actions,
 }: AVPageHeader) {
+  /* A Draft's page has no status buttons, only its ⋮ menu (Edit, Delete): a Draft is submitted from its edit page (Figma's
+     `AV in Draft Status`, 1331:26533). The pattern owns the rule, so no page has to remember it. */
   const moves =
-    showStatusActions && role && (status || (step && chain)) ? (
+    showStatusActions && status !== 'Draft' && role && (status || (step && chain)) ? (
       status ? (
         <StatusProgression role={role} status={status} chain={chain} onTransition={onTransition} />
       ) : (
@@ -233,7 +236,9 @@ export function AVPage({
       <AVPageHeaderBand {...header} showStatusActions={header.showStatusActions ?? !editing} />
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 px-8 pb-8 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          {banner && <Banner {...banner} />}
+          {(Array.isArray(banner) ? banner : banner ? [banner as BannerProps] : []).map((b, i) => (
+            <Banner key={i} {...b} />
+          ))}
           {title && (
             <DescriptionCardTitle
               reference={title.reference}
@@ -247,8 +252,9 @@ export function AVPage({
               parent={title.parent}
             />
           )}
-          {DESCRIPTION_ORDER.map((type) => description?.[type] && <DescriptionSection key={type} type={type} {...description[type]} />)}
+          {/* A parent's parts come first, under the title (decided by design, 2 December 2026): they are what the AV is split into. */}
           {multipart && <MultipartSection {...multipart} />}
+          {DESCRIPTION_ORDER.map((type) => description?.[type] && <DescriptionSection key={type} type={type} {...description[type]} />)}
           {!editing && history && <StatusHistory {...history} />}
           {/* Comments are not a card, so they get room above them: 32 from the Status History, not the cards' 16. */}
           {!editing && comments && <CommentSection className="mt-4" {...comments} />}
