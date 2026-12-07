@@ -59,7 +59,9 @@ is the source of truth again, and Figma and the board follow it
 Developers, and anyone else outside the design team, can design using any
 tool or any flow they want, and the deliverable can be anything. The only
 rule: **use this repo to design**, its components and tokens as they are on
-`main`. Using it minimizes the mistakes, at least visually.
+`main`. Using it minimizes the mistakes: the work stays visually coherent
+with the rest of VCP, and it brings the UX built into the system (states,
+focus, spacing, wording) with it.
 
 What they make is a **sketch** (or draft). It comes as a pull request like
 any other: a branch, the template, the checks, opened as a draft PR and

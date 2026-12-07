@@ -158,7 +158,9 @@ settings page"), not in CSS terms. Never push to `main`.
   change is a **sketch** (or draft). They can design using any tool or any
   flow, and the deliverable can be anything; the only rule is to use this
   repo to design: its components and tokens on `main`, never a hand-built
-  stand-in for something a component already does. It goes the usual way
+  stand-in for something a component already does. That keeps the work
+  visually coherent and brings the UX built into the system (states, focus,
+  spacing, wording) with it. It goes the usual way
   (branch, draft PR, checks,
   ready for review), and the PR says it's a sketch for the design team.
   Don't run the design team's steps yourself: no Figma design, no FigJam
