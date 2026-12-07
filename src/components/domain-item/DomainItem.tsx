@@ -3,16 +3,24 @@ import { cn } from '../../lib/cn';
 import { Icon } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { Tag } from '../../atoms/tag';
+import { DomainStatusTag, type DomainStatus } from '../domain-status-tag';
+import { Menu, type MenuItem } from '../menu';
+import { TruncatedText } from '../truncated-text';
 
 /**
- * DomainItem — one row in a Tag Management card: a name, with edit and delete
- * at the far end. Built to Figma's `_Domains_Item` (`7463:91894`), three types:
+ * DomainItem — one row in a Tag Management card: a name, with its actions in
+ * one ⋯ menu at the far end. Built to Figma's `_Domains_Item` (`7463:91894`),
+ * three types:
  *
- * - **default** — the name in `text.primary`, a pencil and a bin.
+ * - **default** — the name in `text.primary`, then ⋯: Rename and Delete.
  * - **locked** — the name in `text.tertiary` and a "Default" `Tag` in place of
- *   the buttons. A value the product ships with: it shows in the list so
+ *   the ⋯. A value the product ships with: it shows in the list so
  *   nobody adds a duplicate, but it cannot be renamed, deleted or moved.
  * - **draggable** — default, plus a six-dot grip at the left to reorder it.
+ *
+ * **One ⋯, not a row of icons** (review of DS #509, 3 Dec 2026; Figma `2195:3867`, `2244:5585`): a pencil and a bin on every row, and a
+ * gear on domains, repeated down a long list were too many. The ⋯ is the quiet neutral `IconButton` the Flow library's cards use, named
+ * "Actions for {name}"; its menu lists Settings (a domain's own page), a rule, Rename, then Delete in red.
  *
  * **Reordering has a keyboard path, and it is deliberate.** The grip is a real
  * toggle button, not a drag-only affordance, and an arrow key alone never moves
@@ -23,8 +31,13 @@ import { Tag } from '../../atoms/tag';
  * the plain `draggable` / `onDrag*` attributes this row passes down to its
  * `<div>`; `DomainCard` does both and announces each step.
  *
- * The row is 40 tall, the same as the 40 `IconButton`s in it, so the buttons
- * meet the touch minimum without growing the row past the design.
+ * The row is 40 tall, the same as the 40 ⋯ in it, so the button meets the
+ * touch minimum without growing the row past the design. A row with an address is 60: 8 above and below its two lines, as Figma's 62.
+ *
+ * **A domain's row** (the Super Admin's Domains list, V2 Domains AV VCP-14294, designed 3 Dec 2026) adds three things, each
+ * only when given: its `status` as a `DomainStatusTag` after the name, in words, since inactive domains stay in the list; its
+ * `address` on a second line, cut with "…" when it does not fit (`TruncatedText` says the whole of it); and **Settings** first in
+ * its ⋯ menu, which opens the domain's own page (`onSettings`).
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -38,9 +51,15 @@ export interface DomainItemProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   variant?: DomainItemVariant;
   /** The tag on a `locked` row. */
   lockedLabel?: string;
-  /** Renders the pencil (default and draggable rows). */
+  /** A domain's status, as a `DomainStatusTag` after the name. */
+  status?: DomainStatus;
+  /** A domain's address, on a line under the name: "product.valuechainplus.com". */
+  address?: string;
+  /** Puts **Settings** first in the ⋯ menu: it opens the domain's own page. */
+  onSettings?: () => void;
+  /** Puts **Rename** in the ⋯ menu (default and draggable rows). */
   onEdit?: () => void;
-  /** Renders the bin (default and draggable rows). */
+  /** Puts **Delete**, in red, last in the ⋯ menu (default and draggable rows). */
   onDelete?: () => void;
   /** The row is picked up for a keyboard move: ↑ / ↓ call `onMove` only while this is true. */
   grabbed?: boolean;
@@ -68,6 +87,9 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
       label,
       variant = 'default',
       lockedLabel = 'Default',
+      status,
+      address,
+      onSettings,
       onEdit,
       onDelete,
       grabbed,
@@ -84,12 +106,19 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
     const hintId = React.useId();
     const locked = variant === 'locked';
     const draggable = variant === 'draggable';
+    const actions: MenuItem[] = [
+      ...(onSettings ? [{ key: 'settings', label: 'Settings', onClick: onSettings }] : []),
+      ...(onSettings && (onEdit || onDelete) ? [{ key: 'rule', divider: true as const }] : []),
+      ...(onEdit ? [{ key: 'rename', label: 'Rename', onClick: onEdit }] : []),
+      ...(onDelete ? [{ key: 'delete', label: 'Delete', tone: 'critical' as const, icon: false as const, onClick: onDelete }] : []),
+    ];
 
     return (
       <div
         ref={ref}
         className={cn(
           'flex min-h-10 items-center justify-between gap-4 bg-surface-elevated pr-7 font-sans transition-colors',
+          address && 'py-2',
           draggable ? 'pl-5' : 'pl-7',
           (dragging || grabbed) && 'bg-surface-neutral-subtle',
           dropTarget && 'bg-surface-brand-faint',
@@ -134,14 +163,20 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
               </span>
             </>
           )}
-          <span
-            className={cn(
-              'truncate text-title-sm-regular',
-              locked ? 'text-text-tertiary' : 'text-text-primary',
-            )}
-          >
-            {label}
-          </span>
+          <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className={cn(
+                  'truncate text-title-sm-regular',
+                  locked ? 'text-text-tertiary' : 'text-text-primary',
+                )}
+              >
+                {label}
+              </span>
+              {status && <DomainStatusTag status={status} className="shrink-0" />}
+            </div>
+            {address && <TruncatedText className="text-body-sm-regular text-text-secondary">{address}</TruncatedText>}
+          </div>
         </div>
 
         {locked ? (
@@ -149,20 +184,13 @@ export const DomainItem = React.forwardRef<HTMLDivElement, DomainItemProps>(
             {lockedLabel}
           </Tag>
         ) : (
-          (onEdit || onDelete) && (
-            <div className="flex shrink-0 items-center">
-              {onEdit && (
-                <IconButton icon="note-pencil" label={`Edit ${label}`} onClick={onEdit} />
-              )}
-              {onDelete && (
-                <IconButton
-                  icon="trash-simple"
-                  variant="critical-tertiary"
-                  label={`Delete ${label}`}
-                  onClick={onDelete}
-                />
-              )}
-            </div>
+          actions.length > 0 && (
+            <Menu
+              align="right"
+              className="shrink-0"
+              trigger={<IconButton variant="neutral-tertiary" icon="dots-three" label={`Actions for ${label}`} />}
+              items={actions}
+            />
           )
         )}
       </div>

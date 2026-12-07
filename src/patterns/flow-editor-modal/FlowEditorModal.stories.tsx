@@ -109,27 +109,110 @@ export const NameTaken: Story = {
   },
 };
 
+/** Three AVs on "Build and check" (Development → Quality Assurance): two under way, one proposed. */
+const IN_USE = {
+  name: 'Build and check',
+  owner: 'Development',
+  steps: ['Development', 'Quality Assurance'],
+  skip: [['For QA', 'In QA']],
+  usedBy: 3,
+  usedOn: [
+    { id: 'VCP-1244', title: 'Order history export', href: '#VCP-1244', state: 'proposed', domain: 'Development', status: 'Pending' },
+    { id: 'VCP-1206', title: 'Checkout redesign', href: '#VCP-1206', state: 'under-way', domain: 'Development', status: 'In Progress', step: 0 },
+    { id: 'VCP-1231', title: 'Saved payment cards', href: '#VCP-1231', state: 'under-way', domain: 'Quality Assurance', status: 'Pending', step: 1 },
+  ],
+} as const;
+
 /**
- * Editing a flow that 4 AVs are on: those AVs keep the route they started with, and the dialog says so before anything
- * changes. Its domain stays. Changing a step and pressing Cancel asks first; "Keep editing" goes back with the change there.
+ * Editing a flow 3 AVs use (decided 7 Dec 2026): the name can change, the steps can't. The Steps card shows the route
+ * read-only under "It's in use on 3 AVs"; "3 AVs" opens the list of them. Save Changes saves the new name and the route
+ * as it was, with the stages it leaves out.
  */
 export const EditInUse: Story = {
-  args: {
-    owner: undefined,
-    mode: 'edit',
-    flow: { name: 'Build and check', owner: 'Development', steps: ['Development', 'Quality Assurance'], skip: [['For QA', 'In QA']], usedBy: 4 },
-  },
+  args: { owner: undefined, mode: 'edit', flow: IN_USE },
   play: async ({ args }) => {
     const d = await dialog('Edit Flow');
-    await expect(d.getByText('In use on 4 AVs')).toBeInTheDocument();
-    await expect(d.getByText(/This flow is assigned to/)).toHaveTextContent('This flow is assigned to Development');
-    await expect(d.getByText('2 stages left out:')).toBeInTheDocument();
-    await userEvent.click(d.getByRole('button', { name: 'Add a step before the last step' }));
+    await expect(d.getByText(/so its steps can’t change/)).toHaveTextContent(
+      'It’s in use on 3 AVs, so its steps can’t change. To change them, remove those AVs from the flow first.',
+    );
+    await expect(d.queryAllByRole('combobox')).toHaveLength(0);
+    await expect(d.queryByRole('button', { name: 'Add a step before the last step' })).not.toBeInTheDocument();
+    await expect(d.queryByRole('button', { name: /^Customize/ })).not.toBeInTheDocument();
+    await expect(within(d.getByRole('list', { name: 'Route' })).getAllByRole('listitem').map((li) => li.lastElementChild?.textContent)).toEqual([
+      'Step 1: Development',
+      'Step 2: Quality Assurance',
+    ]);
+
+    const toggle = d.getByRole('button', { name: '3 AVs' });
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const list = within(d.getByRole('list', { name: 'AVs on this flow' }));
+    await expect(list.getAllByRole('link').map((a) => a.textContent)).toEqual(['Saved payment cards', 'Checkout redesign', 'Order history export']);
+
+    const name = d.getByRole('textbox', { name: /^Name/ });
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Build, then check');
+    await userEvent.click(d.getByRole('button', { name: 'Save Changes' }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Build, then check',
+      owner: 'Development',
+      route: ['Development', 'Quality Assurance'],
+      skip: [['For QA', 'In QA'], []],
+    });
+  },
+};
+
+/** In use, with only the count: "3 AVs" is plain text when the caller has no list to show. */
+export const EditInUseCountOnly: Story = {
+  args: { mode: 'edit', flow: { ...IN_USE, usedOn: undefined } },
+  play: async () => {
+    const d = await dialog('Edit Flow');
+    await expect(d.queryByRole('button', { name: '3 AVs' })).not.toBeInTheDocument();
+    await expect(d.getByText(/so its steps can’t change/)).toHaveTextContent('It’s in use on 3 AVs, so its steps can’t change.');
+  },
+};
+
+/** A changed name, then Cancel: it asks first, and "Keep editing" goes back with the change still there. */
+export const CancelAsksFirst: Story = {
+  args: { mode: 'edit', flow: IN_USE },
+  play: async ({ args }) => {
+    const d = await dialog('Edit Flow');
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), ' again');
     await userEvent.click(d.getByRole('button', { name: 'Cancel' }));
     const confirm = within(await screen.findByRole('alertdialog', { name: 'Discard your changes?' }));
     await userEvent.click(confirm.getByRole('button', { name: 'Keep editing' }));
     await expect(args.onClose).not.toHaveBeenCalled();
-    await expect(d.getAllByRole('combobox')).toHaveLength(3);
+    await expect(d.getByRole('textbox', { name: /^Name/ })).toHaveValue('Build and check again');
+  },
+};
+
+/**
+ * Editing a flow no AV uses whose step can't take new AVs (Figma: VCP Pages - Flows, 02c): Flows is off in Quality
+ * Assurance. The step says so; Quality Assurance and the inactive Marketing are listed but can't be chosen. Saving is
+ * still allowed.
+ */
+export const StepCantTakeNewAVs: Story = {
+  args: {
+    owner: 'Product',
+    mode: 'edit',
+    domains: ['Product', 'Development', 'Quality Assurance', 'Marketing'],
+    domainStages: {},
+    unavailableDomains: { 'Quality Assurance': 'flows-off', Marketing: 'inactive' },
+    flow: { name: 'Test before release', owner: 'Product', steps: ['Product', 'Quality Assurance'] },
+  },
+  play: async ({ args }) => {
+    const d = await dialog('Edit Flow');
+    await expect(d.getByRole('combobox', { name: 'Last step' })).toHaveAccessibleDescription(
+      'Flows is off in Quality Assurance. While this step is here, the flow can’t take new AVs. Choose another domain.',
+    );
+    for (const option of d.getAllByRole('option', { name: 'Marketing (inactive)' })) await expect(option).toBeDisabled();
+    await userEvent.click(d.getByRole('button', { name: 'Save Changes' }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Test before release',
+      owner: 'Product',
+      route: ['Product', 'Quality Assurance'],
+      skip: [[], []],
+    });
   },
 };
 
@@ -144,7 +227,10 @@ export const CancelUnchanged: Story = {
   },
 };
 
-/** Duplicating keeps the steps, what they leave out and the domain, and names the copy. A Super Admin may assign it elsewhere. */
+/**
+ * Duplicating keeps the steps, what they leave out and the domain, and names the copy. A Super Admin may assign it elsewhere.
+ * A copy of a flow in use is not locked: no AV uses the copy.
+ */
 export const Duplicate: Story = {
   args: {
     owner: undefined,
@@ -154,6 +240,8 @@ export const Duplicate: Story = {
   play: async ({ args }) => {
     const d = await dialog('Duplicate Flow');
     await expect(d.getByRole('textbox', { name: /^Name/ })).toHaveValue('Build and check (copy)');
+    /* A copy is a new flow: no AV uses it, so its steps can change. */
+    await expect(d.getByRole('combobox', { name: 'First step' })).toHaveValue('Development');
     await expect(d.getByRole('combobox', { name: /^Assign to/ })).toHaveValue('Development');
     await userEvent.selectOptions(d.getByRole('combobox', { name: /^Assign to/ }), 'Content');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));

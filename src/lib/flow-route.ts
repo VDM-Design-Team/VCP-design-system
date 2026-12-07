@@ -103,3 +103,38 @@ export function checkFlowRoute(owner: string, steps: readonly { domain: string }
   const tooShort = steps.length === 0;
   return { tooShort, backToBack, valid: !tooShort && backToBack.length === 0 };
 }
+
+/**
+ * Why a domain can't take new AVs on a flow (designed 7 Dec 2026): its Super Admin switched **Flows off** for it, or the
+ * domain is **inactive** (Domain settings, decisions 6 and 10). A flow whose route passes one can't take new AVs; AVs
+ * already on it carry on (Flows off) or wait at that step until the domain is active again (inactive).
+ */
+export type FlowDomainBlock = 'flows-off' | 'inactive';
+
+/** The domains that can't take new AVs, and why: `{ 'Quality Assurance': 'flows-off', Marketing: 'inactive' }`. */
+export type FlowUnavailableDomains = Readonly<Record<string, FlowDomainBlock>>;
+
+/** The domains on a route that can't take new AVs, each once, in route order. Empty: the flow takes new AVs. */
+export function flowBlocks(
+  route: readonly string[],
+  unavailable: FlowUnavailableDomains = {},
+): { domain: string; reason: FlowDomainBlock }[] {
+  const seen = new Set<string>();
+  const blocks: { domain: string; reason: FlowDomainBlock }[] = [];
+  for (const domain of route) {
+    const reason = unavailable[domain];
+    if (reason && !seen.has(domain)) {
+      seen.add(domain);
+      blocks.push({ domain, reason });
+    }
+  }
+  return blocks;
+}
+
+/** The reason in one sentence, the same wherever it shows: "Flows is off in Quality Assurance.", "Marketing is inactive." */
+export const flowBlockReason = ({ domain, reason }: { domain: string; reason: FlowDomainBlock }) =>
+  reason === 'flows-off' ? `Flows is off in ${domain}.` : `${domain} is inactive.`;
+
+/** The reason after a domain's name in a list of domains: "Quality Assurance (Flows is off)", "Marketing (inactive)". */
+export const flowBlockLabel = (domain: string, reason: FlowDomainBlock) =>
+  `${domain} (${reason === 'flows-off' ? 'Flows is off' : 'inactive'})`;

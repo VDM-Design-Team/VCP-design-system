@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { checkFlowSteps, flowStepStages, toFlowSteps, type FlowStep } from '../../lib/flow-route';
+import { checkFlowSteps, flowStepStages, toFlowSteps, type FlowStep, type FlowUnavailableDomains } from '../../lib/flow-route';
 import { focusFirstInvalid } from '../../lib/focus-first-invalid';
 import { Icon } from '../../atoms/icon';
 import { Input } from '../../atoms/input';
@@ -7,6 +7,7 @@ import { Select } from '../../atoms/select';
 import { Banner } from '../../components/banner';
 import { ConfirmModal } from '../../components/confirm-modal';
 import { Field } from '../../components/field';
+import { FlowAVList, FlowAVListToggle, type FlowAV } from '../../components/flow-av-list';
 import { FlowStepsEditor } from '../../components/flow-steps-editor';
 import { Modal } from '../../components/modal';
 
@@ -26,8 +27,13 @@ import { Modal } from '../../components/modal';
  *   save (`error`) keeps everything that was entered and says so.
  * - **Rules are checked on Save, never fixed silently.** No name, a name the domain already uses, a step with no domain,
  *   or no domain assigned: each is shown at its field and focus goes to the first. A domain twice in a row shows at once.
- * - **An AV keeps the route it started with** (decided 2 Dec 2026). Editing a flow that AVs are on (`flow.usedBy`) says
- *   so before anything changes.
+ * - **Domains that can't take new AVs** (`unavailableDomains`: Flows off, or inactive) are listed but not choosable, and
+ *   a step on one is warned (`FlowStepsEditor`). Saving is still allowed: the flow just can't take new AVs until the
+ *   step changes or the domain can take them again.
+ * - **A flow AVs use keeps its steps; its name can always change** (decided 7 Dec 2026, replacing 4.0.0's "an AV keeps
+ *   the route it started with"). Editing a flow in use (`flow.usedBy`) opens with the name editable and the steps
+ *   read-only under "It's in use on 3 AVs, so its steps can't change". "3 AVs" opens the list of them (`flow.usedOn`,
+ *   `FlowAVList`), each a link to its AV page, where ⋮ → Remove from flow takes it off. Duplicating is never locked.
  *
  * It never closes itself on Save: `onSave` hands over the result, and the caller closes it once the flow is saved.
  *
@@ -45,8 +51,13 @@ export interface FlowEditorFlow {
   owner?: string;
   /** The stages each step leaves out: `skip[i]` for step `i`. */
   skip?: readonly (readonly string[] | undefined)[];
-  /** How many unfinished AVs are on it. */
+  /**
+   * How many AVs use it: proposed (Pending, Backlog or Rejected) or under way. Drafts, completed and stopped flows don't
+   * count. Above 0, editing locks the steps. Left out, `usedOn`'s length.
+   */
   usedBy?: number;
+  /** Those AVs, for the list "3 AVs" opens. Left out, "3 AVs" is plain text. */
+  usedOn?: readonly FlowAV[];
 }
 
 /** What Save hands over. */
@@ -73,6 +84,8 @@ export interface FlowEditorModalProps {
   domains: readonly string[];
   /** Each domain's own stages after In Progress, for Customize: `{ Development: ['For review', …] }`. */
   domainStages?: Readonly<Record<string, readonly string[]>>;
+  /** Domains that can't take new AVs, and why: `{ 'Quality Assurance': 'flows-off', Marketing: 'inactive' }`. */
+  unavailableDomains?: FlowUnavailableDomains;
   /** The flow names each domain already uses, to catch a clash before saving: `{ Development: ['Build and check'] }`. */
   takenNames?: Readonly<Record<string, readonly string[]>>;
   onSave: (result: FlowEditorResult) => void;
@@ -112,6 +125,7 @@ export function FlowEditorModal({
   owner: adminDomain,
   domains,
   domainStages = {},
+  unavailableDomains,
   takenNames = {},
   onSave,
   saving = false,
@@ -121,6 +135,8 @@ export function FlowEditorModal({
   const [initial, setInitial] = React.useState(() => snapshot(draft));
   const [tried, setTried] = React.useState(0);
   const [discarding, setDiscarding] = React.useState(false);
+  const [listOpen, setListOpen] = React.useState(false);
+  const listId = React.useId();
   const nameRef = React.useRef<HTMLInputElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
 
@@ -131,6 +147,7 @@ export function FlowEditorModal({
     setDraft(d);
     setInitial(snapshot(d));
     setTried(0);
+    setListOpen(false);
     // Only on opening: the props are read as they are then.
   }, [open]);
 
@@ -181,6 +198,23 @@ export function FlowEditorModal({
     ? 'Name the flow, choose the domains it goes through, then the domain it is for.'
     : 'Name the flow and choose the domains it goes through.';
 
+  /* A flow AVs use keeps its steps: only its name can change. */
+  const inUse = mode === 'edit' ? (flow?.usedBy ?? flow?.usedOn?.length ?? 0) : 0;
+  const usedOn = flow?.usedOn?.length ? flow.usedOn : undefined;
+  const lockedNotice = inUse > 0 && (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 flex items-start gap-2 rounded-md bg-surface-neutral-faint p-3 text-body-sm-regular text-text-secondary">
+        <Icon name="info" size={16} className="mt-0.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+        <span>
+          It’s in use on{' '}
+          {usedOn ? <FlowAVListToggle count={inUse} expanded={listOpen} controls={listId} onClick={() => setListOpen((o) => !o)} /> : avs(inUse)}, so
+          its steps can’t change. To change them, remove those AVs from the flow first.
+        </span>
+      </p>
+      {usedOn && listOpen && <FlowAVList id={listId} avs={usedOn} />}
+    </div>
+  );
+
   const canCustomize = React.useCallback((d: string) => superAdmin || d === adminDomain, [superAdmin, adminDomain]);
 
   return (
@@ -201,11 +235,6 @@ export function FlowEditorModal({
               {error} Everything you entered is still here.
             </Banner>
           )}
-          {mode === 'edit' && !!flow?.usedBy && (
-            <Banner tone="info" title={`In use on ${avs(flow.usedBy)}`}>
-              Those AVs keep the route they started with. Your changes apply to AVs that choose this flow from now on.
-            </Banner>
-          )}
 
           <Field label="Name" required error={tried ? errors.name : undefined}>
             <Input ref={nameRef} value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Build, then final review" fullWidth />
@@ -220,6 +249,9 @@ export function FlowEditorModal({
             customizeHint={superAdmin ? undefined : `You can customize the steps in ${adminDomain}, your domain.`}
             showErrors={tried > 0}
             disabled={saving}
+            unavailableDomains={unavailableDomains}
+            readOnly={inUse > 0}
+            notice={lockedNotice}
           />
 
           {choosesDomain ? (

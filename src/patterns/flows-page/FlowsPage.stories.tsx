@@ -2,6 +2,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
+import type { FlowAV } from '../../components/flow-av-list';
 import type { FlowEditorResult } from '../flow-editor-modal';
 import type { FlowLibraryFlow } from '../flow-library';
 import { FlowsPage, type FlowsPageProps, type FlowsPageSaveContext } from './FlowsPage';
@@ -21,6 +22,15 @@ const ALL_FLOWS: FlowLibraryFlow[] = [
   { id: 'c-dev', name: 'Build and check', owner: 'Content', steps: ['Content', 'Development'], usedBy: 2 },
   { id: 'g-round', name: 'Review round trip', owner: 'Governance', steps: ['Development', 'Content', 'Governance', 'Development'] },
 ];
+
+/** The four AVs "Build and check" is in use on, for the list "4 AVs" opens. */
+const ON_BUILD_AND_CHECK: FlowAV[] = [
+  { id: 'VCP-1206', title: 'Checkout redesign', href: '#VCP-1206', state: 'under-way', domain: 'Development', status: 'In Progress', step: 0 },
+  { id: 'VCP-1231', title: 'Saved payment cards', href: '#VCP-1231', state: 'under-way', domain: 'Quality Assurance', status: 'In QA', step: 1 },
+  { id: 'VCP-1238', title: 'Refund status page', href: '#VCP-1238', state: 'under-way', domain: 'Development', status: 'Review', step: 0 },
+  { id: 'VCP-1244', title: 'Order history export', href: '#VCP-1244', state: 'proposed', domain: 'Development', status: 'Backlog' },
+];
+const withUsedOn = (flows: FlowLibraryFlow[]) => flows.map((f) => (f.id === 'd-qa' ? { ...f, usedOn: ON_BUILD_AND_CHECK } : f));
 
 let made = 0;
 /** What the app does with a save. */
@@ -91,21 +101,77 @@ export const DomainAdmin: Story = {
 };
 
 /**
- * Deleting a flow that AVs are on: the dialog says they keep their route, and the flow goes once the delete is done.
- * Focus goes to the flow now in its place, never to the page.
+ * Deleting a flow no AV uses: "Delete this flow?", and the flow goes once the delete is done. Its ⋮ went with the row, so
+ * focus goes to the flow now in its place, else the one before, never to the page.
  */
 export const Deleting: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Actions for Build and check' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions for Design, then build' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: /^Delete/ }));
     const confirm = within(await screen.findByRole('alertdialog', { name: 'Delete this flow?' }));
-    await expect(confirm.getByText(/4 AVs are on this flow\. They keep their route and carry on/)).toBeInTheDocument();
+    await expect(confirm.getByText(/It is no longer offered for new AVs\. This can’t be undone\./)).toBeInTheDocument();
     await userEvent.click(confirm.getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(canvas.queryByRole('heading', { name: 'Build and check' })).not.toBeInTheDocument());
+    await waitFor(() => expect(canvas.queryByRole('heading', { name: 'Design, then build' })).not.toBeInTheDocument());
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
-    // Its ⋮ went with the row: focus goes to the flow now in its place.
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Actions for Design, then build' })).toHaveFocus());
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Actions for Build and check' })).toHaveFocus());
+  },
+};
+
+/**
+ * Deleting a flow 4 AVs use (decided 7 Dec 2026): "You can't delete this flow". "4 AVs" opens the list, each a link to
+ * its AV, under way first; Close leaves the flow as it was.
+ */
+export const CantDeleteInUse: Story = {
+  args: { flows: withUsedOn(DEVELOPMENT_FLOWS) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions for Build and check' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^Delete/ }));
+    const d = within(await screen.findByRole('dialog', { name: 'You can’t delete this flow' }));
+    await expect(d.getByText(/is in use on/)).toHaveTextContent(
+      '“Build and check” is in use on 4 AVs. Remove them from the flow, then delete it.',
+    );
+    await userEvent.click(d.getByRole('button', { name: '4 AVs' }));
+    const list = within(d.getByRole('list', { name: 'AVs on this flow' }));
+    await expect(list.getAllByRole('link')).toHaveLength(4);
+    await expect(list.getAllByRole('link')[3]).toHaveTextContent('Order history export');
+    await expect(d.getByText(/^Open an AV, then/)).toBeInTheDocument();
+    await userEvent.click(d.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(canvas.getByRole('heading', { name: 'Build and check' })).toBeInTheDocument();
+  },
+};
+
+/** Editing a flow 4 AVs use: the name can change, the steps show read-only, and "4 AVs" opens the same list. */
+export const EditingInUse: Story = {
+  args: { flows: withUsedOn(DEVELOPMENT_FLOWS) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions for Build and check' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    const d = within(await screen.findByRole('dialog', { name: 'Edit Flow' }));
+    await expect(d.queryAllByRole('combobox')).toHaveLength(0);
+    await userEvent.click(d.getByRole('button', { name: '4 AVs' }));
+    await expect(within(d.getByRole('list', { name: 'AVs on this flow' })).getAllByRole('link')).toHaveLength(4);
+  },
+};
+
+/**
+ * Flows is off in Quality Assurance (Figma: VCP Pages - Flows, 01): "Build and check" can't take new AVs, says why, and
+ * its editor won't let a step choose Quality Assurance again.
+ */
+export const FlowsOffInADomain: Story = {
+  args: { unavailableDomains: { 'Quality Assurance': 'flows-off' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Can’t take new AVs')).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Flows is off in Quality Assurance. AVs already under way on this flow still finish the route.'),
+    ).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Flow' }));
+    const d = within(await screen.findByRole('dialog', { name: 'Add Flow' }));
+    await expect(d.getAllByRole('option', { name: 'Quality Assurance (Flows is off)' })[0]).toBeDisabled();
   },
 };
 
