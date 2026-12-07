@@ -147,6 +147,20 @@ export const ChosenFlowCantTakeNewAVs: Story = {
   },
 };
 
+/** The chosen flow can't take new AVs, and no other flow can either: the error's way out is keeping it in Product. */
+export const ChosenFlowNoOtherCan: Story = {
+  args: { flows: PRODUCT_FLOWS.slice(1), unavailableDomains: BLOCKED, value: { mode: 'flow', flowId: 'p-mkt' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('combobox', { name: /^Which flow/ })).toHaveAccessibleDescription(
+      'Marketing first can’t take new AVs: Marketing is inactive. Keep it in Product.',
+    );
+    /* Chosen, so the answer stays on until the person moves off it; the "none can" line waits until then. */
+    await expect(canvas.getByRole('radio', { name: 'Send it through a flow' })).toBeEnabled();
+    await expect(canvas.queryByText(/None of Product’s flows/)).not.toBeInTheDocument();
+  },
+};
+
 /** Choosing another flow clears the error at once, focus stays on the select, and the new route shows. */
 export const ChoosingAnotherFlowClearsTheError: Story = {
   args: { flows: PRODUCT_FLOWS, unavailableDomains: BLOCKED, value: { mode: 'flow', flowId: 'p-dqp' } },
