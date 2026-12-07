@@ -6,7 +6,8 @@ whether it has been read.
 Read off Figma's `Notification_Item` (`2428:4412`): Default, Hover and Focused,
 each with and without a comment preview. The message is `_Message_Content`, its
 fourteen kinds of event; `_Alert_Dot` is the unread dot and `_Mark_Read_Unread` the
-hover button.
+hover button. Two more kinds, about flows, are not in Figma: they were designed on the
+FigJam board (AV · 12 An AV’s life on a flow, approved 3 Dec 2026).
 
 ## Composed of
 
@@ -27,7 +28,7 @@ hover button.
 | `Toast` | A transient message about something the user just did. A notification is a record that stays until read |
 | The same `NotificationItem`, in a page-length list | A full inbox: the page the popover's footer link (`inboxHref`) goes to. The system has no inbox page of its own yet; build one from these rows |
 
-## The fourteen kinds
+## The sixteen kinds
 
 **The component owns the sentence**, the way `StatusTag` owns status → tone, so no
 call site writes "John moved … to the backlog" itself. Bold is the design's 700;
@@ -50,6 +51,8 @@ the subject is regular.
 | `viewer` | **John added you as a viewer to** *Title*. |
 | `reacted` | **John reacted to your comment on** *Title*. Pass the comment as `preview` and its `reactions`, so the row shows what was reacted to |
 | `discarded` | **John discarded** *Title*. The row **never opens**: the Added Value has no page any more, so `href` and `onSelect` are ignored (AV · 02, decided 10 Nov 2026) |
+| `flow-arrived` | **John handed off** *Title* **to Development, the next step of its flow. Pending.** (`domain`: where it went) |
+| `flow-stopped` | **John rejected** *Title***, so its flow stopped at Development.** (`domain`: where it stopped) |
 
 Every sentence ends in a full stop, the component adds it, so a one-sentence line and a two-sentence one end the same way.
 
@@ -79,6 +82,8 @@ themselves.**
 | `viewer` | Anyone added as a viewer | Yes | — | They were added as a viewer |
 | `reacted` | The comment's author | Yes | — | Someone reacted to their comment or reply (decided 9 Nov 2026). Not when they react to their own |
 | `discarded` | Whoever had been told about it: the Admin(s) of a Pending one. Their earlier row turns into this one | Yes | Draft or Pending | The Added Value was discarded (AV · 02), so the earlier notification says so and no longer opens it |
+| `flow-arrived` | Initiator(s) | Yes | The step's own stages, before Handoff | A step that isn't the flow's last was handed off: its AV is Completed and the System copied it to the next domain, Pending (decided 2 Dec 2026). The actor is whoever handed it off |
+| `flow-stopped` | Initiator(s) | Yes | Pending | The next domain's Admin rejected its step, so the flow stopped there, on every AV on it; reopening resumes it. Nobody stops a flow on purpose (decided 3 Dec 2026) |
 
 Both `rejected` rows use the same sentence for now. `updated` and `rejected-feedback` are not in that document.
 
@@ -89,6 +94,7 @@ Both `rejected` rows use the same sentence for now. `updated` and `rejected-feed
 | `kind` | `NotificationKind` | required | Picks the sentence. The props are a union on `kind`: `moved` needs `status` |
 | `actor` | `{ name, src? }` | required | Who did it. The avatar is decorative; the name is in the sentence |
 | `subject` | `string` | required | The Added Value's title |
+| `domain` | `string` | — | For `flow-arrived` (the domain it was handed off to) and `flow-stopped` (where the flow stopped). Pass it with those two: without it the sentence leaves the domain out ("…, so its flow stopped."). Optional in the types, so a list that passes any `NotificationKind` keeps compiling. Ignored on the other kinds |
 | `status` | `string` | — | For `moved`: the status it moved to. **Required with `moved`**: leaving it off is a type error. It is typed `string \| undefined`, so a row built from data (`status={event.status}`) type-checks; if it is undefined at runtime the sentence ends at the title, with no "to …" and never a placeholder. Ignored on the other kinds. Any status label works: one of the ten shared statuses (`AVStatus`) or a step the Added Value's domain defines (Design Review, For QA, Confirmed prod …), which is the domain's data, so the type is `string` |
 | `time` | `string` | required | Already formatted: "5 minutes ago" |
 | `unread` | `boolean` | `false` | The dot, and "Unread:" in the row's name |
@@ -225,3 +231,5 @@ layer, and the later row would win.
   preview, and anything you pass as `previewActions`.
 - **Don't send a `moved` row without its `status`.** The types ask for it; without
   one the sentence stops at the title.
+- **Don't send a flow row without its `domain`, or put the domain in `status`.** The
+  flow kinds read `domain` only; `status` is the status a `moved` row went to.

@@ -9,6 +9,7 @@ import { Skeleton } from '../../atoms/skeleton';
 import { Tag } from '../../atoms/tag';
 import { CardHeader } from '../../components/card-header';
 import { EmptyState } from '../../components/empty-state';
+import type { FlowAV } from '../../components/flow-av-list';
 import { Menu, type MenuItem } from '../../components/menu';
 
 /**
@@ -26,8 +27,8 @@ import { Menu, type MenuItem } from '../../components/menu';
  * - **It is controlled and holds no data.** `status` says whether the list is `loading`, `ready` or failed (`error`,
  *   with `onRetry`). The page asks for confirmation before deleting, opens the editor, and announces the result with a
  *   toast.
- * - **"In use on 3 AVs"** under a route (`usedBy`) is what the edit and delete dialogs warn about: an AV keeps the route
- *   it started with (decided 2 Dec 2026), so an Admin should know before changing a flow that others rely on.
+ * - **"In use on 3 AVs"** under a route (`usedBy`): AVs that proposed the flow or are on it. Such a flow keeps its steps
+ *   and can't be deleted until they are removed from it (decided 7 Dec 2026); the page's dialogs list them (`usedOn`).
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -42,8 +43,13 @@ export interface FlowLibraryFlow {
   owner?: string;
   /** The stages each step leaves out, `skip[i]` for step `i`: not shown here, but kept for the editor. */
   skip?: readonly (readonly string[] | undefined)[];
-  /** How many unfinished AVs are on this flow now. Shown as "In use on N AVs" when above 0. */
+  /**
+   * How many AVs use this flow: proposed (Pending, Backlog or Rejected) or under way. Drafts, completed and stopped flows
+   * don't count. Shown as "In use on N AVs" when above 0; such a flow keeps its steps and can't be deleted.
+   */
   usedBy?: number;
+  /** Those AVs, for the list "N AVs" opens in the edit and delete dialogs (`FlowsPage`). */
+  usedOn?: readonly FlowAV[];
   /** `false` hides this row's menu: a flow the viewer may see but not change. */
   canManage?: boolean;
 }

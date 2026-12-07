@@ -1,5 +1,144 @@
 # Changelog
 
+## 4.3.0 — 2026-12-07
+
+### `KanbanPage`, the Kanban Board in the Sidebar, and what the page needed (December 2026)
+
+The Kanban Board page (V2 AV 13, VCP-14299), read off the Figma frames decided
+on 3 December 2026.
+
+- **`KanbanPage`** (new pattern): the title, the filter row with the cycle, and
+  the board; or the empty cycle panel (with Plan this cycle for people who can
+  plan), "No cycle selected", the loading skeleton, or the error banner with
+  Retry, which keeps focus on the board area.
+- **`Sidebar`**: a Kanban Board row after My Values in the `admin-dev` rail,
+  and a new `user-dev` rail (a user's, plus Kanban Board) for the Development
+  domain's Users.
+- **`FilterBar`**: `cycle.placement: 'top'` puts the cycle in the top row,
+  always shown, with its dates and a calendar; `priority.label` renames the
+  priority field ("Urgency"); `fieldOrder` sets the fields' order.
+- **`SearchSelect`**: `leadingIcon`, a decorative glyph before the value.
+- **Icons**: `kanban` and `tray`, with their fill weights.
+
+### `KanbanBoard` — the Kanban Board's stages and moves (December 2026)
+
+A new pattern for the Kanban Board (V2 AV 13, VCP-14299): the stages of a
+cycle side by side as `KanbanColumn`s of `KanbanCard`s, and the moves between
+them.
+
+- **Drag** a card with the pointer (K5): it leaves its stage and follows,
+  tilted; its own stage and the stages it may go to get a dashed edge, the
+  one under it a solid edge and the gap where it would land, the others fade,
+  and the counts follow the card.
+- **Keyboard:** Space picks a card up, Left and Right choose a stage, Space
+  drops, Escape cancels, Enter opens the AV. Each step is said in a live
+  region, and focus follows the card.
+- **The ⋯ menu** is built per card: Copy › Copy ID, Copy Link; View Details;
+  Edit; Move to… › the stages it may go to; Delete (one list, as K2).
+- The board is controlled: the page passes what each person may do
+  (`moveTo`, `canEdit`, `canDelete`) and moves cards in `onMove`.
+
+### `KanbanCard` / `KanbanColumn` — the Kanban Board's card and column (December 2026)
+
+Two new components for the Kanban Board (V2 AV 13, VCP-14299), read off the
+Figma designs decided on 3 December 2026: V2's board, drawn with our pieces.
+
+- **`KanbanCard`**: one Added Value: its ID and a ⋯ menu, the title (three
+  lines at most, a link to the AV), tags, Urgency, Type and points, the people
+  on it and its due date. `movable` lets the board offer it for dragging;
+  `state="lifted"` is how it looks while dragged. The card draws; the board
+  decides what its menu holds and whether it can move.
+- **`KanbanColumn`**: one stage: its name and count ("matches/total" with a
+  filter on), its cards, or "No added values" ("No matches" with Clear
+  filters when filtered). While a card is dragged it shows `can-drop`,
+  `over` or `cannot-drop`, and the `gap` where the card would land. A stage
+  name too long for the header ("Ready for Deploy (For Merging)") ends in
+  "…" and shows whole in a tooltip on hover and focus.
+
+The board itself (`KanbanBoard`, with drag, keyboard moves and the menus) and
+the page (`KanbanPage`) follow in their own change.
+
+### `FlowJourney` / `FlowChoice` / `NotificationItem` / `AVTable` — an AV's life on a flow, and the Flow card redesigned (December 2026)
+
+How a flow looks from an AV's creation to its completion, designed on FigJam (**AV · 12 An AV's life on a flow**) and
+approved on 3 Dec 2026. While it was reviewed, Ali redesigned the AV page's Flow card, also approved on 3 Dec 2026.
+
+- **`FlowJourney` is the new Flow card**: the route's domains as pills joined by arrows, two to a line; the step the AV
+  is at selected, with the status there (`StatusTag` `sm`) in a `Tooltip` on hover and keyboard focus. The selected
+  step is the card's one tab stop, and a screen reader hears the status in its words. No other text: the flow's name, the
+  summary sentences, each visit's assignee, dates and points, the links and the "You're viewing this" / "Now here"
+  labels are gone. Under way, the flow's step is selected on every AV of the flow; completed, the last step; before it
+  starts, the AV's own domain's step (`domain`). A new `note` puts one line under the route, and `title` takes any node.
+- **`FlowJourney`'s `flowStatus`** gains four values, now typed as `FlowJourneyStatus`: `chosen` (a Draft's flow),
+  `proposed-backlog` / `proposed-rejected` (an AV moved to the Backlog or rejected before it was accepted keeps its flow
+  as proposed) and `paused` (moved to the Backlog mid-flow). Each says its status in the tooltip when the visit has none:
+  Draft, Backlog, Rejected, Backlog. `flowStatus` now defaults to `in-progress`.
+- **Deprecated, ignored**: `FlowJourney`'s `viewedId` and `proposedBy`, and a visit's `assignee`, `start`, `due`,
+  `points` and `href`. They still type-check, so nothing breaks; they will be removed in the next major.
+- **`FlowChoice`**: `locked` shows a submitted AV's flow as the Flow card, read-only, with "A flow can't be changed when
+  editing." (`FlowChoiceLocked`: `name`, `steps`, `state`, `at`, and `status` for the tooltip).
+- **`NotificationItem`**: two kinds, `flow-arrived` ("handed off … to Development, the next step of its flow.
+  Pending.") and `flow-stopped` ("rejected …, so its flow stopped at Development."), with a new `domain` prop for
+  them (optional in the types, so lists passing any `NotificationKind` keep compiling).
+- **`AVTable`**: a row's `flow` (`AVTableFlow`) adds a neutral tag after the domain with the step the flow is at,
+  "2/2", and "· Paused", "· Stopped" or "· Completed" when the flow isn't simply under way. Every AV of the flow shows
+  the same tag, like the Flow card. The flow's name is for screen readers only, so the row stays on one line.
+
+Nobody stops a flow on purpose: it stops only when a step is rejected.
+
+## 4.2.0 — 2026-12-03
+
+### `DomainSettingsPage`, `ModuleRow`, `PageAccessTable`, `SaveBar`, `Button` `critical-secondary` — a domain's own page (December 2026)
+
+The Super Admin's page for one domain, built to the design approved in Figma and FigJam on 3 Dec 2026 (VCP Pages - Flows →
+Domain Page, "Domain settings · VCP v2"; FigJam Admin · 06). Part of the V2 Domains AV (VCP-14294).
+
+- **`DomainSettingsPage`** (pattern): ← and the domain's name, its status and address with **Deactivate domain** (or **Activate
+  domain**), and a card with three tabs, **Modules**, **Page access** and **Settings**, under one save bar. Nothing changes until
+  Save Changes, and switching tabs keeps the edits. Turning Flows off asks first ("Turn off Flows for Product?", blue, with the flows
+  it touches counted); leaving with unsaved changes asks the system's leave question (`confirmations.leavePage()`), for Cancel and
+  for ←; Deactivate asks in red and applies at once; Activate applies at once. An inactive domain says so in an info banner and can
+  still be changed. "Announcements to other domains" shows the domains to post to, and Save Changes stays off until one is ticked.
+  The app owns the data, the saves and the toasts; `onSave`, `onDeactivate` and `onActivate` may return a promise, and
+  `onDirtyChange` lets the app ask before the sidebar leaves.
+- **`ModuleRow`** (component): an area's title, a line on what it is and a switch named by the title, with an optional note
+  ("Off when you save. Nothing in it is deleted.") that is announced when it appears.
+- **`PageAccessTable`** (component): who opens which page, a row per page grouped by area, with Admin and User switches. Admins-only
+  pages show a lock and "Admins only" instead of the User switch; a group whose area is off locks, with a readable line saying why.
+- **`SaveBar`** (component): "N unsaved changes" or "No unsaved changes", Cancel and Save Changes. Save Changes is off by
+  `aria-disabled`, so it keeps focus after a save.
+- **`Button` `critical-secondary`**: outlined in red, from `accent.critical.outline.*`, for a destructive action that is not the
+  page's main one (Deactivate domain). Its label clears 4.5:1 and its edge 3:1 on the page and on a card in both themes; hovered and
+  pressed, the label takes a darker step.
+
+No new tokens.
+
+### The Domains list: search, status, address, and one ⋯ per row — `DomainStatusTag`, `DomainAddressPreview`, `DomainItem`, `DomainCard`, `TagManagement`, `TagManagementModal` (December 2026)
+
+The Super Admin's Domains list for V2 (Domains AV VCP-14294, audit briefs SA-D01, D05, D14, D15), designed in Figma on 3 Dec 2026
+and drawn on the FigJam board as Admin · 06 Domain settings. The search, status, address and the add dialog's address are
+opt-in. **One change shows on today's lists:** each row's pencil and bin are now one ⋯ menu (below).
+
+- **`DomainStatusTag`** (new component): a domain's status as a tag, Active (green) or Inactive (grey). The one owner of domain
+  statuses. There is no red status: an inactive domain keeps everything.
+- **`DomainItem`**: **a row's actions are one ⋯ menu**, on every list (review of DS #509): Rename and Delete (red), and on a
+  domain's row Settings first, then a rule. The ⋯ is the quiet neutral `IconButton`, "Actions for {name}", as on the Flow
+  library's cards. The props are the same (`onEdit`, `onDelete`, new `onSettings`). A domain's row can also carry its `status`
+  (after the name, in words) and its `address` (on a second line, cut with "…" and said whole by `TruncatedText`); such a row is
+  60 tall, 8 above and below.
+- **`DomainCard`**: `query` / `onQueryChange` give the card a search with the filter edge. It matches a row's name or address,
+  whatever the case, and a pasted URL by its host. With no match it says "No domains match your search", with **Clear search**,
+  which empties the field and puts focus back in it. A polite live region says how many rows match. The query is the page's, so
+  it is kept when the person comes back. Also `onSettings`, and `matchesDomainQuery` is exported. The search's ✕ is neutral, as a dialog's ✕.
+- **`DomainAddressPreview`** (new component): under a new domain's name, the address it makes, read-only, with Checking,
+  Available, Taken, Invalid or Failed (a grey sentence, an amber icon, and Try again). It never blocks Submit.
+- **`TagManagementModal`**: "Add a new Domain" takes `address` (the preview) and `onNameChange`. Not shown when renaming: a domain's
+  address stays the same.
+- **`TagManagement`**: a list's `query`, `onQueryChange`, `searchPlaceholder` and `searchHint` pass to its card; `onSettings` puts
+  Settings in domain lists' ⋯ menus; `domainAddress` feeds the add dialog's preview.
+
+The address pattern and the Invalid rule are placeholders until engineering confirms how domains are provisioned; both are data.
+
 ## 4.1.0 — 2026-12-02
 
 ### `FlowStepsEditor` — steps move by a grip, and the Last step can be removed (December 2026)

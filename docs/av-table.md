@@ -111,6 +111,7 @@ value someone chose.
   ref: 'VCP-12345',
   title: '[VCP] Collapsible Sidebar…',
   domain: 'VCP',
+  flow: { name: 'Build in Development', step: 1, of: 2 },   // on a flow: see The flow tag
   attachments: 3,
   comments: 1,
   due: { date: '2025-10-01', proximity: 'due-soon' },
@@ -143,6 +144,26 @@ Two colour decisions (17 November 2026):
 - **Backlogged is grey, not Figma's green.** Figma draws the Backlogged glyph in the seal's green. Here it takes the grey of the Backlog status tag and of the header hints, so green in a row means BESA Passed and nothing else. A recorded difference from Figma; Figma's `Backlogged_AV_Indicator` follows the code.
 - **The seal keeps Figma's green.** It is the green of the toast and banner glyphs (`accent.success.outline.border`), 2.2:1 on white in the light theme, under the 3:1 a glyph that stands alone should clear. Kept as a known exception: the tooltip and the control's name both say "BESA Passed". Dark is 4.5:1.
  The table does not decide which AVs are rejected or backlogged, or where the reason comes from: pass what the AV carries.
+
+### The flow tag
+
+An AV on a flow (V2 Flows, FigJam AV · 12, approved 3 Dec 2026) carries `flow: { name, step, of, state? }`: a
+neutral `Tag` (`sm`, tonal) with the git-branch glyph, among the details after the domain tag. It reads "2/2": the step
+**the flow** is at, not this AV's own (each step is its own AV). `state` adds a word when the flow isn't simply under
+way: "· Paused" (the AV at its step is in the Backlog), "· Stopped" (where a step was rejected), "· Completed" (the last
+step). The tag stays neutral in every state: the words say it, and the AV's own status column already carries the
+colour.
+
+Two decisions from reviewing #506 (3 Dec 2026):
+
+- **Every AV of a flow shows the same tag**, as it shows the same Flow card (`FlowJourney`). Design's AV, its part
+  done, reads "2/2 · Paused" while the flow waits at Development, not "1/2". Which step the row itself is shows in its
+  domain tag.
+- **The flow's name is heard, not shown.** With it ("Build in Development · 1/2") a flow row's details ran 418–520px
+  against a 412px title column at 1280, under the next column. A screen reader hears "Flow: Build in Development, 2/2 ·
+  Paused"; the name shows on the AV form, where the flow is chosen.
+
+An AV whose flow is only chosen or proposed (not accepted yet) has no tag: the flow hasn't started.
 
 ### `hints`: all four have copy
 
@@ -198,7 +219,7 @@ An Added Value split into parts shows in the table (Figma's `Multipart in AV Tab
 
 History: the 24 one-line version was built on #275, replaced by Figma's 28 on 10 November 2026, proposed again on #424 and kept at 28 on 17 November 2026, then decided for 24 on 20 November 2026. Do not go back to the two columns without a new decision, and record it here.
 
-**The metadata never shrinks or is cut** (the tag, domain tag, parent chip, counts): it hugs its content. So a multipart row's title column has a floor of 28rem, and below it the table scrolls sideways; only the title itself gives way, ending in "…" (and says the whole of it on hover and focus: `TruncatedText`).
+**The metadata never shrinks or is cut** (the tag, domain tag, flow tag, parent chip, counts): it hugs its content. So a multipart row's title column has a floor of 28rem, and below it the table scrolls sideways; only the title itself gives way, ending in "…" (and says the whole of it on hover and focus: `TruncatedText`).
 
 **The parent's edge is at the row's far left**, before the checkbox when the table is `selectable` (design's decision), and takes no room. It is `DataTable`'s `rowEdge`, drawn over the row's first cell, not as a border on the row: a border on a row of a collapsed table nudges the whole table (the header too) to make room for it.
 
