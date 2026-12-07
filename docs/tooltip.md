@@ -51,6 +51,7 @@ does not ship one yet — until it does, put the content on the page.
 | `children` | `ReactElement` | — | **Required.** Exactly one element, and it must be focusable. It is cloned to receive `aria-describedby` |
 | `placement` | `top \| bottom \| left \| right` | `top` | The side you prefer. It takes the opposite side when this one has no room on screen, and slides along the edge to stay on screen — see below |
 | `followPointer` | `boolean` | `false` | Opens under the pointer (horizontally) instead of at the trigger's middle, kept inside the viewport, on the `top` or `bottom` side (flipping to the other one when there is no room). For a trigger much wider than the bubble — a chart bar. It holds still once open so the pointer can reach it; keyboard focus still opens it at the trigger's middle |
+| `variant` | `default \| callout` | `default` | `callout`: 2 all round instead of 12 by 8, and a pointer at the trigger on the side the bubble took. For **one small piece that brings its own padding**, a status tag: the Flow card's status (`FlowJourney`). See below |
 | `wide` | `boolean` | `false` | The bubble runs to 384 instead of 256 — for a tooltip that is a short list (each line a row), like the Type column's. Longer text still wraps |
 | `openDelay` | `number` (ms) | `300` | Hover only. **Focus is always immediate** |
 | `defaultOpen` | `boolean` | `false` | Renders it already open. For Storybook, screenshots and visual regression — not a way to pin one open in product |
@@ -64,8 +65,24 @@ Everything else (`data-*`, `onClick`, …) is forwarded to the wrapper `<span>`.
 `onMouseEnter`, `onMouseLeave`, `onFocus` and `onBlur` are called before the
 tooltip's own handling, so you can observe them without breaking the component.
 
-There is no `variant` and no `size`. A tooltip has one appearance; a second one
-would only ever be used to make a tooltip look like something it is not.
+There is no `size`, and one `variant` besides the default, which is the same bubble with
+its padding taken in and a pointer added. A tooltip has one look; anything else would only
+ever be used to make a tooltip look like something it is not.
+
+### The callout
+
+`variant="callout"` (Ali, 7 Dec 2026, Figma VCP Pages - Flows, 05b) holds one small piece
+that has its own padding and colour, a `StatusTag` at `sm`, so the bubble only frames it:
+2 all round, and a **pointer** at its foot, like a speech bubble, aimed at the trigger.
+It is the same tooltip in every other way: hover and focus open it, Escape closes it, the
+pointer can move onto it, and it floats above the page.
+
+The pointer is on the side the bubble took (`top` puts it under the bubble), and it aims
+at the **trigger's middle**, not the bubble's: when the bubble slides along the screen's
+edge, the pointer stays on the trigger, kept 10 clear of the rounded corners. It is a square
+turned 45° in the bubble's own surface and edge colour, so the two read as one shape, and
+it is hidden from assistive tech. The content is drawn over its inner half, so its tip
+never cuts into the tag.
 
 ## Positioning — read this before choosing a placement
 
@@ -103,7 +120,8 @@ would only ever be used to make a tooltip look like something it is not.
 | Edge | `stroke.default`, 1px | `border border-stroke-default` |
 | Type | `type.caption-md-regular` (12/16, 400, Poppins) | `text-caption-md-regular` |
 | Radius | `shape.radius.sm` (6) | `rounded-sm` |
-| Padding | Tailwind numeric scale | `px-3 py-2` — 12 either side, 8 above and below (Figma draws 8 all round; the sides are widened for an even look) |
+| Padding | Tailwind numeric scale | `px-3 py-2` — 12 either side, 8 above and below (Figma draws 8 all round; the sides are widened for an even look). `callout`: `p-0.5`, 2 all round |
+| Callout pointer | `surface.elevated`, `stroke.default` on its two outer sides | `size-2 rotate-45 bg-surface-elevated border-stroke-default` — 8 square, centred on the bubble's edge |
 | Offset from trigger | Tailwind numeric scale | `pb-2` / `pt-2` / `pr-2` / `pl-2` |
 | Max width | Tailwind numeric scale | `max-w-64` |
 | Shadow | `shadow.menu` | `shadow-menu` |
@@ -294,6 +312,8 @@ in a way that helps nobody.
   token instead.
 - Don't reach for `defaultOpen` in product. It is for Storybook and screenshots;
   a tooltip that is always open is a caption, and a caption should be real text.
+- Don't put a sentence in a `callout`. Its 2 padding is for a tag, which brings its
+  own; text in it sits against the edge. A sentence takes the default.
 - Don't write a paragraph. Past two or three lines the content is body copy, and
   body copy belongs on the page.
 - Don't set a long `openDelay` to "reduce noise". If tooltips are noisy there are
