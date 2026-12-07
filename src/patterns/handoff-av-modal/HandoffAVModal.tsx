@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { Button } from '../../atoms/button';
+import { Banner } from '../../components/banner';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
+import type { FlowDomainBlock } from '../../lib/flow-route';
 import {
   HandoffForm,
   HANDOFF_EVIDENCE_ERROR,
@@ -39,6 +41,11 @@ export type { OverdueReasonOption };
  * is the only thing the domain changes here. The answer is `ModalConfirm`
  * (40 high); Cancel is `ModalCancel`.
  *
+ * **On a flow whose next step is at an inactive domain** (`nextStep`, designed 7 Dec 2026, Figma VCP Pages - Flows,
+ * 06), the handoff still goes ahead: the AV goes there as Pending and waits until the domain is active again. A warning
+ * banner says so first, above the form. Nothing else changes. Flows off there changes nothing: AVs already on a flow
+ * finish it (Domain settings, decision 6).
+ *
  * Uncontrolled, like `ReportProblemModal`: the draft lives here and leaves once
  * through `onHandoff`, because a handoff is composed and sent in one go. A
  * caller that needs the values as they change should compose `HandoffForm`.
@@ -76,6 +83,12 @@ export interface HandoffAVModalProps {
   overdueDays?: number;
   /** Files already attached to the value: each a card that previews on click and can be removed. */
   attachments?: readonly HandoffAttachment[];
+  /**
+   * The AV is on a flow: its next step's domain, and why that domain can't take new AVs, if it can't
+   * (`unavailableDomains[domain]`, the map `FlowsPage` takes). `inactive` shows the warning banner; `flows-off` and none
+   * show nothing. Leave it out for an AV that isn't on a flow, or is at its last step.
+   */
+  nextStep?: { domain: string; reason?: FlowDomainBlock };
   /** Prefills the date (ISO `yyyy-mm-dd`). The caller owns what "today" means. It starts blank when left out: a handoff date is chosen, not assumed. */
   defaultDate?: string;
   loading?: boolean;
@@ -88,6 +101,7 @@ export function HandoffAVModal({
   domain = 'design-governance',
   overdueDays,
   attachments = [],
+  nextStep,
   defaultDate = '',
   loading,
 }: HandoffAVModalProps) {
@@ -202,9 +216,18 @@ export function HandoffAVModal({
         )
       }
     >
-      <form id={formId} noValidate onSubmit={submit}>
-        <HandoffForm key={session} overdueDays={overdueDays} attachments={attachments} defaultDate={defaultDate} errors={errors} onChange={change} />
-      </form>
+      {/* The flow's banner comes first, the form's own (Overdue) after it: where the AV goes, then what the form asks. */}
+      <div className="flex flex-col gap-6">
+        {nextStep?.reason === 'inactive' && (
+          <Banner tone="warning" title={`${nextStep.domain} is inactive`}>
+            It’s the next step of this AV’s flow. After the handoff the AV goes there as Pending and waits until{' '}
+            {nextStep.domain} is active again.
+          </Banner>
+        )}
+        <form id={formId} noValidate onSubmit={submit}>
+          <HandoffForm key={session} overdueDays={overdueDays} attachments={attachments} defaultDate={defaultDate} errors={errors} onChange={change} />
+        </form>
+      </div>
     </Modal>
   );
 }
