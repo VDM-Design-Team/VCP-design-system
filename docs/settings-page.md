@@ -3,7 +3,8 @@
 The main content of the Settings page: the page title, a row of tabs, and the tab that is showing. It goes in `AppShell`'s `page` slot; the shell draws the
 sidebar, the top bar and the footer; this is what sits between them.
 
-Built to Figma's Settings pages (`Page_Template` → `Main Section`, user `80:3962` and admin `806:102049` in Pages & Flows).
+Built to Figma's Settings pages (`Page_Template` → `Main Section`, user `80:3962` and admin `806:102049` in Pages & Flows). The user's
+Manuals tab is `2316:23837` (section `2316:23836`), added 7 Dec 2026.
 
 ## Composed of
 
@@ -28,11 +29,15 @@ The user's and the admin's Settings are the same page with different tabs, so on
 
 | `audience` | Tabs, in order |
 |---|---|
-| `user` (default) | Personal Info · Password · Changelog |
+| `user` (default) | Personal Info · Manuals · Changelog · Password |
 | `admin` | Personal Info · Users · Admin Panel · Announcements · Manuals · Password |
 
+**Everyone reads the manuals; only an admin manages them** (decided 10 Nov 2026, kept 7 Dec 2026). So the user's Manuals tab is the
+same `ManualsTable` as the admin's, and it is read-only: the table has no row actions for anyone, and **Add Manual** is the admin's top-bar
+action, which the page does not give a user. A manual's name still opens it in a new tab.
+
 `SETTINGS_TABS` exports both lists. Changing `audience` on a mounted page swaps the bar; if the tab that was showing is not the new audience's
-(the admin's Users, after the page becomes the user's), the first tab shows instead of nothing. The `SwitchAudience` story flips between the two. Its Admin Panel tab is `TagManagement` and its Announcements tab is `AnnouncementsPanel`, so the stories fill every tab with a real pattern.
+(the admin's Users, after the page becomes the user's), the first tab shows instead of nothing. A tab both have (Manuals) stays open. The `SwitchAudience` story flips between the two. Its Admin Panel tab is `TagManagement` and its Announcements tab is `AnnouncementsPanel`, so the stories fill every tab with a real pattern.
 
 ## Controlled and slot-based
 
