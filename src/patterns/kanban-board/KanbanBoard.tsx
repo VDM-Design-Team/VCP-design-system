@@ -21,6 +21,11 @@ import { KanbanColumn, type KanbanDropState } from '../../components/kanban-colu
  * the card (or first opens what the move needs, such as the review dialog for Handoff → Completed, and
  * returns `false` so the board does not say it moved). The menu's other choices call `onAction`.
  *
+ * **Dragging (K5):** the card leaves its stage and follows the pointer, tilted. Its stage gets the dashed edge (drop
+ * it back and it goes back where it was), the stages it may go to get the dashed edge too, the one under it a solid
+ * edge with the gap where it would land, and the others fade. The counts follow the card. The board holds the
+ * pointer for the whole drag, so letting go anywhere ends it.
+ *
  * **Keyboard:** Space on a focused card picks it up; Left and Right choose a stage; Space drops it there;
  * Escape puts it back. Enter opens the AV. Every step is said in a live region ("… is over In QA."), and
  * after a move focus follows the card to its new stage. If a card that had focus goes (deleted, or moved by
@@ -79,6 +84,10 @@ type Drag = {
   over: string | null;
   index: number;
   mode: 'pointer' | 'keyboard';
+  /** Its place in the stage it started in: where it goes back to. */
+  fromIndex: number;
+  /** It had focus when the drag began, so focus goes back to it if the drag does not move it. */
+  refocus: boolean;
   height: number;
   /* Pointer only: where the pointer is, where it holds the card, and the card's width. */
   x: number;
@@ -201,17 +210,22 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
         }
         if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < DRAG_THRESHOLD) return;
         const rect = p.el.getBoundingClientRect();
+        /* The board holds the pointer, not the card: the card leaves its stage while it is dragged (K5), and
+           letting go anywhere still ends the drag. */
         try {
-          p.el.setPointerCapture(e.pointerId);
+          e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
           /* A pointer the browser no longer tracks: the drag still follows the board's own moves. */
         }
+        const fromIndex = find(p.cardId)?.index ?? 0;
         setBoth({
           cardId: p.cardId,
           from: p.from,
           over: p.from,
-          index: 0,
+          index: fromIndex,
           mode: 'pointer',
+          fromIndex,
+          refocus: document.activeElement === p.el,
           height: rect.height,
           x: e.clientX,
           y: e.clientY,
@@ -230,7 +244,8 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
       }
       const columnEl = columnAt(e.clientX, e.clientY);
       const over = columnEl?.dataset.kanbanColumn ?? null;
-      const index = columnEl ? indexAt(columnEl, e.clientY, current) : 0;
+      /* Back over its own stage, it would go back where it was: a stage's order is the page's. */
+      const index = !columnEl ? 0 : over === current.from ? current.fromIndex : indexAt(columnEl, e.clientY, current);
       setBoth({ ...current, x: e.clientX, y: e.clientY, over, index });
     };
 
@@ -238,14 +253,16 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
       const current = dragRef.current;
       press.current = null;
       if (!current || current.mode !== 'pointer') return;
+      setBoth(null);
       if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
       justDragged.current = true;
       setTimeout(() => {
         justDragged.current = false;
       });
-      setBoth(null);
       const found = find(current.cardId);
       if (!found) return;
+      /* The card is back in its stage: if it had focus, it gets it back. A move sets this again in `commit`. */
+      if (current.refocus) pendingFocus.current = current.cardId;
       const over = columnById(current.over);
       if (!dropped || !over || over.id === current.from) return;
       if (!canGo(found.card, over.id)) {
@@ -281,6 +298,8 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
             over: from,
             index: 0,
             mode: 'keyboard',
+            fromIndex: columnById(from)?.cards.findIndex((c) => c.id === card.id) ?? 0,
+            refocus: true,
             height: e.currentTarget.getBoundingClientRect().height,
             x: 0,
             y: 0,
@@ -370,7 +389,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
         board.querySelector<HTMLElement>(`[data-kanban-column="${cssEscape(last.columnId)}"]`)?.focus();
       });
       return () => cancelAnimationFrame(frame);
-    }, [columns, find]);
+    }, [columns, find, drag]);
 
     /* ---- Drawing ---- */
 
@@ -378,7 +397,12 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
 
     const dropStateOf = (column: KanbanBoardColumn): KanbanDropState => {
       if (!drag || !dragged) return 'idle';
-      if (column.id === drag.from) return 'idle';
+      if (column.id === drag.from) {
+        /* Dragged with the pointer, the card has left its stage, and may go back to it (K5). Lifted with the
+           keyboard, it is still there. */
+        if (drag.mode === 'keyboard') return 'idle';
+        return drag.over === column.id ? 'over' : 'can-drop';
+      }
       if (!canGo(dragged, column.id)) return 'cannot-drop';
       return drag.over === column.id ? 'over' : 'can-drop';
     };
@@ -399,7 +423,8 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
       const targets = columns.filter((c) => c.id !== columnId && canGo(card, c.id));
       if (targets.length > 0)
         items.push({ key: 'move', label: 'Move to…', items: targets.map((c) => ({ key: `move:${c.id}`, label: c.name })) });
-      if (card.canDelete) items.push({ divider: true }, { key: 'delete', label: 'Delete', tone: 'critical', icon: false });
+      /* One list, as K2 draws it: no rule above Delete. */
+      if (card.canDelete) items.push({ key: 'delete', label: 'Delete', tone: 'critical', icon: false });
       return items;
     };
 
@@ -431,23 +456,38 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
         ref={setRefs}
         className={cn('flex min-h-0 items-stretch gap-4 overflow-x-auto pb-2', className)}
         onPointerMove={onPointerMove}
+        onPointerUp={(e) => endPointer(e, true)}
+        onPointerCancel={(e) => endPointer(e, false)}
+        onClickCapture={(e) => {
+          /* The click that ends a drag is not a click on what is under it. */
+          if (justDragged.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
         {...props}
       >
         {columns.map((column) => {
-          const gap =
-            drag && drag.mode === 'pointer' && drag.over === column.id && column.id !== drag.from && dragged && canGo(dragged, column.id)
-              ? { index: drag.index, height: drag.height }
-              : drag && drag.mode === 'keyboard' && drag.over === column.id && column.id !== drag.from && dragged && canGo(dragged, column.id)
-                ? { index: column.cards.length, height: drag.height }
-                : undefined;
+          const pointer = drag?.mode === 'pointer' && dragged ? drag : null;
+          /* Dragged with the pointer, the card is out of its stage (K5)… */
+          const left = !!pointer && column.id === pointer.from;
+          const cards = left ? column.cards.filter((c) => c.id !== pointer.cardId) : column.cards;
+          /* …and is counted where it would land: its own stage when it is back over it, or a stage it may go to. */
+          const lands = !!pointer && pointer.over === column.id && (left || canGo(dragged!, column.id));
+          const shift = (lands ? 1 : 0) - (left ? 1 : 0);
+          const gap = lands
+            ? { index: pointer!.index, height: pointer!.height }
+            : drag && drag.mode === 'keyboard' && drag.over === column.id && column.id !== drag.from && dragged && canGo(dragged, column.id)
+              ? { index: column.cards.length, height: drag.height }
+              : undefined;
           return (
             <KanbanColumn
               key={column.id}
               data-kanban-column={column.id}
               tabIndex={-1}
               name={column.name}
-              count={column.cards.length}
-              total={column.total}
+              count={cards.length + (lands ? 1 : 0)}
+              total={column.total === undefined ? undefined : column.total + shift}
               filtered={filtered}
               onClearFilters={onClearFilters}
               dropState={dropStateOf(column)}
@@ -455,7 +495,7 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
               gap={gap}
               className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
             >
-              {column.cards.map((card, index) => {
+              {cards.map((card, index) => {
                 const movable = !!card.moveTo?.length;
                 const isDragged = drag?.cardId === card.id;
                 return (
@@ -468,23 +508,14 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
                     menuItems={menuFor(card, column.id)}
                     onMenuSelect={onMenuSelect(card)}
                     aria-describedby={movable ? howId : undefined}
-                    className={cn(isDragged && drag?.mode === 'pointer' && 'opacity-0', movable && 'select-none')}
+                    className={cn(movable && 'select-none')}
                     onFocus={() => {
                       lastFocus.current = { cardId: card.id, columnId: column.id, index };
                     }}
                     onKeyDown={onKeyDown(card, column.id)}
                     onBlur={onBlur(card)}
                     onPointerDown={movable ? onPointerDown(card.id, column.id) : undefined}
-                    onPointerUp={(e) => endPointer(e, true)}
-                    onPointerCancel={(e) => endPointer(e, false)}
                     onDragStart={(e) => e.preventDefault()}
-                    onClickCapture={(e) => {
-                      /* The click that ends a drag is not a click on the title. */
-                      if (justDragged.current) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }
-                    }}
                   />
                 );
               })}

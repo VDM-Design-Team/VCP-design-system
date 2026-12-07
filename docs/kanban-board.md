@@ -51,15 +51,32 @@ Each card (`KanbanBoardCard`) carries the card's fields (`reference`,
 The board turns each card's answers into what is drawn: whether it takes
 focus and the grab cursor, which stages fade while it is dragged
 (`cannot-drop`), and its menu (Copy › Copy ID, Copy Link; View Details; Edit;
-Move to… › the `moveTo` stages; Delete). It never works out a rule itself.
+Move to… › the `moveTo` stages; Delete: one list, with no rule above Delete,
+as K2 draws it). It never works out a rule itself.
 Who may move what, and where, is the page's (the role, the domain, the
 workflow), and it passes the answers in.
+
+VCP's rules are V2's (K2, K3), and the stories use them: the Development
+stages are To Do, In Progress, For Review, For QA, In QA, Ready for Deploy
+(For Merging), Confirmed Prod, Handoff and Completed. A card in the chain (To
+Do to Confirmed Prod) may go to any other stage of the chain. Handoff is
+reached from the AV's page, not the board. A Handoff card goes on only to
+Completed, through the review. A Completed card does not move.
 
 **It is controlled and holds no data.** `onMove` is a wish: the page moves
 the card by changing `columns`. When a move needs a step first (Handoff →
 Completed opens the review dialog, K3/K4), the page opens it and returns
 `false`, so the board does not announce a move that has not happened.
 Copying is the page's too: it knows the AV's link, and raises the toast.
+
+## Dragging
+
+As K5 draws it: the card leaves its stage and follows the pointer, tilted.
+Its stage, now without it, gets the dashed edge, since dropping it back puts
+it back where it was. The stages it may go to get the dashed edge too. The
+one under it gets a solid edge on a faint fill, with the dashed gap where it
+would land, and the others fade. The counts follow the card. The board holds
+the pointer for the whole drag, so letting go anywhere ends it.
 
 ## Keyboard
 
@@ -87,8 +104,8 @@ back.
 - **A stage the card cannot go to** is `aria-disabled` for the drag, as well
   as faded (see `KanbanColumn`).
 - The card under the pointer while dragging is a picture: `inert` and
-  hidden from assistive tech. The real card keeps its place, transparent,
-  until the drop.
+  hidden from assistive tech. If the real card had focus and the drag ends
+  without moving it, focus goes back to it.
 - Columns are named groups and the cards are lists (see `KanbanColumn`).
 - Every colour is a semantic token, so dark works without a variant.
 
