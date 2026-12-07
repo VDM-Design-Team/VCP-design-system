@@ -157,6 +157,24 @@ export const EditingInUse: Story = {
   },
 };
 
+/**
+ * Flows is off in Quality Assurance (Figma: VCP Pages - Flows, 01): "Build and check" can't take new AVs, says why, and
+ * its editor won't let a step choose Quality Assurance again.
+ */
+export const FlowsOffInADomain: Story = {
+  args: { unavailableDomains: { 'Quality Assurance': 'flows-off' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Can’t take new AVs')).toBeInTheDocument();
+    await expect(
+      canvas.getByText('Flows is off in Quality Assurance. AVs already under way on this flow still finish the route.'),
+    ).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Flow' }));
+    const d = within(await screen.findByRole('dialog', { name: 'Add Flow' }));
+    await expect(d.getAllByRole('option', { name: 'Quality Assurance (Flows is off)' })[0]).toBeDisabled();
+  },
+};
+
 /** Duplicating opens the editor with the route and "(copy)"; Save adds the new flow to the list. */
 export const Duplicating: Story = {
   play: async ({ canvasElement }) => {

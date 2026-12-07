@@ -67,6 +67,11 @@ message goes as soon as it is fixed. A domain twice in a row shows at once, wher
 | A domain twice in a row | Development comes twice in a row. Choose another domain, or add a step between them. |
 | No domain assigned (Super Admin) | Choose the domain this flow is for. |
 
+**A step on a domain that can't take new AVs is a warning, not a problem** (decided 7 December 2026). With
+`unavailableDomains`, the steps list those domains as "Marketing (inactive)" or "Content (Flows is off)", not to be
+chosen, and a step already on one says so in amber: "Marketing is inactive. While this step is here, the flow can't take
+new AVs. Choose another domain, or remove the step." Save still saves. See `FlowStepsEditor`.
+
 ## Flows in use
 
 **A flow AVs use keeps its steps; its name can always change** (decided 7 December 2026, replacing 4.0.0's "an AV keeps
@@ -112,6 +117,7 @@ Figma: VCP Pages - Flows, page Flows, 02a (Edit Flow in use) and 02b (the list o
 | `onSave` | `(result: FlowEditorResult) => void` | required | `{ name, owner, route, skip }`: `route` Start first, `skip[i]` the stages step `i` leaves out (`[]` for none; never its last) |
 | `saving` | `boolean` | `false` | Save spins; nothing closes the dialog |
 | `error` | `ReactNode` | — | The save failed: shown in a critical banner, announced |
+| `unavailableDomains` | `Record<domain, 'flows-off' \| 'inactive'>` | `{}` | Domains where Flows is off or that are inactive: listed in the steps but not choosable, and a warning on a step already on one. Passed to `FlowStepsEditor` |
 
 ## Tokens
 

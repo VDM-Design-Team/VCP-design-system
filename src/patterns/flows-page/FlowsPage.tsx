@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import type { FlowUnavailableDomains } from '../../lib/flow-route';
 import { FlowAVList, FlowAVListToggle } from '../../components/flow-av-list';
 import { Modal, ModalConfirm } from '../../components/modal';
 import { PageTitle } from '../../components/page-title';
@@ -45,6 +46,8 @@ export interface FlowsPageProps extends Omit<React.HTMLAttributes<HTMLDivElement
   domains: readonly string[];
   /** Each domain's own stages after In Progress, for Customize in the dialog: `{ Development: ['For review', …] }`. */
   domainStages?: Readonly<Record<string, readonly string[]>>;
+  /** Domains that can't take new AVs, and why: their flows are tagged, and the editor won't let a step choose them. */
+  unavailableDomains?: FlowUnavailableDomains;
   /** The domain whose page this is. Leave it out for the Super Admin's page of every domain's flows. */
   domain?: string;
   /** `false` for a viewer who may open the page but not change it. */
@@ -71,6 +74,7 @@ export function FlowsPage({
   flows,
   domains,
   domainStages,
+  unavailableDomains,
   domain,
   canManage = true,
   status,
@@ -148,6 +152,7 @@ export function FlowsPage({
         <FlowLibrary
           className="w-full max-w-4xl"
           flows={shown}
+          unavailableDomains={unavailableDomains}
           status={status}
           onRetry={onRetry}
           showOwner={superAdmin}
@@ -174,6 +179,7 @@ export function FlowsPage({
           owner={domain}
           domains={domains}
           domainStages={domainStages}
+          unavailableDomains={unavailableDomains}
           takenNames={takenNames}
           saving={busy}
           error={editing ? error : undefined}
