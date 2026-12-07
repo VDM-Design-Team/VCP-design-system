@@ -26,7 +26,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `TagManagementModal` | The add and delete dialogs the card's buttons open |
 
 The seven cards in the design are one component. Which a user sees (Super Admin:
-Domains and Global Tags; Design Admin: the rest) is the page's decision.
+Domains and Global Tags; Product Admin: the rest) is the page's decision.
 
 ## Props
 

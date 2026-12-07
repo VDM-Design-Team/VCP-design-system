@@ -4,7 +4,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { InitiateToOtherDomain } from './InitiateToOtherDomain';
 
 const DOMAINS = [
-  { value: 'design', name: 'Design (BESA)' },
+  { value: 'product', name: 'Product' },
   { value: 'development', name: 'Development' },
   { value: 'content', name: 'Content' },
   { value: 'governance', name: 'Governance' },
@@ -28,14 +28,14 @@ const meta = {
       },
     },
   },
-  args: { options: without('design'), onChange: fn() },
+  args: { options: without('product'), onChange: fn() },
   decorators: [(Story) => <div className="max-w-2xl bg-surface-canvas p-4"><Story /></div>],
 } satisfies Meta<typeof InitiateToOtherDomain>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Design variant: the five other domains. Tick some. */
+/** The Product variant: the five other domains. Tick some. */
 export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -103,7 +103,7 @@ export const OpensASection: Story = {
 
 /** One domain it cannot be initiated to: only that option is dimmed, and the card says nothing more. */
 export const OneOptionDisabled: Story = {
-  args: { options: without('design').map((o) => (o.value === 'qa' ? { ...o, disabled: true } : o)) },
+  args: { options: without('product').map((o) => (o.value === 'qa' ? { ...o, disabled: true } : o)) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('checkbox', { name: 'Initiate to Quality Assurance assignment' })).toBeDisabled();

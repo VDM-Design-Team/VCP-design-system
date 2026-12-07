@@ -20,7 +20,7 @@ import { ValueCards, type ValueCardsProps } from '../value-cards';
  * - **Cycle view**, top to bottom: **Cycle Summary**, **Value Cards**, **In Case You Missed It**, **Team Capacity**, **User Capacity**, **Sprint Metrics**,
  *   **Cycle Burndown**. The global filters (`filters`) sit on the right of the title.
  * - **Quarter view**: **Domain Budget**, **Value Cards**, **In Case You Missed It** (optional), **Cycle Performance**. It has no global filters: the budget and
- *   the chart carry their own. A domain that plans no cycles (Design, Content) is Quarter only, and still has the strip: it is about the person's own late work.
+ *   the chart carry their own. A domain that plans no cycles (Product, Content) is Quarter only, and still has the strip: it is about the person's own late work.
  *
  * **Typed sections.** The page passes each card's own props (`cycle.summary` is `CycleSummary`'s, `quarter.budget` is `DomainBudgetSummary`'s…), and this
  * puts them in order, 16 apart, 32 in from the sides. **A section shows only when the page gives it**, so a role is what the page passes: no `teamCapacity`
@@ -71,7 +71,7 @@ export interface DashboardAudiencePreset {
 /**
  * Each dashboard's setup, as Figma draws it and the stories show it (decided by design, 2 December 2026, on top of the typed sections of 12 November):
  * - `admin`: a domain that plans in cycles (Development), both views, every card, and the filters with team and Export.
- * - `admin-without-cycles`: a domain with no cycles (Design, Content): the Quarter view alone, Domain Budget, Value Cards and In Case You Missed it (CDL, 1 Dec 2026).
+ * - `admin-without-cycles`: a domain with no cycles (Product, Content): the Quarter view alone, Domain Budget, Value Cards and In Case You Missed it (CDL, 1 Dec 2026).
  * - `user`: only their own figures: Value Cards, then In Case You Missed it. No team figures, no switch, no filters (Figma `ICYMI_Dashboard`, `1552:13939`).
  */
 export const DASHBOARD_AUDIENCES: Readonly<Record<DashboardAudience, DashboardAudiencePreset>> = {

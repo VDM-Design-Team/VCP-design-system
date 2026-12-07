@@ -16,7 +16,7 @@ const LOREM =
 /* The six rows Figma draws: three in budget with notes, an unset one, an over-budget one, an unset one with no notes. */
 const ROWS: BudgetRow[] = [
   { id: 'dev', domain: 'Development', allocated: 120, consumed: 60, notes: LOREM },
-  { id: 'design', domain: 'Design', allocated: 120, consumed: 60 },
+  { id: 'product', domain: 'Product', allocated: 120, consumed: 60 },
   { id: 'content', domain: 'Content', allocated: null, consumed: 0 },
   { id: 'gov', domain: 'Governance', allocated: 120, consumed: 160, notes: LOREM },
   { id: 'partners', domain: 'Partners', allocated: 120, consumed: 60, notes: LOREM },
@@ -81,7 +81,7 @@ export const Default: Story = {
     await userEvent.clear(dev);
     await userEvent.type(dev, '100{Enter}');
     await expect(dev).toHaveValue('100');
-    /* 100 allocated, 60 consumed: 40 remain. (Design is still 60 pts remaining.) */
+    /* 100 allocated, 60 consumed: 40 remain. (Product is still 60 pts remaining.) */
     await expect(canvas.getByText('40 pts')).toBeVisible();
   },
 };

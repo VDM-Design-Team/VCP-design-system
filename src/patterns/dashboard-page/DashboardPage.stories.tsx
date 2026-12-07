@@ -220,7 +220,7 @@ export const QuarterOnly: Story = {
 };
 
 /**
- * A domain that plans no cycles (Design, Content): the Quarter view only, with In Case You Missed It after Value Cards.
+ * A domain that plans no cycles (Product, Content): the Quarter view only, with In Case You Missed It after Value Cards.
  */
 export const QuarterOnlyWithMissed: Story = {
   /* Given both views, every card and the filters: the `admin-without-cycles` preset keeps the Quarter view's budget, Value Cards and the strip. */

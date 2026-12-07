@@ -94,7 +94,7 @@ export const SuperAdmin: Story = {
   render: () => {
     const [domain, setDomain] = React.useState('Development Domain');
     const [month, setMonth] = React.useState('2026-09-01');
-    return <DashboardHeader filters={<SuperAdminFilters size="compact" domains={['Development Domain', 'Design Domain']} domain={domain} onDomainChange={setDomain} month={month} onMonthChange={setMonth} />} />;
+    return <DashboardHeader filters={<SuperAdminFilters size="compact" domains={['Development Domain', 'Product Domain']} domain={domain} onDomainChange={setDomain} month={month} onMonthChange={setMonth} />} />;
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -110,8 +110,8 @@ export const SuperAdmin: Story = {
   },
 };
 
-/** **Design user.** The title alone: no switch and no filters. */
-export const DesignUser: Story = {
+/** **Product user.** The title alone: no switch and no filters. */
+export const ProductUser: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();

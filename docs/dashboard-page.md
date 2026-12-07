@@ -41,7 +41,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 The global filters (cycle, year, team, Reset, Export) are on the right of the title **in the Cycle view only**. The Quarter view has none: the budget and the chart carry
 their own pickers, as Figma draws it.
 
-In Case You Missed It is about the person's own late work, not about cycles, so a domain that plans no cycles (Design, Content: Quarter view only) still has it,
+In Case You Missed It is about the person's own late work, not about cycles, so a domain that plans no cycles (Product, Content: Quarter view only) still has it,
 after Value Cards (`quarter.missed`). Figma's Content dashboard (`696:58732`) has no strip only because it was drawn before the strip existed *(design lead, 1 Dec 2026)*.
 
 ## Typed sections: the page passes each card's own props
@@ -70,7 +70,7 @@ dashboard here reaches every app with the release (decided by design, 2 December
 | `audience` | Cycle view | Quarter view | Filters |
 |---|---|---|---|
 | `admin` (a domain that plans in cycles: Development) | Cycle Summary · Value Cards · In Case You Missed it · Team Capacity · User Capacity · Sprint Metrics · Cycle Burndown | Domain Budget · Value Cards · Cycle Performance | ✓ (team and Export are the page's `filters`) |
-| `admin-without-cycles` (Design, Content) | — | Domain Budget · Value Cards · In Case You Missed it | — |
+| `admin-without-cycles` (Product, Content) | — | Domain Budget · Value Cards · In Case You Missed it | — |
 | `user` | Value Cards · In Case You Missed it (their own figures) | — | — |
 
 One view means no switch. The super admin's dashboard is not this pattern (`SuperAdminMetrics`).
@@ -87,7 +87,7 @@ One view means no switch. The super admin's dashboard is not this pattern (`Supe
 |---|---|
 | **Development admin** | `cycle` and `quarter`, `filters` with a team and Export |
 | **Development user** | `cycle` with only `valueCards` (their own Added Values) and `missed`; no `quarter`, no `filters`. One view, so no switch (Figma's `ICYMI_Dashboard`, `1552:13939`). Value Cards' "whose" select offers only their own: All, Initiated, Assigned, no Team *(design lead, 7 Dec 2026)* |
-| **A domain with no cycles** (Design, Content) | `quarter` only, with `missed` after Value Cards |
+| **A domain with no cycles** (Product, Content) | `quarter` only, with `missed` after Value Cards |
 | **Super admin** | Not this pattern: no switch, its own `SuperAdminMetrics` |
 
 With only `cycle` (or only `quarter`) there is **no switch**: there is nothing to switch to. Asking for a view the dashboard does not have shows the first one it does.

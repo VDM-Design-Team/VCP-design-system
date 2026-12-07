@@ -121,7 +121,7 @@ A remove-only card (`onRemove` without `onClick`) still takes the hover fill and
 - The ✕ is a 20 disc in the card's corner, 4 in from the top and right edges, with a 40
   click area (invisible padding around it); the card itself is the big target.
 - The domain badge is `aria-hidden`; the domain is repeated as visually-hidden
-  text ("Design domain.") in the card instead of being silently dropped.
+  text ("Product domain.") in the card instead of being silently dropped.
 - Keyboard focus gets the standard `stroke.focused` ring on the card and on
   the ✕. Figma draws no focus state; the ring is the system's rule 5.
 

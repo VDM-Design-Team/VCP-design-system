@@ -35,7 +35,7 @@ export type { OverdueReasonOption };
  * typed must be a valid `https://` address. This dialog **asks on submit**: an incomplete handoff is
  * refused with the reason under the field, and focus goes to the first one.
  *
- * **The footer is the domain's.** Design and Governance hand off; Development
+ * **The footer is the domain's.** Product and Governance hand off; Development
  * can hand off *and publish*, which is a third button and a different weight
  * on the other two. That is `_Handoff_AV_Modal_Buttons` in the design, and it
  * is the only thing the domain changes here. The answer is `ModalConfirm`
