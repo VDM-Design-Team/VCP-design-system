@@ -134,7 +134,11 @@ One behaviour is added beyond the geometry, because a Figma frame is static
 and cannot say it: **the rail and the bar stay put; the page scrolls.** The
 title band, body and footer move together in a scroll region under a bar that
 does not move. On a page shorter than the viewport the footer sits at the
-bottom of the screen rather than under the last card.
+bottom of the screen rather than under the last card. The scroll region is
+`relative`, so anything absolutely placed inside the page without a positioned
+parent (an `sr-only` label, most often) stays in it: placed against the
+document instead, it would sit below the window and make the whole page, rail
+and bar included, scroll.
 
 The export's fixed 390-wide detail column is left out. No page in the pages
 file draws one. It can be added when one does, as a second slot.
