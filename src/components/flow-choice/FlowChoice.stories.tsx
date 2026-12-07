@@ -1,7 +1,7 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import { FlowChoice, initialFlowChoice, type FlowChoiceProps, type FlowChoiceValue } from './FlowChoice';
+import { FlowChoice, initialFlowChoice, type FlowChoiceLocked, type FlowChoiceProps, type FlowChoiceValue } from './FlowChoice';
 
 const FLOWS = [
   { id: 'p-dev', name: 'Build in Development', steps: ['Product', 'Development'] },
@@ -108,6 +108,64 @@ export const InTheForm: Story = {
       </div>
     ),
   ],
+};
+
+/**
+ * A flow can’t be changed when editing (FigJam AV · 12, approved 3 Dec 2026). Editing a submitted AV whose flow is only
+ * proposed: the AV page's Flow card, read-only, with the AV's own step selected, and one line under it.
+ */
+export const LockedProposal: Story = {
+  name: 'Locked: proposed',
+  parameters: { frame: 'none' },
+  args: {
+    variant: 'card',
+    domain: 'Design (BESA)',
+    locked: { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'proposed' },
+  },
+  render: (args) => (
+    <div className="max-w-sm bg-surface-canvas p-6">
+      <FlowChoice {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByRole('region', { name: 'Flow' });
+    const steps = within(within(card).getByRole('list', { name: 'Route of Build in Development' })).getAllByRole('listitem');
+    await expect(steps[0]).toHaveTextContent('Design (BESA), now here: Pending');
+    await expect(card).toHaveTextContent(/A flow can’t be changed when editing\.$/);
+    /* Nothing to choose: no radios, no select. */
+    await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('combobox')).not.toBeInTheDocument();
+  },
+};
+
+const UNDER_WAY: FlowChoiceLocked = { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'in-progress', at: 1, status: 'In Progress' };
+
+/** Editing an AV already on its flow: where the flow is now, read-only. Paused, stopped and completed say so on the selected step. */
+export const LockedUnderWay: Story = {
+  name: 'Locked: under way',
+  parameters: { frame: 'none' },
+  args: {
+    variant: 'card',
+    domain: 'Development',
+    locked: UNDER_WAY,
+  },
+  render: (args) => (
+    <div className="flex max-w-sm flex-col gap-4 bg-surface-canvas p-6">
+      <FlowChoice {...args} />
+      <FlowChoice {...args} label="Flow (paused)" locked={{ ...UNDER_WAY, state: 'paused', status: undefined }} />
+      <FlowChoice {...args} label="Flow (stopped)" locked={{ ...UNDER_WAY, state: 'stopped', status: undefined }} />
+      <FlowChoice {...args} label="Flow (completed)" locked={{ ...UNDER_WAY, state: 'completed', at: undefined, status: undefined }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('region', { name: 'Flow' })).toHaveTextContent('Development, now here: In Progress');
+    await expect(canvas.getByRole('region', { name: 'Flow (paused)' })).toHaveTextContent('Development, paused here: Backlog');
+    await expect(canvas.getByRole('region', { name: 'Flow (stopped)' })).toHaveTextContent('Development, stopped here: Rejected');
+    await expect(canvas.getByRole('region', { name: 'Flow (completed)' })).toHaveTextContent('Development, finished here: Completed');
+    await expect(canvas.getByRole('region', { name: 'Flow' })).toHaveTextContent('A flow can’t be changed when editing.');
+  },
 };
 
 /** Every colour is a semantic token, so the dark theme comes for free via `.dark`. */

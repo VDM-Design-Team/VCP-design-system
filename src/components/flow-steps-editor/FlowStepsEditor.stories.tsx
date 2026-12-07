@@ -72,6 +72,34 @@ export const Chosen: Story = { args: { steps: steps('Design (BESA)', 'Developmen
 export const StartAndLastTheSame: Story = { args: { steps: steps('Development', 'Quality Assurance', 'Development') } };
 
 /**
+ * Read-only, as Edit Flow shows a flow AVs use (decided 7 Dec 2026): the route as numbered domains, no lists, grips,
+ * Customize, ✕ or +. The caller says why in `notice`.
+ */
+export const ReadOnly: Story = {
+  args: {
+    steps: steps('Development', 'Quality Assurance', 'Development'),
+    canCustomize: () => true,
+    readOnly: true,
+    notice: (
+      <p className="m-0 rounded-md bg-surface-neutral-faint p-3 text-body-sm-regular text-text-secondary">
+        It’s in use on 3 AVs, so its steps can’t change. To change them, remove those AVs from the flow first.
+      </p>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('The work goes through these domains in order.')).toBeInTheDocument();
+    await expect(canvas.queryAllByRole('combobox')).toHaveLength(0);
+    await expect(canvas.queryAllByRole('button')).toHaveLength(0);
+    await expect(canvas.getAllByRole('listitem').map((li) => li.lastElementChild?.textContent)).toEqual([
+      'Step 1: Development',
+      'Step 2: Quality Assurance',
+      'Step 3: Development',
+    ]);
+  },
+};
+
+/**
  * A Super Admin customizes every step. Development leaves out For QA and In QA: an AV there goes from For review straight to
  * Ready for deploy. Completed can't be left out. Closed again, the step says what it left out.
  */

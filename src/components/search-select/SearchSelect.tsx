@@ -154,6 +154,11 @@ interface SearchSelectBase
    * Visual only: the trigger is already named by its label and then its value, so a screen reader is not told twice. Summary display only (tags have no summary).
    */
   valuePrefix?: string;
+  /**
+   * A glyph before the value, in `text.subtle`: the calendar on the Kanban Board's cycle field. Decorative; the field is
+   * named by its label. Not with `display="tags"`.
+   */
+  leadingIcon?: IconName;
   /** Fill the container's width. Off by default, as `Input` and `Select`; the panel still grows to its rows. */
   fullWidth?: boolean;
   /**
@@ -318,6 +323,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
       edge = 'strong',
       emphasis = 'medium',
       valuePrefix,
+      leadingIcon,
       fullWidth = false,
       loading,
       onSearch,
@@ -940,10 +946,13 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
                 /* The tags carry the value; the button still needs a name. */
                 <span id={valueId} className="sr-only">{`${committed.length} selected. ${placeholder}`}</span>
               ) : (
-                <span id={valueId} className="min-w-0 truncate">
-                  {summary && valuePrefix && <span aria-hidden="true">{valuePrefix}: </span>}
-                  {summary ?? placeholder}
-                </span>
+                <>
+                  {leadingIcon && <Icon name={leadingIcon} size="sm" aria-hidden="true" className="shrink-0 text-text-subtle" />}
+                  <span id={valueId} className={cn('min-w-0 truncate', leadingIcon && 'flex-1')}>
+                    {summary && valuePrefix && <span aria-hidden="true">{valuePrefix}: </span>}
+                    {summary ?? placeholder}
+                  </span>
+                </>
               )}
               {clearShown ? null : loading ? (
                 <Spinner size="sm" decorative className="shrink-0 text-text-tertiary" />
