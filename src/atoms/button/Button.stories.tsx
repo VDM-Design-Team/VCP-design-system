@@ -20,7 +20,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'neutral', 'tertiary', 'critical-primary', 'critical-tertiary', 'link'],
+      options: ['primary', 'secondary', 'neutral', 'tertiary', 'neutral-tertiary', 'critical-primary', 'critical-secondary', 'critical-tertiary', 'link'],
     },
     size: { control: 'radio', options: ['sm', 'md', 'lg'] },
   },
@@ -45,6 +45,15 @@ export const NeutralTertiary: Story = {
 };
 
 export const CriticalPrimary: Story = { args: { variant: 'critical-primary', children: 'Delete account' } };
+/** Outlined in red: a destructive action that is not the page's main one (a domain's page: **Deactivate domain**, which asks first). */
+export const CriticalSecondary: Story = {
+  args: { variant: 'critical-secondary', children: 'Deactivate domain' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Deactivate domain' });
+    await expect(button.className).toContain('border-accent-critical-outline-border-default');
+    await expect(button.className).toContain('text-accent-critical-outline-content-default');
+  },
+};
 /** Red text, no fill: a destructive answer beside quieter ones (Figma's AV edit page: Discard, Save as Draft, Submit). */
 export const CriticalTertiary: Story = {
   args: { variant: 'critical-tertiary', children: 'Discard' },
@@ -222,5 +231,64 @@ export const FilledTextContrast: Story = {
       }
     }
     await expect(under4_5to1).toEqual([]);
+  },
+};
+
+/**
+ * `critical-secondary` in both themes, on the page (`surface.canvas`) and on a card (`surface.elevated`). Its fill is clear at
+ * rest, so the label is held to 4.5:1 and the edge to 3:1 against what the button sits on; hovered and pressed, the label is
+ * held to 4.5:1 against the tint the button takes, and the edge to 3:1 against what it sits on. The colours are read from the
+ * classes the button renders.
+ */
+export const CriticalSecondaryContrast: Story = {
+  name: 'Critical secondary contrast, both themes',
+  parameters: { layout: 'fullscreen', controls: { disable: true } },
+  render: () => (
+    <div className="grid min-h-screen grid-cols-1 sm:grid-cols-2">
+      {[false, true].map((isDark) => (
+        <div key={String(isDark)} className={isDark ? 'dark' : undefined} data-theme-case={isDark ? 'dark' : 'light'}>
+          {(['bg-surface-canvas', 'bg-surface-elevated'] as const).map((surface) => (
+            <div key={surface} className={`flex items-center gap-2 p-8 ${surface}`} data-surface={surface}>
+              <Button variant="critical-secondary" data-case="critical-secondary">
+                Deactivate domain
+              </Button>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const failures: string[] = [];
+    for (const button of Array.from(canvasElement.querySelectorAll<HTMLElement>('[data-case]'))) {
+      const surface = button.closest('[data-surface]')!;
+      const where = `${button.closest('[data-theme-case]')!.getAttribute('data-theme-case')} on ${surface.getAttribute('data-surface')}`;
+      const behind = rgb(getComputedStyle(surface).backgroundColor);
+      /* The colour a `hover:` or `active:` class on the button resolves to here, or undefined. */
+      const state = (prefix: string) => {
+        const token = button.className.split(/\s+/).find((c) => c.startsWith(prefix))?.slice(prefix.length);
+        if (!token) return undefined;
+        const probe = document.createElement('span');
+        probe.style.color = `var(--color-${token})`;
+        button.append(probe);
+        const value = rgb(getComputedStyle(probe).color);
+        probe.remove();
+        return value;
+      };
+      const style = getComputedStyle(button);
+      const checks: [string, number[] | undefined, number[] | undefined, number][] = [
+        ['label at rest', rgb(style.color), behind, 4.5],
+        ['edge at rest', rgb(style.borderTopColor), behind, 3],
+        ['label hovered', state('hover:text-'), state('hover:bg-'), 4.5],
+        ['edge hovered', state('hover:border-'), behind, 3],
+        ['label pressed', state('active:text-'), state('active:bg-'), 4.5],
+        ['edge pressed', state('active:border-'), behind, 3],
+      ];
+      for (const [name, fg, bg, min] of checks) {
+        if (!fg || !bg) failures.push(`${where}, ${name}: no class`);
+        else if (contrast(fg, bg) < min) failures.push(`${where}, ${name}: ${contrast(fg, bg).toFixed(2)}:1`);
+      }
+    }
+    await expect(failures).toEqual([]);
   },
 };

@@ -1,24 +1,22 @@
 # FlowEditorModal *(pattern)*
 
-The dialog to **add**, **edit** or **duplicate** a flow: its name, the owner fixed as step 1, the steps after it and a
-preview of the route. A Super Admin also chooses the starting domain, or several at once: one flow each, every route and
-the count previewed before anything is created.
+The dialog to **add**, **edit** or **duplicate** a flow, in the order it is thought through: its **name**, then its
+**Steps** (a Start step, a Last step and any between, each one's stages customizable), then **the domain it is for**.
 
-Part of the V2 **Flows** feature (AV VCP-14289, audit briefs ADMIN-D33-01, SA-D07-01 and SA-D36-01).
+Part of the V2 **Flows** feature (AV VCP-14289), redesigned on 2 December 2026 (4.0.0). The bulk "several starting
+domains" mode is gone: a flow is assigned to one domain, and its route can start anywhere.
 
 ## Composed of
 
 | Piece | Tier |
 |---|---|
-| `Button` | atom |
-| `Checkbox` | atom |
-| `FlowRoute` | atom |
 | `Icon` | atom |
 | `Input` | atom |
 | `Select` | atom |
 | `Banner` | component |
 | `ConfirmModal` | component |
 | `Field` | component |
+| `FlowAVList` (`FlowAvList`) | component |
 | `FlowStepsEditor` | component |
 | `Modal` | component |
 
@@ -36,51 +34,66 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Mode | Title | Save | Starts with |
 |---|---|---|---|
-| `add` | Add Flow | **Add Flow** | An empty name and only the owner |
-| `add`, several starting domains (Super Admin) | Add Flows | **Create 3 Flows** (**Create Flow** for one) | Nothing selected |
+| `add` | Add Flow | **Add Flow** | An empty name, an empty Start and Last step |
 | `edit` | Edit Flow | **Save Changes** | The flow as it is |
-| `duplicate` | Duplicate Flow | **Add Flow** | The flow's route, the same owner, and the name "… (copy)" |
+| `duplicate` | Duplicate Flow | **Add Flow** | The flow's steps, what they leave out and its domain, and the name "… (copy)" |
 
-## Who chooses the owner
+## Who does what
 
-| Viewer | `owner` | What they get |
-|---|---|---|
-| A domain's **Admin** | their domain | Flows start at their domain, locked as step 1 |
-| A **Super Admin** | left out | A "Starting domain" select, and (with `allowBulk`) "Create for several starting domains" |
+A flow is **assigned to one domain**: only that domain's initiators and Admins can choose it for an AV. Its route can
+start at that domain or another (decided 2 Dec 2026); an AV on a flow that starts elsewhere is sent there first.
 
-An edited or duplicated flow keeps its owner: the owner is never changed after a flow exists.
+| Viewer | `owner` | The domain | Customize |
+|---|---|---|---|
+| A **Super Admin** | left out | **Assign to**, required, under the steps: "Only this domain's initiators and Admins can choose this flow for an AV." | Every step |
+| A domain's **Admin** | their domain | Not asked: "This flow will be created only in Development." | The steps in their own domain; the others say so |
+
+**Editing keeps the domain**: "This flow is assigned to Development: only its initiators and Admins can choose it for an
+AV." An assignment is never moved here. **Duplicating** opens on the same domain, and a Super Admin may choose another.
 
 ## What Save checks
 
-A missing name, owner or step is not an error while the person is still filling the dialog in. **Save** checks everything
-at once, shows each problem at its field and moves focus to the first (`focusFirstInvalid`); from then on each message
-goes as soon as it is fixed. A problem the person has just made in the route (a domain twice in a row, a starting domain
-that clashes with step 2) shows at once, where they made it. Nothing is fixed silently.
+A missing name, step or domain is not an error while the person is still filling the dialog in. **Save** checks
+everything at once, shows each problem at its field and moves focus to the first (`focusFirstInvalid`); from then on each
+message goes as soon as it is fixed. A domain twice in a row shows at once, where it was made. Nothing is fixed silently.
 
 | Problem | Message |
 |---|---|
 | No name | Give the flow a name. |
-| The owner already has a flow of that name | Product already has a flow called "Build in Development". (Another domain may use the same name.) |
-| No starting domain (Super Admin) | Choose the domain this flow starts at. |
-| No starting domain selected (bulk) | Choose at least one starting domain. |
-| Nothing after the owner | Add at least one domain after Product. |
-| A domain twice in a row | Development comes twice in a row. Move or remove one. |
-| A starting domain whose next step is itself (bulk) | Development can't start this route: its next step is Development too. Change step 2, or deselect Development. |
-
-The last one matters: **V2 skipped such a domain silently** and created fewer flows than it said. Here it is named in the
-preview and Save stays blocked until the person changes step 2 or deselects it.
+| The domain already has a flow of that name | Development already has a flow called "Build and check". (Another domain may use the same name.) |
+| No Start step | Choose the domain this flow starts at. |
+| A step between with no domain | Choose a domain for step 2, or remove it. |
+| No Last step | Choose the domain this flow ends at. |
+| A domain twice in a row | Development comes twice in a row. Choose another domain, or add a step between them. |
+| No domain assigned (Super Admin) | Choose the domain this flow is for. |
 
 ## Flows in use
 
-**An AV keeps the route it started with** (decided 2 December 2026). Editing a flow that AVs are on (`flow.usedBy`)
-says so before anything changes: "In use on 4 AVs. Those AVs keep the route they started with. Your changes apply to AVs
-that choose this flow from now on."
+**A flow AVs use keeps its steps; its name can always change** (decided 7 December 2026, replacing 4.0.0's "an AV keeps
+the route it started with" and its In-use banner). A flow is in use while an AV has proposed it (Pending, Backlog or
+Rejected, not accepted yet) or is on it. Drafts don't count: a Draft that chose the flow simply gets the new steps.
+Completed and stopped flows don't count either.
+
+Editing a flow in use (`flow.usedBy` above 0) opens as usual, with **Name** editable. The **Steps** card is read-only
+(`FlowStepsEditor` `readOnly`): the route as numbered domains, no domain lists, grips, Customize, ✕ or +, under one line:
+
+> It's in use on **3 AVs**, so its steps can't change. To change them, remove those AVs from the flow first.
+
+**3 AVs** opens the list of them under the line (`flow.usedOn`, `FlowAVList`): each one's ID, its title as a link to
+the AV page of the flow's domain, and where it is, five at a time, under way first. Under it: "Open an AV, then ⋮ →
+Remove from flow." With no `usedOn`, "3 AVs" is plain text. **Save Changes** saves the name; the route and the stages it
+leaves out stay as saved.
+
+**Duplicating** is never locked: the copy is a new flow, and no AV uses it. Deleting a flow in use is refused by
+`FlowsPage`, with the same list.
+
+Figma: VCP Pages - Flows, page Flows, 02a (Edit Flow in use) and 02b (the list open).
 
 ## Closing
 
 - **Cancel, Esc or ✕ with nothing changed** closes at once.
 - **With changes**, it asks "Discard your changes?" first. **Keep editing** goes back with everything still there.
-- **While saving** (`saving`), nothing closes it.
+- **While saving** (`saving`), nothing closes it and the steps are locked.
 - **It never closes itself on Save.** `onSave` hands over the result; the caller closes it once the flow is saved, or
   passes `error` and it stays open with everything still entered.
 
@@ -91,40 +104,41 @@ that choose this flow from now on."
 | `open` | `boolean` | required | |
 | `onClose` | `() => void` | required | Called once it may close: Cancel with nothing changed, or after Discard |
 | `mode` | `add \| edit \| duplicate` | `add` | |
-| `flow` | `{ name, steps, usedBy? }` | — | The flow to edit or duplicate. `steps` is the route, owner first |
+| `flow` | `FlowEditorFlow` | — | `{ name, steps, owner?, skip?, usedBy?, usedOn? }`: the flow to edit or duplicate. `steps` is the route, Start first; with no `owner` (saved before 4.0.0) its first step is taken. `usedBy`: how many AVs use it (proposed or under way); above 0, editing locks the steps. `usedOn`: those AVs (`FlowAV[]`), for the list "3 AVs" opens |
 | `owner` | `string` | — | The Admin's domain. Leave it out for a Super Admin |
-| `domains` | `string[]` | required | Every domain a step can go to, and the Super Admin's starting domains |
-| `allowBulk` | `boolean` | `false` | Offer "Create for several starting domains" (Super Admin, adding) |
-| `takenNames` | `Record<owner, string[]>` | — | The names each owner already uses, to catch a clash before saving |
-| `onSave` | `(result: FlowEditorResult) => void` | required | `{ kind: 'single', name, route }` or `{ kind: 'bulk', name, owners, next }` |
+| `domains` | `string[]` | required | Every domain a step can be, and a flow can be assigned to |
+| `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress, for Customize |
+| `takenNames` | `Record<domain, string[]>` | — | The names each domain already uses, to catch a clash before saving |
+| `onSave` | `(result: FlowEditorResult) => void` | required | `{ name, owner, route, skip }`: `route` Start first, `skip[i]` the stages step `i` leaves out (`[]` for none; never its last) |
 | `saving` | `boolean` | `false` | Save spins; nothing closes the dialog |
 | `error` | `ReactNode` | — | The save failed: shown in a critical banner, announced |
 
 ## Tokens
 
-The dialog, fields, banner and checkboxes take their tokens from `Modal`, `Field`, `Banner` and `Checkbox`. Its own:
+The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `Banner` and `FlowStepsEditor`. Its own:
 
 | Part | Token | Utility |
 |---|---|---|
-| Preview panel | `surface.neutral.faint`, `radius.md` | `bg-surface-neutral-faint rounded-md` |
-| "N of M selected", filter hint | `text.tertiary` | `text-text-tertiary` |
-| A clashing starting domain | `accent.critical.outline.content` | `text-accent-critical-outline-content-default` |
+| "This flow will be created only in …" | `surface.neutral.faint`, `text.secondary`, the domain `text.primary` | `bg-surface-neutral-faint text-text-secondary` |
+| Its icon | `text.tertiary` | `text-text-tertiary` |
+| "It's in use on 3 AVs…" | the same box as "This flow will be created only in …"; "3 AVs" `text.link.*` | `bg-surface-neutral-faint text-text-secondary`, `text-text-link-default` |
 
 ## Accessibility
 
 - **The cursor starts in Name** (`initialFocusRef`).
+- **The order on screen is the order of the work**: name, steps, then domain. The tab order follows it.
 - **Every error is at its field** and tied to it (`aria-describedby`), and Save moves focus to the first invalid field.
-- **The starting domains are one group** ("Starting domains", required) with "2 of 7 selected" beside it. Filtering the
-  list never clears what is selected, and says so when nothing matches. "Select all 7" and "Select all 2 shown" say
-  what they cover.
-- **Each previewed route is its own list**, named "Route of the flow starting at Content".
 - **The save failure is announced** (`Banner` `live="assertive"`), and says that everything entered is still there.
 - **Discard is asked in its own alert dialog**; Keep editing returns focus to the dialog.
+- The steps' own keyboard, focus and announcements are `FlowStepsEditor`'s.
+- **"3 AVs" is a button** in the sentence, with `aria-expanded` and `aria-controls` on the list it opens. Focus stays on
+  it when the list opens or closes. Each AV in the list is a real link.
 
 ## Don't
 
 - **Don't close on Save.** Close when the save succeeded.
-- **Don't skip an invalid starting domain.** Name it and block Save, as this does.
-- **Don't let an edit change AVs already on the flow**, and don't hide that from the person editing it.
+- **Don't ask an Admin which domain.** Their flows are their own domain's; say so.
+- **Don't move a flow to another domain on edit.** Duplicate it and assign the copy.
+- **Don't let the steps of a flow in use change**, and don't hide why: say how many AVs use it and let them see which.
+- **Don't lock the name.** Renaming is always allowed.
 - **Don't call an empty field an error before Save.** Once a field has said what it needs, it updates as it is fixed.
-- **Don't offer bulk to an Admin.** An Admin's flows start at their own domain.

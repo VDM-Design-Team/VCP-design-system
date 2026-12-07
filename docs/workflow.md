@@ -16,6 +16,44 @@ this document.
    component takes longer than that to review, split it into independently
    mergeable PRs.
 
+## Designing something new
+
+A new design or a redesign is settled in Figma before anything else moves.
+Each step starts only once the one before it is final, so a change costs one
+edit, not one in every place.
+
+1. **The design, in Figma.** Claude designs the screens in Figma, in
+   [VCP Pages - Flows](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows),
+   with the components of the
+   [VCP Design Library](https://www.figma.com/design/k0XgoZM8Q23EP4489CqwIc/VCP-Design-Library).
+   Anything the library doesn't have yet is drafted from its parts and
+   tokens and marked as new. The lead and Claude go through **every
+   detail**: each part, each component, each state. The design changes here,
+   and only here, until the lead says it's final.
+2. **The flow, in FigJam.** From the final design, Claude draws the flow on
+   the [VCP Flows & Scenarios](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios)
+   board: a page with the flow, then its screens one by one, in the board's
+   format (a numbered key, violet for what the user presses, red dashed for
+   what the system shows, a big name above each flow). The lead goes through
+   it until they say it's good.
+3. **The components**, if the design needs new ones or changes to existing
+   ones. They join this repo the usual way (branch, PR, checks, review,
+   below).
+4. **The prototype**: the screens, built from those components.
+5. **The scenarios**, last: the prototype's cases and their write-ups.
+
+**Nothing downstream moves while the design is changing.** No PR is opened
+and nothing is merged for it, and the FigJam flow, the prototype and the
+scenarios are not updated after each change: each is made once, when the
+step before it is final. A design change that comes up later, while it's
+being built, goes back to the Figma design first. Bug fixes, and changes
+that raise no design question, skip these steps. Once it's built, this repo
+is the source of truth again, and Figma and the board follow it
+(see [The Figma leg](#the-figma-leg)).
+
+  > "Design a way to cancel a flow halfway. Start in Figma: just the design,
+  > every detail, before any flow or code."
+
 ## Branches
 
 Branches are named for the **change**, never the person:

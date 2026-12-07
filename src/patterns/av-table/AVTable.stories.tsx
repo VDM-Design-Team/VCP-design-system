@@ -488,6 +488,49 @@ export const Flags: Story = {
 };
 
 /**
+ * AVs on a flow (FigJam AV · 12, approved 3 Dec 2026): a neutral tag after the domain with the step the flow is at.
+ * Every AV of a flow shows the same tag, as it shows the same Flow card: Design's AV, its part done, says where the flow
+ * is now ("2/2 · Paused"), not its own step. A flow that isn't simply under way says so in words: Paused, Stopped,
+ * Completed. The flow's name is heard, not shown, so a long one can't push the details under the next column.
+ */
+export const OnAFlow: Story = {
+  args: {
+    rows: [
+      { ...ROWS[0], id: 'fl-1', ref: 'VCP-1221', domain: 'Design (BESA)', status: { status: 'Completed' }, flow: { name: 'Build in Development', step: 2, of: 2, state: 'paused' } },
+      { ...ROWS[1], id: 'fl-2', ref: 'VCP-1231', domain: 'Development', status: { status: 'Backlog' }, flow: { name: 'Build in Development', step: 2, of: 2, state: 'paused' } },
+      { ...ROWS[2], id: 'fl-3', ref: 'VCP-1232', domain: 'Development', status: { status: 'Rejected' }, flow: { name: 'Build in Development', step: 2, of: 2, state: 'stopped' } },
+      { ...ROWS[3], id: 'fl-4', ref: 'VCP-1233', domain: 'Development', status: { status: 'Completed' }, flow: { name: 'Build and check', step: 2, of: 2, state: 'completed' } },
+      {
+        ...ROWS[0],
+        id: 'fl-5',
+        ref: 'VCP-1240',
+        domain: 'Design (BESA)',
+        status: { status: 'In Progress' },
+        flow: { name: 'Build, test, then a final review in Product', step: 1, of: 4 },
+      },
+    ],
+  },
+  render: (args) => (
+    <div className="bg-surface-canvas p-6">
+      <AVTable {...args} onOpen={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The Tag and its label span both hold the whole text: any match will do. */
+    const tag = (text: string) => canvas.getAllByText((_, el) => el?.textContent === text);
+    /* Both AVs of the paused flow: the same tag. */
+    await expect(new Set(tag('Flow: Build in Development, 2/2 · Paused').map((el) => el.closest('tr'))).size).toBe(2);
+    await expect(tag('Flow: Build in Development, 2/2 · Stopped')).not.toHaveLength(0);
+    await expect(tag('Flow: Build and check, 2/2 · Completed')).not.toHaveLength(0);
+    await expect(tag('Flow: Build, test, then a final review in Product, 1/4')).not.toHaveLength(0);
+    /* The name is only in visually hidden text. */
+    const name = canvas.getByText((_, el) => el?.textContent === 'Flow: Build, test, then a final review in Product, ' && el.tagName === 'SPAN');
+    await expect(name).toHaveClass('sr-only');
+  },
+};
+
+/**
  * Sparse rows. Every column but the title and the reference is optional, and
  * an absent value draws nothing rather than a dash or an "—" placeholder.
  */

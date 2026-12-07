@@ -1,23 +1,26 @@
 # FlowJourney *(component)*
 
-Where an Added Value that goes through a **flow** stands: every visit of the route in order, each with its own status,
-assignee, dates and points, and the whole flow's progress above them. On the AV page, in the right column, under the
-detail card (`AVPage`'s `journey`). Before the AV is accepted, the same card shows the flow its initiator **proposed**:
-the route only, who chose it and who decides. When a domain's Admin rejects its visit, the flow **stopped** there, and the
-card says where.
+The **Flow** card of an Added Value that goes through a flow: the route's domains as pills joined by arrows, and the step
+the AV is at selected, with the AV's status there in a tooltip on hover and focus. Nothing else. On the AV page, in the right column,
+under the detail card (`AVPage`'s `journey`); read-only on the edit page, through `FlowChoice`'s `locked`, with one line
+under it.
 
-Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D34-01). V2's "Cross-Domain Duplication: Domain 3 of 4"
-card was the functional reference: its details are kept, its hierarchy is redrawn.
+Ali redesigned the card while reviewing #506 (3 Dec 2026): the steps as pills, the AV's step selected, its status in a
+callout, and **all the other text removed**, the flow's name under the title included. It was drawn on FigJam
+(**AV · 12 An AV's life on a flow**, section `157:458`), decided question by question, and approved on 3 Dec 2026. It
+replaces the card of #483, whose summary sentences, per-visit details (assignee, dates, points), links and "You're
+viewing this" labels are gone. Once it was built, the status moved **from a callout always above the step into a
+tooltip on hover and focus** (Ali, 3 Dec 2026): the callout took the card a line.
+
+Part of the V2 **Flows** feature (AV VCP-14289, audit brief ADMIN-D34-01).
 
 ## Composed of
 
 | Piece | Tier |
 |---|---|
-| `Avatar` | atom |
-| `FlowRoute` | atom |
 | `Icon` | atom |
 | `Skeleton` | atom |
-| `Tag` | atom |
+| `Tooltip` | atom |
 | `Banner` | component |
 | `StatusTag` | component |
 
@@ -27,116 +30,100 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Use | For |
 |---|---|
-| `FlowJourney` | An AV on a flow: where each domain's part stands and where the flow is now. Before it is accepted, the flow its initiator chose (`flowStatus="proposed"`) |
-| `FlowRoute` | A route on its own, with no progress: a flow in the list, a preview |
+| `FlowJourney` | An AV on a flow, or with a flow chosen or proposed: its route and where the AV is on it |
+| `FlowChoice` `locked` | The same card on the edit page, where a submitted AV's flow can't be changed |
+| `FlowRoute` | A route on its own, with no step selected: a flow in the list, the choice's preview |
 | `StatusHistory` | One AV's own status changes over time |
 
-## What it keeps apart
+## Which step is selected
 
-Each visit is a domain's own piece of work, with its own AV and its own status. V2 showed them as one list and left three
-things to be guessed:
+One step at most is selected (filled). Hovering or focusing it shows the status there in a tooltip. Every other step is a
+plain pill, with nothing to hover.
 
-| | How it shows |
-|---|---|
-| **The visit you are viewing** (this page's AV) | Tinted, and labelled "You're viewing this" |
-| **The visit the flow is at now** | A filled marker, labelled "Now here", and in the summary: "In progress: now at Development, step 2 of 4." |
-| **A domain's part done, the flow not** | "Product's part is completed. The flow carries on in Development." |
-| **The whole flow done** | "Flow completed. Every domain's part is done." Only when `flowStatus="completed"`, from the flow's own record. Never worked out from the visits: every visit Completed is not proof (see the `NotInferredFromVisits` story) |
-| **The flow stopped** | "Flow stopped at Quality Assurance, step 3 of 4.", that visit labelled "Stopped here", and on an earlier visit whose part is done: "Development's part is completed. The flow stopped at Quality Assurance." Only when `flowStatus="stopped"`, from the flow's record: a Rejected visit on its own doesn't stop it, since it can be reopened |
+| Flow | Selected step | Its tooltip | Decided |
+|---|---|---|---|
+| Under way (`in-progress`) | The step the flow is at (`activeId`) | That visit's status: In Progress, Review, Completed… | The same card on every AV of the flow: on an earlier step's AV, its part done, the flow's step is still the one selected (Q1) |
+| Paused (`paused`) | Where it waits | Backlog | |
+| Stopped (`stopped`) | Where it stopped | Rejected | |
+| Completed (`completed`) | The last step | Completed | Only from the flow's own record |
+| Before it starts (`chosen`, `proposed`, `proposed-backlog`, `proposed-rejected`) | The AV's own domain's step (`domain`): where the AV is now | Draft, Pending, Backlog, Rejected | A route that starts elsewhere selects that domain's step, not the first; a domain not on the route selects nothing (Q4) |
 
-Every cue is in words as well as colour.
+The tooltip is the system's `Tooltip` holding `StatusTag` at `sm` (24 high, smaller than the 32 pill; Ali, 3 Dec 2026), so
+each status keeps its own colour (Q3). It floats above the page, so the card keeps no room for it. A visit's own `status` is shown when it has one;
+otherwise the flow's state says it, as in the table. The steps are plain, not links to each domain's AV (Q2).
 
-## Visits
-
-| Visit | Marker | Shows |
-|---|---|---|
-| Completed | A check on the success tint | Its status, assignee, dates, points |
-| The flow is here | Its number, filled | The same, and "Now here" |
-| The flow stopped here | Its number on the critical tint | The same, and "Stopped here" instead of "Now here" |
-| Reached, other status | Its number, outlined | The same |
-| Not reached yet | Its number, outlined | "Not reached yet", and no details: none apply yet |
-| After a stop | Its number, outlined | "Not reached": the flow won't get there unless it is reopened |
-
-A domain that comes back is its own visit with its own number. A visit's domain name links to its own AV (`href`), except
-on the visit you are already viewing; each link says its step ("Step 4: Product"), so two links to Product's AVs can be
-told apart. A link is in the link colour at rest, so a step that opens its AV can be told from one that doesn't before
-anyone hovers it.
-
-**Missing is not zero.** A reached visit with no assignee says "Not assigned yet"; no points say "Not set". With neither
-date, Dates says "Not set" once; with one, the arrow stays and says which end is missing ("06/11/2026 → Not set").
-Points of 0 read "0 pts".
+**Two steps to a line.** A route of more than two steps goes on to a new line every two steps, so it reads as pairs. A
+domain that comes back is its own step.
 
 ## States
 
 | State | What shows |
 |---|---|
-| Proposed | "Proposed by Eve Kestrel. Product's Admin decides when accepting it, and can change it.", then the route (`FlowRoute`). No visits, statuses or labels: nothing is under way |
-| In progress | The summary, the note when your domain's part is done, then the visits |
-| Completed | "Flow completed", then the visits |
-| Stopped | "Flow stopped at {domain}, step n of m.", the note when your domain's part was done before it, then the visits |
-| Loading | Three placeholder rows, "Loading the journey" for screen readers |
-| Failed | "The journey couldn't load. The flow itself is unaffected." with **Retry** |
+| Ready | The title, then the route with the selected step |
+| Hovered or focused | The selected step's status in a tooltip above it; Escape closes it |
+| With `note` | The same, then one line: the edit page's "A flow can't be changed when editing." (Q5) |
+| Loading | Two placeholder pills, "Loading the flow" for screen readers |
+| Failed | "The flow couldn't load. The AV and its flow are unaffected." with **Retry** |
 
 ## Props
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `flowName` | `string` | required | Under the title |
-| `visits` | `FlowJourneyVisit[]` | required | `{ id, domain, status?, assignee?, start?, due?, points?, href? }`, in route order. No `status`: not reached yet |
-| `viewedId` | `string` | — | The visit this page is |
-| `activeId` | `string` | — | The visit the flow is at; with `stopped`, the visit where it stopped. Leave it out once the flow is completed |
-| `flowStatus` | `proposed \| in-progress \| completed \| stopped` | — | The flow's own state. `proposed`: chosen by the initiator, the AV not accepted yet. `completed` and `stopped` only from the flow's record |
-| `proposedBy` | `string` | — | With `proposed`: who chose it |
+| `flowName` | `string` | required | Not shown: it names the route for a screen reader ("Route of Build in Development") |
+| `visits` | `FlowJourneyVisit[]` | required | `{ id, domain, status? }`, in route order. `status` shows in the tooltip when the visit is the selected step |
+| `activeId` | `string` | — | Under way: the visit the flow is at; with `paused`, where it waits; with `stopped`, where it stopped. Leave it out once completed, and before it starts |
+| `flowStatus` | `FlowJourneyStatus`: `chosen \| proposed \| proposed-backlog \| proposed-rejected \| in-progress \| paused \| stopped \| completed` | `in-progress` | Which step is selected, and the tooltip's status when the visit has none (see the table above). `stopped` and `completed` only from the flow's record |
+| `domain` | `string` | the first step | Before it starts: the AV's own domain, whose step is selected. Pass it: since 4.0.0 a route can start elsewhere |
+| `note` | `ReactNode` | — | One line under the route |
 | `status` | `ready \| loading \| error` | `ready` | |
 | `onRetry` | `() => void` | — | The Retry after `error` |
-| `title` | `string` | `Flow` | The card's `h2` |
+| `title` | `ReactNode` | `Flow` | The card's `h2` |
 | `className`, rest | | | On the `<section>` |
 
-Dates are ISO strings, shown through `useDateFormat` like every other date.
+**Deprecated, ignored** (4.2.0, removed in the next major): `viewedId` and `proposedBy`, and a visit's `assignee`,
+`start`, `due`, `points` and `href`. Existing callers keep compiling; nothing they pass there is shown.
 
 ## Tokens
 
 | Part | Token | Utility |
 |---|---|---|
 | Card | `surface.elevated`, `radius.md`, 24 padding | `bg-surface-elevated rounded-md p-6` |
-| Viewed visit | `surface.brand.faint` | `bg-surface-brand-faint` |
-| "You're viewing this" | `Tag` `variant="outline"` `tone="brand"` | |
-| "Now here" | `Tag` `variant="filled"` `tone="info"`, like the filled marker beside it | |
-| "Stopped here" | `Tag` `variant="filled"` `tone="critical"` | |
-| Completed marker | `accent.success.tonal` | `bg-accent-success-tonal-surface-default text-accent-success-tonal-content-default` |
-| Active marker | `action.primary` | `bg-action-primary-surface-default text-action-primary-content-default` |
-| Upcoming marker | `stroke.default`, `text.tertiary` | `border-stroke-default text-text-tertiary` |
-| Line between markers | `stroke.subtle` | `bg-stroke-subtle` |
-| A step's link | `text.link.default`, `text.link.hover` | `text-text-link-default hover:text-text-link-hover hover:underline` |
-| Stopped marker | `accent.critical.tonal` | `bg-accent-critical-tonal-surface-default text-accent-critical-tonal-content-default` |
-| "Flow stopped" icon | `accent.critical.outline.content` | `text-accent-critical-outline-content-default` |
-| "Part done" note | `surface.neutral.faint` | `bg-surface-neutral-faint` |
-
-No tag is tonal: a tonal tag would vanish into the viewed visit's brand tint, and the viewed visit can be the one the
-flow is at. "Now here" is filled rather than outlined because the info outline is under 4.5:1 in the dark theme at this
-size; "Stopped here" is filled for the same reason.
+| A step | `stroke.default` edge, `text.secondary`, `radius.pill`, 32 high | `border-stroke-default text-text-secondary rounded-pill h-8` |
+| The selected step | `action.primary`, `stroke.focused` ring on focus | `bg-action-primary-surface-default text-action-primary-content-default focus-visible:outline-stroke-focused` |
+| Arrow between steps | `text.tertiary` | `text-text-tertiary` |
+| Its tooltip | `Tooltip`'s own: `surface.elevated`, `stroke.default` edge, `radius.sm`, the menu shadow | |
+| The tooltip's status | `StatusTag`, `sm` | |
 
 The dark theme comes for free: every colour is a semantic token.
 
 ## Accessibility
 
-- **A region named by its title** ("Flow"), and the visits are an ordered list named "Journey of {flow}".
-- **Every visit starts with "Step 2:"** for screen readers, and the markers (number, check) are hidden: the step and the
-  status are said in words.
-- **Labels, not colour.** "You're viewing this", "Now here", "Stopped here", the status tag's text and "Not reached yet"
-  say what the tint and the markers show. The stopped summary's icon is hidden: "Flow stopped" says it.
-- **Each visit's details are a description list** (Assignee, Dates, Points). The arrow between dates is read as "to".
-- **Loading is announced once**; the placeholder rows are hidden.
-- **Proposed**: the route is an ordered list named "Route of {flow}" (`FlowRoute`), and the sentence above it says it is
-  only proposed, so nobody reads it as under way.
+- **A region named by its title** ("Flow"), and the route is an ordered list named "Route of {flow}": the flow's name is
+  heard, though it isn't shown.
+- **The selected step is `aria-current="step"`**, and it says in words what the tooltip shows: "Development, now here:
+  In Progress". Paused, stopped and completed say "paused here", "stopped here" and "finished here". So the tooltip
+  doesn't describe the step (`describe={false}`): the status would be heard twice.
+- **The selected step is the card's one tab stop**, with the focus ring, so the keyboard opens the tooltip as hover
+  does. Escape closes it and leaves focus on the step (the `Tooltip`'s own rules, WCAG 1.4.13). The other steps aren't
+  focusable: there is nothing to show on them.
+- **On touch the status isn't shown**, as with every tooltip. VCP has no mobile version yet; if it gets one, the card
+  needs the status back in the page.
+- **The arrows and the line breaks are hidden**: the list counts only the steps.
+- **Loading is announced once**; the placeholder pills are hidden.
 
 ## Don't
 
+- **Don't add text back to the card.** No flow name, sentence or per-step details: the steps and the tooltip carry it
+  (decided 3 Dec 2026).
+- **Don't put the status back above the step.** It took the card a line; it is in the tooltip (decided 3 Dec 2026).
+- **Don't select the AV you are on instead of the flow's step.** Under way, every AV of the flow shows the same card.
 - **Don't mark the flow completed from the visits.** Pass `flowStatus="completed"` only from the flow's own record.
-- **Don't merge a return visit into the first.** Product twice is two visits.
-- **Don't show 0 for a missing value.** Leave it out and the card says "Not set".
-- **Don't work out a progress percentage from the points.** Points are each visit's own, not a measure of the flow.
-- **Don't show a proposed flow as under way.** Until the AV is accepted, pass `flowStatus="proposed"`: no statuses, no
-  "Now here".
 - **Don't stop the flow from a visit's status.** A Rejected visit can be reopened; pass `flowStatus="stopped"` only from
-  the flow's own record, as with `completed`.
+  the flow's own record.
+- **Don't leave `domain` out before the flow starts.** Without it the first step is selected, which is wrong for a route
+  that starts at another domain.
+- **Don't merge a return visit into the first.** Product twice is two steps.
+- **Don't make the steps links.** They are plain (decided 3 Dec 2026).
+- **Don't offer a way to stop a flow on purpose.** A flow stops only when a step is rejected (decided 3 Dec 2026).
+- **Don't show "paused" for an AV that is simply waiting in Pending.** `paused` is only for an AV moved to the Backlog
+  mid-flow.

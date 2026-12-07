@@ -10,6 +10,8 @@ Part of the V2 **Flows** feature (AV VCP-14289).
 
 | Piece | Tier |
 |---|---|
+| `FlowAVList` (`FlowAvList`) | component |
+| `Modal` | component |
 | `PageTitle` | component |
 | `ConfirmDeleteModal` | pattern |
 | `FlowEditorModal` | pattern |
@@ -29,46 +31,59 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Viewer | Props | What they get |
 |---|---|---|
-| A domain's **Admin** | `domain` = their domain | Their domain's flows; new flows start there |
+| A domain's **Admin** | `domain` = their domain | The flows assigned to their domain; new flows are created only there |
 | A **User** the Super Admin let in | `domain`, `canManage={false}` | The same list, read-only |
-| A **Super Admin** | no `domain`, every domain's flows | Every flow with its owner, a filter by owning domain, a choice of starting domain and "Create for several starting domains" |
+| A **Super Admin** | no `domain`, every domain's flows | Every flow with the domain it is assigned to, a filter by that domain, and **Assign to** in the dialog |
 
 Rights are the app's to decide: the page draws what its props allow.
+
+**The list stops at a reading width** (`max-w-4xl`) on a wide screen. A flow's row is its name, its route and a ⋮;
+stretched across a wide screen, the ⋮ ends up far from the name it acts on.
 
 ## It holds which dialog is open, not the data
 
 The app owns the flows. The page opens and closes the dialogs and hands over what was asked:
 
-- **`onSave(result, { mode, flow })`** after Add, Edit or Duplicate. `result` is `FlowEditorModal`'s: one flow, or one
-  per starting domain.
+- **`onSave(result, { mode, flow })`** after Add, Edit or Duplicate. `result` is `FlowEditorModal`'s:
+  `{ name, owner, route, skip }`.
 - **`onDelete(flow)`** after the delete was confirmed.
 
 Return a promise from either and the page shows the work in flight (Save or Delete spins, nothing closes), closes the
 dialog when it resolves, and keeps it open with the error when it rejects: the error's `message` is shown. Raising the
 toast on success is the app's (`toast(changesSaved())`, see `docs/toast.md`).
 
-The Super Admin's owner filter is applied here, to the flows given. The names each owner already uses are worked out
-from the same list, so the editor catches a clash before saving.
+The Super Admin's domain filter is applied here, to the flows given. The names each domain already uses are worked out
+from the same list, so the editor catches a clash before saving. Pass `domainStages` for the editor's Customize.
 
 ## Deleting
 
-"Delete this flow?" names the flow and says what happens to AVs on it: "4 AVs are on this flow. They keep their route
-and carry on; the flow is no longer offered for new AVs. This can't be undone." **AVs keep their route** (decided 2
-December 2026).
+**A flow AVs use can't be deleted** (decided 7 December 2026, replacing 2 December's "AVs keep their route"). In use
+means an AV has proposed it (Pending, Backlog or Rejected) or is on it (`usedBy`); Drafts, completed and stopped flows
+don't count.
+
+- **A flow no AV uses:** "Delete this flow?" names it: "It is no longer offered for new AVs. This can't be undone." A
+  Draft that chose it loses that choice; its initiator picks again on Submit (the app's to clear).
+- **A flow in use:** "You can't delete this flow" instead: "“Build and check” is in use on **4 AVs**. Remove them from
+  the flow, then delete it." **4 AVs** opens the list of them (`usedOn`, `FlowAVList`), five at a time, then "Open an
+  AV, then ⋮ → Remove from flow." **Close** is its one button, so it has no ✕ (a second "Close", heard twice).
+  `onDelete` is never called for it.
+
+Editing a flow in use keeps its steps and lets its name change: see `docs/flow-editor-modal.md`. Figma: VCP Pages -
+Flows, page Flows, 02d to 02f.
 
 ## Props
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` | `Flows` | The `h1` |
-| `flows` | `FlowLibraryFlow[]` | required | One domain's flows, or (Super Admin) every domain's |
+| `flows` | `FlowLibraryFlow[]` | required | One domain's flows, or (Super Admin) every domain's. Give a flow in use its `usedBy` and, for the list, `usedOn` |
 | `domains` | `string[]` | required | Every domain, in the order to list them |
 | `domain` | `string` | — | The domain whose page this is. Leave it out for the Super Admin's page |
 | `canManage` | `boolean` | `true` | `false` draws the list read-only, with no dialogs |
 | `status` | `ready \| loading \| error` | `ready` | Passed to `FlowLibrary` |
 | `onRetry` | `() => void` | — | The Retry after a failed load |
 | `onSave` | `(result, { mode, flow? }) => void \| Promise<void>` | required | |
-| `onDelete` | `(flow) => void \| Promise<void>` | required | |
+| `onDelete` | `(flow) => void \| Promise<void>` | required | Only for a flow no AV uses |
 | `className`, rest | | | On the wrapping `div` |
 
 ## What it lays out
@@ -88,5 +103,6 @@ after a delete focus goes on purpose: to the ⋮ of the flow now in its place, e
 
 - **Don't lay the page out again in the app.** Pass the data and the handlers.
 - **Don't close a dialog before the save is done.** Return a promise and the page does it.
+- **Don't delete a flow in use from the app** either: the page refuses it; the server should too.
 - **Don't decide rights here.** Pass `canManage` and `domain` from what the viewer may do.
 - **Don't add a second `h1`.**

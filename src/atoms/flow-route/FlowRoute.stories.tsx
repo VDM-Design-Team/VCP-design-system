@@ -23,7 +23,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The shortest valid route: the owner, then one more domain. */
+/** The shortest valid route: where the work starts, then one more domain. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const list = within(canvasElement).getByRole('list', { name: 'Route' });
@@ -63,7 +63,7 @@ export const LongRoute: Story = {
   ),
 };
 
-/** Routes with different owners listed together: the owner is set apart (the Super Admin's bulk Add preview). */
+/** Where the work starts is set apart, in a route that hasn't started yet: the accept dialog, a proposed flow. */
 export const EmphasizeFirst: Story = {
   render: () => (
     <div className="flex flex-col gap-2">

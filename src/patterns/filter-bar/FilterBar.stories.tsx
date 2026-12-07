@@ -344,6 +344,35 @@ export const WithExtraField: Story = {
   },
 };
 
+/**
+ * The Kanban Board's bar (Figma K1): the cycle in the top row with its dates and a calendar (`cycle.placement:
+ * 'top'`), always shown; then Assignee, Team, Urgency and Tags, people first as V2 has them (`fieldOrder`), and
+ * priority labelled "Urgency" (`priority.label`).
+ */
+export const KanbanBoardBar: Story = {
+  args: {
+    cycle: { options: [{ value: 'c46', code: 'C46', start: '2026-11-27', end: '2026-12-10' }], value: 'c46', placement: 'top' },
+    users: [
+      { label: 'Assignee', options: PEOPLE, placeholder: 'Select user' },
+      { label: 'Team', options: [{ value: 'dev', label: 'Development' }], placeholder: 'Select team', rows: 'text' },
+    ],
+    priority: { label: 'Urgency', placeholder: 'Select urgency', options: PRIORITIES.slice(1) },
+    tags: { options: TAGS },
+    fieldOrder: ['users', 'priority', 'tags'],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cycle = canvasElement.querySelector('button[aria-haspopup="listbox"][aria-label="Cycle"]') as HTMLElement;
+    await expect(cycle).toHaveTextContent('C46 (27/11/2026 - 10/12/2026)');
+    const labels = [...canvasElement.querySelectorAll('label')].map((l) => l.textContent);
+    await expect(labels).toEqual(['Assignee', 'Team', 'Urgency', 'Tags']);
+    /* Folding the fields away keeps the cycle: it is what the page is of. */
+    await userEvent.click(c.getByRole('button', { name: 'Filters' }));
+    await expect(cycle).toBeVisible();
+    await expect(c.queryByText('Urgency')).not.toBeVisible();
+  },
+};
+
 /** Below `md`, as Figma's Mobile: Reset and Filters, then search, then the fields two across. */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' }, chromatic: { viewports: [375] } },

@@ -4,6 +4,7 @@ import { ConfirmDeleteModal } from '../confirm-delete-modal';
 import { Field } from '../../components/field';
 import { Button } from '../../atoms/button';
 import { Input } from '../../atoms/input';
+import { DomainAddressPreview, type DomainAddressPreviewProps } from '../../components/domain-address-preview';
 
 /**
  * TagManagementModal — the three dialogs behind Tag Management's cards. Built
@@ -21,6 +22,11 @@ import { Input } from '../../atoms/input';
  * `ConfirmDeleteModal`: an alertdialog with the domain's name, a grey Cancel and
  * a red Delete, no close ✕, and no backdrop dismissal, so a stray click cannot
  * delete a domain.
+ *
+ * **A new domain's address** (`address`, V2 Domains AV VCP-14294, designed 3 Dec 2026): "Add a new Domain" can show, under the
+ * name, the address the name makes, read-only, and whether it can be had (`DomainAddressPreview`). The page makes and checks it
+ * from `onNameChange`. **Submit stays on** while a name is typed, whatever the check says, and the page checks again on Submit:
+ * a taken or invalid address comes back as the preview's state, with the promise rejected so the dialog stays open.
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -52,6 +58,13 @@ export interface TagManagementModalProps {
    * "Rename Role") and the field's label ("Role Name"). Left out, the `type`'s own word.
    */
   noun?: string;
+  /**
+   * `domain`, adding: the address the name makes, under the name (`DomainAddressPreview`'s props). Leave it out and there is no
+   * preview. Not shown when renaming: a domain's address stays the same when it is renamed.
+   */
+  address?: DomainAddressPreviewProps;
+  /** The name as typed, on every change: the page makes and checks the address from it. */
+  onNameChange?: (name: string) => void;
 }
 
 const NOUN = { tag: 'Tag', domain: 'Domain' } as const;
@@ -66,6 +79,8 @@ export function TagManagementModal({
   mode = 'add',
   initialName = '',
   noun: nounProp,
+  address,
+  onNameChange,
 }: TagManagementModalProps) {
   const formId = React.useId();
   const [name, setName] = React.useState('');
@@ -105,8 +120,16 @@ export function TagManagementModal({
         }}
       >
         <Field label={`${noun} Name`}>
-          <Input fullWidth value={name} onChange={(event) => setName(event.target.value)} />
+          <Input
+            fullWidth
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              onNameChange?.(event.target.value);
+            }}
+          />
         </Field>
+        {address && type === 'domain' && !editing && <DomainAddressPreview {...address} />}
         <div className="flex justify-end">
           <Button size="sm" type="submit" loading={loading} disabled={!trimmed || (editing && trimmed === initialName.trim())}>
             {editing ? 'Save' : 'Submit'}

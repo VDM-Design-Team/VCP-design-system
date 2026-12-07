@@ -1,37 +1,34 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
-import { useDateFormat } from '../../lib/format-date';
-import { Avatar } from '../../atoms/avatar';
-import { FlowRoute } from '../../atoms/flow-route';
 import { Icon } from '../../atoms/icon';
 import { Skeleton } from '../../atoms/skeleton';
-import { Tag } from '../../atoms/tag';
+import { Tooltip } from '../../atoms/tooltip';
 import { Banner } from '../banner';
 import { StatusTag, type AVStatus } from '../status-tag';
 
 /**
- * FlowJourney — where an Added Value that goes through a **flow** stands: every visit of the route in order, each with
- * its own status, assignee, dates and points, and the whole flow's progress above them. On the AV page, in the right
- * column. Part of the V2 Flows feature (AV VCP-14289, audit brief ADMIN-D34-01).
+ * FlowJourney — the **Flow** card of an Added Value that goes through a flow: the route's domains as pills joined by
+ * arrows, and the step the AV is at selected, with the AV's status there in a tooltip on hover and focus. Nothing else:
+ * no flow name, no sentences, no per-step details (Ali's redesign, drawn on FigJam AV · 12 and approved on 3 Dec 2026;
+ * the status moved from a callout always above the step into the tooltip the same day, to save the card a line). On the AV page,
+ * in the right column; read-only on the edit page through `FlowChoice`'s `locked`, with `note`. Part of the V2 Flows
+ * feature (AV VCP-14289, audit brief ADMIN-D34-01).
  *
- * Each visit is a domain's own piece of work, with its own status. Three things are kept apart, because V2 blurred them:
+ * Which step is selected, and what its tooltip says:
  *
- * - **The visit you are viewing** (this page's) and **the visit the flow is at now** can differ. Each is labelled in
- *   words, "You’re viewing this" and "Now here", not by colour alone.
- * - **A domain's part done is not the flow done.** When the viewed visit is Completed and the flow carries on, it says
- *   so: "Product’s part is completed. The flow carries on in Development."
- * - **The whole flow is completed only when the caller says so** (`flowStatus="completed"`, from the flow's own record).
- *   It is never worked out from the visits' statuses.
+ * - **Under way** (`in-progress`, `paused`, `stopped`): the step the flow is at (`activeId`), with that visit's status.
+ *   The same card on every AV of the flow: on an earlier step's AV, its part done, the flow's step is still the one
+ *   selected (decided 3 Dec 2026).
+ * - **Completed**: the last step, Completed. Only when the flow's own record says so; never worked out from the visits.
+ * - **Before it starts** (`chosen`, `proposed`, `proposed-backlog`, `proposed-rejected`): the step of the AV's own
+ *   domain (`domain`), where the AV is now, with its status: Draft, Pending, Backlog, Rejected. A route that starts
+ *   elsewhere selects that domain's step, not the first; a domain that isn't on the route selects nothing.
  *
- * A domain that comes back is its own visit, numbered by its place in the route. A visit the flow hasn't reached says
- * "Not reached yet" and shows no details; a reached visit with a value missing says "Not set", which is never 0.
+ * The tooltip holds `StatusTag`, so the status keeps its own colour. With no status given, the flow's state says it
+ * (`paused` is Backlog, `stopped` Rejected, `proposed` Pending…). The selected step is a tab stop, so the keyboard opens
+ * it too; a screen reader hears the status in the words after the step's name, so the tooltip doesn't describe it again.
  *
- * **Before the AV is accepted** (`flowStatus="proposed"`) the flow is only the initiator's choice: the card says who
- * chose it and that the owner's Admin decides when accepting it, and shows the route (`FlowRoute`), with no progress.
- *
- * **A flow that stopped** (`flowStatus="stopped"`, from the flow's record: a domain's Admin rejected its visit) says where
- * it stopped, `activeId` being that visit, labelled "Stopped here". The visits after it say "Not reached": the flow
- * won't get there unless it is reopened.
+ * More than two steps go two to a line, so a route reads as pairs.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add
  * the token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -39,249 +36,177 @@ import { StatusTag, type AVStatus } from '../status-tag';
 export interface FlowJourneyVisit {
   id: string;
   domain: string;
-  /** The visit's own status. Leave it out for a visit the flow hasn't reached. */
+  /** The visit's own status: shown in the tooltip when this is the selected step. */
   status?: AVStatus;
+  /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
   assignee?: { name: string; src?: string };
-  /** ISO dates. */
+  /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
   start?: string;
+  /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
   due?: string;
-  /** `0` is shown as 0; leave it out when none are set. */
+  /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
   points?: number;
-  /** The visit's own AV page. */
+  /** @deprecated The steps are plain since the Flow card redesign (4.2.0), not links; ignored. Removed in the next major. */
   href?: string;
 }
 
-export interface FlowJourneyProps extends React.HTMLAttributes<HTMLElement> {
-  /** The flow's name. */
+export type FlowJourneyStatus =
+  | 'chosen'
+  | 'proposed'
+  | 'proposed-backlog'
+  | 'proposed-rejected'
+  | 'in-progress'
+  | 'paused'
+  | 'stopped'
+  | 'completed';
+
+export interface FlowJourneyProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+  /** The flow's name. Not shown: it names the route for a screen reader ("Route of Build in Development"). */
   flowName: string;
-  /** Every visit of the route, in order. */
+  /** Every visit of the route, in order. A domain that comes back is its own visit. */
   visits: readonly FlowJourneyVisit[];
-  /** The visit this page is. */
-  viewedId?: string;
-  /** The visit the flow is at now, or with `stopped`, where it stopped. Leave it out once the flow is completed. */
+  /**
+   * The visit the flow is at now, or with `stopped` where it stopped, or with `paused` where it waits. Leave it out once
+   * the flow is completed, and before it starts.
+   */
   activeId?: string;
   /**
-   * The flow's own state. `proposed`: chosen by the initiator, not accepted yet (no progress, the route only).
-   * `completed` only when the flow's record says the whole flow is done. `stopped`: it won't go on from `activeId`
-   * (its domain rejected it), also from the flow's record.
+   * The flow's own state. Before it starts (the AV's own step is selected): `chosen` on a Draft; `proposed` once
+   * submitted; `proposed-backlog` / `proposed-rejected` when its AV was moved to the Backlog or rejected before it was
+   * accepted. Under way (`activeId` is selected): `in-progress`; `paused` while its AV is in the Backlog; `stopped` once
+   * a step is rejected. `completed` (the last step) only when the flow's record says the whole flow is done.
    */
-  flowStatus?: 'proposed' | 'in-progress' | 'completed' | 'stopped';
-  /** With `proposed`: who chose it, "Eve Kestrel". */
-  proposedBy?: string;
+  flowStatus?: FlowJourneyStatus;
+  /**
+   * Before it starts: the AV's own domain, the one the flow is assigned to. Its step is selected, since that is where the
+   * AV is. Left out, the route's first step is taken.
+   */
+  domain?: string;
   status?: 'ready' | 'loading' | 'error';
   onRetry?: () => void;
   /** The card's `h2`. */
-  title?: string;
+  title?: React.ReactNode;
+  /** One line under the route: the edit page's "A flow can’t be changed when editing." */
+  note?: React.ReactNode;
+  /** @deprecated Every AV of the flow shows the same card since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
+  viewedId?: string;
+  /** @deprecated Not shown since the Flow card redesign (4.2.0); ignored. Removed in the next major. */
+  proposedBy?: string;
 }
+
+/** The status a selected step shows when its visit has none: the flow's state says it. */
+const STATE_STATUS: Partial<Record<FlowJourneyStatus, AVStatus>> = {
+  chosen: 'Draft',
+  proposed: 'Pending',
+  'proposed-backlog': 'Backlog',
+  'proposed-rejected': 'Rejected',
+  paused: 'Backlog',
+  stopped: 'Rejected',
+  completed: 'Completed',
+};
+
+/** What a screen reader hears before the selected step's status: the words the picture leaves out. */
+const HERE: Partial<Record<FlowJourneyStatus, string>> = {
+  paused: 'paused here',
+  stopped: 'stopped here',
+  completed: 'finished here',
+};
 
 export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
   (
-    { className, flowName, visits, viewedId, activeId, flowStatus, proposedBy, status = 'ready', onRetry, title = 'Flow', ...props },
+    {
+      className,
+      flowName,
+      visits,
+      activeId,
+      flowStatus = 'in-progress',
+      domain,
+      status = 'ready',
+      onRetry,
+      title = 'Flow',
+      note,
+      // Deprecated and ignored; taken out so they don't land on the <section>.
+      viewedId: _viewedId,
+      proposedBy: _proposedBy,
+      ...props
+    },
     ref,
   ) => {
     const headingId = React.useId();
-    const { format } = useDateFormat();
-    const completed = flowStatus === 'completed';
-    const proposed = flowStatus === 'proposed';
-    const stopped = flowStatus === 'stopped';
-    const activeAt = completed || proposed ? -1 : visits.findIndex((v) => v.id === activeId);
-    const active = activeAt >= 0 ? visits[activeAt] : undefined;
-    const viewed = visits.find((v) => v.id === viewedId);
-    const partDone = !completed && !!active && !!viewed && viewed.id !== active.id && viewed.status === 'Completed';
+    const beforeStart = flowStatus === 'chosen' || flowStatus.startsWith('proposed');
+    /* Before it starts, the AV is at its own domain's step; under way, the flow's step; completed, the last. */
+    const at = beforeStart
+      ? visits.findIndex((v) => v.domain === (domain ?? visits[0]?.domain))
+      : flowStatus === 'completed'
+        ? visits.length - 1
+        : visits.findIndex((v) => v.id === activeId);
+    const atStatus = at >= 0 ? (visits[at].status ?? STATE_STATUS[flowStatus]) : undefined;
 
     let body: React.ReactNode;
     if (status === 'loading') {
       body = (
-        <div aria-busy="true" className="flex flex-col gap-4">
+        <div aria-busy="true">
           <span role="status" className="sr-only">
-            Loading the journey
+            Loading the flow
           </span>
-          {[0, 1, 2].map((i) => (
-            <div key={i} aria-hidden="true" className="flex gap-3">
-              <Skeleton width={24} height={24} radius="pill" />
-              <div className="flex flex-1 flex-col gap-2">
-                <Skeleton width={120} textStyle="body-sm" />
-                <Skeleton width={200} textStyle="body-sm" />
-              </div>
-            </div>
-          ))}
+          <span aria-hidden="true" className="flex items-center gap-2">
+            <Skeleton width={112} height={32} radius="pill" />
+            <Skeleton width={112} height={32} radius="pill" />
+          </span>
         </div>
       );
     } else if (status === 'error') {
       body = (
-        <Banner tone="critical" title="The journey couldn’t load" actionLabel={onRetry ? 'Retry' : undefined} onAction={onRetry}>
-          The flow itself is unaffected.
+        <Banner tone="critical" title="The flow couldn’t load" actionLabel={onRetry ? 'Retry' : undefined} onAction={onRetry}>
+          The AV and its flow are unaffected.
         </Banner>
-      );
-    } else if (proposed) {
-      /* Nothing is under way yet: no visits, no statuses, only the route that was chosen. */
-      const owner = visits[0]?.domain;
-      body = (
-        <>
-          <p className="m-0 text-body-sm-regular text-text-secondary">
-            <span className="text-body-sm-semibold text-text-primary">Proposed</span>
-            {proposedBy ? ` by ${proposedBy}` : ''}.{owner ? ` ${owner}’s Admin decides when accepting it, and can change it.` : ''}
-          </p>
-          <FlowRoute steps={visits.map((v) => v.domain)} emphasizeFirst label={`Route of ${flowName}`} />
-        </>
       );
     } else {
       body = (
-        <>
-          <p className="m-0 flex items-start gap-2 text-body-sm-regular text-text-secondary">
-            {completed ? (
-              <>
-                <Icon name="check-circle-fill" size={20} aria-hidden="true" className="shrink-0 text-accent-success-outline-content-default" />
-                <span>
-                  <span className="text-body-sm-semibold text-text-primary">Flow completed.</span> Every domain’s part is done.
-                </span>
-              </>
-            ) : stopped && active ? (
-              <>
-                <Icon name="x-circle-fill" size={20} aria-hidden="true" className="shrink-0 text-accent-critical-outline-content-default" />
-                <span>
-                  <span className="text-body-sm-semibold text-text-primary">Flow stopped</span> at {active.domain}, step {activeAt + 1} of{' '}
-                  {visits.length}.
-                </span>
-              </>
-            ) : active ? (
-              <span>
-                <span className="text-body-sm-semibold text-text-primary">In progress:</span> now at {active.domain}, step {activeAt + 1} of {visits.length}.
+        /* The lines are spaced by each step's own margin, not a row gap, so the hidden break adds no extra space and every
+           line is the same distance apart. */
+        <ol aria-label={`Route of ${flowName}`} className="mx-0 -my-1 flex list-none flex-wrap items-center gap-x-2 p-0">
+          {visits.map((visit, i) => {
+            const here = i === at;
+            const pill = (
+              <span
+                tabIndex={here && atStatus ? 0 : undefined}
+                className={cn(
+                  'inline-flex h-8 items-center whitespace-nowrap rounded-pill border px-3 text-label-sm-medium',
+                  here
+                    ? 'border-transparent bg-action-primary-surface-default text-action-primary-content-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused'
+                    : 'border-stroke-default bg-surface-elevated text-text-secondary',
+                )}
+              >
+                {visit.domain}
               </span>
-            ) : (
-              <span>{visits.length} steps.</span>
-            )}
-          </p>
-          {partDone && viewed && active && (
-            <p className="m-0 rounded-md bg-surface-neutral-faint px-3 py-2 text-body-sm-regular text-text-secondary">
-              {viewed.domain}’s part is completed.{' '}
-              {stopped ? `The flow stopped at ${active.domain}.` : `The flow carries on in ${active.domain}.`}
-            </p>
-          )}
-
-          <ol aria-label={`Journey of ${flowName}`} className="m-0 flex list-none flex-col p-0">
-            {visits.map((visit, i) => {
-              const n = i + 1;
-              const last = i === visits.length - 1;
-              const isActive = visit.id === active?.id;
-              const isViewed = visit.id === viewedId;
-              const done = visit.status === 'Completed';
-              const reached = !!visit.status;
-              const name = (
-                <>
-                  <span className="sr-only">Step {n}: </span>
-                  {visit.domain}
-                </>
-              );
-              return (
-                <li key={visit.id} className="flex gap-3">
-                  {/* The marker and the line down to the next one. */}
-                  <span aria-hidden="true" className="flex w-6 shrink-0 flex-col items-center">
-                    <span
-                      className={cn(
-                        'flex size-6 shrink-0 items-center justify-center rounded-pill text-caption-md-semibold',
-                        done
-                          ? 'bg-accent-success-tonal-surface-default text-accent-success-tonal-content-default'
-                          : isActive && stopped
-                            ? 'bg-accent-critical-tonal-surface-default text-accent-critical-tonal-content-default'
-                            : isActive
-                            ? 'bg-action-primary-surface-default text-action-primary-content-default'
-                            : 'border border-stroke-default bg-surface-elevated text-text-tertiary',
-                      )}
-                    >
-                      {done ? <Icon name="check" size={12} /> : n}
+            );
+            return (
+              // Visits repeat by design (a return visit), so the index is part of the key.
+              <React.Fragment key={`${i}-${visit.id}`}>
+                {/* Two steps to a line (Ali, 3 Dec 2026). The break is hidden, so the list counts only the steps. */}
+                {i > 0 && i % 2 === 0 && <li aria-hidden="true" role="presentation" className="h-0 basis-full" />}
+                <li className="my-1 flex items-center gap-2" aria-current={here ? 'step' : undefined}>
+                  {i > 0 && <Icon name="arrow-right" size={16} aria-hidden="true" className="shrink-0 text-text-tertiary" />}
+                  {here && atStatus ? (
+                    /* The status on hover and focus (Ali, 3 Dec 2026): always above the step, it took the card a line.
+                       `sm`, smaller than the pill. Not a description: the words below already say it. */
+                    <Tooltip content={<StatusTag status={atStatus} size="sm" />} describe={false}>
+                      {pill}
+                    </Tooltip>
+                  ) : (
+                    pill
+                  )}
+                  {here && atStatus && (
+                    <span className="sr-only">
+                      , {HERE[flowStatus] ?? 'now here'}: {atStatus}
                     </span>
-                    {!last && <span className="mt-1 w-px flex-1 bg-stroke-subtle" />}
-                  </span>
-
-                  <div
-                    className={cn(
-                      'flex min-w-0 flex-1 flex-col gap-1.5 rounded-md px-3 py-2',
-                      !last && 'mb-3',
-                      /* The page's own visit is tinted as well as labelled. */
-                      isViewed && 'bg-surface-brand-faint',
-                    )}
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="min-w-0 text-body-sm-semibold text-text-primary">
-                        {visit.href && !isViewed ? (
-                          <a
-                            href={visit.href}
-                            /* The link colour at rest, so a step that opens its AV can be told from one that doesn't. */
-                            className="rounded-sm text-text-link-default underline-offset-2 hover:text-text-link-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
-                          >
-                            {name}
-                          </a>
-                        ) : (
-                          name
-                        )}
-                      </span>
-                      {reached ? (
-                        <StatusTag className="shrink-0" status={visit.status as AVStatus} />
-                      ) : (
-                        /* After a stop the flow won't get there, so not "yet". */
-                        <span className="shrink-0 text-caption-md-medium text-text-tertiary">{stopped ? 'Not reached' : 'Not reached yet'}</span>
-                      )}
-                    </div>
-
-                    {(isViewed || isActive) && (
-                      <div className="flex flex-wrap gap-1">
-                        {isViewed && (
-                          /* Never tonal: a tonal tag would vanish into the viewed row's brand tint. */
-                          <Tag size="xs" variant="outline" tone="brand">
-                            You’re viewing this
-                          </Tag>
-                        )}
-                        {isActive &&
-                          (stopped ? (
-                            <Tag size="xs" variant="filled" tone="critical">
-                              Stopped here
-                            </Tag>
-                          ) : (
-                            <Tag size="xs" variant="filled" tone="info">
-                              Now here
-                            </Tag>
-                          ))}
-                      </div>
-                    )}
-
-                    {reached && (
-                      <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-caption-md-regular">
-                        <dt className="text-text-tertiary">Assignee</dt>
-                        <dd className="m-0 flex min-w-0 items-center gap-1.5 text-text-secondary">
-                          {visit.assignee ? (
-                            <>
-                              <Avatar size="xs" name={visit.assignee.name} src={visit.assignee.src} />
-                              <span className="truncate">{visit.assignee.name}</span>
-                            </>
-                          ) : (
-                            'Not assigned yet'
-                          )}
-                        </dd>
-                        <dt className="text-text-tertiary">Dates</dt>
-                        <dd className="m-0 text-text-secondary">
-                          {/* Neither date: "Not set" once. One of them: the arrow stays, so it says which end is missing. */}
-                          {visit.start || visit.due ? (
-                            <>
-                              {visit.start ? format(visit.start) : 'Not set'}
-                              <span aria-hidden="true"> → </span>
-                              <span className="sr-only"> to </span>
-                              {visit.due ? format(visit.due) : 'Not set'}
-                            </>
-                          ) : (
-                            'Not set'
-                          )}
-                        </dd>
-                        <dt className="text-text-tertiary">Points</dt>
-                        <dd className="m-0 text-text-secondary">{visit.points === undefined ? 'Not set' : `${visit.points} ${visit.points === 1 ? 'pt' : 'pts'}`}</dd>
-                      </dl>
-                    )}
-                  </div>
+                  )}
                 </li>
-              );
-            })}
-          </ol>
-        </>
+              </React.Fragment>
+            );
+          })}
+        </ol>
       );
     }
 
@@ -289,19 +214,17 @@ export const FlowJourney = React.forwardRef<HTMLElement, FlowJourneyProps>(
       <section
         ref={ref}
         aria-labelledby={headingId}
-        className={cn('flex min-w-0 flex-col gap-4 rounded-md bg-surface-elevated p-6 font-sans', className)}
+        className={cn('flex min-w-0 flex-col gap-2 rounded-md bg-surface-elevated p-6 font-sans', className)}
         {...props}
       >
-        <div className="flex items-start gap-2">
-          <Icon name="git-branch" size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-text-secondary" />
-          <div className="flex min-w-0 flex-col">
-            <h2 id={headingId} className="m-0 text-title-sm-semibold text-text-primary">
-              {title}
-            </h2>
-            <p className="m-0 text-body-sm-regular text-text-secondary">{flowName}</p>
-          </div>
+        <div className="flex items-center gap-2">
+          <Icon name="git-branch" size={20} aria-hidden="true" className="shrink-0 text-text-secondary" />
+          <h2 id={headingId} className="m-0 text-title-sm-semibold text-text-primary">
+            {title}
+          </h2>
         </div>
         {body}
+        {note && status === 'ready' && <p className="m-0 text-body-sm-regular text-text-secondary">{note}</p>}
       </section>
     );
   },

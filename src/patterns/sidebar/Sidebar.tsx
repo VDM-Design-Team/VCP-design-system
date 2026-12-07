@@ -37,7 +37,7 @@ import type { IconName } from '../../atoms/icon';
  */
 
 /** Who is looking. The design draws a rail per type; `Admin Dev` is one of them. */
-export type SidebarUserType = 'user' | 'admin' | 'admin-dev' | 'super-admin';
+export type SidebarUserType = 'user' | 'user-dev' | 'admin' | 'admin-dev' | 'super-admin';
 
 /**
  * A row under `Archive` or `Planning`. With a `key` and no `href` or
@@ -95,6 +95,11 @@ const PLANNING: SidebarNavItem = {
   ],
 };
 
+/* V2's Kanban Board (AV VCP-14299): the Development domain's stages of a cycle. Right after My Values, for the
+   domain's Admins and its Users, as the Kanban frames draw it (K1, K11; decided 3 December 2026). Only Development has
+   it, so it is in the two `-dev` rails; Page access can still turn it off for a domain's Users or Admins (`items`). */
+const KANBAN: SidebarNavItem = { key: 'kanban', label: 'Kanban Board', icon: 'kanban' };
+
 /* A user reads the Holiday Registry but has no Planning group, so for them it is a row of its own (decided
    9 Nov 2026; Figma's user rail drew it, twice). Same key as the Planning sub-row: one page, one route. */
 const HOLIDAY_REGISTRY: SidebarNavItem = { key: 'planning/holiday-registry', label: 'Holiday Registry', icon: 'calendar-dots' };
@@ -102,8 +107,9 @@ const HOLIDAY_REGISTRY: SidebarNavItem = { key: 'planning/holiday-registry', lab
 /** Which rows each user type sees. From the eight `VCP_SideBar` variants, plus the user's Holiday Registry. */
 export const NAV_BY_USER_TYPE: Record<SidebarUserType, readonly SidebarNavItem[]> = {
   user: [DASHBOARD, MY_VALUES, ASSIGNED, DRAFTS, TASK_LOG, HOLIDAY_REGISTRY, ARCHIVE],
+  'user-dev': [DASHBOARD, MY_VALUES, KANBAN, ASSIGNED, DRAFTS, TASK_LOG, HOLIDAY_REGISTRY, ARCHIVE],
   admin: [DASHBOARD, MY_VALUES, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, FLOWS, ARCHIVE],
-  'admin-dev': [DASHBOARD, MY_VALUES, PLANNING, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, FLOWS, ARCHIVE],
+  'admin-dev': [DASHBOARD, MY_VALUES, KANBAN, PLANNING, MANAGE, ASSIGNED, DRAFTS, TASK_LOG, FLOWS, ARCHIVE],
   'super-admin': [
     DASHBOARD,
     { key: 'accounts', label: 'Accounts', icon: 'users-three' },

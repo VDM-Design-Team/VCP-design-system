@@ -3,7 +3,11 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
 import { FlowEditorModal } from './FlowEditorModal';
 
-const DOMAINS = ['Besa Digital Funnels', 'Content', 'Development', 'Governance', 'Partners', 'Product', 'Quality Assurance'];
+const DOMAINS = ['Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
+const DOMAIN_STAGES = {
+  Development: ['For review', 'For QA', 'In QA', 'Ready for deploy', 'Confirmed prod'],
+  'Design (BESA)': ['In design', 'Design review'],
+};
 
 const meta = {
   title: 'Patterns/FlowEditorModal',
@@ -14,12 +18,13 @@ const meta = {
       story: OVERLAY_DOCS_STORY,
       description: {
         component:
-          'Add, edit or duplicate a flow: a name, the owner fixed as step 1, the steps after it and a route preview. A Super Admin chooses the starting domain, ' +
-          'or several: one flow each, every route and the count previewed. Rules are checked on Save and never fixed silently; Cancel asks before losing changes.',
+          'Add, edit or duplicate a flow: its name, then its **Steps** (a Start and a Last step, any between, each one’s stages customizable), ' +
+          'then the domain it is for. A Super Admin chooses that domain and customizes any step; an Admin’s flows are their own domain’s, ' +
+          'and they customize its steps only. Rules are checked on Save and never fixed silently; Cancel asks before losing changes.',
       },
     },
   },
-  args: { open: true, onClose: fn(), onSave: fn(), domains: DOMAINS, owner: 'Product' },
+  args: { open: true, onClose: fn(), onSave: fn(), domains: DOMAINS, domainStages: DOMAIN_STAGES, owner: 'Development' },
 } satisfies Meta<typeof FlowEditorModal>;
 
 export default meta;
@@ -27,74 +32,163 @@ type Story = StoryObj<typeof meta>;
 
 const dialog = async (name: string) => within(await screen.findByRole('dialog', { name }));
 
-/** A Product Admin adds a flow. Product is step 1, locked; the cursor starts in Name. */
-export const AddAsAdmin: Story = {
+/** What a Super Admin sees on Add Flow: Name, an empty Start and Last step with the + between them, then Assign to. */
+export const NewFlow: Story = { args: { owner: undefined } };
+
+/**
+ * A Super Admin adds a flow: the name, then the steps (Design first, then Development), then the domain it is for. They
+ * customize Development's step, leaving out For QA and In QA. The route starts at Design though the flow is Development's.
+ */
+export const SuperAdminAdd: Story = {
+  args: { owner: undefined },
   play: async ({ args }) => {
     const d = await dialog('Add Flow');
     await waitFor(() => expect(d.getByRole('textbox', { name: /^Name/ })).toHaveFocus());
-    await userEvent.keyboard('Build, then final review');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Domain to add' }), 'Development');
-    await userEvent.click(d.getByRole('button', { name: 'Add step' }));
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Domain to add' }), 'Product');
-    await userEvent.click(d.getByRole('button', { name: 'Add step' }));
-    await expect(within(d.getByRole('list', { name: 'Route preview' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Product',
-      'Development',
-      'Product',
-    ]);
+    await userEvent.keyboard('Design, then build');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Design (BESA)');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Development');
+    await userEvent.click(d.getByRole('button', { name: 'Customize the stages of last step, Development' }));
+    await userEvent.click(d.getByRole('checkbox', { name: 'For QA' }));
+    await userEvent.click(d.getByRole('checkbox', { name: 'In QA' }));
+    await userEvent.selectOptions(d.getByRole('combobox', { name: /^Assign to/ }), 'Development');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({ kind: 'single', name: 'Build, then final review', route: ['Product', 'Development', 'Product'] });
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Design, then build',
+      owner: 'Development',
+      route: ['Design (BESA)', 'Development'],
+      skip: [[], ['For QA', 'In QA']],
+    });
+  },
+};
+
+/**
+ * A Development Admin adds a flow. There is nothing to assign: it says the flow will be created only in Development.
+ * They can customize the Development step, not the Design one.
+ */
+export const AdminAdd: Story = {
+  play: async ({ args }) => {
+    const d = await dialog('Add Flow');
+    await expect(d.queryByRole('combobox', { name: /^Assign to/ })).not.toBeInTheDocument();
+    await expect(d.getByText(/This flow will be created only in/)).toHaveTextContent('This flow will be created only in Development.');
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build, then check');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Development');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Quality Assurance');
+    await expect(d.getByRole('button', { name: 'Customize the stages of last step, Quality Assurance' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(d.getByRole('button', { name: 'Customize the stages of first step, Development' })).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
+    await expect(args.onSave).toHaveBeenCalledWith({ name: 'Build, then check', owner: 'Development', route: ['Development', 'Quality Assurance'], skip: [[], []] });
   },
 };
 
 /** Save with nothing filled in: each field says what it needs, and focus goes to the first, Name. Nothing is saved. */
 export const SaveBlocked: Story = {
+  args: { owner: undefined },
   play: async ({ args }) => {
     const d = await dialog('Add Flow');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
     await expect(d.getByText('Give the flow a name.')).toBeInTheDocument();
-    await expect(d.getByText('Add at least one domain after Product.')).toBeInTheDocument();
+    await expect(d.getByText('Choose the domain this flow starts at.')).toBeInTheDocument();
+    await expect(d.getByText('Choose the domain this flow ends at.')).toBeInTheDocument();
+    await expect(d.getByText('Choose the domain this flow is for.')).toBeInTheDocument();
     await waitFor(() => expect(d.getByRole('textbox', { name: /^Name/ })).toHaveFocus());
     await expect(args.onSave).not.toHaveBeenCalled();
   },
 };
 
-/** The name is already one of Product's flows. Another domain may use it; the same owner may not. */
+/** The name is already one of Development's flows. Another domain may use it; the same domain may not. */
 export const NameTaken: Story = {
-  args: { takenNames: { Product: ['Build in Development'] } },
+  args: { takenNames: { Development: ['Build and check'] } },
   play: async ({ args }) => {
     const d = await dialog('Add Flow');
-    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build in Development');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Domain to add' }), 'Development');
-    await userEvent.click(d.getByRole('button', { name: 'Add step' }));
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build and check');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Development');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Quality Assurance');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(d.getByText('Product already has a flow called “Build in Development”.')).toBeInTheDocument();
+    await expect(d.getByText('Development already has a flow called “Build and check”.')).toBeInTheDocument();
     await expect(args.onSave).not.toHaveBeenCalled();
   },
 };
 
+/** Three AVs on "Build and check" (Development → Quality Assurance): two under way, one proposed. */
+const IN_USE = {
+  name: 'Build and check',
+  owner: 'Development',
+  steps: ['Development', 'Quality Assurance'],
+  skip: [['For QA', 'In QA']],
+  usedBy: 3,
+  usedOn: [
+    { id: 'VCP-1244', title: 'Order history export', href: '#VCP-1244', state: 'proposed', domain: 'Development', status: 'Pending' },
+    { id: 'VCP-1206', title: 'Checkout redesign', href: '#VCP-1206', state: 'under-way', domain: 'Development', status: 'In Progress', step: 0 },
+    { id: 'VCP-1231', title: 'Saved payment cards', href: '#VCP-1231', state: 'under-way', domain: 'Quality Assurance', status: 'Pending', step: 1 },
+  ],
+} as const;
+
 /**
- * Editing a flow that 4 AVs are on: those AVs keep the route they started with, and the dialog says so before anything
- * changes. Changing something and pressing Cancel asks first; "Keep editing" goes back with the change still there.
+ * Editing a flow 3 AVs use (decided 7 Dec 2026): the name can change, the steps can't. The Steps card shows the route
+ * read-only under "It's in use on 3 AVs"; "3 AVs" opens the list of them. Save Changes saves the new name and the route
+ * as it was, with the stages it leaves out.
  */
 export const EditInUse: Story = {
-  args: { mode: 'edit', flow: { name: 'Build in Development', steps: ['Product', 'Development'], usedBy: 4 } },
+  args: { owner: undefined, mode: 'edit', flow: IN_USE },
   play: async ({ args }) => {
     const d = await dialog('Edit Flow');
-    await expect(d.getByText('In use on 4 AVs')).toBeInTheDocument();
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Domain to add' }), 'Product');
-    await userEvent.click(d.getByRole('button', { name: 'Add step' }));
+    await expect(d.getByText(/so its steps can’t change/)).toHaveTextContent(
+      'It’s in use on 3 AVs, so its steps can’t change. To change them, remove those AVs from the flow first.',
+    );
+    await expect(d.queryAllByRole('combobox')).toHaveLength(0);
+    await expect(d.queryByRole('button', { name: 'Add a step before the last step' })).not.toBeInTheDocument();
+    await expect(d.queryByRole('button', { name: /^Customize/ })).not.toBeInTheDocument();
+    await expect(within(d.getByRole('list', { name: 'Route' })).getAllByRole('listitem').map((li) => li.lastElementChild?.textContent)).toEqual([
+      'Step 1: Development',
+      'Step 2: Quality Assurance',
+    ]);
+
+    const toggle = d.getByRole('button', { name: '3 AVs' });
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const list = within(d.getByRole('list', { name: 'AVs on this flow' }));
+    await expect(list.getAllByRole('link').map((a) => a.textContent)).toEqual(['Saved payment cards', 'Checkout redesign', 'Order history export']);
+
+    const name = d.getByRole('textbox', { name: /^Name/ });
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Build, then check');
+    await userEvent.click(d.getByRole('button', { name: 'Save Changes' }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Build, then check',
+      owner: 'Development',
+      route: ['Development', 'Quality Assurance'],
+      skip: [['For QA', 'In QA'], []],
+    });
+  },
+};
+
+/** In use, with only the count: "3 AVs" is plain text when the caller has no list to show. */
+export const EditInUseCountOnly: Story = {
+  args: { mode: 'edit', flow: { ...IN_USE, usedOn: undefined } },
+  play: async () => {
+    const d = await dialog('Edit Flow');
+    await expect(d.queryByRole('button', { name: '3 AVs' })).not.toBeInTheDocument();
+    await expect(d.getByText(/so its steps can’t change/)).toHaveTextContent('It’s in use on 3 AVs, so its steps can’t change.');
+  },
+};
+
+/** A changed name, then Cancel: it asks first, and "Keep editing" goes back with the change still there. */
+export const CancelAsksFirst: Story = {
+  args: { mode: 'edit', flow: IN_USE },
+  play: async ({ args }) => {
+    const d = await dialog('Edit Flow');
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), ' again');
     await userEvent.click(d.getByRole('button', { name: 'Cancel' }));
     const confirm = within(await screen.findByRole('alertdialog', { name: 'Discard your changes?' }));
     await userEvent.click(confirm.getByRole('button', { name: 'Keep editing' }));
     await expect(args.onClose).not.toHaveBeenCalled();
-    await expect(d.getAllByRole('button', { name: /^Remove / })).toHaveLength(2);
+    await expect(d.getByRole('textbox', { name: /^Name/ })).toHaveValue('Build and check again');
   },
 };
 
 /** Cancel with nothing changed closes at once: there is nothing to lose. */
 export const CancelUnchanged: Story = {
-  args: { mode: 'edit', flow: { name: 'Build in Development', steps: ['Product', 'Development'] } },
+  args: { mode: 'edit', flow: { name: 'Build and check', steps: ['Development', 'Quality Assurance'] } },
   play: async ({ args }) => {
     const d = await dialog('Edit Flow');
     await userEvent.click(d.getByRole('button', { name: 'Cancel' }));
@@ -103,89 +197,43 @@ export const CancelUnchanged: Story = {
   },
 };
 
-/** Duplicating keeps the owner and the route, and names the copy. It is a new flow: Save adds it. */
+/**
+ * Duplicating keeps the steps, what they leave out and the domain, and names the copy. A Super Admin may assign it elsewhere.
+ * A copy of a flow in use is not locked: no AV uses the copy.
+ */
 export const Duplicate: Story = {
-  args: { mode: 'duplicate', flow: { name: 'Build in Development', steps: ['Product', 'Development'], usedBy: 4 } },
+  args: {
+    owner: undefined,
+    mode: 'duplicate',
+    flow: { name: 'Build and check', owner: 'Development', steps: ['Development', 'Quality Assurance'], skip: [['For QA']], usedBy: 4 },
+  },
   play: async ({ args }) => {
     const d = await dialog('Duplicate Flow');
-    await expect(d.getByRole('textbox', { name: /^Name/ })).toHaveValue('Build in Development (copy)');
+    await expect(d.getByRole('textbox', { name: /^Name/ })).toHaveValue('Build and check (copy)');
+    /* A copy is a new flow: no AV uses it, so its steps can change. */
+    await expect(d.getByRole('combobox', { name: 'First step' })).toHaveValue('Development');
+    await expect(d.getByRole('combobox', { name: /^Assign to/ })).toHaveValue('Development');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: /^Assign to/ }), 'Content');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({ kind: 'single', name: 'Build in Development (copy)', route: ['Product', 'Development'] });
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Build and check (copy)',
+      owner: 'Content',
+      route: ['Development', 'Quality Assurance'],
+      skip: [['For QA'], []],
+    });
   },
 };
 
-/** A Super Admin adds one flow: they choose the domain it starts at, which then stays its step 1. */
-export const SuperAdminAdd: Story = {
-  args: { owner: undefined, allowBulk: true },
-  play: async ({ args }) => {
-    const d = await dialog('Add Flow');
-    await expect(d.getByText('Choose a starting domain to see the route.')).toBeInTheDocument();
-    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build in Development');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: /^Starting domain/ }), 'Content');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Domain to add' }), 'Development');
-    await userEvent.click(d.getByRole('button', { name: 'Add step' }));
-    await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({ kind: 'single', name: 'Build in Development', route: ['Content', 'Development'] });
-  },
-};
-
-/**
- * A Super Admin creates the same flow for several starting domains. Nothing is selected to begin with; the preview
- * lists every route and the count. A starting domain whose next step is itself is flagged and must be changed or
- * deselected: it is never skipped silently.
- */
-export const BulkAdd: Story = {
-  args: { owner: undefined, allowBulk: true },
-  play: async ({ args }) => {
-    const d = await dialog('Add Flow');
-    await userEvent.click(d.getByRole('checkbox', { name: 'Create for several starting domains' }));
-    const bulk = await dialog('Add Flows');
-    await expect(bulk.getByText('0 of 7 selected')).toBeInTheDocument();
-    await userEvent.type(bulk.getByRole('textbox', { name: /^Name/ }), 'Build in Development');
-    await userEvent.click(bulk.getByRole('checkbox', { name: 'Content' }));
-    await userEvent.click(bulk.getByRole('checkbox', { name: 'Product' }));
-    await userEvent.selectOptions(bulk.getByRole('combobox', { name: 'Domain to add' }), 'Development');
-    await userEvent.click(bulk.getByRole('button', { name: 'Add step' }));
-    await expect(bulk.getByRole('heading', { name: 'Will create 2 flows' })).toBeInTheDocument();
-    await expect(bulk.getByRole('list', { name: 'Route of the flow starting at Content' })).toHaveTextContent('ContentDevelopment');
-
-    // Development can't start a route whose next step is Development.
-    await userEvent.click(bulk.getByRole('checkbox', { name: 'Development' }));
-    await expect(bulk.getByText('Development can’t start this route: its next step is Development too. Change step 2, or deselect Development.')).toBeInTheDocument();
-    await userEvent.click(bulk.getByRole('button', { name: 'Create 3 Flows' }));
-    await expect(args.onSave).not.toHaveBeenCalled();
-
-    await userEvent.click(bulk.getByRole('checkbox', { name: 'Development' }));
-    await userEvent.click(bulk.getByRole('button', { name: 'Create 2 Flows' }));
-    await expect(args.onSave).toHaveBeenCalledWith({ kind: 'bulk', name: 'Build in Development', owners: ['Content', 'Product'], next: ['Development'] });
-  },
-};
-
-/** Filtering the starting domains never clears what is already selected, and "Select all" says what it covers. */
-export const BulkFilter: Story = {
-  args: { owner: undefined, allowBulk: true },
-  play: async () => {
-    const d = await dialog('Add Flow');
-    await userEvent.click(d.getByRole('checkbox', { name: 'Create for several starting domains' }));
-    const bulk = await dialog('Add Flows');
-    await userEvent.click(bulk.getByRole('checkbox', { name: 'Product' }));
-    await userEvent.type(bulk.getByRole('textbox', { name: 'Filter starting domains' }), 'co');
-    await expect(bulk.queryByRole('checkbox', { name: 'Product' })).not.toBeInTheDocument();
-    await userEvent.click(bulk.getByRole('button', { name: 'Select all 1 shown' }));
-    await expect(bulk.getByText('2 of 7 selected')).toBeInTheDocument();
-  },
-};
-
-/** While the save is in flight: Save spins and nothing closes the dialog. */
+/** While the save is in flight: Save spins, the steps are locked and nothing closes the dialog. */
 export const Saving: Story = {
-  args: { mode: 'edit', flow: { name: 'Build in Development', steps: ['Product', 'Development'] }, saving: true },
+  args: { mode: 'edit', flow: { name: 'Build and check', steps: ['Development', 'Quality Assurance'] }, saving: true },
 };
 
 /** The save failed: the dialog says so, and everything entered is still there to try again. */
 export const SaveFailed: Story = {
   args: {
     mode: 'edit',
-    flow: { name: 'Build, then final review', steps: ['Product', 'Development', 'Product'] },
+    flow: { name: 'Design, then build', steps: ['Design (BESA)', 'Development', 'Quality Assurance'] },
     error: 'The connection dropped before the flow was saved.',
   },
 };

@@ -63,6 +63,19 @@ const button = cva(
           'hover:bg-accent-critical-filled-surface-hover active:bg-accent-critical-filled-surface-pressed',
           'disabled:bg-accent-critical-filled-surface-disabled aria-disabled:bg-accent-critical-filled-surface-disabled',
         ],
+        /* accent.critical.outline — outlined, in red: a destructive action that is not the page's main one, so it
+           should not shout like `critical-primary` (a domain page's Deactivate domain, which asks first). The rest
+           step clears the bars on the page (label 4.56:1 on surface.canvas and 4.77:1 on surface.elevated in light,
+           6.18:1 and 5.06:1 in dark; edge 3.64:1 / 3.81:1 light, 3.74:1 / 3.07:1 dark). The rest label on the hover
+           tint would not (4.36:1 in light), so hover and press each take their own darker step (5.87:1 and 6.85:1
+           light, 8.42:1 and 6.90:1 dark). The story CriticalSecondaryContrast tests every pair in both themes. */
+        'critical-secondary': [
+          'bg-accent-critical-outline-surface-default text-accent-critical-outline-content-default',
+          'border border-accent-critical-outline-border-default',
+          'hover:bg-accent-critical-outline-surface-hover hover:border-accent-critical-outline-border-hover hover:text-accent-critical-outline-content-hover',
+          'active:bg-accent-critical-outline-surface-pressed active:border-accent-critical-outline-border-pressed active:text-accent-critical-outline-content-pressed',
+          'disabled:text-accent-critical-outline-content-disabled disabled:border-accent-critical-outline-border-disabled aria-disabled:text-accent-critical-outline-content-disabled aria-disabled:border-accent-critical-outline-border-disabled',
+        ],
         /* accent.critical.outline.content — a destructive answer drawn as text (Figma's Style=Text with a red
            label: the AV edit page's Discard, 1026:166776). Figma's label is the hover step at rest (red-700),
            darker than the default, so it clears 4.5:1; hover and press go one step on. */

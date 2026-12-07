@@ -1,10 +1,19 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { toFlowSteps } from '../../lib/flow-route';
 import { FlowStepsEditor, type FlowStep, type FlowStepsEditorProps } from './FlowStepsEditor';
 
-const DOMAINS = ['Besa Digital Funnels', 'Content', 'Development', 'Governance', 'Partners', 'Product', 'Quality Assurance'];
+const DOMAINS = ['Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
+/** Each domain's own stages after In Progress, as VCP's boards have them. */
+const DOMAIN_STAGES = {
+  Development: ['For review', 'For QA', 'In QA', 'Ready for deploy', 'Confirmed prod'],
+  'Design (BESA)': ['In design', 'Design review'],
+};
+const ADMIN_HINT = 'You can customize the steps in Development, your domain.';
 const steps = (...domains: string[]): FlowStep[] => domains.map((domain, i) => ({ id: `s${i}-${domain}`, domain }));
+const everyStep = () => true;
+const developmentOnly = (d: string) => d === 'Development';
 
 /** What a page does: it owns the steps and takes each change. */
 function Editor({ initial, ...props }: Omit<FlowStepsEditorProps, 'steps' | 'onChange'> & { initial: FlowStep[] }) {
@@ -19,8 +28,8 @@ const meta = {
     docs: {
       description: {
         component:
-          'The steps of a flow’s route: the owner locked as step 1, then domains that move up, move down and come out, and a row to add the next. ' +
-          'V2’s rules are kept: at least two steps, a domain may come back but never twice in a row. Nothing is fixed silently.',
+          'The **Steps** card of a flow: a Start step and a Last step to choose, a **+** to add steps between them, and **Customize** to leave ' +
+          'stages out at a step. A route can start at any domain; a domain can come back later, never twice in a row. Nothing is fixed silently.',
       },
     },
   },
@@ -30,127 +39,348 @@ const meta = {
       parameters.frame === 'none' ? (
         <Story />
       ) : (
-        <div className="max-w-md bg-surface-elevated p-6">
+        <div className="max-w-xl bg-surface-elevated p-6">
           <Story />
         </div>
       ),
   ],
-  args: { owner: 'Product', steps: [], onChange: () => {}, domains: DOMAINS },
-  render: (args) => <Editor {...args} initial={args.steps as FlowStep[]} />,
+  args: { steps: [], onChange: () => {}, domains: DOMAINS, domainStages: DOMAIN_STAGES },
+  render: (args) => <Editor {...args} initial={args.steps.length ? (args.steps as FlowStep[]) : toFlowSteps()} />,
 } satisfies Meta<typeof FlowStepsEditor>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The shortest valid route: the owner, then one more domain. */
-export const Default: Story = { args: { steps: steps('Development') } };
-
-/** Out to Development and Quality Assurance, then back to Product for the final review: a return visit is allowed. */
-export const ReturnVisit: Story = { args: { steps: steps('Development', 'Quality Assurance', 'Product') } };
-
-/**
- * A move put Development right after itself. Both steps stay where they were put, the second says why, and nothing else
- * in the route changes.
- */
-export const TwiceInARow: Story = {
-  args: { steps: steps('Development', 'Development', 'Product') },
+/** A new flow: an empty Start and Last step, "First step" and "Last step" until a domain is chosen, and the + between them. */
+export const NewFlow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const message = canvas.getByText('Development comes twice in a row. Move or remove one.');
-    await expect(message).toBeInTheDocument();
-    // The message is read with the step's buttons, whichever has focus.
-    const removes = canvas.getAllByRole('button', { name: 'Remove Development' });
-    await expect(removes[1]).toHaveAccessibleDescription('Development comes twice in a row. Move or remove one.');
-    await expect(removes[0]).not.toHaveAccessibleDescription(expect.stringContaining('twice in a row'));
+    await expect(canvas.getByRole('combobox', { name: 'First step' })).toHaveDisplayValue('First step');
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveDisplayValue('Last step');
+    await expect(canvas.getByRole('button', { name: 'Add a step before the last step' })).toBeEnabled();
+    // Only a first and a last step: a route needs both, so neither can be removed.
+    await expect(canvas.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+    // One step after the first: nothing to reorder, so no grip.
+    await expect(canvas.queryByRole('button', { name: /^Move/ })).not.toBeInTheDocument();
   },
 };
 
-/** A save was tried with only the owner: the editor says what is missing. An editor that has just opened says nothing. */
-export const NeedsASecondStep: Story = {
-  args: { steps: [], showRequired: true },
+/** Design, then Development, then Quality Assurance. The route starts where the work starts, not where the flow is assigned. */
+export const Chosen: Story = { args: { steps: steps('Design (BESA)', 'Development', 'Quality Assurance') } };
+
+/** The same domain at Start and Last, with a step between: allowed. */
+export const StartAndLastTheSame: Story = { args: { steps: steps('Development', 'Quality Assurance', 'Development') } };
+
+/**
+ * Read-only, as Edit Flow shows a flow AVs use (decided 7 Dec 2026): the route as numbered domains, no lists, grips,
+ * Customize, ✕ or +. The caller says why in `notice`.
+ */
+export const ReadOnly: Story = {
+  args: {
+    steps: steps('Development', 'Quality Assurance', 'Development'),
+    canCustomize: () => true,
+    readOnly: true,
+    notice: (
+      <p className="m-0 rounded-md bg-surface-neutral-faint p-3 text-body-sm-regular text-text-secondary">
+        It’s in use on 3 AVs, so its steps can’t change. To change them, remove those AVs from the flow first.
+      </p>
+    ),
+  },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('alert')).toHaveTextContent('Add at least one domain after Product.');
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('The work goes through these domains in order.')).toBeInTheDocument();
+    await expect(canvas.queryAllByRole('combobox')).toHaveLength(0);
+    await expect(canvas.queryAllByRole('button')).toHaveLength(0);
+    await expect(canvas.getAllByRole('listitem').map((li) => li.lastElementChild?.textContent)).toEqual([
+      'Step 1: Development',
+      'Step 2: Quality Assurance',
+      'Step 3: Development',
+    ]);
   },
 };
 
-/** The Super Admin's bulk Add: step 1 is each selected starting domain, so it is not one name. */
-export const EachStartingDomain: Story = {
-  args: { owner: '', ownerLabel: 'Each starting domain', hint: 'Every starting domain you choose gets its own flow with these steps.', steps: steps('Development') },
+/**
+ * A Super Admin customizes every step. Development leaves out For QA and In QA: an AV there goes from For review straight to
+ * Ready for deploy. Completed can't be left out. Closed again, the step says what it left out.
+ */
+export const SuperAdminCustomizes: Story = {
+  args: { steps: steps('Design (BESA)', 'Development'), canCustomize: everyStep },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const customize = canvas.getByRole('button', { name: 'Customize the stages of last step, Development' });
+    await expect(customize).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(customize);
+    await expect(customize).toHaveAttribute('aria-expanded', 'true');
+
+    const stages = canvas.getByRole('group', { name: 'Stages in Development at this step' });
+    const boxes = within(stages).getAllByRole('checkbox');
+    await expect(boxes.map((b) => b.getAttribute('aria-label') ?? b.closest('label')?.textContent)).toEqual([
+      'Pending',
+      'In Progress',
+      'For review',
+      'For QA',
+      'In QA',
+      'Ready for deploy',
+      'Confirmed prod',
+      'Handoff',
+      'Completed',
+    ]);
+    const completed = within(stages).getByRole('checkbox', { name: 'Completed' });
+    await expect(completed).toBeDisabled();
+    await expect(completed).toBeChecked();
+    await expect(completed).toHaveAccessibleDescription('Completed always stays: the step ends there.');
+
+    await userEvent.click(within(stages).getByRole('checkbox', { name: 'For QA' }));
+    await userEvent.click(within(stages).getByRole('checkbox', { name: 'In QA' }));
+    const kept = within(stages).getByRole('list', { name: 'Stages at last step' });
+    await expect(kept).not.toHaveTextContent('For QA');
+
+    await userEvent.click(customize);
+    await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
+    await expect(canvas.getByText('2 stages left out:')).toBeInTheDocument();
+    await waitFor(() => expect(customize).toHaveFocus());
+  },
+};
+
+/** The Start step has Draft too: an AV is drafted where its flow starts. */
+export const StartStepHasDraft: Story = {
+  args: { steps: steps('Design (BESA)', 'Development'), canCustomize: everyStep },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Customize the stages of first step, Design (BESA)' }));
+    const stages = canvas.getByRole('group', { name: 'Stages in Design (BESA) at this step' });
+    await expect(within(stages).getByRole('checkbox', { name: 'Draft' })).toBeChecked();
+    await expect(within(stages).getByRole('checkbox', { name: 'Design review' })).toBeEnabled();
+  },
+};
+
+/** A step that already leaves stages out, closed: what it keeps, in order. */
+export const Customized: Story = {
+  args: {
+    steps: [
+      { id: 'a', domain: 'Design (BESA)' },
+      { id: 'b', domain: 'Development', skip: ['For QA', 'In QA'] },
+    ],
+    canCustomize: everyStep,
+  },
+};
+
+/**
+ * An Admin of Development customizes only the steps in Development. Design's **Customize** stays, inert, and points to
+ * why; a step with no domain yet has nothing to customize.
+ */
+export const AdminCustomizesOwnDomain: Story = {
+  args: {
+    steps: steps('Design (BESA)', '', 'Development'),
+    canCustomize: developmentOnly,
+    customizeHint: ADMIN_HINT,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const design = canvas.getByRole('button', { name: 'Customize the stages of first step, Design (BESA)' });
+    await expect(design).toHaveAttribute('aria-disabled', 'true');
+    await expect(design).toHaveAccessibleDescription(ADMIN_HINT);
+    // Still a tab stop, so the hint is heard; pressing it does nothing.
+    design.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Customize the stages of step 2' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'Customize the stages of last step, Development' })).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+/**
+ * Development right after Development. The second says why at once, before any save, and offers the way out: a step
+ * between them. Choosing another domain for the new step clears it.
+ */
+export const TwiceInARow: Story = {
+  args: { steps: steps('Development', 'Development') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const message = 'Development comes twice in a row. Choose another domain, or add a step between them.';
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveAccessibleDescription(message);
+    await expect(canvas.getByRole('combobox', { name: 'First step' })).not.toHaveAccessibleDescription(expect.stringContaining('twice'));
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Add a step before the last step' }));
+    const added = canvas.getByRole('combobox', { name: 'Step 2' });
+    await waitFor(() => expect(added).toHaveFocus());
+    await userEvent.selectOptions(added, 'Quality Assurance');
+    await expect(canvas.queryByText(message)).not.toBeInTheDocument();
+  },
+};
+
+/** A save was tried with nothing chosen: each step says what it needs. A card that has just opened says nothing. */
+export const MissingAfterSave: Story = {
+  args: { steps: steps('', 'Development', ''), showErrors: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('combobox', { name: 'First step' })).toHaveAccessibleDescription('Choose the domain this flow starts at.');
+    await expect(canvas.getByRole('combobox', { name: 'Step 2' })).not.toHaveAttribute('aria-invalid');
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveAccessibleDescription('Choose the domain this flow ends at.');
+  },
+};
+
+/**
+ * The keyboard path. **+** adds a step before the Last step and takes focus to its domain. Removing a step hands focus to
+ * the ✕ of the step now in its place, else the one before, else the **+**. Every change is announced. Focus never drops.
+ */
+export const AddRemoveAndFocus: Story = {
+  args: { steps: steps('Design (BESA)', 'Development') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const add = canvas.getByRole('button', { name: 'Add a step before the last step' });
+    await userEvent.click(add);
+    await waitFor(() => expect(canvas.getByRole('combobox', { name: 'Step 2' })).toHaveFocus());
+    await expect(canvas.getByRole('status')).toHaveTextContent('Step 2 added before the last step. Choose its domain.');
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Step 2' }), 'Content');
+
+    await userEvent.click(add);
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Step 3' }), 'Governance');
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Development');
+
+    // Step 2 goes: step 3 takes its place, and its ✕ takes focus.
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove step 2, Content' }));
+    await expect(canvas.getByRole('status')).toHaveTextContent('Step 2, Content, removed.');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove step 2, Governance' })).toHaveFocus());
+
+    // The last step between goes: focus goes to the +.
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(add).toHaveFocus());
+    await expect(canvas.getAllByRole('combobox')).toHaveLength(2);
+  },
+};
+
+/**
+ * The Last step can be removed too (decided 2 Dec 2026): the step before it becomes the Last step, and says so. Focus
+ * goes to the new Last step's ✕, else, with only two steps left, to the **+**.
+ */
+export const RemoveLastStep: Story = {
+  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole('status');
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove last step, Quality Assurance' }));
+    await expect(status).toHaveTextContent('Last step, Quality Assurance, removed. Content is the last step now.');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content']);
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Content');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove last step, Content' })).toHaveFocus());
+
+    // Two steps left: no ✕ and no grip, and focus goes to the +.
+    await userEvent.keyboard('{Enter}');
+    await expect(status).toHaveTextContent('Last step, Content, removed. Development is the last step now.');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Add a step before the last step' })).toHaveFocus());
+    await expect(canvas.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /^Move/ })).not.toBeInTheDocument();
+  },
+};
+
+const order = (canvas: ReturnType<typeof within>) =>
+  canvas.getAllByRole('combobox').map((select: HTMLElement) => (select as HTMLSelectElement).value);
+
+/**
+ * Reordering with the keyboard (decided 2 Dec 2026): every step but the first has a grip. An arrow key alone does
+ * nothing; Space picks the step up, ↑ / ↓ move it (never above the first step), Space drops it, and only then does
+ * `onChange` hear of it. Escape puts it back. Focus stays on the grip, and each move is announced.
+ */
+export const ReorderByKeyboard: Story = {
+  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole('status');
+    // The first step never moves.
+    await expect(canvas.queryByRole('button', { name: /^Move first step/ })).not.toBeInTheDocument();
+    const grip = canvas.getByRole('button', { name: 'Move step 2, Development' });
+    grip.focus();
+
+    // Not picked up: an arrow key moves nothing.
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+
+    await userEvent.keyboard(' ');
+    await expect(grip).toHaveAttribute('aria-pressed', 'true');
+    await expect(status).toHaveTextContent('Development picked up, at step 2.');
+    // Nothing goes above the first step.
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Content', 'Development', 'Quality Assurance']);
+    await expect(status).toHaveTextContent('Development moved to step 3.');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Move step 3, Development' })).toHaveFocus());
+
+    // Escape puts it back.
+    await userEvent.keyboard('{Escape}');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Development', 'Content', 'Quality Assurance']);
+    await expect(status).toHaveTextContent('Move cancelled. Development is back at step 2.');
+
+    // To the end: it is the Last step now.
+    await userEvent.keyboard(' {ArrowDown}{ArrowDown} ');
+    await expect(status).toHaveTextContent('Development dropped at the last step.');
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Content', 'Quality Assurance', 'Development']);
+    await expect(canvas.getByRole('combobox', { name: 'Last step' })).toHaveValue('Development');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Move last step, Development' })).toHaveFocus());
+  },
+};
+
+/** Fires the drag events a pointer would, on `from`'s grip and onto `to`'s step. */
+async function dragStep(canvas: ReturnType<typeof within>, from: string, to: HTMLElement) {
+  const grip = canvas.getByRole('button', { name: from });
+  const data = new DataTransfer();
+  grip.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: data }));
+  await waitFor(() => expect(grip.parentElement).toHaveClass('bg-surface-neutral-subtle'));
+  const li = to.closest('li')!;
+  li.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+  li.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
+  grip.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }));
+}
+
+/**
+ * Reordering with the pointer: drag a step's grip onto another step and it takes that place; the row follows the
+ * pointer. Dropping on the first step does nothing.
+ */
+export const ReorderByDragging: Story = {
+  args: { steps: steps('Design (BESA)', 'Development', 'Content', 'Quality Assurance') },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await dragStep(canvas, 'Move last step, Quality Assurance', canvas.getByRole('combobox', { name: 'Step 2' }));
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Quality Assurance', 'Development', 'Content']);
+    await expect(canvas.getByRole('status')).toHaveTextContent('Quality Assurance moved to step 2.');
+
+    // The first step is no place to drop.
+    await dragStep(canvas, 'Move step 3, Development', canvas.getByRole('combobox', { name: 'First step' }));
+    await expect(order(canvas)).toEqual(['Design (BESA)', 'Quality Assurance', 'Development', 'Content']);
+  },
 };
 
 /** A long route: every step keeps its controls, and the list grows down. */
 export const LongRoute: Story = {
-  args: { steps: steps('Development', 'Content', 'Besa Digital Funnels', 'Governance', 'Partners', 'Product', 'Quality Assurance') },
-};
-
-/** Adding: the domain that is already the last step cannot be added again; the new step is announced and focus stays on the list. */
-export const Adding: Story = {
-  args: { steps: steps('Development') },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole('combobox', { name: 'Domain to add' });
-    await expect(within(list).getByRole('option', { name: 'Development (already the last step)' })).toBeDisabled();
-    await expect(canvas.getByRole('button', { name: 'Add step' })).toBeDisabled();
-    await userEvent.selectOptions(list, 'Product');
-    await userEvent.click(canvas.getByRole('button', { name: 'Add step' }));
-    await expect(canvas.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      expect.stringContaining('Product'),
-      expect.stringContaining('Development'),
-      expect.stringContaining('Product'),
-    ]);
-    await expect(canvas.getByRole('status')).toHaveTextContent('Product added as step 3.');
-    await waitFor(() => expect(list).toHaveFocus());
+  args: {
+    steps: steps('Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance', 'Development'),
+    canCustomize: everyStep,
   },
 };
 
-/**
- * The keyboard path. Moving a step up keeps focus on it; at the top its Up arrow is disabled, so focus moves to its Down
- * arrow. Removing hands focus to the next step's ✕, and from the last step to the add list. Focus never drops.
- */
-export const KeyboardAndFocus: Story = {
-  args: { steps: steps('Development', 'Content') },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Move Content up' }));
-    await expect(canvas.getByRole('status')).toHaveTextContent('Content moved to step 2.');
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Move Content down' })).toHaveFocus());
-
-    await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Move Content up' })).toHaveFocus());
-
-    // Order is now Development, Content. Remove Development: focus goes to Content's ✕.
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove Development' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Remove Content' })).toHaveFocus());
-
-    // The last step goes: focus goes to the add list.
-    await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(canvas.getByRole('combobox', { name: 'Domain to add' })).toHaveFocus());
-    await expect(canvas.getByText('Owner')).toBeInTheDocument();
-  },
-};
-
-/** The owner row is fixed: no buttons, a lock and "Owner", and screen readers hear that it can't be moved or removed. */
-export const OwnerIsFixed: Story = {
-  args: { steps: steps('Development') },
-  play: async ({ canvasElement }) => {
-    const [ownerRow] = within(canvasElement).getAllByRole('listitem');
-    await expect(within(ownerRow).queryByRole('button')).not.toBeInTheDocument();
-    await expect(ownerRow).toHaveTextContent('Step 1: ProductOwner, can’t be moved or removed');
-  },
-};
+/** While a save is in flight nothing can change. */
+export const Disabled: Story = { args: { steps: steps('Design (BESA)', 'Development'), canCustomize: everyStep, disabled: true } };
 
 /** Every colour is a semantic token, so the dark theme comes for free via `.dark`. */
 export const LightAndDark: Story = {
   name: 'Light and dark',
   parameters: { frame: 'none' },
-  render: () => (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <div className="bg-surface-elevated p-6">
-        <Editor owner="Product" domains={DOMAINS} initial={steps('Development', 'Development')} label="Steps (light)" />
+  render: () => {
+    const initial = (): FlowStep[] => [
+      { id: 'a', domain: 'Design (BESA)' },
+      { id: 'b', domain: 'Development', skip: ['For QA', 'In QA'] },
+      { id: 'c', domain: 'Development' },
+    ];
+    return (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="bg-surface-elevated p-6">
+          <Editor domains={DOMAINS} domainStages={DOMAIN_STAGES} canCustomize={everyStep} initial={initial()} title="Steps (light)" />
+        </div>
+        <div className="dark bg-surface-elevated p-6">
+          <Editor domains={DOMAINS} domainStages={DOMAIN_STAGES} canCustomize={everyStep} initial={initial()} title="Steps (dark)" />
+        </div>
       </div>
-      <div className="dark bg-surface-elevated p-6">
-        <Editor owner="Product" domains={DOMAINS} initial={steps('Development', 'Development')} label="Steps (dark)" />
-      </div>
-    </div>
-  ),
+    );
+  },
 };

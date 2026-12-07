@@ -310,18 +310,17 @@ export const EditingWithAFlow: Story = {
 
 /**
  * Reading an AV that goes through a flow (V2 Flows): the **Flow** card under the detail card. This is Product's visit,
- * Completed, while the flow carries on in Development.
+ * Completed, while the flow carries on in Development: the card selects Development, where the flow is now.
  */
 export const ReadingOnAFlow: Story = {
   args: {
     journey: {
       flowName: 'Build, test, then final review',
-      viewedId: 'v1',
       activeId: 'v2',
       flowStatus: 'in-progress',
       visits: [
-        { id: 'v1', domain: 'Product', status: 'Completed', assignee: { name: 'John Smith' }, start: '2026-11-03', due: '2026-11-05', points: 1 },
-        { id: 'v2', domain: 'Development', status: 'In Progress', assignee: { name: 'Jane Cooper' }, start: '2026-11-06', due: '2026-11-12', points: 2, href: '#development' },
+        { id: 'v1', domain: 'Product', status: 'Completed' },
+        { id: 'v2', domain: 'Development', status: 'In Progress' },
         { id: 'v3', domain: 'Quality Assurance' },
         { id: 'v4', domain: 'Product' },
       ],
@@ -333,7 +332,8 @@ export const ReadingOnAFlow: Story = {
     // In the right column, after the detail card and before the deliverables.
     const deliverables = c.getAllByRole('heading', { name: /Deliverables/ }).at(-1) as HTMLElement;
     await expect(flow.compareDocumentPosition(deliverables) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await expect(within(flow).getByText('Product’s part is completed. The flow carries on in Development.')).toBeInTheDocument();
+    const steps = within(within(flow).getByRole('list', { name: 'Route of Build, test, then final review' })).getAllByRole('listitem');
+    await expect(steps[1]).toHaveTextContent('Development, now here: In Progress');
   },
 };
 
