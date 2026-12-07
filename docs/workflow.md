@@ -56,23 +56,19 @@ is the source of truth again, and Figma and the board follow it
 
 ## Contributing from outside the design team
 
-Developers, and anyone else outside the design team, can design too, with
-any tool and in any way, and deliver it in whatever format suits them. The
-one rule: **design with this repo**, from its components and tokens as they
-are on `main`. That is what keeps every screen visually coherent and carries
-the UX already built into the system (states, focus, spacing, wording) into
-the new work, whoever made it and however it's delivered.
+Developers, and anyone else outside the design team, can design using any
+tool or any flow they want, and the deliverable can be anything. The only
+rule: **use this repo to design**, its components and tokens as they are on
+`main`. Using it minimizes the mistakes, at least visually.
 
-What a contributor makes is a **sketch**: a proposal, not a finished
-design. It comes as a pull request like any other: a branch, the template,
-the checks, opened as a draft PR and marked ready for review when it's done.
-The PR can carry whatever shows the idea best: a screen built from the
-components, screenshots, a recording, the requirements it answers.
+What they make is a **sketch** (or draft). It comes as a pull request like
+any other: a branch, the template, the checks, opened as a draft PR and
+marked ready for review when it's done.
 
-Reviewing it, the design team takes the idea through
+The design team then takes it through
 [Designing something new](#designing-something-new): the design in Figma,
 the flow in FigJam, then the components, the prototype and the scenarios.
-They may keep it, change it, or redesign it.
+Some sketches only need a review; others need a full redesign.
 
 - **The PM decides what contributors touch.** Ask before starting on
   anything that hasn't been given to you.
