@@ -109,7 +109,7 @@ const meta = {
       description: {
         component:
           'The main content of a dashboard: the title band with the Cycle / Quarter switch and the filters, then the chosen view’s cards in Figma’s order. ' +
-          'The page passes each card’s own props; a card shows only when it is passed, so a role is what the page passes. It goes in `AppShell`’s `page` slot.',
+          'The page passes each card’s own props. With `audience` (`admin`, `admin-without-cycles`, `user`) the pattern keeps only that role’s views and cards; without it, a card shows when it is passed. It goes in `AppShell`’s `page` slot.',
       },
     },
   },
@@ -131,6 +131,7 @@ const headings = (c: ReturnType<typeof within>) => c.getAllByRole('heading').map
 
 /** The Development admin's dashboard, as Figma draws it: the switch, the filters, and the Cycle view's seven cards. */
 export const DevelopmentAdmin: Story = {
+  args: { audience: 'admin' },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
@@ -184,10 +185,11 @@ export const ControlledView: Story = {
  * figures, no switch and no filters. Value Cards' "whose" select offers only their own: All, Initiated, Assigned, and no Team (design lead, 7 Dec 2026).
  */
 export const DevelopmentUser: Story = {
+  /* Given every card and the filters, as a page might: the `user` preset keeps only their own figures. Their "whose" select offers no Team. */
   args: {
-    cycle: { valueCards: { ...VALUE_CARDS, filter: { ...VALUE_CARDS.filter, options: ['All', 'Initiated', 'Assigned'] } }, missed: CYCLE.missed },
-    quarter: undefined,
-    filters: undefined,
+    audience: 'user',
+    cycle: { ...CYCLE, valueCards: { ...VALUE_CARDS, filter: { ...VALUE_CARDS.filter, options: ['All', 'Initiated', 'Assigned'] } } },
+    quarter: { ...QUARTER, missed: CYCLE.missed },
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
@@ -221,12 +223,15 @@ export const QuarterOnly: Story = {
  * A domain that plans no cycles (Design, Content): the Quarter view only, with In Case You Missed It after Value Cards.
  */
 export const QuarterOnlyWithMissed: Story = {
-  args: { cycle: undefined, quarter: { ...QUARTER, missed: CYCLE.missed } },
+  /* Given both views, every card and the filters: the `admin-without-cycles` preset keeps the Quarter view's budget, Value Cards and the strip. */
+  args: { audience: 'admin-without-cycles', quarter: { ...QUARTER, missed: CYCLE.missed } },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const order = headings(c);
     await expect(order.indexOf('In Case You Missed it')).toBe(order.indexOf('Value Cards') + 1);
     await expect(c.queryByRole('radiogroup')).toBeNull();
+    await expect(c.queryByRole('heading', { name: 'Cycle Performance' })).toBeNull();
+    await expect(c.queryByRole('group', { name: /filters/i })).toBeNull();
   },
 };
 
