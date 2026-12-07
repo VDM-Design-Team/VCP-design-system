@@ -42,7 +42,7 @@ list drifts, and fails a pattern composing fewer than two pieces.
 | `onMultipartChange` | `(multipart: boolean) => void` | — | The tick |
 | `showMultipart` | `boolean` | `true` | The design's own boolean — it draws the dialog both ways. **This is Figma's `Domain` variant**: `Development` is the dialog with the Multipart card (`showMultipart`), `Non-Development` is the question and the two buttons alone (`showMultipart={false}`). The page knows the domain and passes the boolean, so there is no `domain` prop to keep in step with it |
 | `parts` | `{ label, preview? }[]` | — | The parts a multipart value would become, one per problem set ("Problem Set 1"). Ticking multipart then shows **Rename Individual parts**. Fewer than two: multipart is disabled, with a hint |
-| `flow` | `{ domain, flows, suggested?, status?, onRetry? }` | — | Ask whether it stays in the domain or goes through one of its flows. `flows` are the AV's domain's; `suggested` is the initiator's choice from the form (`{ flowId, name, by }`); `status` is whether they have loaded. Leave it out and there is no flow choice |
+| `flow` | `{ domain, flows, suggested?, status?, onRetry?, unavailableDomains? }` | — | Ask whether it stays in the domain or goes through one of its flows. `flows` are the AV's domain's; `suggested` is the initiator's choice from the form (`{ flowId, name, by }`); `status` is whether they have loaded; `unavailableDomains` the domains where Flows is off or that are inactive (see *The flow*). Leave it out and there is no flow choice |
 | `title` / `confirmLabel` / `cancelLabel` | `string` | the design's wording | |
 | `loading` | `boolean` | `false` | Spins Confirm while the accept is in flight |
 
@@ -78,6 +78,12 @@ this one, before Confirm (see `docs/flow-choice.md`).
   warning names it, and Confirm says what is missing and moves focus to **Which flow**. It does not quietly accept as
   local work, and it does not route anywhere the Admin didn't choose.
 - **Loading and failure.** While the flows load, or if they fail, no flow can be confirmed; "Keep it in Product" still can.
+- **A proposed flow that can't take new AVs** (decided 7 December 2026, Figma VCP Pages - Flows, 04). With
+  `flow.unavailableDomains`, a flow through a domain where Flows is off or that is inactive can't be chosen. If the
+  initiator proposed one, the dialog still opens on it, with the error already showing under **Which flow**: "Marketing
+  first can't take new AVs: Marketing is inactive. Choose another flow, or keep it in Product." The Admin sees it before
+  pressing anything. **Confirm** only moves focus there until they choose another flow or keep it in Product; the error
+  goes as soon as they do.
 - **The choice travels with the answer** as `flowId`, and is fresh each time the dialog opens.
 
 Multipart and a flow are separate questions and the dialog asks both. **With both, each part goes through the flow**

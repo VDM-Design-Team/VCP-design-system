@@ -161,6 +161,7 @@ option (`toast(changesSaved({ duration: 10000 }))`).
 | `bulkUpdated({ property, value, count })` | success | Added Values updated | "{Property} changed to {value} for {count} Added Values." | Several records changed at once | Default |
 | `discarded(reference?)` | success | Draft discarded | "Added Value {reference} was discarded." (only when named) | A draft was thrown away on purpose | Default |
 | `undoDeletion(item, onUndo)` | info | "{Item} deleted" | — (an **Undo** action) | A deletion that can be brought back | `MIN_ACTION_TOAST_DURATION` (15s) |
+| `removedFromFlow()` | success | Removed from the flow | — | An AV was taken off its flow (`RemoveFromFlowModal`): a proposal cleared, or a flow under way ended | Default |
 
 **Tone follows what happened.** `critical` when something was stopped (a blocked
 Submit), `success` when something was done, `warning` when the user can carry on but

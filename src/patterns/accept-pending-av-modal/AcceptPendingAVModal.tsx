@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { focusFirstInvalid } from '../../lib/focus-first-invalid';
+import type { FlowUnavailableDomains } from '../../lib/flow-route';
 import {
   FlowChoice,
   flowChoiceComplete,
@@ -51,6 +52,14 @@ import { Input } from '../../atoms/input';
  * as local work in its place. The chosen flow travels with the answer as
  * `flowId`.
  *
+ * **A proposed flow that can't take new AVs** (designed 7 Dec 2026): with
+ * `flow.unavailableDomains`, a flow through a domain where Flows is off or
+ * that is inactive can't be chosen. If it is the initiator's, the dialog
+ * still opens on it, with the error already showing under Which flow ("…
+ * can't take new AVs: Marketing is inactive. Choose another flow, or keep it
+ * in Product."), so the Admin sees it before pressing anything. Confirm does
+ * nothing but move focus there until another flow or the domain is chosen.
+ *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class.
@@ -65,6 +74,8 @@ export interface AcceptFlowOptions {
   /** Whether the flows have loaded. */
   status?: 'ready' | 'loading' | 'error';
   onRetry?: () => void;
+  /** Domains where Flows is off or that are inactive: a flow through one can't be chosen. As `FlowChoice`'s. */
+  unavailableDomains?: FlowUnavailableDomains;
 }
 
 /** One part a multipart value would be split into: a problem set. */
@@ -154,7 +165,7 @@ export function AcceptPendingAVModal({
     }
   }, [open, parts]);
   const confirm = () => {
-    if (flow && !flowChoiceComplete(choice, flow.status && flow.status !== 'ready' ? [] : flow.flows)) {
+    if (flow && !flowChoiceComplete(choice, flow.status && flow.status !== 'ready' ? [] : flow.flows, flow.unavailableDomains)) {
       setTried(true);
       /* The Flow select, once it says what it needs; while the flows can't be chosen, the answer itself. */
       requestAnimationFrame(() => {
@@ -282,6 +293,7 @@ export function AcceptPendingAVModal({
           suggested={flow.suggested}
           status={flow.status}
           onRetry={flow.onRetry}
+          unavailableDomains={flow.unavailableDomains}
           value={choice}
           onChange={setChoice}
           showRequired={tried}

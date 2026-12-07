@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { flowBlockCause, flowBlocks, type FlowUnavailableDomains } from '../../lib/flow-route';
 import { FlowRoute } from '../../atoms/flow-route';
+import { Icon } from '../../atoms/icon';
 import { RadioGroup } from '../../atoms/radio-group';
 import { Select } from '../../atoms/select';
 import { Spinner } from '../../atoms/spinner';
@@ -21,7 +23,14 @@ import type { AVStatus } from '../status-tag';
  * - **The initiator's choice is the Admin's starting point.** Given `suggested`, the dialog opens on that flow and its
  *   option says who chose it. If it is no longer one of the domain's flows, nothing is chosen in its place: a warning
  *   says so, and the Admin picks another flow or keeps it in the domain. Work is never routed, or kept, silently.
- * - **Loading, no flows and failure** each say so. "Send it through a flow" is off only when the domain has no flows.
+ * - **Loading, no flows and failure** each say so. "Send it through a flow" is off only when the domain has no flows, or
+ *   none of them can take new AVs.
+ * - **A flow that can't take new AVs** (designed 7 Dec 2026): its route passes a domain in `unavailableDomains` (Flows
+ *   off, or inactive). It stays in the list, but can't be chosen: "Marketing first (can't take new AVs)". No reason
+ *   there: an initiator doesn't see domain settings. When none can, "Send it through a flow" is off and one line says it
+ *   stays in the domain. A flow chosen before it stopped taking new AVs (the initiator's, a Draft's) shows the error at
+ *   once, with the reason: "Marketing first can't take new AVs: Marketing is inactive. Choose another flow, or keep it in
+ *   Product." It is not complete (`flowChoiceComplete`) until another flow or the domain is chosen.
  * - **A flow can’t be changed when editing** (decided 3 Dec 2026). A Draft's choice can; once the AV is submitted, pass
  *   `locked` and it shows the AV page's Flow card (`FlowJourney`), read-only, with one line under it: "A flow can’t be
  *   changed when editing." `flows`, `value` and `onChange` are then not used.
@@ -73,6 +82,11 @@ export interface FlowChoiceProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   disabled?: boolean;
   /** The AV was submitted, so its flow can't be changed: the card shows it read-only in place of the choice. */
   locked?: FlowChoiceLocked;
+  /**
+   * Domains where Flows is off or that are inactive, as `FlowsPage`'s: a flow through one can't take new AVs, so it is
+   * listed but can't be chosen, and an error says so if it is the one chosen.
+   */
+  unavailableDomains?: FlowUnavailableDomains;
 }
 
 /** The AV's flow once it can't be changed: a submitted proposal, or a flow under way. Shown as `FlowJourney` shows it. */
@@ -99,9 +113,18 @@ export function initialFlowChoice(suggested?: Pick<FlowChoiceSuggestion, 'flowId
   return suggested ? { mode: 'flow', flowId: suggested.flowId } : { mode: 'local' };
 }
 
-/** Whether the choice can go ahead: kept in the domain, or one of the domain's flows chosen. */
-export function flowChoiceComplete(value: FlowChoiceValue, flows: readonly Pick<FlowChoiceFlow, 'id'>[]): boolean {
-  return value.mode === 'local' || flows.some((f) => f.id === value.flowId);
+/**
+ * Whether the choice can go ahead: kept in the domain, or one of the domain's flows chosen that can take new AVs. Pass
+ * `unavailableDomains` (and the flows' `steps`) to rule out a flow through a domain where Flows is off or inactive.
+ */
+export function flowChoiceComplete(
+  value: FlowChoiceValue,
+  flows: readonly (Pick<FlowChoiceFlow, 'id'> & Partial<Pick<FlowChoiceFlow, 'steps'>>)[],
+  unavailableDomains: FlowUnavailableDomains = {},
+): boolean {
+  if (value.mode === 'local') return true;
+  const flow = flows.find((f) => f.id === value.flowId);
+  return !!flow && (!flow.steps || flowBlocks(flow.steps, unavailableDomains).length === 0);
 }
 
 export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
@@ -121,6 +144,7 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
       variant = 'default',
       disabled = false,
       locked,
+      unavailableDomains = {},
       ...props
     },
     ref,
@@ -148,6 +172,18 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
     const noFlows = status === 'ready' && flows.length === 0;
     const gone = !!suggested && status === 'ready' && !flows.some((f) => f.id === suggested.flowId);
     const missing = showRequired && flowMode && !chosen;
+    /* Why a flow can't take new AVs: the first domain on its route where Flows is off or that is inactive. */
+    const blockOf = (f: FlowChoiceFlow) => flowBlocks(f.steps, unavailableDomains)[0];
+    const takesNewAVs = flows.filter((f) => !blockOf(f));
+    const noneCan = status === 'ready' && flows.length > 0 && takesNewAVs.length === 0;
+    const chosenBlock = chosen && blockOf(chosen);
+    const flowError = missing
+      ? `Choose a flow, or keep it in ${domain}.`
+      : chosen && chosenBlock
+        ? `${chosen.name} can’t take new AVs: ${flowBlockCause(chosenBlock)}. ${
+            takesNewAVs.length > 0 ? `Choose another flow, or keep it in ${domain}.` : `Keep it in ${domain}.`
+          }`
+        : undefined;
 
     return (
       <div
@@ -166,10 +202,19 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
               value: 'flow',
               label: 'Send it through a flow',
               hint: noFlows ? `${domain} has no flows yet.` : (flowHint ?? `The flow’s domains work on it, one after another.`),
-              disabled: noFlows && !flowMode,
+              disabled: (noFlows || noneCan) && !flowMode,
             },
           ]}
         />
+
+        {noneCan && !flowMode && (
+          <p className="m-0 flex items-start gap-1 pl-7 text-body-sm-regular text-text-secondary">
+            <Icon name="info" size={16} className="mt-0.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+            <span>
+              None of {domain}’s flows can take new AVs right now, so it stays in {domain}.
+            </span>
+          </p>
+        )}
 
         {flowMode && (
           /* Under its answer, in line with the answers' text. */
@@ -189,20 +234,23 @@ export const FlowChoice = React.forwardRef<HTMLDivElement, FlowChoiceProps>(
                     “{suggested.name}” isn’t one of {domain}’s flows any more. Choose another, or keep it in {domain}.
                   </Banner>
                 )}
-                <Field label="Which flow" required error={missing ? `Choose a flow, or keep it in ${domain}.` : undefined}>
+                <Field label="Which flow" required error={flowError}>
                   <Select
                     placeholder="Choose a flow"
                     value={chosen ? chosen.id : ''}
                     disabled={disabled}
                     onChange={(flowId) => onChange({ mode: 'flow', flowId })}
-                    options={flows.map((f) => ({
-                      value: f.id,
-                      label: suggested?.flowId === f.id ? `${f.name} (chosen by ${suggested.by})` : f.name,
-                    }))}
+                    options={flows.map((f) =>
+                      /* A flow that can't be chosen says only that: who chose it is moot, and a longer label is cut off. */
+                      blockOf(f)
+                        ? { value: f.id, label: `${f.name} (can’t take new AVs)`, disabled: true }
+                        : { value: f.id, label: suggested?.flowId === f.id ? `${f.name} (chosen by ${suggested.by})` : f.name },
+                    )}
                     className="w-full"
                   />
                 </Field>
-                {chosen && (
+                {chosen && !chosenBlock && (
+                  /* Where it goes next; not for a flow it can't go through. */
                   <div className="flex flex-col gap-2 rounded-md border border-stroke-subtle bg-surface-neutral-faint p-3">
                     <FlowRoute steps={chosen.steps} size="sm" emphasizeFirst label={`Route of ${chosen.name}`} />
                     {chosen.steps[0] !== domain ? (
