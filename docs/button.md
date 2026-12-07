@@ -12,6 +12,7 @@ The primary interactive control.
 | `tertiary` | Dense toolbars, icon-only actions, table rows | no limit |
 | `neutral-tertiary` | A toolbar's actions, as text in the neutral palette (the bulk bar's Status, Urgency): controls, not calls to action | no limit |
 | `critical-primary` | Destructive, irreversible actions only (it was `danger` before November 2026) | 1 |
+| `critical-secondary` | A destructive action that is not the page's main one: outlined in red, no fill (a domain's page: **Deactivate domain**, beside the page's own Save Changes). It asks first, and the question's answer is the `critical-primary` | 1 |
 | `critical-tertiary` | A destructive answer that sits quietly beside others: red text, no fill (Figma's Style=Text, red: the AV edit page's **Discard**, and the bulk bar's **Delete**). It asks first (a confirm), like `critical-primary` | 1 |
 | `link` | Inline navigation that reads as text | no limit |
 
@@ -19,7 +20,7 @@ The primary interactive control.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `variant` | `primary \| secondary \| neutral \| tertiary \| neutral-tertiary \| critical-primary \| critical-tertiary \| link` | `primary` | |
+| `variant` | `primary \| secondary \| neutral \| tertiary \| neutral-tertiary \| critical-primary \| critical-secondary \| critical-tertiary \| link` | `primary` | |
 | `size` | `sm \| md \| lg` | `md` | `sm` only in dense contexts (tables, toolbars) |
 | `fullWidth` | `boolean` | `false` | Mobile forms and modals footers |
 | `loading` | `boolean` | `false` | Swaps the left icon for a spinner and ignores presses, but **keeps focus** (`aria-disabled`, not `disabled`) |
@@ -44,6 +45,21 @@ border: the **label** is what identifies this control, at 7.58:1, and the
 border is reinforcement. In dark the border is 3.07:1 and clears the bar
 outright. If a neutral button ever ships with no label, that reasoning stops
 holding and the border needs a stronger token.
+
+### `critical-secondary`: the outlined red
+
+Built from the `accent.critical.outline.*` tokens (December 2026, for the domain page's **Deactivate domain**). Its fill is
+clear at rest, so it is measured against what it sits on, the page (`surface.canvas`) or a card (`surface.elevated`):
+
+| State | Label | Edge |
+|---|---|---|
+| At rest | `content.default`: 4.56:1 / 4.77:1 light, 6.18:1 / 5.06:1 dark | `border.default`: 3.64:1 / 3.81:1 light, 3.74:1 / 3.07:1 dark |
+| Hovered (on `surface.hover`) | `content.hover`: 5.87:1 light, 8.42:1 dark | `border.hover` |
+| Pressed (on `surface.pressed`) | `content.pressed`: 6.85:1 light, 6.90:1 dark | `border.pressed` |
+
+The rest label would drop to 4.36:1 on the light hover tint, so, as `critical-tertiary` does, the label takes a darker step
+where the default would fail: one step on when hovered, another when pressed. The story **Critical secondary contrast, both
+themes** tests every pair.
 
 ## Pairing with fields
 
@@ -78,4 +94,5 @@ Toolbars and filter rows use 40: `md` fields with `md` buttons (the filter bar a
 - Don't hardcode colors or spacing. `className="bg-[#336afa]"` is a bug — add a token instead.
 - Don't stack two `primary` buttons side by side.
 - Don't use `critical-primary` for "Cancel".
+- Don't use `critical-secondary` for the answer in a question: the answer is the filled `critical-primary`, and the outlined red is the action on the page that asks it.
 - Don't handle a press in `onClick` to explain why a button is `aria-disabled`. It never runs: put the reason in the button's description (`aria-describedby`) or beside it.

@@ -27,7 +27,7 @@ const meta = {
   argTypes: {
     userType: {
       control: 'inline-radio',
-      options: ['user', 'admin', 'admin-dev', 'super-admin'],
+      options: ['user', 'user-dev', 'admin', 'admin-dev', 'super-admin'],
     },
     collapsed: { control: 'boolean' },
     showDomainSelector: { control: 'boolean' },
@@ -126,7 +126,7 @@ export const EveryUserType: Story = {
        height and "Report a problem" sits at the bottom of each — the gap
        above it, at least the rail's own 32, shows it is pinned there. */
     <div className="flex gap-6 overflow-x-auto bg-surface-canvas p-6">
-      {(['user', 'admin', 'admin-dev', 'super-admin'] as SidebarUserType[]).map((t) => (
+      {(['user', 'user-dev', 'admin', 'admin-dev', 'super-admin'] as SidebarUserType[]).map((t) => (
         <div key={t} className="flex flex-col gap-2">
           <p className="text-label-sm-medium text-text-tertiary">{t}</p>
           <Sidebar userType={t} active="dashboard" className="flex-1 rounded-md border" />
