@@ -60,12 +60,13 @@ Developers, and anyone else outside the design team, can design too, with
 any tool and in any way. The one rule: **design with this repo**, from its
 components and tokens as they are on `main`.
 
-What a contributor makes is a **draft** (or sketch): a proposal, not a
-finished design. It can be anything that shows the idea: a branch with a
-screen built from the components, screenshots, a recording, a list of
-requirements. Label it as a draft.
+What a contributor makes is a **sketch**: a proposal, not a finished
+design. It comes as a pull request like any other: a branch, the template,
+the checks, opened as a draft PR and marked ready for review when it's done.
+The PR can carry whatever shows the idea best: a screen built from the
+components, screenshots, a recording, the requirements it answers.
 
-The design team then takes it through
+Reviewing it, the design team takes the idea through
 [Designing something new](#designing-something-new): the design in Figma,
 the flow in FigJam, then the components, the prototype and the scenarios.
 They may keep it, change it, or redesign it.
@@ -74,17 +75,18 @@ They may keep it, change it, or redesign it.
   anything that hasn't been given to you.
 - **Say early what you're working on.** Features get built at the same
   time. An issue assigned to you, or a word to the PM, shows the overlap
-  before two drafts collide.
-- **A draft never changes these on its own:** a new component, pattern or
+  before two PRs collide.
+- **A sketch never changes these on its own:** a new component, pattern or
   token; an existing component's props; the prototype's screens or
-  scenarios; releases or `CHANGELOG.md`. If the idea needs one, the draft
+  scenarios; releases or `CHANGELOG.md`. If the idea needs one, the PR
   says so, and it comes out of the design team's steps.
 - **Fixes that raise no design question** (a bug, an accessibility fix, a
-  test, a docs correction) come as a normal PR, the usual way below. A
-  designer or the owner reviews it, then the lead approves.
+  test, a docs correction) aren't sketches: they're reviewed as they are.
+- Either way, a designer or the owner reviews the PR, then the lead
+  approves.
 
-  > "I'm a developer. This screen needs a bulk export. Draft it from the
-  > design system's components and label it as a draft for the design team."
+  > "I'm a developer. This screen needs a bulk export. Sketch it from the
+  > design system's components and open a PR for the design team."
 
 ## Branches
 

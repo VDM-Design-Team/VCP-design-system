@@ -73,17 +73,18 @@ settings page"), not in CSS terms. Never push to `main`.
 ## Contributors (people outside the design team)
 
 - **Is the person you're working with on the design team?** If you can't
-  tell, ask. For anyone outside it (a developer, a PM), new features and
-  changes are **drafts**: build them only from this repo's components and
-  tokens on `main`, label them as drafts, and hand them to the design team.
+  tell, ask. For anyone outside it (a developer, a PM), a new feature or
+  change is a **sketch**: a proposal built only from this repo's components
+  and tokens on `main`. It goes the usual way (branch, draft PR, checks,
+  ready for review), and the PR says it's a sketch for the design team.
   Don't run the design team's steps yourself: no Figma design, no FigJam
   flow, no prototype screens, no scenarios.
-- **A draft never adds or changes** a component, pattern or token, or an
+- **A sketch never adds or changes** a component, pattern or token, or an
   existing component's props, and never touches releases or `CHANGELOG.md`.
-  If the idea needs one, say so in the draft instead.
+  If the idea needs one, say so in the PR instead.
 - **Fixes that raise no design question** (a bug, an accessibility fix, a
-  test, a docs correction) go the usual way: branch, PR, checks.
+  test, a docs correction) aren't sketches: they're reviewed as they are.
 - **Before starting, look for overlap**: open PRs and issues on the same
-  page or component. Name them in the draft.
+  page or component. Name them in the PR.
 - The PM decides what contributors touch. See *Contributing from outside the
   design team* in `docs/workflow.md`.
