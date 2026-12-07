@@ -71,6 +71,20 @@ don't count.
 Editing a flow in use keeps its steps and lets its name change: see `docs/flow-editor-modal.md`. Figma: VCP Pages -
 Flows, page Flows, 02d to 02f.
 
+## Flows off or a domain inactive
+
+**A flow through a domain where Flows is off, or that is inactive, can't take new AVs** (decided 7 December 2026). Pass
+those domains as `unavailableDomains` (`{ Marketing: 'inactive', Content: 'flows-off' }`); the page hands them to both:
+
+- **The list** (`FlowLibrary`) tags each such flow "Can't take new AVs" and says why under its route: "Flows is off in
+  Content. AVs already under way on this flow still finish the route." or "Marketing is inactive. AVs that reach its step
+  wait there until it is active again."
+- **The editor** (`FlowEditorModal`) lists those domains in the steps as "Marketing (inactive)", not to be chosen, and
+  warns on a step already on one. Saving is still allowed.
+
+Turning Flows off and making a domain inactive are the Super Admin's, on the Domains page; this page only shows what
+follows. Figma: VCP Pages - Flows, page Flows, 01 (the list) and 02c (the editor).
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -84,6 +98,7 @@ Flows, page Flows, 02d to 02f.
 | `onRetry` | `() => void` | — | The Retry after a failed load |
 | `onSave` | `(result, { mode, flow? }) => void \| Promise<void>` | required | |
 | `onDelete` | `(flow) => void \| Promise<void>` | required | Only for a flow no AV uses |
+| `unavailableDomains` | `Record<domain, 'flows-off' \| 'inactive'>` | `{}` | Domains where Flows is off or that are inactive. Passed to `FlowLibrary` and `FlowEditorModal` |
 | `className`, rest | | | On the wrapping `div` |
 
 ## What it lays out

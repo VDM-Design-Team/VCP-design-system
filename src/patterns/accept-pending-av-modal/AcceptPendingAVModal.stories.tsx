@@ -270,6 +270,54 @@ export const InitiatorsChoiceGone: Story = {
   },
 };
 
+/** Product's flows (VCP Pages - Flows, 04): Flows is off in Quality Assurance, and Marketing is inactive. */
+const PRODUCT_FLOWS = [
+  { id: 'p-dev', name: 'Build in Development', steps: ['Product', 'Development'] },
+  { id: 'p-dqp', name: 'Build, test, then final review', steps: ['Product', 'Development', 'Quality Assurance', 'Product'] },
+  { id: 'p-mkt', name: 'Marketing first', steps: ['Product', 'Marketing', 'Product'] },
+];
+
+/**
+ * The initiator proposed "Marketing first", then Marketing became inactive (designed 7 Dec 2026, Figma 04). The dialog
+ * opens on the proposal with the error already showing. Confirm only moves focus there until the Admin chooses another
+ * flow or keeps it in Product; the error goes as soon as they do.
+ */
+export const ProposedFlowCantTakeNewAVs: Story = {
+  args: {
+    showMultipart: false,
+    onConfirm: fn(),
+    flow: {
+      domain: 'Product',
+      flows: PRODUCT_FLOWS,
+      suggested: { flowId: 'p-mkt', name: 'Marketing first', by: 'Ali H.' },
+      unavailableDomains: { 'Quality Assurance': 'flows-off', Marketing: 'inactive' },
+    },
+  },
+  play: async ({ args }) => {
+    const dialog = within(await screen.findByRole('dialog'));
+    const select = dialog.getByRole('combobox', { name: /^Which flow/ });
+    await expect(select).toHaveDisplayValue('Marketing first (can’t take new AVs)');
+    await expect(
+      dialog.getByText('Marketing first can’t take new AVs: Marketing is inactive. Choose another flow, or keep it in Product.'),
+    ).toBeInTheDocument();
+    await expect(dialog.queryByRole('list', { name: /^Route of/ })).not.toBeInTheDocument();
+  },
+};
+
+/** Confirm on that proposal does nothing but take focus to Which flow. Keeping it in Product then accepts it as local work. */
+export const ConfirmWaitsForAnotherChoice: Story = {
+  args: { ...ProposedFlowCantTakeNewAVs.args, onConfirm: fn() },
+  play: async ({ args }) => {
+    const dialog = within(await screen.findByRole('dialog'));
+    await userEvent.click(dialog.getByRole('button', { name: 'Confirm' }));
+    await expect(args.onConfirm).not.toHaveBeenCalled();
+    await waitFor(() => expect(dialog.getByRole('combobox', { name: /^Which flow/ })).toHaveFocus());
+    await userEvent.click(dialog.getByRole('radio', { name: 'Keep it in Product' }));
+    await userEvent.click(dialog.getByRole('button', { name: 'Confirm' }));
+    await expect(args.onConfirm).toHaveBeenCalledWith({ multipart: false });
+  },
+};
+
 /** Multipart and the flow together: the two decisions, one under the other. With both, each part goes through the flow. */
 export const MultipartAndFlow: Story = {
   args: { parts: PARTS, multipart: true, flow: { domain: 'Product', flows: FLOWS, suggested: { flowId: 'p-dev', name: 'Build in Development', by: 'Ali H.' } } },

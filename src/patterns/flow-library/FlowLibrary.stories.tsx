@@ -119,6 +119,42 @@ export const Failed: Story = {
   },
 };
 
+/** Product's flows when Flows is off in Quality Assurance and Marketing is inactive (Figma: VCP Pages - Flows, 01). */
+const BLOCKED_FLOWS: FlowLibraryFlow[] = [
+  { id: 'p-dqp', name: 'Build, test, then final review', steps: ['Product', 'Development', 'Quality Assurance', 'Product'], usedBy: 3 },
+  { id: 'p-mkt', name: 'Marketing first', steps: ['Product', 'Marketing', 'Product'], usedBy: 1 },
+  { id: 'p-dev-ok', name: 'Build in Development', steps: ['Product', 'Development'], usedBy: 5 },
+  { id: 'p-qa', name: 'Test before release', steps: ['Product', 'Quality Assurance'] },
+];
+
+/**
+ * Flows that can't take new AVs (designed 7 Dec 2026): a **Can't take new AVs** tag and the reason under the route, in
+ * the list's own order. Flows off: the AVs under way on it still finish the route. Inactive: AVs wait at its step.
+ */
+export const CantTakeNewAVs: Story = {
+  args: { flows: BLOCKED_FLOWS, unavailableDomains: { 'Quality Assurance': 'flows-off', Marketing: 'inactive' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rows = canvas.getAllByRole('listitem').filter((li) => li.querySelector('h3'));
+    await expect(rows.map((r) => r.querySelector('h3')?.textContent)).toEqual([
+      'Build, test, then final review',
+      'Marketing first',
+      'Build in Development',
+      'Test before release',
+    ]);
+    await expect(within(rows[0]).getByText('Can’t take new AVs')).toBeInTheDocument();
+    await expect(
+      within(rows[0]).getByText('Flows is off in Quality Assurance. AVs already under way on this flow still finish the route.'),
+    ).toBeInTheDocument();
+    await expect(
+      within(rows[1]).getByText('Marketing is inactive. AVs that reach its step wait there until it is active again.'),
+    ).toBeInTheDocument();
+    await expect(within(rows[2]).queryByText('Can’t take new AVs')).not.toBeInTheDocument();
+    await expect(within(rows[3]).getByText('Flows is off in Quality Assurance.')).toBeInTheDocument();
+    await expect(within(rows[0]).getByRole('button', { name: 'Actions for Build, test, then final review' })).toBeInTheDocument();
+  },
+};
+
 /** Every colour is a semantic token, so the dark theme comes for free via `.dark`. */
 export const LightAndDark: Story = {
   name: 'Light and dark',
