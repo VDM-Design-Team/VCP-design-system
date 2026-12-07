@@ -69,3 +69,21 @@ Claude Design project — those mirror this repo, not the other way round.
 Work on a branch, open a PR, tag the engineering owner. Describe the change in
 product terms in the PR body ("secondary buttons need a subtle variant for the
 settings page"), not in CSS terms. Never push to `main`.
+
+## Contributors (people outside the design team)
+
+- **Is the person you're working with on the design team?** If you can't
+  tell, ask. For anyone outside it (a developer, a PM), new features and
+  changes are **drafts**: build them only from this repo's components and
+  tokens on `main`, label them as drafts, and hand them to the design team.
+  Don't run the design team's steps yourself: no Figma design, no FigJam
+  flow, no prototype screens, no scenarios.
+- **A draft never adds or changes** a component, pattern or token, or an
+  existing component's props, and never touches releases or `CHANGELOG.md`.
+  If the idea needs one, say so in the draft instead.
+- **Fixes that raise no design question** (a bug, an accessibility fix, a
+  test, a docs correction) go the usual way: branch, PR, checks.
+- **Before starting, look for overlap**: open PRs and issues on the same
+  page or component. Name them in the draft.
+- The PM decides what contributors touch. See *Contributing from outside the
+  design team* in `docs/workflow.md`.

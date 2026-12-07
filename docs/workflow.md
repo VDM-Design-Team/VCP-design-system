@@ -54,6 +54,38 @@ is the source of truth again, and Figma and the board follow it
   > "Design a way to cancel a flow halfway. Start in Figma: just the design,
   > every detail, before any flow or code."
 
+## Contributing from outside the design team
+
+Developers, and anyone else outside the design team, can design too, with
+any tool and in any way. The one rule: **design with this repo**, from its
+components and tokens as they are on `main`.
+
+What a contributor makes is a **draft** (or sketch): a proposal, not a
+finished design. It can be anything that shows the idea: a branch with a
+screen built from the components, screenshots, a recording, a list of
+requirements. Label it as a draft.
+
+The design team then takes it through
+[Designing something new](#designing-something-new): the design in Figma,
+the flow in FigJam, then the components, the prototype and the scenarios.
+They may keep it, change it, or redesign it.
+
+- **The PM decides what contributors touch.** Ask before starting on
+  anything that hasn't been given to you.
+- **Say early what you're working on.** Features get built at the same
+  time. An issue assigned to you, or a word to the PM, shows the overlap
+  before two drafts collide.
+- **A draft never changes these on its own:** a new component, pattern or
+  token; an existing component's props; the prototype's screens or
+  scenarios; releases or `CHANGELOG.md`. If the idea needs one, the draft
+  says so, and it comes out of the design team's steps.
+- **Fixes that raise no design question** (a bug, an accessibility fix, a
+  test, a docs correction) come as a normal PR, the usual way below. A
+  designer or the owner reviews it, then the lead approves.
+
+  > "I'm a developer. This screen needs a bulk export. Draft it from the
+  > design system's components and label it as a draft for the design team."
+
 ## Branches
 
 Branches are named for the **change**, never the person:
@@ -213,11 +245,10 @@ job. **Approving and merging** belongs to the seats:
   designer's review is what the lead reads first on a **contributor's**
   change (the owner or lead then does the merge). Consistently good reviews
   are the path to the owner seat.
-- **Contributors** — team members who aren't designers. They design with
-  Claude and open pull requests exactly like everyone else — same branches,
-  same template, same checks, same visual review comment — but they never
-  review, approve, or merge. A contributor's PR waits for a designer's or
-  the owner's review, then the lead's approval.
+- **Contributors** — anyone outside the design team, developers included.
+  They never review, approve, or merge. What they bring, and how it
+  travels, is in
+  [Contributing from outside the design team](#contributing-from-outside-the-design-team).
 
 A **big change** is any of: a new component or pattern, a change to core or
 semantic tokens, or a breaking change (rename/removal). Everything else —
