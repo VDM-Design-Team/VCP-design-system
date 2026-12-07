@@ -75,6 +75,7 @@ pointer-transparent so clicks land on the control.
 | Placeholder (nothing chosen) | `text.subtle`, regular weight (`body-sm-regular`; `caption-md-regular` at `sm`) | 4.76 / 5.71 |
 | Chosen value | `text.primary`, medium weight (`body-sm-medium`; `caption-md-medium` at `sm`) | 20.17 / 14.63 |
 | Option text in the popup | `text.primary` on `surface.elevated` (where the browser honours it) | 20.17 / 14.63 |
+| A disabled option in the popup | `text.disabled` (where the browser honours it; elsewhere the platform greys it) | exempt: disabled |
 | Option group label | `text.tertiary` | 7.58 / 9.85 |
 | Error message | `accent.critical.outline.content`, `caption-md-medium` | as `Field`'s |
 | Warning edge | `accent.warning.outline.border.default` | as `SearchSelect`'s; `npm run check:field-contrast` covers it |

@@ -94,10 +94,12 @@ such domain, in route order, a domain that comes twice said once:
 
 | Why | Line |
 |---|---|
-| Flows is off in the domain | "Flows is off in Content. The 3 AVs already on this flow still finish the route." (one AV: "The 1 AV … still finishes the route."; no AV: the first sentence only) |
+| Flows is off in the domain | "Flows is off in Content. AVs already under way on this flow still finish the route." (a flow no AV uses: the first sentence only) |
 | The domain is inactive | "Marketing is inactive. AVs that reach its step wait there until it is active again." |
 
-The number is `usedBy` (or `usedOn`'s length). The reason is `flowBlockReason` from `lib/flow-route`, shared with the
+**No number** (decided 7 December 2026): `usedBy` counts AVs that only proposed the flow too, and those can't be
+accepted onto it, so they won't finish it. Whether the second sentence shows depends on `usedBy` (or `usedOn`'s length)
+above 0. The reason is `flowBlockReason` from `lib/flow-route`, shared with the
 editor's warning. Figma: VCP Pages - Flows, page Flows, 01.
 
 ## Tokens

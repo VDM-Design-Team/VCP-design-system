@@ -167,7 +167,7 @@ export const FlowsOffInADomain: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Can’t take new AVs')).toBeInTheDocument();
     await expect(
-      canvas.getByText('Flows is off in Quality Assurance. The 4 AVs already on this flow still finish the route.'),
+      canvas.getByText('Flows is off in Quality Assurance. AVs already under way on this flow still finish the route.'),
     ).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Add Flow' }));
     const d = within(await screen.findByRole('dialog', { name: 'Add Flow' }));

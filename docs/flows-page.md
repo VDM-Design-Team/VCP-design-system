@@ -77,7 +77,7 @@ Flows, page Flows, 02d to 02f.
 those domains as `unavailableDomains` (`{ Marketing: 'inactive', Content: 'flows-off' }`); the page hands them to both:
 
 - **The list** (`FlowLibrary`) tags each such flow "Can't take new AVs" and says why under its route: "Flows is off in
-  Content. The 3 AVs already on this flow still finish the route." or "Marketing is inactive. AVs that reach its step
+  Content. AVs already under way on this flow still finish the route." or "Marketing is inactive. AVs that reach its step
   wait there until it is active again."
 - **The editor** (`FlowEditorModal`) lists those domains in the steps as "Marketing (inactive)", not to be chosen, and
   warns on a step already on one. Saving is still allowed.

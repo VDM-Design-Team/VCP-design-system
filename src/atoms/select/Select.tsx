@@ -84,8 +84,9 @@ const control = cva(
        (`data-placeholder`), not on an empty value, and only while enabled, so the disabled colour wins. */
     "enabled:has-[option[data-placeholder]:checked]:text-text-subtle",
     'disabled:cursor-not-allowed disabled:text-text-disabled',
-    /* The popup is the platform's; where the browser honours it, give the options the tokens. */
-    '[&_option]:bg-surface-elevated [&_option]:text-text-primary [&_optgroup]:text-text-tertiary',
+    /* The popup is the platform's; where the browser honours it, give the options the tokens. A disabled option
+       reads as one there too, or it would look as pickable as the rest. */
+    '[&_option]:bg-surface-elevated [&_option]:text-text-primary [&_option:disabled]:text-text-disabled [&_optgroup]:text-text-tertiary',
     /* Room for the caret on the right. */
     'py-0 pl-3 pr-9',
   ],

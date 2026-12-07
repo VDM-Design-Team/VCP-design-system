@@ -129,7 +129,7 @@ const BLOCKED_FLOWS: FlowLibraryFlow[] = [
 
 /**
  * Flows that can't take new AVs (designed 7 Dec 2026): a **Can't take new AVs** tag and the reason under the route, in
- * the list's own order. Flows off: the AVs already on it still finish the route. Inactive: AVs wait at its step.
+ * the list's own order. Flows off: the AVs under way on it still finish the route. Inactive: AVs wait at its step.
  */
 export const CantTakeNewAVs: Story = {
   args: { flows: BLOCKED_FLOWS, unavailableDomains: { 'Quality Assurance': 'flows-off', Marketing: 'inactive' } },
@@ -144,7 +144,7 @@ export const CantTakeNewAVs: Story = {
     ]);
     await expect(within(rows[0]).getByText('Can’t take new AVs')).toBeInTheDocument();
     await expect(
-      within(rows[0]).getByText('Flows is off in Quality Assurance. The 3 AVs already on this flow still finish the route.'),
+      within(rows[0]).getByText('Flows is off in Quality Assurance. AVs already under way on this flow still finish the route.'),
     ).toBeInTheDocument();
     await expect(
       within(rows[1]).getByText('Marketing is inactive. AVs that reach its step wait there until it is active again.'),

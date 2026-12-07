@@ -30,8 +30,8 @@ import { Menu, type MenuItem } from '../../components/menu';
  *   toast.
  * - **A flow that can't take new AVs** (designed 7 Dec 2026): its route passes a domain in `unavailableDomains` (Flows
  *   off, or inactive). It keeps its place and its ⋯, and gets a **Can't take new AVs** tag beside its name and one line
- *   under its route per such domain: "Flows is off in Quality Assurance. The 3 AVs already on this flow still finish the
- *   route." or "Marketing is inactive. AVs that reach its step wait there until it is active again."
+ *   under its route per such domain: "Flows is off in Quality Assurance. AVs already under way on this flow still finish
+ *   the route." or "Marketing is inactive. AVs that reach its step wait there until it is active again."
  * - **"In use on 3 AVs"** under a route (`usedBy`): AVs that proposed the flow or are on it. Such a flow keeps its steps
  *   and can't be deleted until they are removed from it (decided 7 Dec 2026); the page's dialogs list them (`usedOn`).
  *
@@ -98,15 +98,17 @@ const DEFAULT_DESCRIPTION =
 
 const avs = (n: number) => `${n} ${n === 1 ? 'AV' : 'AVs'}`;
 
-/** What it means for the AVs, after the reason: those on a flow carry on past Flows off, and wait at an inactive domain. */
-const blockConsequence = (reason: FlowDomainBlock, usedBy: number) =>
+/**
+ * What it means for the AVs, after the reason: those under way carry on past Flows off, and wait at an inactive domain.
+ * No number: `usedBy` counts proposed AVs too, and those can't be accepted onto the flow, so they won't finish it
+ * (decided 7 Dec 2026).
+ */
+const blockConsequence = (reason: FlowDomainBlock, inUse: boolean) =>
   reason === 'inactive'
     ? 'AVs that reach its step wait there until it is active again.'
-    : usedBy === 1
-      ? 'The 1 AV already on this flow still finishes the route.'
-      : usedBy > 1
-        ? `The ${usedBy} AVs already on this flow still finish the route.`
-        : '';
+    : inUse
+      ? 'AVs already under way on this flow still finish the route.'
+      : '';
 
 export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
   (
@@ -245,7 +247,7 @@ export const FlowLibrary = React.forwardRef<HTMLElement, FlowLibraryProps>(
                     <p key={block.domain} className="m-0 flex items-start gap-1 text-body-sm-regular text-text-secondary">
                       <Icon name="warning" size={16} className="mt-0.5 shrink-0 text-accent-warning-outline-content-default" aria-hidden="true" />
                       <span>
-                        {[flowBlockReason(block), blockConsequence(block.reason, flow.usedBy ?? flow.usedOn?.length ?? 0)]
+                        {[flowBlockReason(block), blockConsequence(block.reason, (flow.usedBy ?? flow.usedOn?.length ?? 0) > 0)]
                           .filter(Boolean)
                           .join(' ')}
                       </span>
