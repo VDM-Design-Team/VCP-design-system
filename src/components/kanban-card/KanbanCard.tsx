@@ -121,11 +121,13 @@ export const KanbanCard = React.forwardRef<HTMLDivElement, KanbanCardProps>(
             />
           ) : null}
         </div>
-        <p id={titleId} className="line-clamp-3 text-label-sm-medium text-text-primary">
+        {/* The three-line clamp hides whatever is outside its box, so it sits on the link itself: on the paragraph it
+            would cut the link's focus ring to slivers. */}
+        <p id={titleId} className={cn('text-label-sm-medium text-text-primary', !href && 'line-clamp-3')}>
           {href ? (
             <a
               href={href}
-              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
+              className="line-clamp-3 rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
             >
               {title}
             </a>

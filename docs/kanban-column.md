@@ -15,6 +15,8 @@ the cards sit 8 apart inside 8 padding.
 | Piece | Tier |
 |---|---|
 | `Button` | atom |
+| `Tooltip` | atom |
+| `TruncatedText` | component |
 
 Generated from the real imports — `npm test` fails if this list drifts.
 
@@ -32,7 +34,7 @@ children.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `name` | `string` | — | The stage: "In Progress". One line; a long name ends in an ellipsis |
+| `name` | `string` | — | The stage: "In Progress". One line; a long name ends in an ellipsis and says itself whole in a tooltip on hover and focus |
 | `count` | `number` | — | How many cards it shows |
 | `total` | `number` | — | With a filter on: how many it holds in all. The pill then reads `count/total` |
 | `filtered` | `boolean` | `false` | A search or filter is on: an empty column says "No matches" |
@@ -73,6 +75,12 @@ workflow's rules); the column only draws it.
   also why its faded text is exempt from the 4.5:1 minimum (WCAG exempts
   inactive parts); the moment the drag ends it is back to full contrast.
 - The gap is drawn, not read (`aria-hidden`).
+- **A cut-off name says itself whole.** "Ready for Deploy (For Merging)" does
+  not fit a header, so it ends in "…" (as Figma draws it). Hover or focus it
+  and a `Tooltip` shows the full name, measured the way `TruncatedText` does
+  (`useIsTruncated`). The heading is a tab stop only while it is cut, and the
+  tooltip does not describe it (`describe={false}`): the heading already
+  reads the whole name. Decided 7 December 2026.
 - Every colour is a semantic token, so dark works without a variant. The
   `LightAndDark` story shows both, drop states included.
 
