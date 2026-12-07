@@ -69,6 +69,42 @@ export const OverdueInDevelopment: Story = {
   args: { overdueDays: 12, domain: 'development' },
 };
 
+/**
+ * On a flow whose next step is at an inactive domain (Figma VCP Pages - Flows, 06, 7 Dec 2026): the handoff still goes
+ * ahead, and a warning banner says first where the AV goes and that it waits there. Nothing else changes.
+ */
+export const NextStepInactive: Story = {
+  args: { nextStep: { domain: 'Marketing', reason: 'inactive' } },
+  play: async () => {
+    const dialog = await screen.findByRole('dialog', { name: 'Handoff Added Value' });
+    await expect(within(dialog).getByText('Marketing is inactive')).toBeInTheDocument();
+    await expect(
+      within(dialog).getByText((_, el) => el?.textContent === 'It’s the next step of this AV’s flow. After the handoff the AV goes there as Pending and waits until Marketing is active again.'),
+    ).toBeInTheDocument();
+    await expect(within(dialog).getByRole('button', { name: 'Handoff' })).toBeEnabled();
+  },
+};
+
+/** Late as well: the flow's banner first, where the AV goes; then the form's own, how late it is. */
+export const NextStepInactiveAndOverdue: Story = {
+  args: { nextStep: { domain: 'Marketing', reason: 'inactive' }, overdueDays: 5 },
+  play: async () => {
+    const dialog = await screen.findByRole('dialog', { name: 'Handoff Added Value' });
+    const flow = within(dialog).getByText('Marketing is inactive');
+    const late = within(dialog).getByText('Overdue');
+    await expect(flow.compareDocumentPosition(late) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+};
+
+/** Flows is off at the next step's domain: nothing to say, since AVs already on a flow finish it. No banner. */
+export const NextStepFlowsOff: Story = {
+  args: { nextStep: { domain: 'Quality Assurance', reason: 'flows-off' } },
+  play: async () => {
+    const dialog = await screen.findByRole('dialog', { name: 'Handoff Added Value' });
+    await expect(within(dialog).queryByText(/Quality Assurance/)).toBeNull();
+  },
+};
+
 /** Every colour is a token. The dialog portals to `body`, so the theme global reaches it. */
 export const DarkTheme: Story = {
   globals: { theme: 'dark' },
