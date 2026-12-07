@@ -26,6 +26,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText('Added by Product.')).toBeInTheDocument();
+    // Product has its own code and glyph, no longer Design's DS and pen nib (Ali, 7 Dec 2026).
+    await expect(within(canvasElement).getByText('PD')).toBeVisible();
   },
 };
 

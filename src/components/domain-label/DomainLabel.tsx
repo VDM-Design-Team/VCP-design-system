@@ -5,7 +5,7 @@ import { Tooltip } from '../../atoms/tooltip';
 
 /**
  * DomainLabel — the small pill that says which domain something came from: a glyph and two
- * letters ("DS"), beside a deliverable link or on the corner of an attached file. Read off
+ * letters ("PD"), beside a deliverable link or on the corner of an attached file. Read off
  * Figma's `_Domain_Label` set: six domains, abbreviated, with or without a tooltip that spells it
  * out ("Added by Product").
  *
@@ -26,7 +26,7 @@ export type DomainKey = 'design' | 'development' | 'governance' | 'content' | 'p
 
 /** THE mapping — domain → glyph, code, short name and the name in full ("Added by Quality Assurance"). */
 export const DOMAINS: Record<DomainKey, { icon: IconName; code: string; name: string; fullName: string }> = {
-  design: { icon: 'pen-nib', code: 'DS', name: 'Product', fullName: 'Product' },
+  design: { icon: 'package', code: 'PD', name: 'Product', fullName: 'Product' },
   development: { icon: 'code', code: 'DV', name: 'Development', fullName: 'Development' },
   governance: { icon: 'bank', code: 'GV', name: 'Governance', fullName: 'Governance' },
   content: { icon: 'image', code: 'CN', name: 'Content', fullName: 'Content' },
