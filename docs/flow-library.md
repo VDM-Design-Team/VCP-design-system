@@ -20,6 +20,7 @@ the functional reference; the name is **Flows**, because Handoff already means d
 | `Tag` | atom |
 | `CardHeader` | component |
 | `EmptyState` | component |
+| `FlowAVList` (`FlowAvList`): its `FlowAV` type only, for `usedOn` | component |
 | `Menu` | component |
 
 Generated from the real imports — `npm test` fails if this list drifts.
@@ -49,7 +50,7 @@ A row with `canManage: false` has no menu even when the handlers are given: a fl
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `flows` | `FlowLibraryFlow[]` | required | `{ id, name, steps, owner?, skip?, usedBy?, canManage? }`. `steps` is the route, Start step first. `owner` is the domain it is assigned to, the first step when left out (flows saved before 4.0.0). `skip` is kept for the editor, not shown |
+| `flows` | `FlowLibraryFlow[]` | required | `{ id, name, steps, owner?, skip?, usedBy?, usedOn?, canManage? }`. `steps` is the route, Start step first. `owner` is the domain it is assigned to, the first step when left out (flows saved before 4.0.0). `skip` is kept for the editor, not shown |
 | `title` | `string` | `Flows` | The card's `h2`, and the list's name |
 | `description` | `ReactNode` | what a flow is | Under the title |
 | `status` | `ready \| loading \| error` | `ready` | `loading` draws three placeholder rows; `error` draws the failure |
@@ -65,7 +66,7 @@ A row with `canManage: false` has no menu even when the handlers are given: a fl
 
 | State | What shows |
 |---|---|
-| Flows | One row each: name, assigned domain (Super Admin), route, "In use on N AVs" when any unfinished AV is on it, ⋮ |
+| Flows | One row each: name, assigned domain (Super Admin), route, "In use on N AVs" when any AV proposed it or is on it, ⋮ |
 | No flows | "No flows yet", what a flow is for, and **Add Flow** when the viewer may add |
 | Filtered to nothing | "No flows are assigned to Governance", and how to see every flow. No Add: adding is not what the filter asked |
 | Loading | Three placeholder rows, `aria-busy`, and "Loading flows" in a status for screen readers |
@@ -76,9 +77,11 @@ recipes (`src/components/toast/recipes.ts`).
 
 ## Flows in use
 
-"In use on 3 AVs" is the number of unfinished AVs on the flow. It matters because **an AV keeps the route it started
-with** (decided 2 December 2026): editing a flow changes it only for AVs that choose it afterwards, and deleting one
-removes it from the choices while journeys already under way carry on. The edit and delete dialogs repeat the number.
+"In use on 3 AVs" (`usedBy`) is the number of AVs that proposed the flow (Pending, Backlog or Rejected, not accepted
+yet) or are on it. Drafts, completed and stopped flows don't count. It matters because **a flow in use keeps its steps
+and can't be deleted** until those AVs are removed from it (decided 7 December 2026, replacing 2 December's "an AV
+keeps the route it started with"). Its name can always change. The page's edit and delete dialogs repeat the number,
+and list the AVs from `usedOn`; this list only passes it on.
 
 ## Tokens
 

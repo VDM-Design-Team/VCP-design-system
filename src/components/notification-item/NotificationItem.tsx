@@ -14,9 +14,11 @@ import { ReplyCard, ReplyComposer, ReplyControl } from './NotificationReply';
  *
  * Read off Figma's `Notification_Item` (`2428:4412`): Default, Hover and Focused,
  * each with or without a comment preview. The message is Figma's
- * `_Message_Content`, fourteen kinds of event, which **this component owns** — the
- * way `StatusTag` owns status → tone — so no call site writes "John moved … to
- * the backlog" itself, and the bold and regular runs are the same everywhere.
+ * `_Message_Content`, fourteen kinds of event, plus two about flows that Figma
+ * doesn't draw (`flow-arrived`, `flow-stopped`; FigJam AV · 12). The sentences are
+ * **this component's** — the way `StatusTag` owns status → tone — so no call site
+ * writes "John moved … to the backlog" itself, and the bold and regular runs are
+ * the same everywhere.
  *
  * The whole row is the target: pass `href` and it is a link, or `onSelect` and it
  * is a button, and a click anywhere on it opens the item **except on the comment
@@ -55,7 +57,9 @@ export type NotificationKind =
   | 'completed'
   | 'viewer'
   | 'reacted'
-  | 'discarded';
+  | 'discarded'
+  | 'flow-arrived'
+  | 'flow-stopped';
 
 /**
  * Kind → the sentence, in two parts: the `verb` that follows the actor's name
@@ -69,13 +73,13 @@ const endSentence = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.
 
 const NOTIFICATION_PHRASES: Record<
   NotificationKind,
-  { verb: string; trail?: (status?: string) => string | undefined }
+  { verb: string; trail?: (event: { status?: string; domain?: string }) => string | undefined }
 > = {
   commented: { verb: 'commented on' },
   mention: { verb: 'mentioned you in a comment on' },
   /* With no status the sentence stops at the subject. The types ask for one, but
      a placeholder ("to [Status]") must never reach a user. */
-  moved: { verb: 'moved', trail: (s) => (s ? `to ${s}` : undefined) },
+  moved: { verb: 'moved', trail: ({ status }) => (status ? `to ${status}` : undefined) },
   pending: { verb: 'submitted', trail: () => 'for approval. Pending' },
   accepted: { verb: 'accepted' },
   updated: { verb: 'made an update to' },
@@ -90,6 +94,14 @@ const NOTIFICATION_PHRASES: Record<
   reacted: { verb: 'reacted to your comment on' },
   /* The Added Value was thrown away (AV · 02): it has no page any more, so the row never opens. */
   discarded: { verb: 'discarded' },
+  /* A step that isn't the flow's last was handed off: the System copied the AV to the next domain, Pending. Like
+     `moved`, a missing domain leaves the sentence shorter, never a placeholder. */
+  'flow-arrived': {
+    verb: 'handed off',
+    trail: ({ domain }) => (domain ? `to ${domain}, the next step of its flow. Pending` : '. The next step of its flow is Pending'),
+  },
+  /* The next domain's Admin rejected its step, so the flow stopped there. */
+  'flow-stopped': { verb: 'rejected', trail: ({ domain }) => (domain ? `, so its flow stopped at ${domain}` : ', so its flow stopped') },
 };
 
 export interface NotificationActor {
@@ -104,6 +116,10 @@ export interface NotificationActor {
  * `string | undefined` rather than `string` so a row built from data
  * (`status={event.status}`) still type-checks; an undefined status leaves the
  * "to …" off at runtime.
+ *
+ * The flow kinds (decided 3 Dec 2026, FigJam AV · 12) name a `domain`. It is
+ * optional in the types, so a list that passes any `NotificationKind` keeps
+ * compiling; pass it, or the sentence leaves the domain out.
  */
 type NotificationEvent =
   | {
@@ -111,12 +127,16 @@ type NotificationEvent =
       kind: Exclude<NotificationKind, 'moved'>;
       /** Only `moved` uses it; ignored here. */
       status?: string;
+      /** `flow-arrived`: the domain it was handed off to. `flow-stopped`: where the flow stopped. Ignored on the other kinds. */
+      domain?: string;
     }
   | {
       /** What happened. Picks the sentence. */
       kind: 'moved';
       /** The status it moved to ("to Confirmed prod"). Required for `moved`. */
       status: string | undefined;
+      /** Only the flow kinds use it; ignored here. */
+      domain?: string;
     };
 
 export interface NotificationItemBaseProps
@@ -183,6 +203,7 @@ export const NotificationItem = React.forwardRef<HTMLDivElement, NotificationIte
       actor,
       subject,
       status,
+      domain,
       time,
       unread = false,
       onToggleRead,
@@ -227,7 +248,7 @@ export const NotificationItem = React.forwardRef<HTMLDivElement, NotificationIte
     const composerUser = currentUser ?? actor;
 
     const phrase = NOTIFICATION_PHRASES[kind];
-    const trail = phrase.trail?.(status);
+    const trail = phrase.trail?.({ status, domain });
     const markLabel = `${unread ? 'Mark as read' : 'Mark as unread'}: ${subject}`;
     /* A discarded Added Value has no page: its row stays, says so, and opens nothing, whatever is passed. */
     const opens = kind !== 'discarded';
@@ -243,7 +264,7 @@ export const NotificationItem = React.forwardRef<HTMLDivElement, NotificationIte
         <span className="text-body-sm-regular">{trail ? subject : endSentence(subject)}</span>
         {trail && (
           <>
-            {!trail.startsWith('.') && ' '}
+            {!/^[.,]/.test(trail) && ' '}
             <span className="text-body-sm-bold">{endSentence(trail)}</span>
           </>
         )}{' '}

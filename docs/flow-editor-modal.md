@@ -16,6 +16,7 @@ domains" mode is gone: a flow is assigned to one domain, and its route can start
 | `Banner` | component |
 | `ConfirmModal` | component |
 | `Field` | component |
+| `FlowAVList` (`FlowAvList`) | component |
 | `FlowStepsEditor` | component |
 | `Modal` | component |
 
@@ -68,9 +69,25 @@ message goes as soon as it is fixed. A domain twice in a row shows at once, wher
 
 ## Flows in use
 
-**An AV keeps the route it started with** (decided 2 December 2026). Editing a flow that AVs are on (`flow.usedBy`)
-says so before anything changes: "In use on 4 AVs. Those AVs keep the route they started with. Your changes apply to AVs
-that choose this flow from now on."
+**A flow AVs use keeps its steps; its name can always change** (decided 7 December 2026, replacing 4.0.0's "an AV keeps
+the route it started with" and its In-use banner). A flow is in use while an AV has proposed it (Pending, Backlog or
+Rejected, not accepted yet) or is on it. Drafts don't count: a Draft that chose the flow simply gets the new steps.
+Completed and stopped flows don't count either.
+
+Editing a flow in use (`flow.usedBy` above 0) opens as usual, with **Name** editable. The **Steps** card is read-only
+(`FlowStepsEditor` `readOnly`): the route as numbered domains, no domain lists, grips, Customize, ✕ or +, under one line:
+
+> It's in use on **3 AVs**, so its steps can't change. To change them, remove those AVs from the flow first.
+
+**3 AVs** opens the list of them under the line (`flow.usedOn`, `FlowAVList`): each one's ID, its title as a link to
+the AV page of the flow's domain, and where it is, five at a time, under way first. Under it: "Open an AV, then ⋮ →
+Remove from flow." With no `usedOn`, "3 AVs" is plain text. **Save Changes** saves the name; the route and the stages it
+leaves out stay as saved.
+
+**Duplicating** is never locked: the copy is a new flow, and no AV uses it. Deleting a flow in use is refused by
+`FlowsPage`, with the same list.
+
+Figma: VCP Pages - Flows, page Flows, 02a (Edit Flow in use) and 02b (the list open).
 
 ## Closing
 
@@ -87,7 +104,7 @@ that choose this flow from now on."
 | `open` | `boolean` | required | |
 | `onClose` | `() => void` | required | Called once it may close: Cancel with nothing changed, or after Discard |
 | `mode` | `add \| edit \| duplicate` | `add` | |
-| `flow` | `FlowEditorFlow` | — | `{ name, steps, owner?, skip?, usedBy? }`: the flow to edit or duplicate. `steps` is the route, Start first; with no `owner` (saved before 4.0.0) its first step is taken |
+| `flow` | `FlowEditorFlow` | — | `{ name, steps, owner?, skip?, usedBy?, usedOn? }`: the flow to edit or duplicate. `steps` is the route, Start first; with no `owner` (saved before 4.0.0) its first step is taken. `usedBy`: how many AVs use it (proposed or under way); above 0, editing locks the steps. `usedOn`: those AVs (`FlowAV[]`), for the list "3 AVs" opens |
 | `owner` | `string` | — | The Admin's domain. Leave it out for a Super Admin |
 | `domains` | `string[]` | required | Every domain a step can be, and a flow can be assigned to |
 | `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress, for Customize |
@@ -104,6 +121,7 @@ The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `B
 |---|---|---|
 | "This flow will be created only in …" | `surface.neutral.faint`, `text.secondary`, the domain `text.primary` | `bg-surface-neutral-faint text-text-secondary` |
 | Its icon | `text.tertiary` | `text-text-tertiary` |
+| "It's in use on 3 AVs…" | the same box as "This flow will be created only in …"; "3 AVs" `text.link.*` | `bg-surface-neutral-faint text-text-secondary`, `text-text-link-default` |
 
 ## Accessibility
 
@@ -113,11 +131,14 @@ The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `B
 - **The save failure is announced** (`Banner` `live="assertive"`), and says that everything entered is still there.
 - **Discard is asked in its own alert dialog**; Keep editing returns focus to the dialog.
 - The steps' own keyboard, focus and announcements are `FlowStepsEditor`'s.
+- **"3 AVs" is a button** in the sentence, with `aria-expanded` and `aria-controls` on the list it opens. Focus stays on
+  it when the list opens or closes. Each AV in the list is a real link.
 
 ## Don't
 
 - **Don't close on Save.** Close when the save succeeded.
 - **Don't ask an Admin which domain.** Their flows are their own domain's; say so.
 - **Don't move a flow to another domain on edit.** Duplicate it and assign the copy.
-- **Don't let an edit change AVs already on the flow**, and don't hide that from the person editing it.
+- **Don't let the steps of a flow in use change**, and don't hide why: say how many AVs use it and let them see which.
+- **Don't lock the name.** Renaming is always allowed.
 - **Don't call an empty field an error before Save.** Once a field has said what it needs, it updates as it is fixed.

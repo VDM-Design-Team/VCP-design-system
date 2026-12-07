@@ -285,9 +285,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
     userType: {
       name: 'User type',
-      description: 'Which of the four rails the design draws (`userType`).',
+      description: 'Which of the five rails the design draws (`userType`).',
       ...select('Sidebar', {
         user: 'User',
+        'user-dev': 'User Dev',
         admin: 'Admin',
         'admin-dev': 'Admin Dev',
         'super-admin': 'Super Admin',

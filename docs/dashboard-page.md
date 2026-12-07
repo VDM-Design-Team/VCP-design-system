@@ -86,7 +86,7 @@ One view means no switch. The super admin's dashboard is not this pattern (`Supe
 | Role | What the page passes |
 |---|---|
 | **Development admin** | `cycle` and `quarter`, `filters` with a team and Export |
-| **Development user** | `cycle` with only `valueCards` (their own Added Values) and `missed`; no `quarter`, no `filters`. One view, so no switch (Figma's `ICYMI_Dashboard`, `1552:13939`) |
+| **Development user** | `cycle` with only `valueCards` (their own Added Values) and `missed`; no `quarter`, no `filters`. One view, so no switch (Figma's `ICYMI_Dashboard`, `1552:13939`). Value Cards' "whose" select offers only their own: All, Initiated, Assigned, no Team *(design lead, 7 Dec 2026)* |
 | **A domain with no cycles** (Design, Content) | `quarter` only, with `missed` after Value Cards |
 | **Super admin** | Not this pattern: no switch, its own `SuperAdminMetrics` |
 

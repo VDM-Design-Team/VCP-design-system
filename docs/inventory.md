@@ -108,7 +108,7 @@ Grouped as Storybook groups them (`Components/<group>/<Piece>`).
 | `EmptyState` | #38 | |
 | `FileAttachment` | #48 | |
 | `FlowChoice` | #482 | V2 Flows (AV VCP-14289): keep an AV in its domain or send it through a flow; the AV form and the accept dialog |
-| `FlowJourney` | #483 | V2 Flows (AV VCP-14289): an AV's visits along its flow, on the AV page |
+| `FlowJourney` | #483 | V2 Flows (AV VCP-14289): the AV page's Flow card, the route with the AV's step and its status (redesigned in #506) |
 | `FlowStepsEditor` | #481 | V2 Flows (AV VCP-14289): a flow's steps, owner locked, V2's route rules |
 | `HolidaySourceBadge` | #285 | |
 | `HolidayTypeTag` | #285 | |

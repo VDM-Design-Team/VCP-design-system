@@ -51,6 +51,13 @@ They live in one place, `checkFlowSteps(steps)` in `src/lib/flow-route.ts`.
 **Names follow the place.** A step moved or left at the end is the Last step; the selects, the ✕ and the grips are named
 for where each step is now.
 
+## Read-only: a flow in use
+
+`readOnly` draws the route as it is, to read, not change: each step a number and its domain, with no domain lists,
+grips, Customize, ✕ or **+**. The description shortens to "The work goes through these domains in order." Say why in
+`notice`, under it. `FlowEditorModal` uses it for a flow AVs use (decided 7 December 2026): "It's in use on 3 AVs, so
+its steps can't change." The stages each step leaves out are kept as saved and not shown. `onChange` is never called.
+
 ## Moving a step
 
 Every step after the first has a grip (`dots-six-vertical`) at its left (decided 2 Dec 2026, reversing the 4.0.0 "re-pick
@@ -98,8 +105,10 @@ own domain. A step that may not be customized keeps its **Customize**, inert, an
 | `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress |
 | `showErrors` | `boolean` | `false` | Say which steps still need a domain. Set it once a save was tried |
 | `title` | `string` | `Steps` | The card's heading |
-| `description` | `ReactNode` | "The work goes through these domains in order. A domain can come back later, never twice in a row." | Under the heading |
+| `description` | `ReactNode` | "The work goes through these domains in order. A domain can come back later, never twice in a row." (read-only: the first sentence only) | Under the heading |
 | `disabled` | `boolean` | `false` | Every select and button: while a save is in flight |
+| `readOnly` | `boolean` | `false` | The route to read, not change: numbered domains, no controls. Say why in `notice` |
+| `notice` | `ReactNode` | — | Under the description, above the steps: why they can't change, and anything that goes with it |
 | `className`, rest | | | On the `<section>` |
 
 ## Tokens
@@ -120,6 +129,8 @@ The dark theme comes for free: every colour is a semantic token.
 ## Accessibility
 
 - **One region, one name.** A `section` named by its heading ("Steps"). The steps are an ordered list.
+- **Read-only, the route is a list named "Route"**, each step read as "Step 1: Development". There is nothing to tab to
+  in the card but what the caller puts in `notice`.
 - **Every control is named for its step**: the selects "First step", "Step 2", "Last step"; "Customize the stages of last
   step, Development"; "Remove step 2, Content", "Remove last step, Development"; "Move step 2, Content"; the **+** "Add a
   step before the last step". The step number beside each is decoration: the name already says it.
@@ -148,6 +159,8 @@ The dark theme comes for free: every colour is a semantic token.
 - **Don't let Completed be left out.** A step ends there.
 - **Don't let the first step move, or anything go above it.** It is where the work starts.
 - **Don't remove a step from a route of two.** A route always has a first and a last step.
+- **Don't draw a flow in use as a disabled editor.** Greyed-out lists say "not now"; `readOnly` says "this is the
+  route", with the reason beside it.
 - **Don't hide Customize from an Admin on another domain's step** without saying why: keep it inert with `customizeHint`.
 - **Don't show "Choose a domain" errors on open.** Only after a save was tried.
 - **Don't re-check the rules at the call site.** Use `checkFlowSteps`: the rules live there.
