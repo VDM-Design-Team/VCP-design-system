@@ -102,13 +102,17 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
             focus, so a page of plain text still scrolls from the keyboard —
             a scroll region with nothing focusable inside is otherwise
             unreachable. `group`, not `region`: a landmark here would nest
-            `main` and the footer inside it and demote both. */}
+            `main` and the footer inside it and demote both. `relative` makes it
+            the containing block of anything absolutely placed inside the page
+            that has no positioned parent of its own, such as `sr-only` text: without
+            it, that text is placed against the document, lands below the window
+            and makes the whole page scroll, rail and bar included. */}
         <div
           role="group"
           aria-label="Page"
           tabIndex={0}
           className={cn(
-            'flex min-h-0 flex-1 flex-col overflow-y-auto',
+            'relative flex min-h-0 flex-1 flex-col overflow-y-auto',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focused',
           )}
         >
