@@ -159,6 +159,12 @@ interface SearchSelectBase
    * named by its label. Not with `display="tags"`.
    */
   leadingIcon?: IconName;
+  /**
+   * A glyph before the picked value, drawn by the caller: the type's or the urgency's own glyph in `DetailCard`'s
+   * fields, so the field shows what its row showed. Decorative: draw it `aria-hidden`, since the value's words name it.
+   * One pick only; while something is picked it takes the place of `leadingIcon`.
+   */
+  valueGlyph?: (value: string) => React.ReactNode;
   /** Fill the container's width. Off by default, as `Input` and `Select`; the panel still grows to its rows. */
   fullWidth?: boolean;
   /**
@@ -324,6 +330,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
       emphasis = 'medium',
       valuePrefix,
       leadingIcon,
+      valueGlyph,
       fullWidth = false,
       loading,
       onSearch,
@@ -590,6 +597,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
         : committed.length === 1
           ? labelOf(committed[0]!)
           : `${committed.length} selected`;
+    const pickedGlyph = !multiple && committed.length === 1 && valueGlyph ? valueGlyph(committed[0]!) : null;
     /* The trigger is named by its label and then its value ("Assignee Amy Lee"), so a screen reader
        hears what was picked. An `aria-label` is named by the trigger itself; a `<label for>` (a Field)
        is found through the button's `labels`, and given an id if it has none. */
@@ -947,8 +955,9 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
                 <span id={valueId} className="sr-only">{`${committed.length} selected. ${placeholder}`}</span>
               ) : (
                 <>
-                  {leadingIcon && <Icon name={leadingIcon} size="sm" aria-hidden="true" className="shrink-0 text-text-subtle" />}
-                  <span id={valueId} className={cn('min-w-0 truncate', leadingIcon && 'flex-1')}>
+                  {pickedGlyph ??
+                    (leadingIcon && <Icon name={leadingIcon} size="sm" aria-hidden="true" className="shrink-0 text-text-subtle" />)}
+                  <span id={valueId} className={cn('min-w-0 truncate', (pickedGlyph || leadingIcon) && 'flex-1')}>
                     {summary && valuePrefix && <span aria-hidden="true">{valuePrefix}: </span>}
                     {summary ?? placeholder}
                   </span>

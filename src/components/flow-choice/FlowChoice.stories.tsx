@@ -203,8 +203,8 @@ export const LockedProposal: Story = {
   parameters: { frame: 'none' },
   args: {
     variant: 'card',
-    domain: 'Design (BESA)',
-    locked: { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'proposed' },
+    domain: 'Product',
+    locked: { name: 'Build in Development', steps: ['Product', 'Development'], state: 'proposed' },
   },
   render: (args) => (
     <div className="max-w-sm bg-surface-canvas p-6">
@@ -215,7 +215,7 @@ export const LockedProposal: Story = {
     const canvas = within(canvasElement);
     const card = canvas.getByRole('region', { name: 'Flow' });
     const steps = within(within(card).getByRole('list', { name: 'Route of Build in Development' })).getAllByRole('listitem');
-    await expect(steps[0]).toHaveTextContent('Design (BESA), now here: Pending');
+    await expect(steps[0]).toHaveTextContent('Product, now here: Pending');
     await expect(card).toHaveTextContent(/A flow can’t be changed when editing\.$/);
     /* Nothing to choose: no radios, no select. */
     await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
@@ -223,7 +223,7 @@ export const LockedProposal: Story = {
   },
 };
 
-const UNDER_WAY: FlowChoiceLocked = { name: 'Build in Development', steps: ['Design (BESA)', 'Development'], state: 'in-progress', at: 1, status: 'In Progress' };
+const UNDER_WAY: FlowChoiceLocked = { name: 'Build in Development', steps: ['Product', 'Development'], state: 'in-progress', at: 1, status: 'In Progress' };
 
 /** Editing an AV already on its flow: where the flow is now, read-only. Paused, stopped and completed say so on the selected step. */
 export const LockedUnderWay: Story = {

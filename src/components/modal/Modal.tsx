@@ -234,6 +234,17 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 /**
+ * Where focus goes back to when a dialog opened with nothing focused — a popup
+ * that opens by itself on page load, so there is no trigger. The page's `h1`
+ * inside `main` (`PageTitle`'s, which takes `tabIndex={-1}` for this), so a
+ * screen reader user lands on the page's name rather than back at the top of
+ * the document. `null` on a page without one: focus then stays where it was.
+ */
+function pageHeading(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('main h1');
+}
+
+/**
  * The panel's tabbable elements, in document order, computed fresh on every Tab
  * so content that appears while the dialog is open is trapped too.
  */
@@ -390,7 +401,10 @@ interface ModalBaseProps
   closeLabel?: string;
   /** Where focus goes on open. Defaults to the panel — see `docs/modal.md`. */
   initialFocusRef?: React.RefObject<HTMLElement | null>;
-  /** Where focus goes on close. Defaults to whatever had it when it opened. */
+  /**
+   * Where focus goes on close. Defaults to whatever had it when it opened, or,
+   * when nothing had (it opened by itself, on page load), the page's heading.
+   */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
   /** Merged onto the scrolling body wrapper. The escape hatch for body layout. */
   bodyClassName?: string;
@@ -525,11 +539,13 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(function Modal
     const portalEl = portalRef.current;
     if (!panelEl || !portalEl) return;
 
-    /* 1. Remember the trigger before anything can steal focus from it. */
+    /* 1. Remember the trigger before anything can steal focus from it. When
+       nothing had focus (a popup that opened by itself, on page load), the
+       page's heading stands in for it, so closing never drops focus on <body>. */
     const active = document.activeElement;
     const trigger =
       latest.current.returnFocusRef?.current ??
-      (active instanceof HTMLElement ? active : null);
+      (active instanceof HTMLElement && active !== document.body ? active : pageHeading());
 
     /* 2. Everything behind goes inert — including an outer dialog's portal,
        which is what dims and disables it — and the page stops scrolling. */

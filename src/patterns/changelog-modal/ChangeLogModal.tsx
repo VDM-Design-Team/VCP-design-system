@@ -57,6 +57,18 @@ export interface ChangeLogModalProps {
   /** Which announcement is showing. Uncontrolled when omitted. */
   index?: number;
   onIndexChange?: (index: number) => void;
+  /**
+   * Where focus goes when it closes. Passed straight to `Modal`, which
+   * otherwise returns focus to whatever had it when the dialog opened.
+   *
+   * **Pass it when the popup opens by itself** — on page load, because there
+   * are announcements the user hasn't seen. Nothing had focus then, so without
+   * it focus falls to `<body>` on "Got It" and a screen reader user lands at
+   * the top of the page with no idea where they are. Point it at the page
+   * heading (give the heading `tabIndex={-1}` so it can take focus). Leave it
+   * out when a button opens the popup: focus goes back to that button.
+   */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 export function ChangeLogModal({
@@ -66,6 +78,7 @@ export function ChangeLogModal({
   onViewChangeLog,
   index: controlledIndex,
   onIndexChange,
+  returnFocusRef,
 }: ChangeLogModalProps) {
   const [uncontrolled, setUncontrolled] = React.useState(0);
   const index = controlledIndex ?? uncontrolled;
@@ -96,6 +109,7 @@ export function ChangeLogModal({
          is named by the heading rendered below — the third naming route
          `Modal` gained on 11 September. */
       aria-labelledby={titleId}
+      returnFocusRef={returnFocusRef}
       size="lg"
       footer={
         /* A column, because the design puts the dots *below* the buttons. */

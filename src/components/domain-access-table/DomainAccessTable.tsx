@@ -24,7 +24,7 @@ import { Tag, type TagTone } from '../../atoms/tag';
 
 export interface DomainAccessRow {
   id: string | number;
-  /** The domain's name, as it should read: "Design", "BESA Content". */
+  /** The domain's name, as it should read: "Product", "BESA Content". */
   domain: string;
   access: boolean;
   admin: boolean;

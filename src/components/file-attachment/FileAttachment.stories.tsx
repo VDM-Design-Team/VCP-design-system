@@ -72,7 +72,7 @@ export const WithDomainLabel: Story = {
   ),
 };
 
-/** All six domains: Design DS, Development DV, Governance GV, Content CN, Partners PT, QA QA. */
+/** All six domains: Product DS, Development DV, Governance GV, Content CN, Partners PT, QA QA. */
 export const Domains: Story = {
   render: () => (
     <div className="flex flex-wrap gap-3">

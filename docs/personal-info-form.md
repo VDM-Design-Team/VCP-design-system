@@ -26,7 +26,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 - **Name** and **Email** — the two fields every domain has — then **Save**.
 - **Jira** (`jira`), the Development domain's extra: a **Jira Account ID** and a `ConnectionCard` to link the account. Give it `jira` and the section
-  shows; leave it out for Design. **Which domains have it is the page's knowledge, not the form's.**
+  shows; leave it out for Product. **Which domains have it is the page's knowledge, not the form's.**
 
 ## Props
 

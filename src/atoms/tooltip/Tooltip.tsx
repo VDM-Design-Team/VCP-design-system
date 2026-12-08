@@ -104,12 +104,38 @@ const positioner = cva(
  * until October 2026, a leftover of the original export that Figma never drew.
  * See the token table in `docs/tooltip.md` for the measured figures.
  */
-const bubble = cva([
-  'rounded-sm border border-stroke-default px-3 py-2',
-  'bg-surface-elevated text-text-primary',
-  'font-sans text-caption-md-regular text-pretty',
-  'shadow-menu',
-]);
+const bubble = cva(
+  [
+    'relative rounded-sm border border-stroke-default',
+    'bg-surface-elevated text-text-primary',
+    'font-sans text-caption-md-regular text-pretty',
+    'shadow-menu',
+  ],
+  {
+    variants: {
+      /* `callout`: 2 all round, for content that brings its own padding (a status tag), and a pointer at the trigger
+         (Ali, 7 Dec 2026: the Flow card's status). */
+      variant: { default: 'px-3 py-2', callout: 'p-0.5' },
+    },
+    defaultVariants: { variant: 'default' },
+  },
+);
+
+/**
+ * The callout's pointer: a square turned 45°, centred on the bubble's edge, with the edge colour on the two sides
+ * that show. Its inner half covers the bubble's edge where it meets it, so the two read as one shape; the content is
+ * drawn over it (see the render), so its tip never cuts into a tag. Placed along the edge by the measured `arrow`.
+ */
+const pointer = cva('absolute size-2 rotate-45 border-stroke-default bg-surface-elevated', {
+  variants: {
+    side: {
+      top: 'top-full -mt-1 -translate-x-1/2 border-b border-r',
+      bottom: 'bottom-full -mb-1 -translate-x-1/2 border-l border-t',
+      left: 'left-full -ml-1 -translate-y-1/2 border-r border-t',
+      right: 'right-full -mr-1 -translate-y-1/2 border-b border-l',
+    },
+  },
+});
 
 /**
  * Hover open delay, in milliseconds.
@@ -127,6 +153,8 @@ const DEFAULT_OPEN_DELAY = 300;
 
 /* Layout maths, not styling: how near the screen's edge the bubble may come. */
 const SCREEN_EDGE = 8;
+/* And how near a corner of the bubble a callout's pointer may come. */
+const ARROW_INSET = 10;
 
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
 
@@ -164,6 +192,11 @@ export interface TooltipProps
   /** Hover open delay in ms. Focus is always immediate. */
   openDelay?: number;
   /**
+   * `default`: a sentence, padded 12 by 8. `callout`: for one small piece that brings its own padding, a `StatusTag`
+   * (the Flow card's status, `FlowJourney`): 2 all round, and a pointer at the trigger, on the side it took.
+   */
+  variant?: 'default' | 'callout';
+  /**
    * Render it already open. For Storybook, visual regression and screenshots —
    * not a way to pin a tooltip open in product.
    */
@@ -189,6 +222,7 @@ export const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
       content,
       placement = 'top',
       wide = false,
+      variant = 'default',
       children,
       openDelay = DEFAULT_OPEN_DELAY,
       defaultOpen = false,
@@ -224,7 +258,9 @@ export const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
 
     /* Where the bubble goes: the side it took, and its top-left corner on screen. Centred on the
        trigger's near edge, unless that would cut it off. */
-    const [anchor, setAnchor] = React.useState<{ top: number; left: number; side: Placement } | null>(null);
+    /* `arrow`: where a callout's pointer meets the bubble's edge, from its start: aimed at the trigger's middle, which
+       is not the bubble's when it slid along the screen's edge. */
+    const [anchor, setAnchor] = React.useState<{ top: number; left: number; side: Placement; arrow: number } | null>(null);
     const place = React.useCallback(() => {
       const rect = wrapperRef.current?.getBoundingClientRect();
       const box = positionerRef.current;
@@ -252,20 +288,19 @@ export const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
           ? pointerX.current
           : rect.left + rect.width / 2;
       const centreY = rect.top + rect.height / 2;
-      const next =
-        side === 'top' || side === 'bottom'
-          ? {
-              side,
-              top: side === 'top' ? rect.top - h : rect.bottom,
-              left: clamp(centreX - w / 2, SCREEN_EDGE, vw - SCREEN_EDGE - w),
-            }
-          : {
-              side,
-              top: clamp(centreY - h / 2, SCREEN_EDGE, vh - SCREEN_EDGE - h),
-              left: side === 'left' ? rect.left - w : rect.right,
-            };
+      const across = side === 'top' || side === 'bottom';
+      const top = across ? (side === 'top' ? rect.top - h : rect.bottom) : clamp(centreY - h / 2, SCREEN_EDGE, vh - SCREEN_EDGE - h);
+      const left = across ? clamp(centreX - w / 2, SCREEN_EDGE, vw - SCREEN_EDGE - w) : side === 'left' ? rect.left - w : rect.right;
+      /* Kept clear of the rounded corners, and measured inside the bubble's edge, where the pointer is placed from. */
+      const edge = box.firstElementChild as HTMLElement | null;
+      const arrow = across
+        ? clamp(centreX - left, ARROW_INSET, w - ARROW_INSET) - (edge?.clientLeft ?? 0)
+        : clamp(centreY - top, ARROW_INSET, h - ARROW_INSET) - (edge?.clientTop ?? 0);
+      const next = { side, top, left, arrow };
       setAnchor((prev) =>
-        prev && prev.side === next.side && prev.top === next.top && prev.left === next.left ? prev : next,
+        prev && prev.side === next.side && prev.top === next.top && prev.left === next.left && prev.arrow === next.arrow
+          ? prev
+          : next,
       );
     }, [placement, followPointer]);
 
@@ -428,8 +463,25 @@ export const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
               {/* The described element: `role="tooltip"` *and* the id that
                   `aria-describedby` resolves to. One without the other announces
                   nothing. */}
-              <span id={id} role="tooltip" className={bubble()}>
-                {content}
+              <span id={id} role="tooltip" className={bubble({ variant })}>
+                {variant === 'callout' ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={pointer({ side: anchor?.side ?? placement })}
+                      /* Measured, not a design value: where the trigger's middle is. */
+                      style={
+                        (anchor?.side ?? placement) === 'top' || (anchor?.side ?? placement) === 'bottom'
+                          ? { left: anchor?.arrow ?? '50%' }
+                          : { top: anchor?.arrow ?? '50%' }
+                      }
+                    />
+                    {/* Drawn after the pointer, and positioned, so it is painted over the pointer's inner tip. */}
+                    <span className="relative flex">{content}</span>
+                  </>
+                ) : (
+                  content
+                )}
               </span>
             </span>,
             host,

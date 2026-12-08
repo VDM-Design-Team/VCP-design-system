@@ -151,12 +151,17 @@ An AV on a flow (V2 Flows, FigJam AV · 12, approved 3 Dec 2026) carries `flow: 
 neutral `Tag` (`sm`, tonal) with the git-branch glyph, among the details after the domain tag. It reads "2/2": the step
 **the flow** is at, not this AV's own (each step is its own AV). `state` adds a word when the flow isn't simply under
 way: "· Paused" (the AV at its step is in the Backlog), "· Stopped" (where a step was rejected), "· Completed" (the last
-step). The tag stays neutral in every state: the words say it, and the AV's own status column already carries the
-colour.
+step), "· Waiting" (the step's domain is inactive, so the flow waits there until it is active again; Figma VCP Pages -
+Flows, 05c, 7 Dec 2026). The tag stays neutral in every state: the words say it, and the AV's own status column already
+carries the colour.
+
+`waiting` wins over `paused`: while the domain is inactive nobody on the route can move the AV on, Backlog or not, and
+the Flow card says the same ("Marketing is inactive. The flow waits there until it is active again.", `FlowJourney`'s
+`unavailableDomains`). A domain where Flows is off changes nothing here: AVs already on a flow finish it.
 
 Two decisions from reviewing #506 (3 Dec 2026):
 
-- **Every AV of a flow shows the same tag**, as it shows the same Flow card (`FlowJourney`). Design's AV, its part
+- **Every AV of a flow shows the same tag**, as it shows the same Flow card (`FlowJourney`). Product's AV, its part
   done, reads "2/2 · Paused" while the flow waits at Development, not "1/2". Which step the row itself is shows in its
   domain tag.
 - **The flow's name is heard, not shown.** With it ("Build in Development · 1/2") a flow row's details ran 418–520px

@@ -11,7 +11,7 @@ import { Field } from '../../components/field';
  *
  * - **Name** and **Email** are the two fields every domain has, then **Save**.
  * - **Jira** (`jira`) is the Development domain's extra: a **Jira Account ID** and a `ConnectionCard` to link the account. Give it
- *   `jira` and the section shows; leave it out for Design. *Which* domains have it is the page's knowledge, not this form's.
+ *   `jira` and the section shows; leave it out for Product. *Which* domains have it is the page's knowledge, not this form's.
  *   **The id is filled in by the connection only** (decided with design, 6 Nov 2026): it is never typed. Figma draws two states for it:
  *   **before** the account is linked it is greyed out with the note "Auto populated after Jira connection"; **after**, a plain
  *   read-only field holding the id, with no note. It shows `jira.accountId` as it is, so a connection that lands later fills it in.

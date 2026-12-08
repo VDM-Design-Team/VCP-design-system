@@ -4,9 +4,9 @@ import { AccountsPage } from './AccountsPage';
 import type { AccountRow } from '../accounts-table';
 
 const ROWS: AccountRow[] = [
-  { id: 'john', name: 'John', email: 'john@vdm.technology', domains: ['Design'], dateAdded: '7 days ago' },
-  { id: 'michael', name: 'Michael', email: 'michael@vdm.technology', domains: ['Design'], dateAdded: '1 month ago' },
-  { id: 'sarah', name: 'Sarah', email: 'sarah@vdm.technology', domains: ['Design', 'BESA Content'], dateAdded: '3 months ago' },
+  { id: 'john', name: 'John', email: 'john@vdm.technology', domains: ['Product'], dateAdded: '7 days ago' },
+  { id: 'michael', name: 'Michael', email: 'michael@vdm.technology', domains: ['Product'], dateAdded: '1 month ago' },
+  { id: 'sarah', name: 'Sarah', email: 'sarah@vdm.technology', domains: ['Product', 'BESA Content'], dateAdded: '3 months ago' },
 ];
 
 const meta = {

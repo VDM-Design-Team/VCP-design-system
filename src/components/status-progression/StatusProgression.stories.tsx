@@ -24,7 +24,7 @@ const DEVELOPMENT: AVChainStep[] = [
 const DESIGN: AVChainStep[] = [{ id: 'design-review', label: 'Design Review' }];
 
 /* A domain the repo has never heard of, to show that none of this is wired
-   to Design and Development specifically. */
+   to Product and Development specifically. */
 const GOVERNANCE: AVChainStep[] = [
   { id: 'awaiting-legal', label: 'Awaiting legal' },
   { id: 'risk-review', label: 'Risk review' },
@@ -121,7 +121,7 @@ export const BacklogAdmin: Story = {
 
 /**
  * The same component over three domains, including one this repo has never
- * heard of. Nothing here is wired to Design and Development — that is the
+ * heard of. Nothing here is wired to Product and Development — that is the
  * point of the change.
  */
 export const AnyDomain: Story = {
@@ -130,7 +130,7 @@ export const AnyDomain: Story = {
       {(
         [
           ['Development', DEVELOPMENT, 'in-qa'],
-          ['Design', DESIGN, 'design-review'],
+          ['Product', DESIGN, 'design-review'],
           ['Governance', GOVERNANCE, 'risk-review'],
         ] as const
       ).map(([name, chain, step]) => (

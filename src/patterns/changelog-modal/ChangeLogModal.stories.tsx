@@ -4,6 +4,7 @@ import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { ChangeLogModal, type ChangeLogEntry } from './ChangeLogModal';
 import { Button } from '../../atoms/button';
+import { PageTitle } from '../../components/page-title';
 
 const ENTRIES: ChangeLogEntry[] = [
   {
@@ -76,6 +77,66 @@ export const SingleEntry: Story = { args: { entries: [ENTRIES[2]] } };
 
 /** Every colour is a token. The dialog portals to `body`, so the theme global reaches it. */
 export const DarkTheme: Story = { globals: { theme: 'dark' } };
+
+/**
+ * Opening by itself on page load, as it does when there are announcements the
+ * user hasn't seen. Nothing opened it, so there is no trigger to go back to:
+ * "Got It" hands focus to the page's heading — `PageTitle`'s `h1` inside `main`,
+ * found by `Modal` — rather than dropping it on `<body>`. The page wires nothing.
+ */
+export const OpensOnLoad: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: function OpensOnLoadStory(args) {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <main>
+        <PageTitle title="Dashboard" subtitle="The page the user landed on. The announcements opened over it." />
+        <ChangeLogModal {...args} open={open} onClose={() => setOpen(false)} />
+      </main>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = await screen.findByRole('dialog');
+
+    /* "Got It" closes it, and focus lands on the page's heading — not on <body>. */
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Got It' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.getByRole('heading', { level: 1, name: 'Dashboard' })).toHaveFocus(),
+    );
+  },
+};
+
+/**
+ * `returnFocusRef` still names somewhere else when the page wants it: here the
+ * section the announcements are about, rather than the page's heading.
+ */
+export const ReturnFocusElsewhere: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: function ReturnFocusElsewhereStory(args) {
+    const [open, setOpen] = React.useState(true);
+    const section = React.useRef<HTMLHeadingElement>(null);
+    return (
+      <main>
+        <PageTitle title="Dashboard" />
+        <h2 ref={section} tabIndex={-1} className="px-8 text-body-lg-semibold text-text-primary">
+          In Case You Missed It
+        </h2>
+        <ChangeLogModal {...args} open={open} onClose={() => setOpen(false)} returnFocusRef={section} />
+      </main>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Got It' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.getByRole('heading', { level: 2, name: 'In Case You Missed It' })).toHaveFocus(),
+    );
+  },
+};
 
 /**
  * Paging through it. The arrows and the dots read one index, so they never

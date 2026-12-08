@@ -98,7 +98,7 @@ Rules of thumb:
 | `busy` | `boolean` | while `ModalConfirm` is `loading` | Saving: nothing closes the dialog (Escape, ✕, backdrop, `ModalCancel`). See "While it saves" |
 | `closeLabel` | `string` | `'Close'` | Accessible name for that button |
 | `initialFocusRef` | `RefObject<HTMLElement \| null>` | — | Where focus goes on open. Defaults to the panel |
-| `returnFocusRef` | `RefObject<HTMLElement \| null>` | — | Where focus goes on close. Defaults to whatever had it when it opened |
+| `returnFocusRef` | `RefObject<HTMLElement \| null>` | — | Where focus goes on close. Defaults to whatever had it when it opened, or, when nothing had (it opened on load), the page's heading |
 | `className` | `string` | — | Merged onto the **panel** |
 | `bodyClassName` | `string` | — | Merged onto the **scrolling body wrapper** |
 | `children` | `ReactNode` | — | The body |
@@ -292,6 +292,14 @@ matters, and the cleanup does it in this order: the trap is unbound, the scroll
 lock is released, the background stops being inert, and only then is the trigger
 focused — a trigger inside an inert subtree cannot take focus. If the trigger has
 since unmounted, pass `returnFocusRef` to name a replacement.
+
+**When nothing had focus, the page's heading stands in for the trigger.** A popup
+that opens by itself on page load (the release notes, `ChangeLogModal`) has no
+trigger: focus was on `<body>`. Then the dialog remembers the page's `h1` inside
+`main` — `PageTitle`'s, which takes `tabIndex={-1}` so it can hold focus without
+joining the Tab order — and focus lands on the page's name when it closes. On a
+page with no heading in `main`, focus stays where it was; pass `returnFocusRef`
+there.
 
 ### Escape and the popups inside
 
