@@ -83,7 +83,7 @@ The badge's mapping is owned here, and only here:
 
 | `domain` | Glyph | Code |
 |---|---|---|
-| `design` | `pen-nib` | DS |
+| `design` | `package` | PD |
 | `development` | `code` | DV |
 | `governance` | `bank` | GV |
 | `content` | `image` | CN |
