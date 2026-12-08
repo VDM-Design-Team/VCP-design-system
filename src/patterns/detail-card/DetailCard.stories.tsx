@@ -157,6 +157,35 @@ export const Editing: Story = {
 };
 
 /**
+ * Type and Urgency, edited (decided 8 Dec 2026, from the live product's pickers): every row carries its glyph, as the
+ * tag draws it when read, and the field shows it beside the pick. A Type row adds the type's full name and what it
+ * covers, the live product's words. Urgency stays Low, Normal, High, Urgent.
+ */
+export const TypeAndUrgencyPickers: Story = {
+  name: 'Editing, Type and Urgency pickers',
+  args: { type: 'editing', viewerCount: undefined, onChange: fn() },
+  render: (args) => {
+    const [value, setValue] = React.useState<DetailCardValue>(args.value);
+    return <DetailCard {...args} value={value} onChange={(next) => { setValue(next); args.onChange?.(next); }} />;
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('combobox', { name: /^Urgency/ }));
+    await expect(within(canvasElement).getAllByRole('option').map((o) => o.textContent)).toEqual(['Low', 'Normal', 'High', 'Urgent']);
+    await userEvent.click(within(canvasElement).getByRole('option', { name: 'High' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ urgency: 'High' }));
+    /* The field shows the pick's glyph, drawn and not read. */
+    const urgency = canvas.getByRole('combobox', { name: /^Urgency/ });
+    await expect(urgency).toHaveTextContent('High');
+    await expect(urgency.querySelector('svg.text-accent-warning-outline-content-default')).toHaveAttribute('aria-hidden', 'true');
+    /* Type's rows: the full name, then what it covers. Left open. */
+    await userEvent.click(canvas.getByRole('combobox', { name: /^Type/ }));
+    const type2 = within(canvasElement).getByRole('option', { name: /^Type 2 - Indirect \/ Enablement \/ Optimization/ });
+    await expect(type2).toHaveTextContent('enables better optimization, decision-making, efficiency, or performance over time.');
+  },
+};
+
+/**
  * `readOnly`: a multipart part's edit page (Figma `1404:132644`) greys the fields it takes from its parent —
  * Projects, AV Category, Tags, Type and Urgency. They show their values but can't be opened or changed.
  */
