@@ -75,8 +75,12 @@ export interface HandoffFlowStepsEditorProps extends Omit<React.HTMLAttributes<H
    * The first step is set, not chosen: an Admin's flow starts in their own domain (decided 8 Dec 2026). It shows as a
    * locked field, the domain then `note` ("Your domain") and a lock, with no list, and can't be moved or removed. Its
    * stages can still be customized, as `canCustomize` says.
+   *
+   * With `label`, the step stands for several domains at once: a Super Admin's flow for several domains starts in each
+   * ("Each assigned domain", decided 8 Dec 2026). The field says `label`, the step needs no domain, and its Customize is
+   * inert, described by `hint` under the steps.
    */
-  lockedStart?: { note?: string };
+  lockedStart?: { note?: string; label?: string; hint?: React.ReactNode };
   /** Each domain's own stages after In Progress, by domain: `{ Development: ['For review', …, 'Confirmed prod'] }`. */
   domainStages?: Readonly<Record<string, readonly string[]>>;
   /** Say which steps still need a domain: set it once a save was tried. */
@@ -360,7 +364,10 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
             const stages = step.domain ? handoffFlowStepStages(domainStages[step.domain], { start: i === 0 }) : [];
             const skip = (step.skip ?? []).filter((s) => stages.includes(s));
             const kept = stages.filter((s) => !skip.includes(s));
-            const allowed = !!step.domain && !!canCustomize?.(step.domain);
+            /* The first step standing for several domains: nothing to customize here, each copy sets its own. */
+            const byCopy = i === 0 && !!lockedStart?.label;
+            const stepName = byCopy ? lockedStart?.label : step.domain;
+            const allowed = !byCopy && !!step.domain && !!canCustomize?.(step.domain);
             const expanded = open === step.id && allowed;
             /* By position, not by the step's id: an id can hold anything, an id reference can't. */
             const panelId = `${ids.base}-stages-${i}`;
@@ -464,7 +471,7 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
                         <div className="flex h-10 w-full items-center gap-2 rounded-md border border-stroke-subtle bg-surface-neutral-subtle px-3">
                           <span className="min-w-0 flex-1 truncate text-body-sm-medium text-text-primary">
                             <span className="sr-only">First step: </span>
-                            {step.domain}
+                            {stepName}
                           </span>
                           {lockedStart.note && (
                             <span className="shrink-0 text-caption-md-regular text-text-tertiary">
@@ -498,12 +505,14 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
                         variant="neutral-tertiary"
                         size="sm"
                         className="mt-0.5 shrink-0"
-                        disabled={disabled || !step.domain}
-                        aria-disabled={step.domain && !allowed ? true : undefined}
-                        aria-describedby={step.domain && !allowed && customizeHint ? ids.hint : undefined}
+                        disabled={disabled || !stepName}
+                        aria-disabled={stepName && !allowed ? true : undefined}
+                        aria-describedby={
+                          byCopy ? (lockedStart?.hint ? `${ids.base}-start-hint` : undefined) : step.domain && !allowed && customizeHint ? ids.hint : undefined
+                        }
                         aria-expanded={allowed ? expanded : undefined}
                         aria-controls={expanded ? panelId : undefined}
-                        aria-label={`Customize the stages of ${nameOf(i).toLowerCase()}${step.domain ? `, ${step.domain}` : ''}`}
+                        aria-label={`Customize the stages of ${nameOf(i).toLowerCase()}${stepName ? `, ${stepName}` : ''}`}
                         iconRight={<Icon name={expanded ? 'caret-up' : 'caret-down'} size={16} aria-hidden="true" />}
                         onClick={() => allowed && setOpen(expanded ? null : step.id)}
                       >
@@ -574,6 +583,14 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
             );
           })}
         </ol>
+
+        {/* Why the first step can't be customized when it stands for several domains: each copy sets its own. */}
+        {lockedStart?.label && lockedStart.hint && (
+          <p id={`${ids.base}-start-hint`} className="m-0 flex items-start gap-1 text-body-sm-regular text-text-tertiary">
+            <Icon name="info" size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {lockedStart.hint}
+          </p>
+        )}
 
         {movable && (
           <span id={`${ids.base}-grip-hint`} className="sr-only">

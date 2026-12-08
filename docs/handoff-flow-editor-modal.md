@@ -1,24 +1,27 @@
 # HandoffFlowEditorModal *(pattern)*
 
-The dialog to **add**, **edit** or **duplicate** a flow, in the order it is thought through: its **name**, then its
-**Steps** (a Start step, a Last step and any between, each one's stages customizable), then **the domain it is for**.
+The dialog to **add**, **edit** or **duplicate** a flow, in the order it is thought through: its **name**, then (a Super
+Admin) **the domains it is for**, then its **Steps** (a Start step, a Last step and any between, each one's stages
+customizable).
 
-Part of the V2 **Handoff Flows** feature (AV VCP-14289), redesigned on 2 December 2026 (4.0.0). The bulk "several starting
-domains" mode is gone: a flow is assigned to one domain, and its route can start anywhere.
+Part of the V2 **Handoff Flows** feature (AV VCP-14289), redesigned on 2 December 2026 (4.0.0), when 3.x's bulk "several
+starting domains" mode went. On 8 December 2026 the lead brought several domains back in another form (draft A): a Super
+Admin can assign a flow to several domains, and each gets **its own copy, which starts in that domain**.
 
 ## Composed of
 
 | Piece | Tier |
 |---|---|
+| `HandoffFlowRoute` | atom |
 | `Icon` | atom |
 | `Input` | atom |
-| `Select` | atom |
 | `Banner` | component |
 | `ConfirmModal` | component |
 | `Field` | component |
 | `HandoffFlowAVList` (`HandoffFlowAvList`) | component |
 | `HandoffFlowStepsEditor` | component |
 | `Modal` | component |
+| `SearchSelect` | component |
 
 Generated from the real imports — `npm test` fails if this list drifts.
 
@@ -34,9 +37,9 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Mode | Title | Save | Starts with |
 |---|---|---|---|
-| `add` | Add Flow | **Add Flow** | An empty name and an empty Last step; the Start step is empty for a Super Admin, the Admin's own domain, locked, for an Admin |
+| `add` | Add Flow | **Add Flow**; **Add 3 Flows** for a Super Admin's three domains | An empty name and an empty Last step; the Start step is empty for a Super Admin, the Admin's own domain, locked, for an Admin |
 | `edit` | Edit Flow | **Save Changes** | The flow as it is |
-| `duplicate` | Duplicate Flow | **Add Flow** | The flow's steps, what they leave out and its domain, and the name "… (copy)". An Admin's copy starts in their domain |
+| `duplicate` | Duplicate Flow | As `add` | The flow's steps, what they leave out and its domain, and the name "… (copy)". An Admin's copy starts in their domain; a Super Admin may assign it to other domains, or several |
 
 ## Who does what
 
@@ -48,8 +51,27 @@ A copy an Admin makes starts there too, even of a flow that starts elsewhere.
 
 | Viewer | `owner` | The domain | Customize |
 |---|---|---|---|
-| A **Super Admin** | left out | **Assign to**, required, under the steps: "Only this domain's initiators and Admins can choose this flow for an AV." | Every step |
+| A **Super Admin** | left out | **Assign to**, required, under the name: one domain or several (see below) | Every step; with several domains, every step but the first |
 | A domain's **Admin** | their domain | Not asked, and not said: the locked Start step shows it (the "This flow will be created only in …" line went on 8 December 2026) | The steps in their own domain; once another domain's step is there, "You can customize the steps in Development, your domain." says why the others can't |
+
+### A Super Admin's Assign to: one domain or several
+
+Decided 8 December 2026 (draft A; Figma *Handoff Flows*, section 2346:4771: 2348:4825 and A2 2351:4927). **Assign to**
+is a `SearchSelect` with `multiple`, the picks as tags, and **Select all**. The dialog says "Name the flow, choose the
+domains it's for, then where it goes from there."
+
+| Assigned | Assign to says | First step | Under the steps | Save |
+|---|---|---|---|---|
+| None yet | "Only its initiators and Admins can choose this flow for an AV." | Chosen, empty | — | **Add Flow** |
+| **One** | The same | Chosen, from any domain: an empty one starts as the assigned domain | — | **Add Flow**: one flow |
+| **Several** | "Each domain gets its own copy, which starts in that domain. Its Admins can change their copy." | Locked, **"Each assigned domain"**. Its Customize is greyed and says why: "Step 1's stages are set in each domain's copy, once it's added." | "Adds 3 flows, one in each domain", and each route: Product → Development | **Add 3 Flows**: one per domain, in the order the domains are listed |
+
+The Steps card says "Each domain's flow starts in that domain. A domain can come back later, never twice in a row." with
+several, and its usual line otherwise. In the list, a domain that can't take new AVs can't be assigned ("Quality Assurance
+(Handoff Flows is off)", "Marketing (inactive)"), and once a domain is assigned, step 2's can't be either: "Development
+(its next step)", since its copy would go to Development twice in a row. Each says why, after the domains that can be
+assigned. Going back to one domain makes
+the first step a list again, as it was.
 
 **Editing keeps the domain and the Start step**: "This flow is assigned to Development: only its initiators and Admins can
 choose it for an AV." An assignment is never moved here, and an Admin's Start step stays locked, as it was saved. **Duplicating** opens on the same domain, and a Super Admin may choose another. An Admin's copy of a flow that starts
@@ -65,12 +87,13 @@ message goes as soon as it is fixed. A domain twice in a row shows at once, wher
 | Problem | Message |
 |---|---|
 | No name | Give the flow a name. |
-| The domain already has a flow of that name | Development already has a flow called "Build and check". (Another domain may use the same name.) |
+| The domain already has a flow of that name | Development already has a flow called "Build and check". With several: "Sales and Content already have a flow called …". (Another domain may use the same name.) |
 | No Start step | Choose the domain this flow starts at. |
 | A step between with no domain | Choose a domain for step 2, or remove it. |
 | No Last step | Choose the domain this flow ends at. |
 | A domain twice in a row | Development comes twice in a row. Choose another domain, or add a step between them. |
-| No domain assigned (Super Admin) | Choose the domain this flow is for. |
+| No domain assigned (Super Admin) | Choose at least one domain. |
+| Several domains, and step 2 is one of them (shown at once, at Assign to) | Content is step 2, so its copy would go to Content twice in a row. Remove it here, or change step 2. |
 
 **A step on a domain that can't take new AVs is a warning, not a problem** (decided 7 December 2026). With
 `unavailableDomains`, the steps list those domains as "Marketing (inactive)" or "Content (Handoff Flows is off)", not to be
@@ -119,7 +142,7 @@ Figma: VCP Pages - Flows, page Handoff Flows, 02a (Edit Flow in use) and 02b (th
 | `domains` | `string[]` | required | Every domain a step can be, and a flow can be assigned to |
 | `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress, for Customize |
 | `takenNames` | `Record<domain, string[]>` | — | The names each domain already uses, to catch a clash before saving |
-| `onSave` | `(result: HandoffFlowEditorResult) => void` | required | `{ name, owner, route, skip }`: `route` Start first, `skip[i]` the stages step `i` leaves out (`[]` for none; never its last) |
+| `onSave` | `(result: HandoffFlowEditorResult) => void` | required | `{ name, owner, route, skip, copies }`: `route` Start first, `skip[i]` the stages step `i` leaves out (`[]` for none; never its last). `copies`: every flow to add, each `{ name, owner, route, skip }`: the flow alone, or one per domain a Super Admin assigned, each starting in its own domain (its first step leaves nothing out). The result's own fields are the first copy's |
 | `saving` | `boolean` | `false` | Save spins; nothing closes the dialog |
 | `error` | `ReactNode` | — | The save failed: shown in a critical banner, announced |
 | `unavailableDomains` | `Record<domain, 'flows-off' \| 'inactive'>` | `{}` | Domains where Handoff Flows is off or that are inactive: listed in the steps but not choosable, and a warning on a step already on one. Passed to `HandoffFlowStepsEditor` |
@@ -132,12 +155,20 @@ The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `B
 |---|---|---|
 | "This flow is assigned to …" (Edit) | `surface.neutral.faint`, `text.secondary`, the domain `text.primary` | `bg-surface-neutral-faint text-text-secondary` |
 | Its icon | `text.tertiary` | `text-text-tertiary` |
+| "Adds 3 flows, one in each domain" | `surface.neutral.faint`, `radius.md`; the heading `label-sm-medium` `text.primary`; each route `HandoffFlowRoute size="sm"` | `bg-surface-neutral-faint rounded-md text-label-sm-medium` |
 | "It's in use on 3 AVs…" | the same box as "This flow is assigned to …"; "3 AVs" `text.link.*` | `bg-surface-neutral-faint text-text-secondary`, `text-text-link-default` |
 
 ## Accessibility
 
 - **The cursor starts in Name** (`initialFocusRef`).
-- **The order on screen is the order of the work**: name, steps, then domain. The tab order follows it.
+- **The order on screen is the order of the work**: name, the domains (a Super Admin), then the steps. The tab order
+  follows it.
+- **Assign to is `SearchSelect`'s**: a combobox named "Assign to" and the domains picked, its helper (or error) heard with
+  it, each tag's ✕ a button ("Remove Content"), Select all first in the list. A domain that can't be assigned is a
+  disabled option whose label says why.
+- **"Adds 3 flows, one in each domain"** names a list of the routes, each named "Product's flow".
+- **The locked "Each assigned domain"** is read as "First step: Each assigned domain, can't be changed", and its inert
+  Customize is described by why.
 - **Every error is at its field** and tied to it (`aria-describedby`), and Save moves focus to the first invalid field.
 - **The save failure is announced** (`Banner` `live="assertive"`), and says that everything entered is still there.
 - **Discard is asked in its own alert dialog**; Keep editing returns focus to the dialog.
@@ -151,6 +182,7 @@ The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `B
 - **Don't ask an Admin which domain, or where the flow starts.** Their flows are their own domain's and start there: the
   locked Start step says so.
 - **Don't move a flow to another domain on edit.** Duplicate it and assign the copy.
+- **Don't make one flow shared by several domains.** Several domains get a copy each, which their Admins then own.
 - **Don't let the steps of a flow in use change**, and don't hide why: say how many AVs use it and let them see which.
 - **Don't lock the name.** Renaming is always allowed.
 - **Don't call an empty field an error before Save.** Once a field has said what it needs, it updates as it is fixed.
