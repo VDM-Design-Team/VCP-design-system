@@ -112,6 +112,23 @@ export const OneOptionDisabled: Story = {
   },
 };
 
+/**
+ * Product was deactivated (Figma 12d, the Development variant): it stays listed, can't be ticked, and says "Inactive" beside it.
+ * The other domains work as usual.
+ */
+export const InactiveDomain: Story = {
+  args: { options: without('development').map((o) => (o.value === 'product' ? { ...o, status: 'inactive' as const } : o)) },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const product = canvas.getByRole('checkbox', { name: 'Initiate to Product assignment Inactive' });
+    await expect(product).toBeDisabled();
+    await expect(canvas.getByText('Inactive')).toBeVisible();
+    const content = canvas.getByRole('checkbox', { name: 'Initiate to Content assignment' });
+    await userEvent.click(content);
+    await expect(args.onChange).toHaveBeenLastCalledWith(['content'], { value: 'content', checked: true });
+  },
+};
+
 /** An Added Value that came from another domain, edited in the second: the card is there, nothing can be ticked, and a line says why. */
 export const HandedOff: Story = {
   args: { disabled: true },
