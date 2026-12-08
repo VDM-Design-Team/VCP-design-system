@@ -586,6 +586,31 @@ export const LongPage: Story = {
   },
 };
 
+/**
+ * A long page with visually hidden text near its end (a reaction chip's
+ * "Show 2 more reactions", any `sr-only` label). It stays inside the scroll
+ * region, so the document is never taller than the window and only the page
+ * scrolls: the rail and the bar never move.
+ */
+export const HiddenTextDoesNotScrollTheWindow: Story = {
+  args: {
+    sidebar: <Rail userType="admin-dev" />,
+    topBar: <Bar />,
+    header: <PageTitle title="Task Log Trail" />,
+    children: (
+      <>
+        <LongBody />
+        <p>
+          Last line<span className="sr-only">, Show 2 more reactions</span>
+        </p>
+      </>
+    ),
+  },
+  play: async () => {
+    await expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+  },
+};
+
 /** A page with nothing in it yet. `EmptyState` does the talking; the shell just holds it. */
 export const EmptyPage: Story = {
   args: {
