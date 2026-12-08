@@ -508,6 +508,43 @@ export const SelectAllHidesWhileSearching: Story = {
 };
 
 /**
+ * Select all stays on top while the rows scroll under it, and the list is taller by its row, so part of the next row
+ * always shows that there is more (decided 8 Dec 2026: the rows that can't be picked had sat out of sight). The arrow
+ * keys never leave their row under it.
+ */
+export const SelectAllStaysInReach: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { options: DOMAINS, multiple: true, display: 'tags', selectAll: true, searchable: false, placeholder: 'Choose domains' },
+  render: (args) => <Controlled {...args} aria-label="Assign to" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('combobox', { name: 'Assign to' });
+    await userEvent.click(trigger);
+    const list = canvas.getByRole('listbox');
+    const all = canvas.getByRole('option', { name: 'Select all' });
+    const box = (el: HTMLElement) => el.getBoundingClientRect();
+
+    /* Part of the row after the 6th shows, so the list says it goes on. */
+    const next = canvas.getByRole('option', { name: 'Quality Assurance (Handoff Flows is off)' });
+    await expect(box(next).top).toBeLessThan(box(list).bottom - 8);
+    await expect(box(next).bottom).toBeGreaterThan(box(list).bottom);
+
+    /* Scrolled to the end, Select all is still on top. */
+    list.scrollTop = list.scrollHeight;
+    await waitFor(() => expect(Math.abs(box(all).top - box(list).top)).toBeLessThan(2));
+    await expect(box(canvas.getByRole('option', { name: 'Marketing (inactive)' })).bottom).toBeLessThanOrEqual(box(list).bottom + 1);
+
+    /* The arrow keys' row comes out from under it: from Select all, down to Product, which had scrolled away. */
+    await expect(trigger).toHaveAttribute('aria-activedescendant', all.id);
+    await userEvent.keyboard('{ArrowDown}');
+    const product = canvas.getByRole('option', { name: 'Product' });
+    await expect(trigger).toHaveAttribute('aria-activedescendant', product.id);
+    await waitFor(() => expect(box(product).top).toBeGreaterThanOrEqual(box(all).bottom));
+  },
+};
+
+/**
  * Figma's Tags filter: grouped rows, search in the panel, and the picks as removable tags in the
  * field.
  */

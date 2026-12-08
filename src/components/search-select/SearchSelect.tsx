@@ -1122,14 +1122,21 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
               aria-labelledby={collapsibleGroups ? undefined : ariaLabelledBy}
               aria-multiselectable={!collapsibleGroups && multiple ? true : undefined}
               hidden={loading || shownRows.length === 0}
-              className="max-h-64 overflow-y-auto"
+              /* With Select all pinned on top, the list is taller by its row, so the rows under it keep
+                 the usual `max-h-64` and part of the next one always shows; `scroll-pt` keeps the arrow keys'
+                 row from hiding under it. */
+              className={cn('overflow-y-auto', allRow ? 'max-h-76 scroll-pt-12' : 'max-h-64')}
               style={listMax !== undefined ? { maxHeight: listMax } : undefined}
               /* Reachable by keyboard when it scrolls, though focus never needs it. */
               tabIndex={-1}
             >
               {allRow && (
-                /* Set off from the options by a rule, as Figma's Assign to draws it. */
-                <div role="presentation" className="mb-1 border-b border-stroke-subtle pb-1">
+                /* Set off from the options by a rule, as Figma's Assign to draws it, and pinned while
+                   they scroll, as the search box is (decided 8 Dec 2026). */
+                <div
+                  role="presentation"
+                  className="sticky top-0 z-10 mb-1 border-b border-stroke-subtle bg-surface-elevated pb-1"
+                >
                   <div
                     role="option"
                     id={optionId(0)}
