@@ -36,13 +36,13 @@ The editable start-date field only appears for Added Values in the Development d
   the starting state; the user must actively choose.
 - The info icon's tooltip carries the behavioural contract:
 
-  > Where should this be initiated? Marking UI changes auto-selects Initiate in Design
-  > domain (BESA) and opens a linked Added Value for design. see this guide.
+  > Where should this be initiated? Marking UI changes auto-selects Initiate in Product
+  > domain and opens a linked Added Value for design. see this guide.
 
 - Banner copy per selection (UI copy, kept here because it encodes the same rule):
-  - **New UI** — "Creates new screens or components. Initiate to Design Domain (BESA)
+  - **New UI** — "Creates new screens or components. Initiate to Product Domain
     is auto-selected."
-  - **Modify** — "Changes in existing interface. Initiate to Design Domain (BESA) is
+  - **Modify** — "Changes in existing interface. Initiate to Product Domain is
     auto-selected."
   - **No UI** — "This Added Value has no UI changes."
 

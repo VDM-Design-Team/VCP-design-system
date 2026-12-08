@@ -31,7 +31,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 |---|---|---|---|
 | `value` | `{ search, status, priority }` | required | Strings; `''` is none. The bar holds no state |
 | `onChange` | `(value) => void` | required | The next value, on every keystroke and pick. Debounce the search on your side if the list is on a server |
-| `statusOptions` | `(string \| { value, label, group? })[]` | required | The domain's steps — Design and Development differ |
+| `statusOptions` | `(string \| { value, label, group? })[]` | required | The domain's steps — Product and Development differ |
 | `priorityOptions` | same | Low, Normal, High, Urgent | |
 | `onReset` | `() => void` | required | The page clears its filters |
 | `onViewCycle` | `() => void` | — | Omit it and the button is not drawn. What it opens is the page's |

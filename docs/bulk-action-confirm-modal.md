@@ -42,7 +42,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `cycle` | `value` `{ code, start, end }` | Change Cycle for 2 Added Values | …as a `CycleTag` ("C18 (Sep 20, 2025 - Oct 02, 2026)") | nothing |
 | `status` | `value` (the status) | Change Status for 2 Added Values | …as a `StatusTag` (a spine status in its own colour, a domain step in the shared one). **Figma draws no popup for the other statuses** (In Progress, For QA…); this is the plain one | nothing |
 | `backlog` | — | Move 2 Added Values to Backlog | **Feedback**, required (decided 13 Nov 2026): the bulk one or one per Added Value, and Confirm says so under the field while any has neither; per Added Value "Uses bulk reason unless overridden" | `{ value, overrides, detail?, overrideDetails? }` |
-| `accept-pending` | `domain` | Accept 2 Pending Added Values | `development`: a **Multipart Value** checkbox (with its description), bulk and per Added Value. Otherwise nothing | `{ value: boolean, overrides }`, or `null` |
+| `accept-pending` | `domain`; `proposedFlows` when some have a flow | Accept 2 Pending Added Values | `development`: a **Multipart Value** checkbox (with its description), bulk and per Added Value. Otherwise nothing. With `proposedFlows`, one line under it (below) | `{ value: boolean, overrides }`, or `null` |
 | `accept` | `domain` | Accept 2 Added Values | `development`: **Require Cypress Test Script**; `design`: **Copy to Dev**; otherwise nothing | `{ value: boolean, overrides }`, or `null` |
 | `reject-pending` | `reasons` | Reject 2 Pending Added Values | **Rejection Reason** (a select of your `reasons`: `{ value, label, explanation?, other? }`; the chosen reason's `explanation` shows under it, and the one marked `other` shows an optional note field instead), bulk and per Added Value. **Required** | `{ value, overrides, detail?, overrideDetails? }` |
 | `reject` | `reasons` | Reject 2 Added Values | The same: **both rejects are red** (a grey Cancel, a red Confirm) | `{ value, overrides, detail?, overrideDetails? }` |
@@ -58,6 +58,21 @@ The bulk field "will be applied to all selected Added Values unless overridden b
 
 **Feedback is required to move to the Backlog** (decided 13 Nov 2026, as the live product does, and as `MoveToBacklogModal` asks for one). Confirm says "Enter feedback, or some for each Added Value." under the field, focuses it, and does not go through until every Added Value has feedback: the bulk one, or its own. Spaces alone do not count.
 
+## Some go onto a flow
+
+Decided 7 December 2026 (Figma VCP Pages - Flows, 08). **Bulk Accept accepts each Added Value onto the flow its initiator chose**, as accepting it alone does by default; one with no
+proposed flow stays in the domain. Pass `proposedFlows`: how many of the selected have a proposed flow, and the name of the domain accepting them. One line under the field says so, in the
+helper's style, 12 below it:
+
+| `proposedFlows` | The line |
+|---|---|
+| `{ count: 2, domain: 'Development' }` | "2 go onto the flow their initiator chose. To change a flow, or keep one in Development, accept that Added Value on its own." |
+| `{ count: 1, domain: 'Product' }` | "1 goes onto the flow its initiator chose. To change the flow, or keep it in Product, accept that Added Value on its own." |
+| left out, or `count: 0` | No line |
+
+Outside `development` there is no field, so the line is all the dialog says above the list. **The dialog changes nothing about the flows**: it only says what Confirm does. The page accepts
+each one onto its own proposed flow, and the toast says where they went.
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -66,6 +81,7 @@ The bulk field "will be applied to all selected Added Values unless overridden b
 | `action` | see above | required | Decides everything shown |
 | `items` | `{ ref, title }[]` | required | The selected Added Values |
 | `value` / `domain` / `reasons` | | by action | See the table |
+| `proposedFlows` | `{ count: number; domain: string }` | — | `accept-pending` only: how many have a flow their initiator proposed, and the name of the domain accepting them. Draws the line above |
 | `onConfirm` | by action | required | The page's cue to make the change, then close, and say so (a toast, or `BulkActionFailedModal`) |
 | `items[].href` | `string` | — | Makes that reference a blue link that opens the Added Value in a new tab; without it the reference is plain grey text |
 | `defaultExpanded` | `boolean` | `false` | Open the list at first. Each time the dialog opens, everything starts again |
@@ -89,3 +105,4 @@ Collapsed until asked for (a disclosure button, `aria-expanded`). Each line is t
 
 - **Don't build the fields yourself.** Pass the `action`.
 - **Don't make the change in `onClose`.**
+- **Don't offer a flow choice per Added Value.** A bulk Accept takes each one's proposed flow; to change one, or keep it in the domain, that Added Value is accepted on its own (`AcceptPendingAVModal`).

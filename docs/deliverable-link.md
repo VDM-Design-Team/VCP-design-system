@@ -56,7 +56,7 @@ pressed, `body-sm-regular`. Pencil and bin are `IconButton` `tertiary` `xs` (24)
 
 - The link is a real `<a>`; the pencil and the bin are real buttons, always in the tab order and only unseen
   (opacity) until hover or focus.
-- The domain is spoken: "Added by Design."
+- The domain is spoken: "Added by Product."
 - 24 is under the 40 touch minimum for the pencil and bin; they are always shown on a touch screen.
 
 ## Don't

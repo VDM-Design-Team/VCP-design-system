@@ -13,7 +13,7 @@ import { Icon, type IconName } from '../../atoms/icon';
  * - **`empty`** — no name yet: "Type a name to see its address".
  * - **`checking`** — "Checking the address…". Typing again goes back to Checking, **never an old result**.
  * - **`available`** — "Available", in green.
- * - **`taken`** — "Design already has this address. Choose another name." (`takenBy`), in red.
+ * - **`taken`** — "Product already has this address. Choose another name." (`takenBy`), in red.
  * - **`invalid`** — the name can't make an address: "—" for the address, and the rule (`invalidReason`), in red. Only the rules
  *   really enforced: the text waits on how domains are provisioned.
  * - **`failed`** — the check didn't answer: "The address couldn't be checked." and **Try again** (`onRetry`).
@@ -36,7 +36,7 @@ export interface DomainAddressPreviewProps extends Omit<React.HTMLAttributes<HTM
   state: DomainAddressState;
   /** The address the name makes: "design-ops.valuechainplus.com". Not shown for `empty` and `invalid`. */
   address?: string;
-  /** `taken`: the domain that already has the address, "Design". */
+  /** `taken`: the domain that already has the address, "Product". */
   takenBy?: string;
   /** `invalid`: the rule the name breaks, as the system enforces it. */
   invalidReason?: string;

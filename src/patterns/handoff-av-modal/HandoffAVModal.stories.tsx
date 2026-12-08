@@ -38,7 +38,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** On time, Design or Governance: date, links, attachments, two buttons. */
+/** On time, Product or Governance: date, links, attachments, two buttons. */
 export const Default: Story = {};
 
 /** With files already on the value, shown as cards above the picker: each previews on click and can be removed. */

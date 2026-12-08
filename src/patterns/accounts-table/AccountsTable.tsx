@@ -38,7 +38,7 @@ export interface AccountRow {
   email: string;
   /** A photo. Without one the avatar shows initials. */
   avatarSrc?: string;
-  /** The domains they are in, as they should read: "Design", "BESA Content". */
+  /** The domains they are in, as they should read: "Product", "BESA Content". */
   domains: readonly string[];
   /** When they were added, already formatted: "7 days ago". */
   dateAdded: string;

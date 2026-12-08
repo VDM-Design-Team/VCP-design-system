@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { SuperAdminMetrics, type SuperAdminMetricsData } from './SuperAdminMetrics';
 
-const DOMAINS = ['Development Domain', 'Design Domain', 'Quality Domain'];
+const DOMAINS = ['Development Domain', 'Product Domain', 'Quality Domain'];
 
 /* The figures Figma draws. */
 const METRICS: SuperAdminMetricsData = {
@@ -156,8 +156,8 @@ export const Interactive: Story = {
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.selectOptions(c.getByRole('combobox', { name: 'Domain' }), 'Design Domain');
-    await expect(c.getByRole('combobox', { name: 'Domain' })).toHaveValue('Design Domain');
+    await userEvent.selectOptions(c.getByRole('combobox', { name: 'Domain' }), 'Product Domain');
+    await expect(c.getByRole('combobox', { name: 'Domain' })).toHaveValue('Product Domain');
     await expect(c.getAllByText('--')).toHaveLength(4);
     await userEvent.click(c.getByRole('combobox', { name: 'Month' }));
     await userEvent.click(await within(document.body).findByRole('button', { name: 'March 2026' }));

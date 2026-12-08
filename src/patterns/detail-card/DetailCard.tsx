@@ -30,7 +30,7 @@ import { useDateFormat } from '../../lib/format-date';
  * draws them (the table is in `docs/detail-card.md`): `viewing` (everything), `initiated` (an AV
  * initiated to another domain: an "Initiated to" row, no people or dates), `editing` (the fields that can
  * be changed, so no Status) and `new` (an AV being created: Initiator, Projects, Category, Tags,
- * Type, Urgency). `domain` then trims it: **Design has no Cycle**; Development has every field.
+ * Type, Urgency). `domain` then trims it: **Product has no Cycle**; Development has every field.
  *
  * Values go in as `value` and come out through `onChange` (editing), and the options for the
  * dropdowns as `options`. **People are added, edited and removed in the card**, as the design's flow
@@ -61,7 +61,7 @@ export interface DetailCardPerson {
 }
 
 export interface DetailCardInitiatedDomain {
-  /** The domain it was initiated to: "Design". */
+  /** The domain it was initiated to: "Product". */
   domain: string;
   /** Its status there: "Initiated". */
   status: string;
@@ -161,7 +161,7 @@ export interface DetailCardProps
   extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Which card. Fixes the fields; see the table in the docs. */
   type: DetailCardType;
-  /** Design has no Cycle; Development has every field. Default `development`. */
+  /** Product (`'design'`) has no Cycle; Development has every field. Default `development`. */
   domain?: DetailCardDomain;
   value: DetailCardValue;
   /** Editing and new: fires with the whole value, changed. */

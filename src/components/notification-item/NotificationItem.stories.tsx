@@ -12,7 +12,7 @@ import type { MentionSegment } from '../../atoms/mention-input';
 import { AV_STATUSES } from '../status-tag';
 
 /* What `moved` can move to: the ten spine statuses every domain shares, then each domain's own steps
-   (Design has one, Development five). The domain steps are the domain's data, not the system's, so
+   (Product has one, Development five). The domain steps are the domain's data, not the system's, so
    these are the ones the library draws; `status` takes any label a domain defines. */
 const DOMAIN_STEPS = ['Design Review', 'For review', 'For QA', 'In QA', 'Ready for deploy', 'Confirmed prod'];
 
@@ -88,7 +88,7 @@ const meta = {
     },
     domain: {
       control: 'select',
-      options: ['Development', 'Design (BESA)', 'Quality Assurance'],
+      options: ['Development', 'Product', 'Quality Assurance'],
       description: 'For `flow-arrived` and `flow-stopped` only: the domain it went to, or where its flow stopped.',
     },
     status: {

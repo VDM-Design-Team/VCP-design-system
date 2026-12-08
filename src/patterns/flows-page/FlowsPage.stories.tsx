@@ -7,15 +7,15 @@ import type { FlowEditorResult } from '../flow-editor-modal';
 import type { FlowLibraryFlow } from '../flow-library';
 import { FlowsPage, type FlowsPageProps, type FlowsPageSaveContext } from './FlowsPage';
 
-const DOMAINS = ['Design (BESA)', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
+const DOMAINS = ['Product', 'Development', 'Content', 'Governance', 'Partners', 'Quality Assurance'];
 const DOMAIN_STAGES = {
   Development: ['For review', 'For QA', 'In QA', 'Ready for deploy', 'Confirmed prod'],
-  'Design (BESA)': ['In design', 'Design review'],
+  'Product': ['In design', 'Design review'],
 };
 
 const DEVELOPMENT_FLOWS: FlowLibraryFlow[] = [
   { id: 'd-qa', name: 'Build and check', owner: 'Development', steps: ['Development', 'Quality Assurance'], usedBy: 4 },
-  { id: 'd-design', name: 'Design, then build', owner: 'Development', steps: ['Design (BESA)', 'Development'], skip: [[], ['For QA', 'In QA']] },
+  { id: 'd-design', name: 'Design, then build', owner: 'Development', steps: ['Product', 'Development'], skip: [[], ['For QA', 'In QA']] },
 ];
 const ALL_FLOWS: FlowLibraryFlow[] = [
   ...DEVELOPMENT_FLOWS,
@@ -217,7 +217,7 @@ export const SuperAdminAdds: Story = {
   },
 };
 
-/** A User the Super Admin let in: the list, read-only. */
+/** Read-only (`canManage={false}`): the list with no Add and no menus. Not a User's view: Flows is for Admins and Super Admins only. */
 export const ReadOnly: Story = {
   args: { canManage: false },
   play: async ({ canvasElement }) => {

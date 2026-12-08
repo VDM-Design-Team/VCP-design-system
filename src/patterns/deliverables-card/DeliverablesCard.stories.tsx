@@ -26,7 +26,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'What an Added Value delivers: the links to it and the files attached. `domain` picks the sections (Design: Links; Development: ' +
+          'What an Added Value delivers: the links to it and the files attached. `domain` picks the sections (Product: Links; Development: ' +
           'Video Links then Links; both: Attachments) and `mode` is `view` or `edit`. The page owns the data; the card reports.',
       },
     },
@@ -52,8 +52,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Viewing (Design): the links and the files. */
-export const ViewingDesign: Story = {
+/** Viewing (Product): the links and the files. */
+export const ViewingProduct: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('region', { name: 'Deliverables' })).toBeVisible();
@@ -62,8 +62,8 @@ export const ViewingDesign: Story = {
   },
 };
 
-/** Editing (Design): the + opens the add form, the added links have a pencil and bin, the files a ✕, and a drop area. */
-export const EditingDesign: Story = {
+/** Editing (Product): the + opens the add form, the added links have a pencil and bin, the files a ✕, and a drop area. */
+export const EditingProduct: Story = {
   args: { mode: 'edit', onAddLinks: fn(), onRemoveLink: fn(), onEditLink: fn(), onRemoveFile: fn(), onFiles: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

@@ -57,6 +57,11 @@ export interface DetailCardMenuProps {
   onDelete?: () => void;
   /** The button's accessible name. Default "AV options". */
   label?: string;
+  /**
+   * The button that opens it. `header` (default): the ⋮ beside an AV page's status buttons. `row`: the ⋯ in a table row's Actions
+   * column, as `AVTable` draws it (`AVListPage`'s My Values).
+   */
+  trigger?: 'header' | 'row';
   className?: string;
 }
 
@@ -87,6 +92,7 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
       onRemoveFromFlow,
       onDelete,
       label = 'AV options',
+      trigger = 'header',
       className,
     },
     ref,
@@ -113,15 +119,19 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
         items={items}
         align="right"
         trigger={
-          <IconButton
-            icon="dots-three-outline-vertical-fill"
-            variant="neutral"
-            shape="square"
-            size="sm"
-            label={label}
-            /* 36, the same as the small `Button`s of the status buttons it sits beside (Figma draws it 32 beside 37-high buttons); a touch screen gets 40. */
-            className="size-9 pointer-coarse:size-10"
-          />
+          trigger === 'row' ? (
+            <IconButton icon="dots-three" variant="neutral-tertiary" label={label} />
+          ) : (
+            <IconButton
+              icon="dots-three-outline-vertical-fill"
+              variant="neutral"
+              shape="square"
+              size="sm"
+              label={label}
+              /* 36, the same as the small `Button`s of the status buttons it sits beside (Figma draws it 32 beside 37-high buttons); a touch screen gets 40. */
+              className="size-9 pointer-coarse:size-10"
+            />
+          )
         }
       />
     );

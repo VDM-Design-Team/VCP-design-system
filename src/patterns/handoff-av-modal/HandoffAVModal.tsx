@@ -35,7 +35,7 @@ export type { OverdueReasonOption };
  * typed must be a valid `https://` address. This dialog **asks on submit**: an incomplete handoff is
  * refused with the reason under the field, and focus goes to the first one.
  *
- * **The footer is the domain's.** Design and Governance hand off; Development
+ * **The footer is the domain's.** Product and Governance hand off; Development
  * can hand off *and publish*, which is a third button and a different weight
  * on the other two. That is `_Handoff_AV_Modal_Buttons` in the design, and it
  * is the only thing the domain changes here. The answer is `ModalConfirm`
@@ -57,6 +57,31 @@ export type { OverdueReasonOption };
 
 /** Which footer the dialog draws. The design gives these two their own set. */
 export type HandoffDomain = 'design-governance' | 'development';
+
+/**
+ * An AV on a flow: its next step's domain, and why that domain can't take new AVs, if it can't
+ * (`unavailableDomains[domain]`, the map `FlowsPage` takes).
+ */
+export interface HandoffNextStep {
+  domain: string;
+  reason?: FlowDomainBlock;
+}
+
+/**
+ * The warning a handoff shows when the AV's flow goes on to an inactive domain (Figma VCP Pages - Flows, 06): the handoff
+ * still goes ahead, and the AV waits there as Pending. `inactive` draws it; `flows-off` and none draw nothing, since AVs
+ * already on a flow finish it. `BulkActionHandoffModal` shows the same banner on that AV's own page, so a single handoff
+ * and a bulk one say it in the same words.
+ */
+export function HandoffNextStepBanner({ nextStep }: { nextStep?: HandoffNextStep }) {
+  if (nextStep?.reason !== 'inactive') return null;
+  return (
+    <Banner tone="warning" title={`${nextStep.domain} is inactive`}>
+      It’s the next step of this AV’s flow. After the handoff the AV goes there as Pending and waits until{' '}
+      {nextStep.domain} is active again.
+    </Banner>
+  );
+}
 
 export interface HandoffDraft {
   date: string;
@@ -88,7 +113,7 @@ export interface HandoffAVModalProps {
    * (`unavailableDomains[domain]`, the map `FlowsPage` takes). `inactive` shows the warning banner; `flows-off` and none
    * show nothing. Leave it out for an AV that isn't on a flow, or is at its last step.
    */
-  nextStep?: { domain: string; reason?: FlowDomainBlock };
+  nextStep?: HandoffNextStep;
   /** Prefills the date (ISO `yyyy-mm-dd`). The caller owns what "today" means. It starts blank when left out: a handoff date is chosen, not assumed. */
   defaultDate?: string;
   loading?: boolean;
@@ -218,12 +243,7 @@ export function HandoffAVModal({
     >
       {/* The flow's banner comes first, the form's own (Overdue) after it: where the AV goes, then what the form asks. */}
       <div className="flex flex-col gap-6">
-        {nextStep?.reason === 'inactive' && (
-          <Banner tone="warning" title={`${nextStep.domain} is inactive`}>
-            It’s the next step of this AV’s flow. After the handoff the AV goes there as Pending and waits until{' '}
-            {nextStep.domain} is active again.
-          </Banner>
-        )}
+        <HandoffNextStepBanner nextStep={nextStep} />
         <form id={formId} noValidate onSubmit={submit}>
           <HandoffForm key={session} overdueDays={overdueDays} attachments={attachments} defaultDate={defaultDate} errors={errors} onChange={change} />
         </form>

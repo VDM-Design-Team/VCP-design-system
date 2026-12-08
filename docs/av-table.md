@@ -161,7 +161,7 @@ the Flow card says the same ("Marketing is inactive. The flow waits there until 
 
 Two decisions from reviewing #506 (3 Dec 2026):
 
-- **Every AV of a flow shows the same tag**, as it shows the same Flow card (`FlowJourney`). Design's AV, its part
+- **Every AV of a flow shows the same tag**, as it shows the same Flow card (`FlowJourney`). Product's AV, its part
   done, reads "2/2 · Paused" while the flow waits at Development, not "1/2". Which step the row itself is shows in its
   domain tag.
 - **The flow's name is heard, not shown.** With it ("Build in Development · 1/2") a flow row's details ran 418–520px

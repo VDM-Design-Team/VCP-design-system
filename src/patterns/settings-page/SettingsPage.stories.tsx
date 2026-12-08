@@ -38,7 +38,7 @@ const MANUALS: ManualRow[] = [
 
 /** The admin's Admin Panel tab: Tag Management. The page owns the lists, so adding, renaming and deleting change them here. */
 const ADMIN_LISTS: TagManagementList[] = [
-  { id: 'domains', title: 'Domains', kind: 'domain', items: ['Design', 'BESA Content', 'BESA Partner'].map((label) => ({ id: label, label })) },
+  { id: 'domains', title: 'Domains', kind: 'domain', items: ['Product', 'BESA Content', 'BESA Partner'].map((label) => ({ id: label, label })) },
   { id: 'global-tags', title: 'Global Tags', items: ['Bug', 'New Feature', 'Improvement'].map((label) => ({ id: label, label })) },
   { id: 'domain-tags', title: 'Domain Tags', items: [{ id: 'General Design', label: 'General Design' }] },
 ];

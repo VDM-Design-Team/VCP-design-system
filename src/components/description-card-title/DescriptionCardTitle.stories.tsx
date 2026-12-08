@@ -47,7 +47,7 @@ export const LongTitle: Story = {
   args: {
     reference: 'VCP-12408',
     title:
-      'Rework the notification bell so the unread state survives a reload, a sign-out and a switch between the Design and Development domains',
+      'Rework the notification bell so the unread state survives a reload, a sign-out and a switch between the Product and Development domains',
   },
   decorators: [
     (Story) => (
