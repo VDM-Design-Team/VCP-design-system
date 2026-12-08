@@ -9,6 +9,7 @@ import {
   type SearchSelectSingleProps,
 } from './SearchSelect';
 import { Field } from '../field';
+import { Icon } from '../../atoms/icon';
 import { SegmentedControl } from '../../atoms/segmented-control';
 
 const PEOPLE: SearchSelectOption[] = [
@@ -290,6 +291,44 @@ export const RegularForFilters: Story = {
       Number(getComputedStyle(canvas.getByRole('combobox', { name: new RegExp(`^${name}`) })).fontWeight);
     await expect(weight('Form field')).toBe(500);
     await expect(weight('Filter')).toBe(400);
+  },
+};
+
+/**
+ * `valueGlyph`: the picked value's own glyph before it, drawn by the caller, so the field shows what its row showed.
+ * `DetailCard`'s Type and Urgency fields pass the type's and the urgency's glyph (with `renderOption` for the rows).
+ * Decorative: the field is still named by its label and value.
+ */
+export const ValueGlyph: Story = {
+  render: () => {
+    const GLYPH: Record<string, React.ReactNode> = {
+      Low: <Icon name="caret-double-down" size="sm" aria-hidden="true" className="shrink-0 text-accent-success-outline-content-default" />,
+      High: <Icon name="caret-double-up" size="sm" aria-hidden="true" className="shrink-0 text-accent-warning-outline-content-default" />,
+    };
+    return (
+      <div className="w-76">
+        <SearchSelect
+          aria-label="Urgency"
+          searchable={false}
+          fullWidth
+          options={['Low', 'High']}
+          renderOption={(o) => (
+            <>
+              {GLYPH[o.value]}
+              {o.label}
+            </>
+          )}
+          valueGlyph={(v) => GLYPH[v]}
+          value="High"
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const field = canvasElement.querySelector('button[aria-haspopup="listbox"]') as HTMLElement;
+    await expect(field).toHaveAccessibleName(/^Urgency/);
+    await expect(field).toHaveTextContent('High');
+    await expect(field.querySelector('svg.text-accent-warning-outline-content-default')).toHaveAttribute('aria-hidden', 'true');
   },
 };
 
