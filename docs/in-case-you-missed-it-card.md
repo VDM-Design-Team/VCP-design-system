@@ -51,7 +51,7 @@ You pass `days`; it writes the sentence ("1 day" / "3 days"), so no call site wo
 
 ## Behaviour
 
-- With a ✕ the header row keeps its right side clear, so the time is never under the ✕'s corner.
+- The time stays aligned to the top right, ✕ or not. The ✕ overlaps that corner and reserves no space, so while it shows (hover, focus, always on touch) it covers the time. Decided 7 Dec 2026.
 
 - **The whole face is one button** (open). Hover lifts it (`shadow.elevation.2`); pressed fills it (`surface.neutral.faint`).
 - **The ✕ is a sibling of the face**, never inside it: a tonal red disc (24 to look at, 48 to press) in the top-right corner,
