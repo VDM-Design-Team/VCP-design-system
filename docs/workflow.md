@@ -171,23 +171,16 @@ the Figma link if one exists. Describe the change in **product terms** —
 
 **Review starts from the pictures, not the code.** Every PR carries a
 **🔍 Visual review** comment, posted automatically and updated on every push,
-with the two links a review starts from:
+with the link a review starts from: **the live Storybook for the branch**, the
+real components, clickable, for trying hover, focus, dark theme, and mobile
+widths yourself. It opens on the piece the PR changed. It is public: anyone
+with the link can open it, no account needed.
 
-- **Before → after diffs** — Chromatic shows every story the PR changes side
-  by side against `main`, with an Accept/Deny button per change.
-- **The live Storybook for the branch** — the real components, clickable, for
-  trying hover, focus, dark theme, and mobile widths yourself.
-
-The two links differ on access. The branch Storybook is public — anyone with
-the link can open it, no account needed. The Chromatic diffs are
-collaborator-only: the first time, Chromatic asks you to sign in — use
-**Connect with GitHub** and your repository access carries over. A **"You
-need access"** page means you're not signed in, or signed in with a GitHub
-account that isn't a collaborator on the repo.
-
-Open the diffs first, then click through the branch's Storybook; read the code
-diff last. When a PR touches nothing visual, the comment says so — nothing to
-look at, review the text.
+There are no automatic before/after diffs: Chromatic's visual tests are off
+since 8 December 2026 (see *Chromatic* under Checks). Compare the branch's
+Storybook with [`main`'s](https://main--6aba746352fe3d50eea0cdab.chromatic.com)
+by eye, and for a visual change the author attaches before/after screenshots.
+Click through the branch's Storybook first; read the code diff last.
 
 The checklist:
 
@@ -241,8 +234,8 @@ whose checks pass still waits for the lead. The one edge case that creates:
   owner's review on the PR before the lead merges — a documented second pair
   of eyes.
 
-Chromatic visual diffs on a PR are approved by
-the PR's **reviewer**, never its author.
+Whether a PR looks right is the PR's **reviewer**'s call, never its
+author's.
 
 ### Current holders
 
@@ -274,7 +267,7 @@ What runs on every PR **today**:
 | `lint:changes` | A PR that touches `src/` or `tokens/` with no `changes/` entry, an edit to `CHANGELOG.md`, an entry with no valid `bump` or `###` heading, a `major` with no `Migration:` note |
 | Typecheck | Type errors across components and stories |
 | Story tests (`test:flows`) | Every story renders in a real Chromium; a story's `play` function runs as an interaction test; axe checks each story and **fails** it on a violation, including the house rule that a description must not repeat the name (`vcp-description-repeats-name`) |
-| Chromatic | Storybook builds, visual diffs vs `main`, posts the 🔍 Visual review comment |
+| Chromatic | Builds and publishes the branch's Storybook and posts its link in the 🔍 Visual review comment. No visual tests (see below) |
 
 The story tests are the Storybook Vitest addon in browser mode. Run them
 locally with `npm run test:flows`, or from the Storybook sidebar. `npm test`
@@ -284,6 +277,15 @@ runs every check above except the `dist/` check and Chromatic; if you changed
 Deliberately deferred, with the trigger that un-defers it:
 
 - **Merge queue** — when several approved PRs regularly wait simultaneously.
+- **Visual tests (Chromatic)** — turned off on 8 December 2026 (UI Tests and
+  UI Review off on the Chromatic project's Manage page). The free plan's
+  5,000 snapshots a month ran out within days at our pace, and a token change
+  alone snapshots every story; publishing Storybook has no limit, so it stays
+  free for every product. What we give up: nothing flags a change that shifts
+  a piece the PR didn't mean to touch, so review by eye is the only check on
+  looks (the story tests still catch behaviour and accessibility). Turn them
+  back on, on a paid plan, when a visual regression reaches `main` that review
+  missed.
 
 ## Protecting `main`
 
