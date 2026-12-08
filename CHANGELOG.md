@@ -1,5 +1,47 @@
 # Changelog
 
+## 4.8.0 — 2026-12-08
+
+### `SettingsPage` — the user's Settings has a Manuals tab (December 2026)
+
+Everyone reads the manuals; only an admin manages them (decided 10 Nov 2026, kept 7 Dec 2026). `SETTINGS_TABS.user` is now
+**Personal Info · Manuals · Changelog · Password**, as Figma's user Settings now draws it (VCP Pages - Flows `2316:23837`). Before, it was
+Personal Info · Password · Changelog. The user's Manuals tab is the same `ManualsTable` as the admin's, and it is read-only: the table
+has no row actions, and Add Manual stays the admin's top-bar action.
+
+A page that passes a `manuals` panel for a user now shows the tab. A page that doesn't, doesn't. No prop was renamed or removed. New
+stories: `UserManuals`. `User` and `SwitchAudience` check the new order. `SwitchAudience` also checks that Manuals stays open
+when the audience changes.
+
+### A popup that opens on page load hands focus to the page's heading when it closes (December 2026)
+
+**`Modal` falls back to the page's heading.** The release popup (`ChangeLogModal`) often opens by itself on page
+load, because there are announcements the user hasn't seen. Nothing opened it, so there was no trigger to return to
+and "Got It" dropped focus on `<body>`, sending a screen reader user to the top of the page. Now, when a dialog opened
+with nothing focused, it returns focus to the page's `h1` inside `main` instead. A dialog opened by a button still
+returns to that button, as before. The page wires nothing.
+
+**`PageTitle`'s `h1` takes `tabIndex={-1}`**, so it can hold that focus without joining the Tab order. It shows the
+`stroke.focused` ring, as the back control does, only from the keyboard.
+
+**`ChangeLogModal` takes `returnFocusRef`** and passes it to its `Modal`, to send focus somewhere other than the
+heading. New stories: `OpensOnLoad` (focus lands on the page's heading) and `ReturnFocusElsewhere`.
+
+No prop was renamed or removed.
+
+### `AppShell` — the rail and the bar no longer scroll away (December 2026)
+
+On a long page, visually hidden text inside the page (a reaction chip's "Show 2
+more reactions", any `sr-only` label) was placed against the document rather than
+the shell's scroll region. It sat below the window, made the document taller than
+the screen, and the whole page scrolled, rail and top bar included, leaving the
+canvas showing underneath. The scroll region is now `relative`, so that text stays
+inside it.
+
+### InCaseYouMissedItCard: the time stays in the top-right corner
+
+The header row no longer reserves space for the ✕. The time aligns to the top right on every card, and the ✕ overlaps it while shown (hover, focus, always on touch).
+
 ## 4.7.0 — 2026-12-08
 
 ### `DetailCard` / `TypeTag` / `UrgencyTag` / `SearchSelect` — Type and Urgency pickers show their glyphs and what each type means (December 2026)
