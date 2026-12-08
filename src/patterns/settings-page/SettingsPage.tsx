@@ -10,7 +10,8 @@ import { Tabs, tabId, tabPanelId, type TabItem } from '../../components/tabs';
  * Built to Figma's Settings pages (`Page_Template` → `Main Section`). **The user's and the admin's Settings are one layout with two tab lists**,
  * so one piece draws both and `audience` says which:
  *
- * - **`user`** — Personal Info, Password, Changelog.
+ * - **`user`** — Personal Info, Manuals, Changelog, Password. Everyone reads the manuals; only an admin adds them, from the top bar, so the
+ *   user's Manuals tab is the same `ManualsTable` with no Add Manual (decided 10 Nov 2026, Figma `2316:23837`).
  * - **`admin`** — Personal Info, Users, Admin Panel, Announcements, Manuals, Password.
  *
  * **It is controlled and slot-based.** The page passes each tab's body in `panels`, by key; the pattern owns the title, the tab bar, which tab is
@@ -49,7 +50,7 @@ const LABEL: Record<SettingsTabKey, string> = {
 
 /** The tabs each audience has, in the order Figma draws them. */
 export const SETTINGS_TABS: Record<SettingsAudience, readonly SettingsTabKey[]> = {
-  user: ['personal-info', 'password', 'changelog'],
+  user: ['personal-info', 'manuals', 'changelog', 'password'],
   admin: ['personal-info', 'users', 'admin-panel', 'announcements', 'manuals', 'password'],
 };
 
