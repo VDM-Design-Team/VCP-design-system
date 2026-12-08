@@ -34,22 +34,27 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Mode | Title | Save | Starts with |
 |---|---|---|---|
-| `add` | Add Flow | **Add Flow** | An empty name, an empty Start and Last step |
+| `add` | Add Flow | **Add Flow** | An empty name and an empty Last step; the Start step is empty for a Super Admin, the Admin's own domain, locked, for an Admin |
 | `edit` | Edit Flow | **Save Changes** | The flow as it is |
-| `duplicate` | Duplicate Flow | **Add Flow** | The flow's steps, what they leave out and its domain, and the name "… (copy)" |
+| `duplicate` | Duplicate Flow | **Add Flow** | The flow's steps, what they leave out and its domain, and the name "… (copy)". An Admin's copy starts in their domain |
 
 ## Who does what
 
-A flow is **assigned to one domain**: only that domain's initiators and Admins can choose it for an AV. Its route can
-start at that domain or another (decided 2 Dec 2026); an AV on a flow that starts elsewhere is sent there first.
+A flow is **assigned to one domain**: only that domain's initiators and Admins can choose it for an AV. A Super Admin's
+route can start at that domain or another (decided 2 Dec 2026); an AV on a flow that starts elsewhere is sent there
+first. **An Admin's flow starts in their own domain** (decided 8 December 2026): the Start step is set, shown locked with
+"Your domain" (`HandoffFlowStepsEditor`'s `lockedStart`), and the Steps card says "It starts in Development, your domain."
+A copy an Admin makes starts there too, even of a flow that starts elsewhere.
 
 | Viewer | `owner` | The domain | Customize |
 |---|---|---|---|
 | A **Super Admin** | left out | **Assign to**, required, under the steps: "Only this domain's initiators and Admins can choose this flow for an AV." | Every step |
-| A domain's **Admin** | their domain | Not asked: "This flow will be created only in Development." | The steps in their own domain; the others say so |
+| A domain's **Admin** | their domain | Not asked, and not said: the locked Start step shows it (the "This flow will be created only in …" line went on 8 December 2026) | The steps in their own domain; once another domain's step is there, "You can customize the steps in Development, your domain." says why the others can't |
 
-**Editing keeps the domain**: "This flow is assigned to Development: only its initiators and Admins can choose it for an
-AV." An assignment is never moved here. **Duplicating** opens on the same domain, and a Super Admin may choose another.
+**Editing keeps the domain and the Start step**: "This flow is assigned to Development: only its initiators and Admins can
+choose it for an AV." An assignment is never moved here, and an Admin's Start step stays locked, as it was saved. **Duplicating** opens on the same domain, and a Super Admin may choose another. An Admin's copy of a flow that starts
+elsewhere starts in their domain instead, with that step's stages as their domain has them; if the next step is their
+domain too, "Development comes twice in a row" shows at once, for them to fix: the route isn't changed for them.
 
 ## What Save checks
 
@@ -125,9 +130,9 @@ The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `B
 
 | Part | Token | Utility |
 |---|---|---|
-| "This flow will be created only in …" | `surface.neutral.faint`, `text.secondary`, the domain `text.primary` | `bg-surface-neutral-faint text-text-secondary` |
+| "This flow is assigned to …" (Edit) | `surface.neutral.faint`, `text.secondary`, the domain `text.primary` | `bg-surface-neutral-faint text-text-secondary` |
 | Its icon | `text.tertiary` | `text-text-tertiary` |
-| "It's in use on 3 AVs…" | the same box as "This flow will be created only in …"; "3 AVs" `text.link.*` | `bg-surface-neutral-faint text-text-secondary`, `text-text-link-default` |
+| "It's in use on 3 AVs…" | the same box as "This flow is assigned to …"; "3 AVs" `text.link.*` | `bg-surface-neutral-faint text-text-secondary`, `text-text-link-default` |
 
 ## Accessibility
 
@@ -143,7 +148,8 @@ The dialog, fields, banner and steps take their tokens from `Modal`, `Field`, `B
 ## Don't
 
 - **Don't close on Save.** Close when the save succeeded.
-- **Don't ask an Admin which domain.** Their flows are their own domain's; say so.
+- **Don't ask an Admin which domain, or where the flow starts.** Their flows are their own domain's and start there: the
+  locked Start step says so.
 - **Don't move a flow to another domain on edit.** Duplicate it and assign the copy.
 - **Don't let the steps of a flow in use change**, and don't hide why: say how many AVs use it and let them see which.
 - **Don't lock the name.** Renaming is always allowed.

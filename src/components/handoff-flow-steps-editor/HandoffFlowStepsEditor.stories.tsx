@@ -171,12 +171,15 @@ export const SuperAdminCustomizes: Story = {
     const completed = within(stages).getByRole('checkbox', { name: 'Completed' });
     await expect(completed).toBeDisabled();
     await expect(completed).toBeChecked();
+    /* Not written under the boxes any more (8 Dec 2026), still heard. */
     await expect(completed).toHaveAccessibleDescription('Completed always stays: the step ends there.');
+    /* The heading and the boxes, nothing else: no "Untick…" line, no route of the stages kept. */
+    await expect(within(stages).queryByText(/Untick/)).not.toBeInTheDocument();
+    await expect(within(stages).queryByRole('list')).not.toBeInTheDocument();
 
     await userEvent.click(within(stages).getByRole('checkbox', { name: 'For QA' }));
     await userEvent.click(within(stages).getByRole('checkbox', { name: 'In QA' }));
-    const kept = within(stages).getByRole('list', { name: 'Stages at last step' });
-    await expect(kept).not.toHaveTextContent('For QA');
+    await expect(within(stages).getByRole('checkbox', { name: 'For QA' })).not.toBeChecked();
 
     await userEvent.click(customize);
     await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
@@ -229,6 +232,33 @@ export const AdminCustomizesOwnDomain: Story = {
     await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Customize the stages of step 2' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Customize the stages of last step, Development' })).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+/**
+ * An Admin's flow starts in their own domain (`lockedStart`, decided 8 Dec 2026): the first step is Development, set and
+ * locked, "Your domain", with no list. They can still customize it. The hint about other domains' steps waits until
+ * one is there: here, once the Last step is Quality Assurance.
+ */
+export const LockedStart: Story = {
+  args: {
+    steps: steps('Development', ''),
+    canCustomize: developmentOnly,
+    customizeHint: ADMIN_HINT,
+    lockedStart: { note: 'Your domain' },
+    description: 'It starts in Development, your domain. A domain can come back later, never twice in a row.',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('combobox', { name: 'First step' })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Your domain')).toBeInTheDocument();
+    await expect(canvas.queryByText(ADMIN_HINT)).not.toBeInTheDocument();
+    /* Its own step: Customize opens. */
+    await userEvent.click(canvas.getByRole('button', { name: 'Customize the stages of first step, Development' }));
+    await expect(canvas.getByRole('group', { name: 'Stages in Development at this step' })).toBeInTheDocument();
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Last step' }), 'Quality Assurance');
+    await expect(canvas.getByText(ADMIN_HINT)).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Customize the stages of last step, Quality Assurance' })).toHaveAccessibleDescription(ADMIN_HINT);
   },
 };
 
