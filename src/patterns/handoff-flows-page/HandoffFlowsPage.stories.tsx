@@ -33,10 +33,10 @@ const ON_BUILD_AND_CHECK: HandoffFlowAV[] = [
 const withUsedOn = (flows: HandoffFlowLibraryFlow[]) => flows.map((f) => (f.id === 'd-qa' ? { ...f, usedOn: ON_BUILD_AND_CHECK } : f));
 
 let made = 0;
-/** What the app does with a save. */
-function apply(flows: HandoffFlowLibraryFlow[], { name, owner, route, skip }: HandoffFlowEditorResult, { mode, flow }: HandoffFlowsPageSaveContext): HandoffFlowLibraryFlow[] {
+/** What the app does with a save: an edit changes the flow; an add adds every copy, one per domain assigned. */
+function apply(flows: HandoffFlowLibraryFlow[], { name, owner, route, skip, copies }: HandoffFlowEditorResult, { mode, flow }: HandoffFlowsPageSaveContext): HandoffFlowLibraryFlow[] {
   if (mode === 'edit' && flow) return flows.map((f) => (f.id === flow.id ? { ...f, name, owner, steps: route, skip } : f));
-  return [...flows, { id: `new-${(made += 1)}`, name, owner, steps: route, skip }];
+  return [...flows, ...copies.map((c) => ({ id: `new-${(made += 1)}`, name: c.name, owner: c.owner, steps: c.route, skip: c.skip }))];
 }
 
 type PageArgs = Omit<HandoffFlowsPageProps, 'flows' | 'onSave' | 'onDelete'> & { initial: HandoffFlowLibraryFlow[]; failSaves?: boolean };
@@ -215,12 +215,37 @@ export const SuperAdminAdds: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Add Flow' }));
     const d = within(await screen.findByRole('dialog', { name: 'Add Flow' }));
     await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Write, then publish');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Content');
+    await userEvent.click(d.getByRole('combobox', { name: /^Assign to/ }));
+    await userEvent.click(within(await d.findByRole('listbox')).getByRole('option', { name: 'Content' }));
+    await userEvent.click(d.getByRole('textbox', { name: /^Name/ }));
+    await expect(d.getByRole('combobox', { name: 'First step' })).toHaveValue('Content');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Partners');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: /^Assign to/ }), 'Content');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
     const row = (await canvas.findByRole('heading', { name: 'Write, then publish' })).closest('li') as HTMLElement;
     await expect(row).toHaveTextContent('Assigned to Content');
+  },
+};
+
+/**
+ * A Super Admin adds one flow to three domains (draft A, 8 Dec 2026): Save adds a copy in each, each starting in its own
+ * domain, and the list shows all three. The toast is the app's: "“Build in Development” was added to 3 domains."
+ */
+export const SuperAdminAddsToSeveral: Story = {
+  args: { domain: undefined, flows: ALL_FLOWS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Add Flow' }));
+    const d = within(await screen.findByRole('dialog', { name: 'Add Flow' }));
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build in Development');
+    await userEvent.click(d.getByRole('combobox', { name: /^Assign to/ }));
+    const list = within(await d.findByRole('listbox'));
+    for (const domain of ['Content', 'Governance', 'Partners']) await userEvent.click(list.getByRole('option', { name: domain }));
+    await userEvent.click(d.getByRole('textbox', { name: /^Name/ }));
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Development');
+    await userEvent.click(d.getByRole('button', { name: 'Add 3 Flows' }));
+    await waitFor(() => expect(canvas.getAllByRole('heading', { name: 'Build in Development' })).toHaveLength(3));
+    const assigned = canvas.getAllByRole('heading', { name: 'Build in Development' }).map((h) => h.closest('li')?.textContent ?? '');
+    for (const domain of ['Content', 'Governance', 'Partners']) await expect(assigned.some((t) => t.includes(`Assigned to ${domain}`))).toBe(true);
   },
 };
 

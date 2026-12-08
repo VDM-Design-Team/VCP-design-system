@@ -18,9 +18,9 @@ const meta = {
       story: OVERLAY_DOCS_STORY,
       description: {
         component:
-          'Add, edit or duplicate a flow: its name, then its **Steps** (a Start and a Last step, any between, each one’s stages customizable), ' +
-          'then the domain it is for. A Super Admin chooses that domain and customizes any step; an Admin’s flows are their own domain’s, ' +
-          'and they customize its steps only. Rules are checked on Save and never fixed silently; Cancel asks before losing changes.',
+          'Add, edit or duplicate a flow: its name, then (a Super Admin) the domains it is for, then its **Steps** (a Start and a Last step, ' +
+          'any between, each one’s stages customizable). A Super Admin assigns one domain or several, each getting its own copy, and ' +
+          'customizes any step; an Admin’s flows are their own domain’s, start in it, and they customize its steps only. Rules are checked on Save and never fixed silently; Cancel asks before losing changes.',
       },
     },
   },
@@ -32,12 +32,27 @@ type Story = StoryObj<typeof meta>;
 
 const dialog = async (name: string) => within(await screen.findByRole('dialog', { name }));
 
-/** What a Super Admin sees on Add Flow: Name, an empty Start and Last step with the + between them, then Assign to. */
+/** What Save hands over for one flow: the flow, and itself as the only one to add. */
+const one = (flow: { name: string; owner: string; route: string[]; skip: string[][] }) => ({ ...flow, copies: [flow] });
+
+/** Assign to's open list (the step lists are native selects, whose options have the same names). */
+const assignList = async (d: ReturnType<typeof within>) => within(await d.findByRole('listbox'));
+
+/** Ticks domains in Assign to, then closes its list with a click on Name. */
+const assignTo = async (d: ReturnType<typeof within>, ...domains: string[]) => {
+  await userEvent.click(d.getByRole('combobox', { name: /^Assign to/ }));
+  const list = await assignList(d);
+  for (const domain of domains) await userEvent.click(list.getByRole('option', { name: domain }));
+  await userEvent.click(d.getByRole('textbox', { name: /^Name/ }));
+};
+
+/** What a Super Admin sees on Add Flow: Name, Assign to, then an empty Start and Last step with the + between them. */
 export const NewFlow: Story = { args: { owner: undefined } };
 
 /**
- * A Super Admin adds a flow: the name, then the steps (Product first, then Development), then the domain it is for. They
- * customize Development's step, leaving out For QA and In QA. The route starts at Product though the flow is Development's.
+ * A Super Admin adds a flow for one domain (Figma: Handoff Flows, A2, 8 Dec 2026): the name, then the domain it is for,
+ * Development, which fills the empty first step; they change it to Product, as one domain's flow can start anywhere. Then
+ * the Last step, Development, whose step leaves out For QA and In QA.
  */
 export const SuperAdminAdd: Story = {
   args: { owner: undefined },
@@ -45,19 +60,82 @@ export const SuperAdminAdd: Story = {
     const d = await dialog('Add Flow');
     await waitFor(() => expect(d.getByRole('textbox', { name: /^Name/ })).toHaveFocus());
     await userEvent.keyboard('Design, then build');
+    await assignTo(d, 'Development');
+    await expect(d.getByText('Only its initiators and Admins can choose this flow for an AV.')).toBeInTheDocument();
+    await expect(d.getByRole('combobox', { name: 'First step' })).toHaveValue('Development');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Product');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Development');
     await userEvent.click(d.getByRole('button', { name: 'Customize the stages of last step, Development' }));
     await userEvent.click(d.getByRole('checkbox', { name: 'For QA' }));
     await userEvent.click(d.getByRole('checkbox', { name: 'In QA' }));
-    await userEvent.selectOptions(d.getByRole('combobox', { name: /^Assign to/ }), 'Development');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({
-      name: 'Design, then build',
-      owner: 'Development',
-      route: ['Product', 'Development'],
-      skip: [[], ['For QA', 'In QA']],
-    });
+    await expect(args.onSave).toHaveBeenCalledWith(
+      one({
+        name: 'Design, then build',
+        owner: 'Development',
+        route: ['Product', 'Development'],
+        skip: [[], ['For QA', 'In QA']],
+      }),
+    );
+  },
+};
+
+/**
+ * A Super Admin adds a flow for several domains (Figma: Handoff Flows, draft A, 8 Dec 2026). Assign to takes Product, then
+ * Content and Governance: each gets its own copy, which starts in that domain. The first step says "Each assigned domain"
+ * and its stages are set in each copy; a box lists the flows Save adds, and Save says how many. Development, step 2,
+ * can't be assigned once a domain is (its copy would go to Development twice in a row), nor can a domain that can't take
+ * new AVs.
+ */
+export const SuperAdminSeveral: Story = {
+  args: { owner: undefined, unavailableDomains: { 'Quality Assurance': 'flows-off' } },
+  play: async ({ args }) => {
+    const d = await dialog('Add Flow');
+    await expect(d.getByText('Name the flow, choose the domains it’s for, then where it goes from there.')).toBeInTheDocument();
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build in Development');
+    await assignTo(d, 'Product');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Development');
+
+    await userEvent.click(d.getByRole('combobox', { name: /^Assign to/ }));
+    const list = await assignList(d);
+    await expect(list.getByRole('option', { name: 'Development (its next step)' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(list.getByRole('option', { name: 'Quality Assurance (Handoff Flows is off)' })).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(list.getByRole('option', { name: 'Content' }));
+    await userEvent.click(list.getByRole('option', { name: 'Governance' }));
+    await userEvent.click(d.getByRole('textbox', { name: /^Name/ }));
+
+    await expect(d.getByText('Each domain gets its own copy, which starts in that domain. Its Admins can change their copy.')).toBeInTheDocument();
+    await expect(d.getByText('Each domain’s flow starts in that domain. A domain can come back later, never twice in a row.')).toBeInTheDocument();
+    await expect(d.queryByRole('combobox', { name: 'First step' })).not.toBeInTheDocument();
+    await expect(d.getByText('First step:', { exact: false }).closest('div')).toHaveTextContent('First step: Each assigned domain, can’t be changed');
+    const first = d.getByRole('button', { name: 'Customize the stages of first step, Each assigned domain' });
+    await expect(first).toHaveAttribute('aria-disabled', 'true');
+    await expect(first).toHaveAccessibleDescription('Step 1’s stages are set in each domain’s copy, once it’s added.');
+
+    const adds = within(d.getByRole('list', { name: 'Adds 3 flows, one in each domain' }));
+    await expect(adds.getAllByRole('list').map((l) => l.getAttribute('aria-label'))).toEqual(['Product’s flow', 'Content’s flow', 'Governance’s flow']);
+    await userEvent.click(d.getByRole('button', { name: 'Add 3 Flows' }));
+    const flow = (owner: string) => ({ name: 'Build in Development', owner, route: [owner, 'Development'], skip: [[], []] });
+    await expect(args.onSave).toHaveBeenCalledWith({ ...flow('Product'), copies: [flow('Product'), flow('Content'), flow('Governance')] });
+  },
+};
+
+/**
+ * Step 2 changed to a domain already assigned: that domain's copy would go to it twice in a row. Said at once, at Assign
+ * to, and Save is blocked until one of them changes.
+ */
+export const SuperAdminSeveralRepeat: Story = {
+  args: { owner: undefined },
+  play: async ({ args }) => {
+    const d = await dialog('Add Flow');
+    await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Write, then publish');
+    await assignTo(d, 'Product', 'Content');
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Content');
+    await expect(d.getByRole('combobox', { name: /^Assign to/ })).toHaveAccessibleDescription(
+      expect.stringContaining('Content is step 2, so its copy would go to Content twice in a row. Remove it here, or change step 2.'),
+    );
+    await userEvent.click(d.getByRole('button', { name: 'Add 2 Flows' }));
+    await expect(args.onSave).not.toHaveBeenCalled();
   },
 };
 
@@ -84,7 +162,7 @@ export const AdminAdd: Story = {
     await expect(qa).toHaveAccessibleDescription('You can customize the steps in Development, your domain.');
     await expect(d.getByRole('button', { name: 'Customize the stages of first step, Development' })).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({ name: 'Build, then check', owner: 'Development', route: ['Development', 'Quality Assurance'], skip: [[], []] });
+    await expect(args.onSave).toHaveBeenCalledWith(one({ name: 'Build, then check', owner: 'Development', route: ['Development', 'Quality Assurance'], skip: [[], []] }));
   },
 };
 
@@ -103,12 +181,14 @@ export const AdminDuplicate: Story = {
     await expect(d.queryByRole('combobox', { name: 'First step' })).not.toBeInTheDocument();
     await expect(d.getByText(/^It starts in/)).toHaveTextContent('It starts in Product, your domain.');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({
-      name: 'Build, then review (copy)',
-      owner: 'Product',
-      route: ['Product', 'Quality Assurance', 'Product'],
-      skip: [[], [], []],
-    });
+    await expect(args.onSave).toHaveBeenCalledWith(
+      one({
+        name: 'Build, then review (copy)',
+        owner: 'Product',
+        route: ['Product', 'Quality Assurance', 'Product'],
+        skip: [[], [], []],
+      }),
+    );
   },
 };
 
@@ -121,7 +201,7 @@ export const SaveBlocked: Story = {
     await expect(d.getByText('Give the flow a name.')).toBeInTheDocument();
     await expect(d.getByText('Choose the domain this flow starts at.')).toBeInTheDocument();
     await expect(d.getByText('Choose the domain this flow ends at.')).toBeInTheDocument();
-    await expect(d.getByText('Choose the domain this flow is for.')).toBeInTheDocument();
+    await expect(d.getByText('Choose at least one domain.')).toBeInTheDocument();
     await waitFor(() => expect(d.getByRole('textbox', { name: /^Name/ })).toHaveFocus());
     await expect(args.onSave).not.toHaveBeenCalled();
   },
@@ -184,12 +264,14 @@ export const EditInUse: Story = {
     await userEvent.clear(name);
     await userEvent.type(name, 'Build, then check');
     await userEvent.click(d.getByRole('button', { name: 'Save Changes' }));
-    await expect(args.onSave).toHaveBeenCalledWith({
-      name: 'Build, then check',
-      owner: 'Development',
-      route: ['Development', 'Quality Assurance'],
-      skip: [['For QA', 'In QA'], []],
-    });
+    await expect(args.onSave).toHaveBeenCalledWith(
+      one({
+        name: 'Build, then check',
+        owner: 'Development',
+        route: ['Development', 'Quality Assurance'],
+        skip: [['For QA', 'In QA'], []],
+      }),
+    );
   },
 };
 
@@ -241,12 +323,14 @@ export const StepCantTakeNewAVs: Story = {
     );
     for (const option of d.getAllByRole('option', { name: 'Marketing (inactive)' })) await expect(option).toBeDisabled();
     await userEvent.click(d.getByRole('button', { name: 'Save Changes' }));
-    await expect(args.onSave).toHaveBeenCalledWith({
-      name: 'Test before release',
-      owner: 'Product',
-      route: ['Product', 'Quality Assurance'],
-      skip: [[], []],
-    });
+    await expect(args.onSave).toHaveBeenCalledWith(
+      one({
+        name: 'Test before release',
+        owner: 'Product',
+        route: ['Product', 'Quality Assurance'],
+        skip: [[], []],
+      }),
+    );
   },
 };
 
@@ -262,8 +346,8 @@ export const CancelUnchanged: Story = {
 };
 
 /**
- * Duplicating keeps the steps, what they leave out and the domain, and names the copy. A Super Admin may assign it elsewhere.
- * A copy of a flow in use is not locked: no AV uses the copy.
+ * Duplicating keeps the steps, what they leave out and the domain, and names the copy. A Super Admin may assign it elsewhere
+ * (or to several domains, as in Add). A copy of a flow in use is not locked: no AV uses the copy.
  */
 export const Duplicate: Story = {
   args: {
@@ -276,15 +360,18 @@ export const Duplicate: Story = {
     await expect(d.getByRole('textbox', { name: /^Name/ })).toHaveValue('Build and check (copy)');
     /* A copy is a new flow: no AV uses it, so its steps can change. */
     await expect(d.getByRole('combobox', { name: 'First step' })).toHaveValue('Development');
-    await expect(d.getByRole('combobox', { name: /^Assign to/ })).toHaveValue('Development');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: /^Assign to/ }), 'Content');
+    await expect(d.getByRole('button', { name: 'Remove Development' })).toBeInTheDocument();
+    await userEvent.click(d.getByRole('button', { name: 'Remove Development' }));
+    await assignTo(d, 'Content');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
-    await expect(args.onSave).toHaveBeenCalledWith({
-      name: 'Build and check (copy)',
-      owner: 'Content',
-      route: ['Development', 'Quality Assurance'],
-      skip: [['For QA'], []],
-    });
+    await expect(args.onSave).toHaveBeenCalledWith(
+      one({
+        name: 'Build and check (copy)',
+        owner: 'Content',
+        route: ['Development', 'Quality Assurance'],
+        skip: [['For QA'], []],
+      }),
+    );
   },
 };
 

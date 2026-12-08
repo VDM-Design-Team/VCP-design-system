@@ -119,6 +119,11 @@ list: it is a field to read, the domain, then `note` ("Your domain") and a lock,
 disabled field. It can't be moved or removed (no Start step can) and is never missing. Its **Customize** works as
 `canCustomize` says. A screen reader hears "First step: Development, Your domain, can't be changed". Say it in the
 description too: "It starts in Development, your domain. A domain can come back later, never twice in a row."
+
+**A Super Admin's flow for several domains** (draft A, 8 December 2026) starts in each of them: each domain gets its own
+copy. Then `lockedStart.label` is what the field says, "Each assigned domain", and the step has no domain of its own (pass
+it empty: no error asks for one). Its **Customize** is inert and described by `lockedStart.hint`, shown with an info icon
+under the steps: "Step 1's stages are set in each domain's copy, once it's added."
  Leave
 `canCustomize` out for no Customize at all.
 
@@ -131,7 +136,7 @@ description too: "It starts in Development, your domain. A domain can come back 
 | `domains` | `string[]` | required | Every domain a step can be, in the order to list them |
 | `canCustomize` | `(domain) => boolean` | — | Which steps may be customized. Leave it out for no Customize |
 | `customizeHint` | `ReactNode` | — | Who may customize what, under the description, once a step that can't be customized is there. Those Customize buttons point to it |
-| `lockedStart` | `{ note?: string }` | — | The Start step is set, not chosen: shown locked with `note` ("Your domain"). An Admin's flow |
+| `lockedStart` | `{ note?, label?, hint? }` | — | The Start step is set, not chosen: shown locked with `note` ("Your domain"). An Admin's flow. With `label` ("Each assigned domain") it stands for several domains: it needs no domain, and its Customize is inert, described by `hint` under the steps |
 | `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress |
 | `showErrors` | `boolean` | `false` | Say which steps still need a domain. Set it once a save was tried |
 | `title` | `string` | `Steps` | The card's heading |

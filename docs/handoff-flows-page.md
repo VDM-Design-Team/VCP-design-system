@@ -45,7 +45,9 @@ stretched across a wide screen, the ⋮ ends up far from the name it acts on.
 The app owns the flows. The page opens and closes the dialogs and hands over what was asked:
 
 - **`onSave(result, { mode, flow })`** after Add, Edit or Duplicate. `result` is `HandoffFlowEditorModal`'s:
-  `{ name, owner, route, skip }`.
+  `{ name, owner, route, skip, copies }`. On Add or Duplicate, add **every one of `copies`**: one flow, or, when a Super
+  Admin assigned several domains (8 December 2026), one per domain, each starting in its own. The app's toast then says
+  how many: "“Build in Development” was added to 3 domains."
 - **`onDelete(flow)`** after the delete was confirmed.
 
 Return a promise from either and the page shows the work in flight (Save or Delete spins, nothing closes), closes the

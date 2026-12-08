@@ -263,6 +263,34 @@ export const LockedStart: Story = {
 };
 
 /**
+ * A Super Admin's flow for several domains (draft A, decided 8 Dec 2026): the first step stands for each of them, so it
+ * says "Each assigned domain" (`lockedStart.label`), has no domain of its own, and its Customize is inert, described by
+ * the hint under the steps: each domain's copy sets its own. The other steps work as ever.
+ */
+export const EachAssignedDomain: Story = {
+  args: {
+    steps: steps('', 'Development'),
+    canCustomize: everyStep,
+    lockedStart: { label: 'Each assigned domain', hint: 'Step 1’s stages are set in each domain’s copy, once it’s added.' },
+    description: 'Each domain’s flow starts in that domain. A domain can come back later, never twice in a row.',
+    showErrors: true,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('First step:', { exact: false }).closest('div')).toHaveTextContent('First step: Each assigned domain, can’t be changed');
+    /* No domain of its own, and no error for it, even once a save was tried. */
+    await expect(canvas.queryByText('Choose the domain this flow starts at.')).not.toBeInTheDocument();
+    const first = canvas.getByRole('button', { name: 'Customize the stages of first step, Each assigned domain' });
+    await expect(first).toHaveAttribute('aria-disabled', 'true');
+    await expect(first).not.toHaveAttribute('aria-expanded');
+    await expect(first).toHaveAccessibleDescription('Step 1’s stages are set in each domain’s copy, once it’s added.');
+    await expect(canvas.queryByRole('group', { name: /^Stages in/ })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Customize the stages of last step, Development' }));
+    await expect(canvas.getByRole('group', { name: 'Stages in Development at this step' })).toBeInTheDocument();
+  },
+};
+
+/**
  * Development right after Development. The second says why at once, before any save, and offers the way out: a step
  * between them. Choosing another domain for the new step clears it.
  */
