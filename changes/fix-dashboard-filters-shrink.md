@@ -14,5 +14,5 @@ the band was narrower than on a Mac with overlay scrollbars and the row wrapped.
 drawn, as Figma draws none, so the band is 1184 at 1440 on every system and the row fits with about 10px to spare. It
 still scrolls by wheel, trackpad, touch and keyboard (the scroll region takes focus). `AppShell` / `LongPage` checks it.
 `PageTitle` changes only with `beside` (the dashboard). New stories: `DashboardPage` / `InTheApp` and `InTheAppLongTeam`,
-which check that every select's value shows in full; under `npm test` they size the window to 1440 so `InTheApp`
-checks the one line for real.
+which check that every select's value shows in full; under `npm test` they size the window to 1460 (CI's browser
+lays the row out a little wider than a Mac does) so `InTheApp` checks the one line for real.

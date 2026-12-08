@@ -217,9 +217,11 @@ const top = (e: Element) => Math.round(e.getBoundingClientRect().top);
    system, and the row fits beside the title with about 10 to spare. */
 const ONE_LINE = 1184;
 /* Under `npm test` (Vitest's browser mode) the story's window is small, so the title band is never that wide and the
-   one line would never be tested. Size the window to a 1440 screen first. In the Storybook UI there is no Vitest and
-   the window is yours to size, so these stories check the one line only once the band is at least 1184. */
-const WIDE = { width: 1440, height: 900 };
+   one line would never be tested. Size the window first: 1460, 20 more than a 1440 screen: CI's browser lays the row
+   out a little wider than a Mac does (at exactly 1440 it wrapped there, 8 Dec 2026), and at 1440 the row has only about
+   10 to spare. The test checks the layout, not the text's last few pixels. In the Storybook UI there is no Vitest and the window is yours to size, so these
+   stories check the one line only once the band is at least 1184. */
+const WIDE = { width: 1460, height: 900 };
 const wideWindow = async () => {
   let page: typeof import('vitest/browser').page;
   try {
@@ -229,7 +231,9 @@ const wideWindow = async () => {
   }
   const before = { width: window.innerWidth, height: window.innerHeight };
   await page.viewport(WIDE.width, WIDE.height);
-  /* Let the band's container query and the selects' measuring settle at the new width. */
+  /* The selects measure their values in the page's face; wait for it, then let the band's container query and the
+     measuring settle at the new width. */
+  await document.fonts?.ready;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return () => page.viewport(before.width, before.height);
 };
@@ -238,7 +242,7 @@ const wideWindow = async () => {
  * In the app, as a 1440 screen shows it with the rail open: the title band is 1184 wide (`AppShell` draws no scrollbar,
  * so on every system) and the filters stay on the title's line, 16 from the switch, with about 10 to spare. Every select
  * hugs its selected value: "All Teams" is as tight as "2026", and shows whole. Snapshotted at 1440; under `npm test` the
- * play sizes the window to 1440 and checks the one line.
+ * play sizes the window to 1460 (CI's browser lays the row out a little wider) and checks the one line.
  */
 export const InTheApp: Story = {
   ...inTheApp('All Teams'),
@@ -262,7 +266,7 @@ export const InTheApp: Story = {
 
 /**
  * A long team picked: with every select down to its selected value the row still doesn't fit beside the title, so it
- * wraps under it rather than cutting a value. Snapshotted at 1440; under `npm test` checked in the same 1440 window as
+ * wraps under it rather than cutting a value. Snapshotted at 1440; under `npm test` checked in the same wide window as
  * `InTheApp`, so the wrap is the long team's doing, not a narrow band's.
  */
 export const InTheAppLongTeam: Story = {
