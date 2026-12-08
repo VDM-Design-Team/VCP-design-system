@@ -183,15 +183,17 @@ export const Themes: Story = {
 };
 
 const MARK_STATES = [
-  { name: 'unchecked', checked: false, disabled: false },
-  { name: 'checked', checked: true, disabled: false },
-  { name: 'disabled', checked: false, disabled: true },
-  { name: 'disabled checked', checked: true, disabled: true },
+  { name: 'unchecked', checked: false, indeterminate: false, disabled: false },
+  { name: 'checked', checked: true, indeterminate: false, disabled: false },
+  { name: 'mixed', checked: false, indeterminate: true, disabled: false },
+  { name: 'disabled', checked: false, indeterminate: false, disabled: true },
+  { name: 'disabled checked', checked: true, indeterminate: false, disabled: true },
+  { name: 'disabled mixed', checked: false, indeterminate: true, disabled: true },
 ] as const;
 
 /**
  * `CheckboxMark`: the box and tick with no input, for a row that is itself the control
- * (`SearchSelect`'s options when `multiple`). Each row of marks sits over a row of real checkboxes
+ * (`SearchSelect`'s options when `multiple`, and its Select all, which can be mixed). Each row of marks sits over a row of real checkboxes
  * in the same states, in both themes and both sizes. The test checks every mark against its real
  * checkbox (border, fill and tick), so the two cannot drift apart.
  */
@@ -208,10 +210,10 @@ export const Mark: Story = {
             {(['sm', 'md'] as const).map((size) => (
               /* One grid, so each mark sits in the same column as its real checkbox, which
                  is wider for its 40 target. */
-              <div key={size} className="grid grid-cols-4 place-items-center gap-y-1">
+              <div key={size} className="grid grid-cols-6 place-items-center gap-y-1">
                 {MARK_STATES.map((s) => (
                   <span key={s.name} data-mark={`${size} ${s.name}`}>
-                    <CheckboxMark size={size} checked={s.checked} disabled={s.disabled} />
+                    <CheckboxMark size={size} checked={s.checked} indeterminate={s.indeterminate} disabled={s.disabled} />
                   </span>
                 ))}
                 {MARK_STATES.map((s) => (
@@ -219,6 +221,7 @@ export const Mark: Story = {
                     key={s.name}
                     size={size}
                     defaultChecked={s.checked}
+                    indeterminate={s.indeterminate}
                     disabled={s.disabled}
                     aria-label={`Real checkbox, ${size}, ${s.name}`}
                     data-real={`${size} ${s.name}`}

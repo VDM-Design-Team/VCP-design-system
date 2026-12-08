@@ -45,6 +45,9 @@ interface PanelSpot {
  *   `icon` (a glyph and text) or `tag` (each row drawn as a `Tag`). For
  *   anything else, `renderOption` draws a row's content; the checkbox, the
  *   check, the states and the ARIA stay the component's.
+ * - **`selectAll`** (multiple) leads the rows with "Select all": it ticks every
+ *   option that can be picked, or clears them once all are, and its box is
+ *   mixed while some are (decided 8 Dec 2026, for Handoff Flows' Assign to).
  * - **`confirm`** (multiple) drafts the ticks behind a Clear all / Apply
  *   footer: `onChange` fires only on Apply, and Escape or a click away throws
  *   the draft out.
@@ -238,6 +241,7 @@ export interface SearchSelectSingleProps extends SearchSelectBase {
    */
   clearable?: boolean | string;
   display?: never;
+  selectAll?: never;
   confirm?: never;
   applyLabel?: never;
   clearLabel?: never;
@@ -252,6 +256,12 @@ export interface SearchSelectMultipleProps extends SearchSelectBase {
   onChange?: (value: string[]) => void;
   /** How the field shows the picks. */
   display?: SearchSelectDisplay;
+  /**
+   * A first row, "Select all" (or the text given), that ticks every option that can be picked, or clears them once all
+   * are; its box is mixed while some are. Disabled options keep their state. Hidden while a search is typed (it is all
+   * or nothing), and not drawn with `collapsibleGroups`.
+   */
+  selectAll?: boolean | string;
   clearable?: never;
   /** Draft the ticks in the panel, with a Clear all / Apply footer. */
   confirm?: boolean;
@@ -260,6 +270,15 @@ export interface SearchSelectMultipleProps extends SearchSelectBase {
 }
 
 export type SearchSelectProps = SearchSelectSingleProps | SearchSelectMultipleProps;
+
+/* A row, as `Menu`'s items: tinted while active, pressed darker, greyed when it can't be picked. */
+const rowClass = (active: boolean, disabled?: boolean) =>
+  cn(
+    'flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-label-sm-medium text-text-secondary',
+    active && 'bg-surface-brand-faint text-text-primary',
+    !disabled && 'active:bg-surface-brand-subtle',
+    disabled && 'cursor-not-allowed text-text-disabled',
+  );
 
 const normalize = (o: string | SearchSelectOption): SearchSelectOption =>
   typeof o === 'string' ? { value: o, label: o } : o;
@@ -313,6 +332,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
       value,
       onChange,
       display = 'summary',
+      selectAll,
       confirm,
       applyLabel = 'Apply',
       clearLabel = 'Clear all',
@@ -430,7 +450,12 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
        unfolds everything it matched. */
     const folded = (o: SearchSelectOption) =>
       !!collapsibleGroups && !!o.group && !query && collapsedGroups.includes(o.group);
-    const list = shownRows.filter((o) => !folded(o));
+    /* Select all leads the rows when there is no search, the first stop for the keys. Its value starts with a NUL, so it
+       can't clash with an option's. */
+    const hasAllRow = !!multiple && !!selectAll && !collapsibleGroups && all.length > 0;
+    const allRow: SearchSelectOption | null =
+      hasAllRow && !query ? { value: '\u0000all', label: typeof selectAll === 'string' ? selectAll : 'Select all' } : null;
+    const list = [...(allRow ? [allRow] : []), ...shownRows.filter((o) => !folded(o))];
     const firstEnabled = (rows: SearchSelectOption[]) => Math.max(0, rows.findIndex((o) => !o.disabled));
     const activeIndex = Math.min(active, list.length - 1);
     const activeOption = list[activeIndex];
@@ -452,15 +477,27 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
       onSearch?.('');
       setDraft(committed);
       const at = arranged.findIndex((o) => committed.includes(o.value));
-      setActive(at >= 0 ? at : firstEnabled(arranged));
+      const lead = hasAllRow ? 1 : 0;
+      setActive(at >= 0 ? at + lead : hasAllRow ? 0 : firstEnabled(arranged));
       setOpen(true);
     };
     const closePanel = (restoreFocus = false) => {
       setOpen(false);
       if (restoreFocus) triggerRef.current?.focus();
     };
+    /* What Select all acts on: every option that can be picked. A disabled one keeps its state. */
+    const pickable = all.filter((o) => !o.disabled).map((o) => o.value);
+    const allPicked = pickable.length > 0 && pickable.every((v) => shown.includes(v));
+    const somePicked = pickable.some((v) => shown.includes(v));
     const pick = (o: SearchSelectOption) => {
       if (o.disabled) return;
+      if (multiple && allRow && o.value === allRow.value) {
+        const next = allPicked ? shown.filter((v) => !pickable.includes(v)) : [...shown, ...pickable.filter((v) => !shown.includes(v))];
+        setAnnounce(allPicked ? (next.length ? `${next.length} selected` : 'None selected') : `All ${next.length} selected`);
+        if (confirm) setDraft(next);
+        else commit(next);
+        return;
+      }
       if (multiple) {
         const next = shown.includes(o.value) ? shown.filter((x) => x !== o.value) : [...shown, o.value];
         if (confirm) setDraft(next);
@@ -1088,6 +1125,25 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
               /* Reachable by keyboard when it scrolls, though focus never needs it. */
               tabIndex={-1}
             >
+              {allRow && (
+                /* Set off from the options by a rule, as Figma's Assign to draws it. */
+                <div role="presentation" className="mb-1 border-b border-stroke-subtle pb-1">
+                  <div
+                    role="option"
+                    id={optionId(0)}
+                    aria-selected={allPicked}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pick(allRow);
+                    }}
+                    onMouseMove={() => setActive(0)}
+                    className={rowClass(activeIndex === 0)}
+                  >
+                    <CheckboxMark checked={allPicked} indeterminate={!allPicked && somePicked} />
+                    <span className="min-w-0 flex-1 truncate">{allRow.label}</span>
+                  </div>
+                </div>
+              )}
               {ordered.map((g, gi) => (
                 <div
                   key={g.name ?? '__none'}
@@ -1145,12 +1201,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
                           pick(option);
                         }}
                         onMouseMove={() => !option.disabled && setActive(index)}
-                        className={cn(
-                          'flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-label-sm-medium text-text-secondary',
-                          isActive && 'bg-surface-brand-faint text-text-primary',
-                          !option.disabled && 'active:bg-surface-brand-subtle',
-                          option.disabled && 'cursor-not-allowed text-text-disabled',
-                        )}
+                        className={rowClass(isActive, option.disabled)}
                       >
                         {/* Several picks: a checkbox says so before anyone clicks. The row is the control. */}
                         {multiple && <CheckboxMark checked={isSelected} disabled={option.disabled} />}

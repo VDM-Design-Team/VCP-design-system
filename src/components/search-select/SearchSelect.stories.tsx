@@ -44,18 +44,27 @@ const CHANNELS: SearchSelectOption[] = [
   { value: 'notify', label: 'Notification', icon: 'bell' },
 ];
 
+/* Handoff Flows' Assign to (Figma 2348:4825): the last three can't be picked, and say why. */
+const DOMAINS: SearchSelectOption[] = [
+  ...['Product', 'Sales', 'Content', 'Governance', 'Partners'].map((d) => ({ value: d, label: d })),
+  { value: 'Development', label: 'Development (its next step)', disabled: true },
+  { value: 'Quality Assurance', label: 'Quality Assurance (Handoff Flows is off)', disabled: true },
+  { value: 'Marketing', label: 'Marketing (inactive)', disabled: true },
+];
+
 const STATUSES = ['Pending', 'Accepted', 'In progress', 'Design Review', 'Review', 'Rejected', 'Backlog'];
 
 /* The real props are a single-or-multiple union, which Storybook's `Meta` cannot take
    as args (it reads the union as `never`). The stories use this flat shape. */
 type StoryProps = Omit<
   SearchSelectSingleProps,
-  'multiple' | 'value' | 'onChange' | 'display' | 'confirm' | 'applyLabel' | 'clearLabel'
+  'multiple' | 'value' | 'onChange' | 'display' | 'selectAll' | 'confirm' | 'applyLabel' | 'clearLabel'
 > & {
   multiple?: boolean;
   value?: string | readonly string[];
   onChange?: (value: never) => void;
   display?: SearchSelectDisplay;
+  selectAll?: boolean | string;
   confirm?: boolean;
 };
 
@@ -437,6 +446,64 @@ export const Multiple: Story = {
     await userEvent.click(canvas.getByRole('option', { name: 'Amy Lee' }));
     await expect(args.onChange).toHaveBeenLastCalledWith(['liam']);
     await expect(trigger).toHaveTextContent('Liam Carter');
+  },
+};
+
+/**
+ * `selectAll` leads the rows with "Select all", set off by a rule (Handoff Flows' Assign to, decided 8 Dec 2026). It
+ * ticks every option that can be picked, or clears them once all are, and its box is mixed while some are. A disabled
+ * option keeps its state. It is the first stop for the arrow keys, and hides while a search is typed.
+ */
+export const SelectAll: Story = {
+  args: { options: DOMAINS, multiple: true, display: 'tags', selectAll: true, searchable: false, placeholder: 'Choose domains' },
+  parameters: { frame: 'wide' },
+  render: (args) => <Controlled {...args} aria-label="Assign to" />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('combobox', { name: 'Assign to' });
+    await userEvent.click(trigger);
+    const all = canvas.getByRole('option', { name: 'Select all' });
+    await expect(all).toHaveAttribute('aria-selected', 'false');
+    await expect(all.querySelector('svg')).toBeNull();
+
+    /* One picked: mixed, a dash in a filled box. */
+    await userEvent.click(canvas.getByRole('option', { name: 'Product' }));
+    await expect(all).toHaveAttribute('aria-selected', 'false');
+    await expect(all.querySelector('svg path')).toHaveAttribute('d', 'M3 6h6');
+
+    /* Select all ticks the rest, never the disabled ones. */
+    await userEvent.click(all);
+    await expect(args.onChange).toHaveBeenLastCalledWith(['Product', 'Sales', 'Content', 'Governance', 'Partners']);
+    await expect(all).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByRole('option', { name: 'Marketing (inactive)' })).toHaveAttribute('aria-selected', 'false');
+    await expect(canvas.getByText('All 5 selected')).toBeInTheDocument();
+
+    /* Again, it clears them. */
+    await userEvent.click(all);
+    await expect(args.onChange).toHaveBeenLastCalledWith([]);
+    await expect(canvas.getByText('None selected')).toBeInTheDocument();
+
+    /* By keyboard: it is the first stop. */
+    await userEvent.keyboard('{End}{Home}');
+    await expect(trigger).toHaveAttribute('aria-activedescendant', all.id);
+    await userEvent.keyboard(' ');
+    await expect(args.onChange).toHaveBeenLastCalledWith(['Product', 'Sales', 'Content', 'Governance', 'Partners']);
+  },
+};
+
+/** With search, Select all hides while a query is typed: it is all or nothing, never "all of these matches". */
+export const SelectAllHidesWhileSearching: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { options: DOMAINS, multiple: true, selectAll: true, placeholder: 'Choose domains', searchPlaceholder: 'Search domains' },
+  render: (args) => <Controlled {...args} aria-label="Assign to" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Assign to' }));
+    await expect(canvas.getByRole('option', { name: 'Select all' })).toBeInTheDocument();
+    fireEvent.change(canvas.getByRole('combobox', { name: 'Search domains' }), { target: { value: 'pro' } });
+    await waitFor(() => expect(canvas.queryByRole('option', { name: 'Select all' })).toBeNull());
+    await expect(canvas.getAllByRole('option')).toHaveLength(1);
   },
 };
 
