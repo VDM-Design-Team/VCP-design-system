@@ -147,6 +147,39 @@ export const Overdue: Story = {
   },
 };
 
+/**
+ * Figma B2b: an Added Value whose flow goes on to an inactive domain has the warning on its own page, under its reference and before
+ * the form. The handoff still goes ahead, so Handoff is not held up by it. Flows off at the next domain (the third) says nothing.
+ */
+export const NextStepInactive: Story = {
+  args: {
+    items: FILLED.map((item, i) =>
+      i === 1
+        ? { ...item, ref: 'VCP-1305', href: '#/added-values/VCP-1305', title: 'Spring campaign landing page', nextStep: { domain: 'Marketing', reason: 'inactive' } }
+        : i === 2
+          ? { ...item, nextStep: { domain: 'Quality Assurance', reason: 'flows-off' } }
+          : item,
+    ),
+  },
+  play: async () => {
+    const d = await dialog();
+    /* Only on its own page: the first Added Value's page shows none. */
+    await expect(d.getByText('Marketing is inactive')).not.toBeVisible();
+    await userEvent.click(d.getByRole('button', { name: 'Next Added Value' }));
+    const banner = d.getByText('Marketing is inactive');
+    await expect(banner).toBeVisible();
+    await expect(
+      d.getByText((_, el) => el?.textContent === 'It’s the next step of this AV’s flow. After the handoff the AV goes there as Pending and waits until Marketing is active again.'),
+    ).toBeVisible();
+    /* Under the reference, before the form. */
+    await expect(d.getByRole('link', { name: /VCP-1305/ }).compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(banner.compareDocumentPosition(d.getByRole('combobox', { name: /Handoff Date/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(d.getByRole('button', { name: 'Handoff' })).toBeEnabled();
+    await userEvent.click(d.getByRole('button', { name: 'Next Added Value' }));
+    await expect(d.queryByText(/Quality Assurance/)).toBeNull();
+  },
+};
+
 /** Step with the arrows or the dots; what was typed stays, and the last handoff sends one draft per Added Value. */
 export const Stepping: Story = {
   args: { items: FILLED },
