@@ -110,10 +110,10 @@ export const undoDeletion = (
 });
 
 /**
- * An Added Value was taken off its flow (Remove from flow, `RemoveFromFlowModal`): a proposal cleared, or a flow under way
+ * An Added Value was taken off its flow (Remove from flow, `RemoveFromHandoffFlowModal`): a proposal cleared, or a flow under way
  * ended. The title says it all; no ID in it.
  */
-export const removedFromFlow = (overrides: Partial<ToastOptions> = {}): ToastOptions => ({
+export const removedFromHandoffFlow = (overrides: Partial<ToastOptions> = {}): ToastOptions => ({
   tone: 'success',
   title: 'Removed from the flow',
   ...overrides,

@@ -152,7 +152,7 @@ export const NoMoves: Story = {
 
 /**
  * An admin on their domain's AV whose flow is under way (Figma VCP Pages - Flows, 07a, 7 Dec 2026): Completed there, so no
- * moves, then Edit, **Remove from flow** and Delete. The page asks first (`RemoveFromFlowModal`).
+ * moves, then Edit, **Remove from flow** and Delete. The page asks first (`RemoveFromHandoffFlowModal`).
  */
 export const AdminOnAFlow: Story = {
   args: { role: 'admin', status: 'Completed', flow: 'under-way' },

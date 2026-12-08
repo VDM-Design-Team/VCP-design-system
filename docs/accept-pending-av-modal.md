@@ -14,7 +14,7 @@ offered as a general accept dialog.
 | Piece | Tier | Role here |
 |---|---|---|
 | `Modal` | component | The dialog — header, focus trap, Escape, inert background |
-| `FlowChoice` | component | Keep it in the domain, or send it through a flow (with `flow`) |
+| `HandoffFlowChoice` | component | Keep it in the domain, or send it through a flow (with `flow`) |
 | `Checkbox` | atom | The multipart decision; its label is the whole card |
 | `Button` | atom | Cancel and Confirm; each part's **Preview** toggle |
 | `Icon` | atom | The Preview toggle's caret |
@@ -42,7 +42,7 @@ list drifts, and fails a pattern composing fewer than two pieces.
 | `onMultipartChange` | `(multipart: boolean) => void` | — | The tick |
 | `showMultipart` | `boolean` | `true` | The design's own boolean — it draws the dialog both ways. **This is Figma's `Domain` variant**: `Development` is the dialog with the Multipart card (`showMultipart`), `Non-Development` is the question and the two buttons alone (`showMultipart={false}`). The page knows the domain and passes the boolean, so there is no `domain` prop to keep in step with it |
 | `parts` | `{ label, preview? }[]` | — | The parts a multipart value would become, one per problem set ("Problem Set 1"). Ticking multipart then shows **Rename Individual parts**. Fewer than two: multipart is disabled, with a hint |
-| `flow` | `{ domain, flows, suggested?, status?, onRetry?, unavailableDomains? }` | — | Ask whether it stays in the domain or goes through one of its flows. `flows` are the AV's domain's; `suggested` is the initiator's choice from the form (`{ flowId, name, by }`); `status` is whether they have loaded; `unavailableDomains` the domains where Flows is off or that are inactive (see *The flow*). Leave it out and there is no flow choice |
+| `flow` | `{ domain, flows, suggested?, status?, onRetry?, unavailableDomains? }` | — | Ask whether it stays in the domain or goes through one of its flows. `flows` are the AV's domain's; `suggested` is the initiator's choice from the form (`{ flowId, name, by }`); `status` is whether they have loaded; `unavailableDomains` the domains where Handoff Flows is off or that are inactive (see *The flow*). Leave it out and there is no flow choice |
 | `title` / `confirmLabel` / `cancelLabel` | `string` | the design's wording | |
 | `loading` | `boolean` | `false` | Spins Confirm while the accept is in flight |
 
@@ -67,9 +67,9 @@ two problem sets to split." to its description (decided 9 Nov 2026). `onConfirm`
 
 ## The flow
 
-V2 Flows (AV VCP-14289, audit brief ADMIN-D23-01). With `flow`, the dialog asks a second question under multipart:
+V2 Handoff Flows (AV VCP-14289, audit brief ADMIN-D23-01). With `flow`, the dialog asks a second question under multipart:
 **Keep it in Product**, or **Send it through a flow**, then which flow, with its route and the domain it goes to after
-this one, before Confirm (see `docs/flow-choice.md`).
+this one, before Confirm (see `docs/handoff-flow-choice.md`).
 
 - **It opens on the initiator's choice.** The initiator can pick a flow in the AV form; the dialog opens on it and its
   option says who chose it: "Build in Development (chosen by Ali H.)". The Admin keeps it, changes it, or keeps the work
@@ -79,7 +79,7 @@ this one, before Confirm (see `docs/flow-choice.md`).
   local work, and it does not route anywhere the Admin didn't choose.
 - **Loading and failure.** While the flows load, or if they fail, no flow can be confirmed; "Keep it in Product" still can.
 - **A proposed flow that can't take new AVs** (decided 7 December 2026, Figma VCP Pages - Flows, 04). With
-  `flow.unavailableDomains`, a flow through a domain where Flows is off or that is inactive can't be chosen. If the
+  `flow.unavailableDomains`, a flow through a domain where Handoff Flows is off or that is inactive can't be chosen. If the
   initiator proposed one, the dialog still opens on it, with the error already showing under **Which flow**: "Marketing
   first can't take new AVs: Marketing is inactive. Choose another flow, or keep it in Product." The Admin sees it before
   pressing anything. **Confirm** only moves focus there until they choose another flow or keep it in Product; the error

@@ -9,7 +9,7 @@ import { Toggle, type ToggleProps } from '../../atoms/toggle';
  * on its Settings tab for "Announcements to other domains".
  *
  * - **The switch is named by the title** (`aria-labelledby`) and described by the line under it, so a screen reader hears
- *   "Flows, switch, on, Send AVs through other domains in turn…" and never the title twice.
+ *   "Handoff Flows, switch, on, Send AVs through other domains in turn…" and never the title twice.
  * - **A note** (`note`) goes under the line with an info glyph: what flipping it will do ("Off when you save. Nothing in it is
  *   deleted."). It joins the switch's description, and it sits in a polite live region, so it is heard when it appears.
  * - **Disabled** greys the title and the switch. The line and the note stay readable: they are often the reason.
@@ -22,7 +22,7 @@ import { Toggle, type ToggleProps } from '../../atoms/toggle';
  * token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class.
  */
 export interface ModuleRowProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'onChange'> {
-  /** The area's name: "Flows". It names the switch. */
+  /** The area's name: "Handoff Flows". It names the switch. */
   title: React.ReactNode;
   /** One line on what the area is. It describes the switch; don't repeat the title in it. */
   description?: React.ReactNode;

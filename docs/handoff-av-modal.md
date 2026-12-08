@@ -46,7 +46,7 @@ not configured per domain.
 ## On a flow: the next step's domain is inactive
 
 Designed 7 December 2026 (Figma VCP Pages - Flows, 06). When the AV is on a flow, pass its next step as `nextStep`:
-`{ domain, reason }`, where `reason` is `unavailableDomains[domain]`, the same map `FlowsPage` takes. When that domain
+`{ domain, reason }`, where `reason` is `unavailableDomains[domain]`, the same map `HandoffFlowsPage` takes. When that domain
 is **inactive**, the handoff still goes ahead: the AV goes there as Pending and waits until the domain is active again
 (Domain settings, decision 10). The dialog says so first, in a warning `Banner` above the form:
 
@@ -54,7 +54,7 @@ is **inactive**, the handoff still goes ahead: the AV goes there as Pending and 
 > It's the next step of this AV's flow. After the handoff the AV goes there as Pending and waits until Marketing is
 > active again.
 
-Nothing else changes: the same fields, the same rules, the same footer. **Flows off** at the next step's domain shows
+Nothing else changes: the same fields, the same rules, the same footer. **Handoff Flows off** at the next step's domain shows
 nothing, since AVs already on a flow finish it (decision 6). The dialog decides which reason shows a banner, so a caller
 passes the reason as it is, never a yes/no of its own. `BulkActionHandoffModal` shows the same banner on that Added
 Value's own page (its items take the same `nextStep`), so a single handoff and a bulk one say it in the same words.

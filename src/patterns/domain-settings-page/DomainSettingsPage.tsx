@@ -24,7 +24,7 @@ import { Tabs, tabId, tabPanelId } from '../../components/tabs';
  *
  * - **Nothing changes until Save Changes**, and switching tabs keeps the edits: the page holds one draft for all three tabs, and the bar
  *   counts every switch, tick and value that differs from what is saved.
- * - **Turning Flows off asks first** ("Turn off Flows for Product?"), with the flows it touches counted (`ownFlows`, `passingFlows`). A blue
+ * - **Turning Handoff Flows off asks first** ("Turn off Handoff Flows for Product?"), with the flows it touches counted (`ownFlows`, `passingFlows`). A blue
  *   answer: nothing is lost. Its Cancel goes back with the change still unsaved.
  * - **Leaving with unsaved changes asks the system's leave question** (`ConfirmModal` with `confirmations.leavePage()`), for Cancel in
  *   the bar and for ←. Cancel in the question stays, with the changes; Confirm drops them and leaves. With no changes, both just leave.
@@ -54,7 +54,7 @@ export interface DomainSettingsDomain {
 /** An area the domain can have or not. The set is the app's: Test Script Queue only on Quality Assurance, Kanban only on Development. */
 export interface DomainModule {
   id: string;
-  /** "Flows". */
+  /** "Handoff Flows". */
   title: string;
   /** One line on what it is, with the domain's own name where it needs one. */
   description: string;
@@ -97,7 +97,7 @@ export interface DomainSettings {
 
 export type DomainSettingsTab = 'modules' | 'page-access' | 'settings';
 
-/** The two modules the page knows by id: Cycles (the cycle length follows it) and Flows (turning it off asks first). */
+/** The two modules the page knows by id: Cycles (the cycle length follows it) and Handoff Flows (turning it off asks first). */
 export const DOMAIN_SETTINGS_MODULES = { cycles: 'cycles', flows: 'flows' } as const;
 
 export interface DomainSettingsPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children' | 'onChange'> {
@@ -110,13 +110,13 @@ export interface DomainSettingsPageProps extends Omit<React.HTMLAttributes<HTMLD
   otherDomains: readonly AnnouncementDomain[];
   /** What is saved. Controlled: after a save, pass the new settings. */
   settings: DomainSettings;
-  /** The domain's own flows, for "Turn off Flows for Product?". */
+  /** The domain's own flows, for "Turn off Handoff Flows for Product?". */
   ownFlows?: number;
   /** Other domains' flows that pass through this one. */
   passingFlows?: number;
   /** AVs on a flow waiting at this domain's step: in the Deactivate question and the inactive banner. */
   waitingAVs?: number;
-  /** Save Changes (after the Flows question, when Flows is turned off). Gets everything the page saves. May return a promise. */
+  /** Save Changes (after the Handoff Flows question, when Handoff Flows is turned off). Gets everything the page saves. May return a promise. */
   onSave: (next: DomainSettings) => void | Promise<unknown>;
   /** A save is in flight, when the app tracks it itself rather than returning a promise. */
   saving?: boolean;
@@ -155,7 +155,7 @@ const possessive = (name: string) => (/s$/i.test(name) ? `${name}’` : `${name}
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-/** The Flows question's message (Figma: "Turn off Flows for Product?"). */
+/** The Handoff Flows question's message (Figma: "Turn off Handoff Flows for Product?"). */
 const turnOffFlowsMessage = (name: string, own: number, passing: number) => {
   const route = [
     own > 0 && `${possessive(name)} ${own} ${plural(own, 'flow', 'flows')}`,
@@ -166,8 +166,8 @@ const turnOffFlowsMessage = (name: string, own: number, passing: number) => {
   ].filter(Boolean);
   return (
     `No new AV can start a flow that has ${name} on its route${route.length ? `: ${route.join(', and ')}` : ''}. ` +
-    `AVs already on a flow finish their route. ${possessive(name)} Admins lose the Flows page. ` +
-    'Nothing is deleted: the flows work again when Flows is turned back on.'
+    `AVs already on a flow finish their route. ${possessive(name)} Admins lose the Handoff Flows page. ` +
+    'Nothing is deleted: the flows work again when Handoff Flows is turned back on.'
   );
 };
 
@@ -609,9 +609,9 @@ export function DomainSettingsPage({
       <Modal
         open={asking === 'flows'}
         onClose={() => setAsking(null)}
-        title={`Turn off Flows for ${name}?`}
+        title={`Turn off Handoff Flows for ${name}?`}
         description={turnOffFlowsMessage(name, ownFlows, passingFlows)}
-        actions={{ confirm: { label: 'Turn off Flows', onClick: save, loading: saving } }}
+        actions={{ confirm: { label: 'Turn off Handoff Flows', onClick: save, loading: saving } }}
       />
       <Modal
         open={asking === 'deactivate'}

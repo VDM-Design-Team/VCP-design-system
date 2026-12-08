@@ -53,7 +53,7 @@ saves at once.
 ## Accessibility
 
 - **The switch is named by the title** (`aria-labelledby`) and **described by the line and the note** (`aria-describedby`), so it is
-  heard as "Flows, switch, on, Send AVs through other domains in turn…": the title once, never inside the description too.
+  heard as "Handoff Flows, switch, on, Send AVs through other domains in turn…": the title once, never inside the description too.
 - **The note sits in a polite live region that is always in the row**, so when it appears after a flip ("Off when you save…") it is
   announced. A region mounted with its first message is announced unreliably, so the region never comes and goes; only the note does.
 - The info glyph is decorative: the note's words carry it.
@@ -63,7 +63,7 @@ saves at once.
 
 ## Don't
 
-- **Don't repeat the title in the description.** The switch already has the title as its name; a line that starts "Flows: …" is heard
+- **Don't repeat the title in the description.** The switch already has the title as its name; a line that starts "Handoff Flows: …" is heard
   twice.
 - **Don't put an `aria-label` on the switch.** The title names it, so the visible words and the spoken ones cannot drift.
 - **Don't grey the line when the row is disabled.** If it says why, it has to be read.

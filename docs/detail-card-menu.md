@@ -59,7 +59,7 @@ Designed 7 Dec 2026 (Figma VCP Pages - Flows, 07a). An admin gets **Remove from 
 the AV's flow is still live on it: pass `flow` (`proposed` or `under-way`) on the AV of the domain the flow is assigned
 to. A Completed AV whose flow is under way reads Edit · Remove from flow · Delete; a Pending one with a proposed flow,
 Move to Backlog, Move to Draft · Edit · Remove from flow · Delete. A user never gets it, and neither does a Draft (its flow
-is only chosen). The page asks first (`RemoveFromFlowModal`), then raises `toast(removedFromFlow())`.
+is only chosen). The page asks first (`RemoveFromHandoffFlowModal`), then raises `toast(removedFromHandoffFlow())`.
 
 ## Props
 
@@ -70,7 +70,7 @@ is only chosen). The page asks first (`RemoveFromFlowModal`), then raises `toast
 | `onEdit`, `onDelete` | `() => void` | — | Edit and Delete. It only reports; the page opens the editor or the confirm dialog |
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |
 | `flow` | `'proposed' \| 'under-way'` | — | The AV's flow is still live on it. Only on the flow's own domain's AV; an admin then gets Remove from flow |
-| `onRemoveFromFlow` | `() => void` | — | Remove from flow. It only reports; the page asks first (`RemoveFromFlowModal`) |
+| `onRemoveFromFlow` | `() => void` | — | Remove from flow. It only reports; the page asks first (`RemoveFromHandoffFlowModal`) |
 | `label` | `string` | `AV options` | The button's accessible name |
 | `trigger` | `'header' \| 'row'` | `header` | `header`: the ⋮ beside an AV page's status buttons. `row`: the grey ⋯ (`neutral-tertiary`) in a table row's Actions column (`AVListPage`'s My Values), as every table's row menu is |
 | `className`, `ref` | | | On the wrapper |
