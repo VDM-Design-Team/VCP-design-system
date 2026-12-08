@@ -77,6 +77,34 @@ export const AV_TYPE_MEANING: Record<AVType, string> = {
 };
 
 /**
+ * Each type's full name, as the live product words it: "Type 1 - Core / Direct KPI Value". A picker's row
+ * leads with it; the tag itself still says only "Type 1".
+ */
+export const AV_TYPE_NAME: Record<AVType, string> = {
+  'Type 1': 'Core / Direct KPI Value',
+  'Type 2': 'Indirect / Enablement / Optimization',
+  'Type 3': 'Non-Critical / Nice-to-Have',
+};
+
+/** What each type covers, in full, as the live product's type picker says it under the name. */
+export const AV_TYPE_DESCRIPTION: Record<AVType, string> = {
+  'Type 1':
+    'Work that directly affects a Domain/Product’s main KPI(s), where a reasonable cause–effect or investment–return logic can be defined upfront.',
+  'Type 2':
+    'Work that does not directly move Domain/Product KPIs on its own, but enables better optimization, decision-making, efficiency, or performance over time.',
+  'Type 3': 'Work that does not materially affect Domain/Product KPIs, either directly or indirectly.',
+};
+
+/**
+ * A type's glyph alone, in its colour: for a place that draws the type its own way (a picker's row, the picked
+ * value in a field) and must not say the mapping again. Decorative: the word beside it names the type.
+ */
+export function TypeGlyph({ type, size = 'sm', className }: { type: AVType; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const { icon, className: tone } = TYPE[type];
+  return <Icon name={icon} size={size} aria-hidden="true" className={cn('shrink-0', tone, className)} />;
+}
+
+/**
  * The Type column's header tooltip: the three meanings, one a line, the type in bold. Pass it as a
  * `ColumnHint`'s `text`.
  */
@@ -100,9 +128,11 @@ export interface TypeTagProps extends Omit<TagProps, 'tone' | 'variant' | 'icon'
    * Say what the type means on hover ("Type 3: Non-critical, no meaningful KPI impact"), as the
    * design's tag does. On by default. The tag is not focusable, so this is a pointer nicety: the same
    * three meanings are on the Type column's header ⓘ (`TYPE_COLUMN_HINT`), which keyboards reach.
-   * Turn it off where the meaning is already on screen.
+   * Turn it off where the meaning is already on screen. `'full'` says the type's full name and what it covers
+   * instead ("Type 2 - Indirect / Enablement / Optimization", then `AV_TYPE_DESCRIPTION`), as the live AV page's ⓘ
+   * does: the Detail card's (decided 8 Dec 2026). Tables keep the short line.
    */
-  tooltip?: boolean;
+  tooltip?: boolean | 'full';
 }
 
 export const TypeTag = React.forwardRef<HTMLSpanElement, TypeTagProps>(
@@ -134,9 +164,16 @@ export const TypeTag = React.forwardRef<HTMLSpanElement, TypeTagProps>(
     return tooltip ? (
       <Tooltip
         content={
-          <>
-            <strong className="text-caption-md-semibold">{type}:</strong> {AV_TYPE_MEANING[type]}
-          </>
+          tooltip === 'full' ? (
+            <span className="flex flex-col gap-1">
+              <strong className="text-caption-md-semibold">{`${type} - ${AV_TYPE_NAME[type]}`}</strong>
+              <span>{AV_TYPE_DESCRIPTION[type]}</span>
+            </span>
+          ) : (
+            <>
+              <strong className="text-caption-md-semibold">{type}:</strong> {AV_TYPE_MEANING[type]}
+            </>
+          )
         }
       >
         {tag}

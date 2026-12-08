@@ -44,6 +44,10 @@ that changed.)
 `AV_URGENCIES` exports the vocabulary least-urgent to most, for pickers,
 filters, legends and tests.
 
+`UrgencyGlyph` is an urgency's glyph alone, in its colour and `aria-hidden`, for a place that draws the urgency its
+own way: `DetailCard`'s Urgency picker puts it before each row's word and before the pick in the field (8 Dec 2026).
+Use it rather than choosing the icon again.
+
 ## The mapping
 
 | Urgency | Glyph | Glyph colour |
