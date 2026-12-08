@@ -5,7 +5,7 @@ import { DomainAccessTable, domainRole, type DomainAccessRow } from './DomainAcc
 
 /* The four domains Figma draws: access to one, none to the others. */
 const ROWS: DomainAccessRow[] = [
-  { id: 'design', domain: 'Design', access: true, admin: false },
+  { id: 'product', domain: 'Product', access: true, admin: false },
   { id: 'content', domain: 'BESA Content', access: false, admin: false },
   { id: 'partner', domain: 'BESA Partner', access: false, admin: false },
   { id: 'test', domain: 'BESA Test', access: false, admin: false },
@@ -84,15 +84,15 @@ export const Default: Story = {
 export const AdminImpliesAccess: Story = {
   args: {
     rows: [
-      { id: 'design', domain: 'Design', access: false, admin: false },
+      { id: 'product', domain: 'Product', access: false, admin: false },
       { id: 'test', domain: 'BESA Test', access: true, admin: true },
     ],
   },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('checkbox', { name: 'Design admin' }));
-    await expect(args.onAdminChange).toHaveBeenCalledWith('design', true);
-    await expect(args.onAccessChange).toHaveBeenCalledWith('design', true);
+    await userEvent.click(c.getByRole('checkbox', { name: 'Product admin' }));
+    await expect(args.onAdminChange).toHaveBeenCalledWith('product', true);
+    await expect(args.onAccessChange).toHaveBeenCalledWith('product', true);
     await userEvent.click(c.getByRole('checkbox', { name: 'BESA Test access' }));
     await expect(args.onAccessChange).toHaveBeenCalledWith('test', false);
     await expect(args.onAdminChange).toHaveBeenCalledWith('test', false);
@@ -107,12 +107,12 @@ export const AdminImpliesAccess: Story = {
 export const Controlled: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('checkbox', { name: 'Design admin' }));
-    await expect(args.onAdminChange).toHaveBeenCalledWith('design', true);
+    await userEvent.click(c.getByRole('checkbox', { name: 'Product admin' }));
+    await expect(args.onAdminChange).toHaveBeenCalledWith('product', true);
     await userEvent.click(c.getByRole('checkbox', { name: 'BESA Test access' }));
     await expect(args.onAccessChange).toHaveBeenCalledWith('test', true);
     /* Nothing changed: the rows are the caller's. */
-    await expect(c.getByRole('checkbox', { name: 'Design admin' })).not.toBeChecked();
+    await expect(c.getByRole('checkbox', { name: 'Product admin' })).not.toBeChecked();
   },
 };
 

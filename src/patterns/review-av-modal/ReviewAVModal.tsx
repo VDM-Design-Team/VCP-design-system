@@ -19,7 +19,7 @@ import { Checkbox } from '../../atoms/checkbox';
  * look identical otherwise.
  *
  * **The domain has exactly one choice**, and it is a different choice in each:
- * Design asks whether to copy the value to Development, Development asks
+ * Product asks whether to copy the value to Development, Development asks
  * whether a Cypress test script is required. One checkbox, one prop, the label
  * from the domain.
  *

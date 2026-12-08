@@ -76,7 +76,7 @@ export const Filled: Story = {
 export const WithoutViewCycle: Story = { args: { onViewCycle: undefined }, render: (args) => <Controlled {...args} /> };
 
 /** A different domain's steps — the status options are the page's. */
-export const DesignDomainStatuses: Story = {
+export const ProductDomainStatuses: Story = {
   args: { statusOptions: ['Pending', 'Accepted', 'In Progress', 'Design Review', 'Completed'] },
   render: (args) => <Controlled {...args} />,
 };

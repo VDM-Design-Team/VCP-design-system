@@ -99,7 +99,7 @@ export const LongMessage: Story = {
         email: 'priya@vdm.technology',
         subject: 'Question about access for the BESA domains',
         message:
-          'Hello — I was added to the Design domain last month but I still cannot see the BESA Content or BESA Partner ' +
+          'Hello — I was added to the Product domain last month but I still cannot see the BESA Content or BESA Partner ' +
           'domains in my sidebar. Could someone check whether my access was set up correctly, and let me know if I need ' +
           'to request it separately? Thanks very much for your help, and sorry if this is the wrong place to ask.',
       },

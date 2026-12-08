@@ -54,7 +54,6 @@ const GROUPS: DomainPageAccessGroup[] = [
 
 const OTHER_DOMAINS: AnnouncementDomain[] = [
   { id: 'development', name: 'Development' },
-  { id: 'design', name: 'Design' },
   { id: 'qa', name: 'Quality Assurance' },
   { id: 'besa-content', name: 'BESA Content' },
   { id: 'besa-partner', name: 'BESA Partner' },
@@ -437,7 +436,7 @@ export const AnnouncementsOn: Story = {
     await userEvent.click(c.getByRole('switch', { name: 'Announcements to other domains' }));
     const list = c.getByRole('group', { name: 'Domains Product’s Admins can post to' });
     const boxes = within(list).getAllByRole('checkbox');
-    await expect(boxes).toHaveLength(7);
+    await expect(boxes).toHaveLength(6);
     for (const box of boxes) await expect(box).not.toBeChecked();
     await expect(c.getByText('1 unsaved change')).toBeVisible();
     await expect(c.getByRole('button', { name: 'Save Changes' })).toHaveAttribute('aria-disabled', 'true');
@@ -445,7 +444,7 @@ export const AnnouncementsOn: Story = {
     await userEvent.click(within(list).getByRole('checkbox', { name: 'Development' }));
     await expect(c.getByText('2 unsaved changes')).toBeVisible();
     await expect(c.getByRole('button', { name: 'Save Changes' })).not.toHaveAttribute('aria-disabled');
-    await userEvent.click(within(list).getByRole('checkbox', { name: 'Design' }));
+    await userEvent.click(within(list).getByRole('checkbox', { name: 'Quality Assurance' }));
     await expect(c.getByText('3 unsaved changes')).toBeVisible();
     /* An inactive domain can be ticked, and says it is inactive. */
     await expect(within(list).getByRole('checkbox', { name: 'Besa Digital Funnels Inactive' })).toBeEnabled();
@@ -459,13 +458,13 @@ export const AnnouncementsOn: Story = {
     await expect(all).toHaveFocus();
     await expect(c.getByText('2 unsaved changes')).toBeVisible();
     await userEvent.click(all);
-    await expect(within(list).getByRole('checkbox', { name: 'Quality Assurance' })).not.toBeChecked();
+    await expect(within(list).getByRole('checkbox', { name: 'BESA Partner' })).not.toBeChecked();
     await expect(c.getByText('3 unsaved changes')).toBeVisible();
 
     await userEvent.click(c.getByRole('button', { name: 'Save Changes' }));
     await waitFor(() => expect(body().getByText('Changes saved')).toBeVisible(), { timeout: 3000 });
     await expect(args.onSave).toHaveBeenCalledWith(
-      expect.objectContaining({ announcements: { toOtherDomains: true, allDomains: false, domains: ['development', 'design'] } }),
+      expect.objectContaining({ announcements: { toOtherDomains: true, allDomains: false, domains: ['development', 'qa'] } }),
     );
   },
 };

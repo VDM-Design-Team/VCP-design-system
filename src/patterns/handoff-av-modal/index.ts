@@ -3,5 +3,6 @@ export type {
   HandoffAVModalProps,
   HandoffDraft,
   HandoffDomain,
+  HandoffNextStep,
   OverdueReasonOption,
 } from './HandoffAVModal';

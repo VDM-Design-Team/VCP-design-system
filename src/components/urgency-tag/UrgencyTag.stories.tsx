@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { UrgencyTag, AV_URGENCIES } from './UrgencyTag';
+import { UrgencyTag, UrgencyGlyph, AV_URGENCIES } from './UrgencyTag';
 
 const meta = {
   title: 'Components/Display/UrgencyTag',
@@ -61,5 +61,28 @@ export const AnnouncesOnce: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Urgent')).toBeInTheDocument();
     await expect(canvasElement.textContent).toBe('Urgent');
+  },
+};
+
+/**
+ * `UrgencyGlyph`: an urgency's glyph alone, for a place that draws the urgency its own way (`DetailCard`'s Urgency
+ * picker, its rows and its field), so the mapping is still said only here.
+ */
+export const GlyphAlone: Story = {
+  render: () => (
+    <ul className="m-0 flex list-none flex-col gap-2 p-0 text-label-sm-medium text-text-secondary">
+      {AV_URGENCIES.map((u) => (
+        <li key={u} className="flex items-center gap-1.5">
+          <UrgencyGlyph urgency={u} />
+          {u}
+        </li>
+      ))}
+    </ul>
+  ),
+  play: async ({ canvasElement }) => {
+    const glyphs = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(glyphs).toHaveLength(4);
+    for (const g of glyphs) await expect(g).toHaveAttribute('aria-hidden', 'true');
+    await expect(within(canvasElement).getAllByRole('listitem').map((li) => li.textContent)).toEqual([...AV_URGENCIES]);
   },
 };

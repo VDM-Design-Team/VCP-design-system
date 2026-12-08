@@ -15,8 +15,8 @@ import { AssigneeSelectionDropdown } from '../../components/assignee-selection-d
 import { Popover } from '../../components/popover';
 import { SearchSelect, type SearchSelectOption } from '../../components/search-select';
 import { AV_STATUSES, StatusTag, type AVStatus } from '../../components/status-tag';
-import { AV_TYPES, TypeTag, type AVType } from '../../components/type-tag';
-import { AV_URGENCIES, UrgencyTag, type AVUrgency } from '../../components/urgency-tag';
+import { AV_TYPES, AV_TYPE_DESCRIPTION, AV_TYPE_NAME, TypeGlyph, TypeTag, type AVType } from '../../components/type-tag';
+import { AV_URGENCIES, UrgencyGlyph, UrgencyTag, type AVUrgency } from '../../components/urgency-tag';
 import { ViewersPicker, type ViewersPickerProps } from '../../components/viewers-picker';
 import { useDateFormat } from '../../lib/format-date';
 
@@ -30,7 +30,7 @@ import { useDateFormat } from '../../lib/format-date';
  * draws them (the table is in `docs/detail-card.md`): `viewing` (everything), `initiated` (an AV
  * initiated to another domain: an "Initiated to" row, no people or dates), `editing` (the fields that can
  * be changed, so no Status) and `new` (an AV being created: Initiator, Projects, Category, Tags,
- * Type, Urgency). `domain` then trims it: **Design has no Cycle**; Development has every field.
+ * Type, Urgency). `domain` then trims it: **Product has no Cycle**; Development has every field.
  *
  * Values go in as `value` and come out through `onChange` (editing), and the options for the
  * dropdowns as `options`. **People are added, edited and removed in the card**, as the design's flow
@@ -61,7 +61,7 @@ export interface DetailCardPerson {
 }
 
 export interface DetailCardInitiatedDomain {
-  /** The domain it was initiated to: "Design". */
+  /** The domain it was initiated to: "Product". */
   domain: string;
   /** Its status there: "Initiated". */
   status: string;
@@ -161,7 +161,7 @@ export interface DetailCardProps
   extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Which card. Fixes the fields; see the table in the docs. */
   type: DetailCardType;
-  /** Design has no Cycle; Development has every field. Default `development`. */
+  /** Product (`'design'`) has no Cycle; Development has every field. Default `development`. */
   domain?: DetailCardDomain;
   value: DetailCardValue;
   /** Editing and new: fires with the whole value, changed. */
@@ -313,6 +313,14 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
         placeholder="Select urgency"
         searchable={false}
         options={[...AV_URGENCIES]}
+        /* Each urgency with its glyph, in the row and in the field, as the tag draws it when read. */
+        renderOption={(o) => (
+          <>
+            <UrgencyGlyph urgency={o.value as AVUrgency} />
+            {o.label}
+          </>
+        )}
+        valueGlyph={(v) => <UrgencyGlyph urgency={v as AVUrgency} />}
         value={value.urgency ?? ''}
         onChange={(v: string) => set({ urgency: v as AVUrgency })}
         error={errors?.urgency}
@@ -328,13 +336,28 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
         placeholder="Select type"
         searchable={false}
         options={[...AV_TYPES]}
+        /* Each type with its glyph, its full name and what it covers, as the live product's picker explains them;
+           the field shows the glyph and "Type 1" alone. */
+        renderOption={(o) => {
+          const t = o.value as AVType;
+          return (
+            <span className="flex min-w-0 items-start gap-2">
+              <TypeGlyph type={t} className="mt-0.5" />
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-label-sm-semibold text-text-primary">{`${t} - ${AV_TYPE_NAME[t]}`}</span>
+                <span className="text-caption-md-regular text-text-secondary">{AV_TYPE_DESCRIPTION[t]}</span>
+              </span>
+            </span>
+          );
+        }}
+        valueGlyph={(v) => <TypeGlyph type={v as AVType} />}
         value={value.type ?? ''}
         onChange={(v: string) => set({ type: v as AVType })}
         error={errors?.type}
         disabled={locked('type')}
       />
     ) : value.type ? (
-      <TypeTag size="md" variant="faint" info type={value.type} />
+      <TypeTag size="md" variant="faint" info tooltip="full" type={value.type} />
     ) : null;
 
     const tagList = (items: readonly string[] | undefined, tone: 'brand' | 'neutral') => (

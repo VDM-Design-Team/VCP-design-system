@@ -15,7 +15,7 @@ import { SearchSelect, type SearchSelectOption } from '../../components/search-s
  * - **Search** — "Search by title or ID". `onChange` fires on every keystroke; debounce it on your side if the
  *   list is on a server.
  * - **Status and priority** — single-pick `SearchSelect`s. The options are yours, because status differs by
- *   domain (Design and Development have different steps); priority defaults to Low, Normal, High, Urgent.
+ *   domain (Product and Development have different steps); priority defaults to Low, Normal, High, Urgent.
  *   Picking is immediate. They read **regular** weight (`emphasis="regular"`) — a filter sits quietly. The placeholders follow the system's: "Select status", "Select priority" (a picker says
  *   *Select*; only a search box says *Search*).
  * - **Reset Filters** — a ghost button that hands the page `onReset`; the page clears its filters. The bar holds no

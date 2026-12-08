@@ -12,6 +12,7 @@ Read off the Figma `Handoff_AV_Modal` (`5342:78539`, audit batch 4,
 | Piece | Tier | Role here |
 |---|---|---|
 | `Modal` | component | The dialog — header, focus trap, Escape, inert background; `ModalCancel` and `ModalConfirm` are its footer |
+| `Banner` | component | The warning when the AV's flow goes on to an inactive domain (`nextStep`) |
 | `HandoffForm` | pattern | The form: the date, the links, the attachments and, when late, the banner, the reason and the notes. The same one `BulkActionHandoffModal` draws |
 | `Button` | atom | Development's two other footer buttons |
 
@@ -42,6 +43,24 @@ The six reasons are `OVERDUE_REASONS`, exported here and owned here for the
 same reason `RejectionReason` owns its sets: they are drawn in the design file,
 not configured per domain.
 
+## On a flow: the next step's domain is inactive
+
+Designed 7 December 2026 (Figma VCP Pages - Flows, 06). When the AV is on a flow, pass its next step as `nextStep`:
+`{ domain, reason }`, where `reason` is `unavailableDomains[domain]`, the same map `FlowsPage` takes. When that domain
+is **inactive**, the handoff still goes ahead: the AV goes there as Pending and waits until the domain is active again
+(Domain settings, decision 10). The dialog says so first, in a warning `Banner` above the form:
+
+> **Marketing is inactive**
+> It's the next step of this AV's flow. After the handoff the AV goes there as Pending and waits until Marketing is
+> active again.
+
+Nothing else changes: the same fields, the same rules, the same footer. **Flows off** at the next step's domain shows
+nothing, since AVs already on a flow finish it (decision 6). The dialog decides which reason shows a banner, so a caller
+passes the reason as it is, never a yes/no of its own. `BulkActionHandoffModal` shows the same banner on that Added
+Value's own page (its items take the same `nextStep`), so a single handoff and a bulk one say it in the same words.
+
+Late as well, the flow's banner comes first (where the AV goes), then the form's own (how late it is).
+
 ## The footer is the domain's
 
 | `domain` | Footer |
@@ -67,6 +86,7 @@ was pressed.
 | `onHandoff` | `(draft, { publish }) => void` | required | The draft, once |
 | `domain` | `design-governance \| development` | `design-governance` | Which footer |
 | `overdueDays` | `number` | — | Switches to the overdue variant |
+| `nextStep` | `HandoffNextStep` (`{ domain, reason? }`) | — | On a flow: the next step's domain, and `unavailableDomains[domain]`. `inactive` shows the warning banner; `flows-off` or none shows nothing. Leave it out off a flow or at its last step |
 | `attachments` | `{ id?, name, kind?, thumb?, src? }[]` | `[]` | Files already on the value: cards that preview on click and can be removed (staged: the ids come back in `removedAttachments`) |
 | `defaultDate` | `string` | `''` | Prefills the date (ISO `yyyy-mm-dd`). The caller owns what "today" is; it starts blank when left out |
 | `loading` | `boolean` | `false` | Spins whichever button was pressed |
@@ -88,9 +108,10 @@ the values as they change should compose `HandoffForm` itself.
   The `Field` label names the group.
 - **The reason's error is a `Field` error**, so it is an alert and is wired to
   the select with `aria-describedby`; the select also gets `aria-invalid`.
-- **The banner does not announce itself** (`live="off"`). It is present when
-  the dialog opens rather than arriving, so announcing it would interrupt the
-  dialog's own name.
+- **The banners do not announce themselves** (`live="off"`). They are present when
+  the dialog opens rather than arriving, so announcing them would interrupt the
+  dialog's own name. The flow's banner is the first thing in the body, so it is
+  read right after the dialog's name.
 - **The footer buttons submit the form** via `form={formId}`, so Enter in any
   field hands off and the footer still sits outside the scrolling body.
 - **Interaction tests.** `HandingOff` and `OverdueNeedsAReason` are `play`
@@ -118,3 +139,5 @@ the values as they change should compose `HandoffForm` itself.
 - **Don't add a fourth footer button.** The two domains are what the design
   draws; a third arrangement is a design decision, not a prop.
 - **Don't build the form again.** Use `HandoffForm`.
+- **Don't block the handoff because the next domain is inactive,** or decide the banner yourself. Pass `nextStep` with
+  its reason; the AV waits there, and the dialog says so.

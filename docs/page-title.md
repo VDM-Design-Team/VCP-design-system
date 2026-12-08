@@ -76,6 +76,11 @@ Figma's `Page_Title` has four types: **Page Title**, **Creating New Added Value*
 
 - The page's **one `h1`**. `TopBar` deliberately has no heading so this can hold
   it, and two `h1`s on a page is worse than none.
+- **The `h1` takes `tabIndex={-1}`.** A dialog that opened by itself on page load
+  (`ChangeLogModal`'s release notes) has no trigger to return to, so `Modal`
+  hands focus to this heading when it closes, rather than dropping it on
+  `<body>`. `-1` lets it hold focus without joining the Tab order; the ring is
+  `stroke.focused`, as the back control's, and shows only from the keyboard.
 - The back control is a real link when given `backHref`, so middle-click and
   open-in-new-tab work; a `<button>` only when back is genuinely history.
 - `backLabel` is the accessible name. "Back" tells a screen-reader user nothing

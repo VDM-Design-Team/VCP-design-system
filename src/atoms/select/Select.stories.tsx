@@ -4,7 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { Select } from './Select';
 import { Field } from '../../components/field';
 
-const DOMAINS = ['Development', 'Design', 'Procurement', 'Quality', 'Logistics'];
+const DOMAINS = ['Development', 'Product', 'Procurement', 'Quality', 'Logistics'];
 
 const meta = {
   title: 'Atoms/Select',
@@ -50,7 +50,7 @@ export const Default: Story = {
     const placeholder = getComputedStyle(select);
     const [subtleColor, regularWeight] = [placeholder.color, placeholder.fontWeight];
 
-    await userEvent.selectOptions(select, 'Design');
+    await userEvent.selectOptions(select, 'Product');
     const chosen = getComputedStyle(select);
     /* Choosing a value darkens the text and sets it in a heavier weight. */
     await expect(chosen.color).not.toBe(subtleColor);
@@ -61,7 +61,7 @@ export const Default: Story = {
 /** Controlled — `onChange` hands you the value, nothing else. */
 export const Controlled: Story = {
   render: (args) => {
-    const [value, setValue] = React.useState('Design');
+    const [value, setValue] = React.useState('Product');
     return (
       <div className="flex w-72 flex-col gap-3">
         <Select {...args} aria-label="Domain" value={value} onChange={setValue} />
@@ -144,7 +144,7 @@ export const DisabledOptions: Story = {
   args: {
     options: [
       { value: 'dev', label: 'Development' },
-      { value: 'design', label: 'Design' },
+      { value: 'product', label: 'Product' },
       { value: 'proc', label: 'Procurement (no capacity)', disabled: true },
     ],
   },
@@ -214,8 +214,8 @@ export const LightAndDark: Story = {
 export const RegularForFilters: Story = {
   render: (args) => (
     <div className="flex w-72 flex-col gap-3">
-      <Select {...args} aria-label="Form field" defaultValue="Design" />
-      <Select {...args} aria-label="Filter" emphasis="regular" defaultValue="Design" />
+      <Select {...args} aria-label="Form field" defaultValue="Product" />
+      <Select {...args} aria-label="Filter" emphasis="regular" defaultValue="Product" />
       <Select {...args} aria-label="Filter, empty" emphasis="regular" />
     </div>
   ),

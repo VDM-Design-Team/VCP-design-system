@@ -10,7 +10,7 @@ const rows = (...labels: string[]): DomainCardItem[] => labels.map((label) => ({
 
 /** The Super Admin's two lists. */
 const LISTS: TagManagementList[] = [
-  { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Design', 'BESA Content', 'BESA Partner') },
+  { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Product', 'BESA Content', 'BESA Partner') },
   { id: 'global-tags', title: 'Global Tags', items: rows('Bug', 'New Feature', 'Improvement') },
 ];
 

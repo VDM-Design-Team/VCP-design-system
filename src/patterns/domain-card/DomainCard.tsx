@@ -16,7 +16,7 @@ import { EmptyState } from '../../components/empty-state';
  * The seven cards in the design are one component: Domains, Global Tags,
  * Domain Tags, Roles, Status, Assignee Types, Projects. They differ only in
  * title and rows, so both are props — and which cards a user *sees* (Super
- * Admin: Domains and Global Tags; Design Admin: the rest) is the page's
+ * Admin: Domains and Global Tags; Product Admin: the rest) is the page's
  * decision, not a prop here.
  *
  * **Reordering.** Rows with `variant: 'draggable'` can be moved, among

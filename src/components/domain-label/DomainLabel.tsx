@@ -5,9 +5,9 @@ import { Tooltip } from '../../atoms/tooltip';
 
 /**
  * DomainLabel — the small pill that says which domain something came from: a glyph and two
- * letters ("DS"), beside a deliverable link or on the corner of an attached file. Read off
+ * letters ("PD"), beside a deliverable link or on the corner of an attached file. Read off
  * Figma's `_Domain_Label` set: six domains, abbreviated, with or without a tooltip that spells it
- * out ("Added by Design").
+ * out ("Added by Product").
  *
  * **This component owns the domain → glyph, code and name mapping**, the way `StatusTag` owns
  * status → tone, so a link row and a file card cannot draw the same domain two ways. The colour is
@@ -15,7 +15,7 @@ import { Tooltip } from '../../atoms/tooltip';
  * apart.
  *
  * It is a label, not a control: it never takes a click. The tooltip is a hover aid; the words are
- * always there for a screen reader ("Added by Design.") unless the pill is `decorative`, for a
+ * always there for a screen reader ("Added by Product.") unless the pill is `decorative`, for a
  * place that says it already.
  *
  * Every class below resolves to a design token from the VCP Figma variables.
@@ -26,7 +26,7 @@ export type DomainKey = 'design' | 'development' | 'governance' | 'content' | 'p
 
 /** THE mapping — domain → glyph, code, short name and the name in full ("Added by Quality Assurance"). */
 export const DOMAINS: Record<DomainKey, { icon: IconName; code: string; name: string; fullName: string }> = {
-  design: { icon: 'pen-nib', code: 'DS', name: 'Design', fullName: 'Design' },
+  design: { icon: 'package', code: 'PD', name: 'Product', fullName: 'Product' },
   development: { icon: 'code', code: 'DV', name: 'Development', fullName: 'Development' },
   governance: { icon: 'bank', code: 'GV', name: 'Governance', fullName: 'Governance' },
   content: { icon: 'image', code: 'CN', name: 'Content', fullName: 'Content' },
