@@ -10,9 +10,9 @@ import { Attachments, type AttachmentItem, type AttachmentsProps } from '../../c
 
 /**
  * DeliverablesCard — what an Added Value delivers: the links to it and the files attached. Read off
- * Figma's `Deliverables_Card` (View and Edit, for the Design and Development domains).
+ * Figma's `Deliverables_Card` (View and Edit, for the Product and Development domains).
  *
- * **`domain` picks the sections.** Design has Links; Development has Video Links, then Links; both
+ * **`domain` picks the sections.** Product (`'design'`) has Links; Development has Video Links, then Links; both
  * have Attachments. **`mode` is `view` or `edit`.** Viewing is the lists and the files, nothing to
  * press but the links and the files themselves. Editing adds a blue + beside each links title that
  * opens the add form under it (a URL and a title, "+ Add another link", Cancel and Add), the pencil

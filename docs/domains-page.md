@@ -24,7 +24,7 @@ The title (the page's one `h1`; Figma's frames say the placeholder "Page Title",
 
 ## It is controlled and holds no data
 
-The app owns the lists and changes them when `TagManagement` asks (`onAdd`, `onRename`, `onDelete`, `onReorder`). **Which lists show is the app's choice:** a Super Admin has Domains and Global Tags; a Design Admin has the other five, on the Admin Panel tab of Settings, not here.
+The app owns the lists and changes them when `TagManagement` asks (`onAdd`, `onRename`, `onDelete`, `onReorder`). **Which lists show is the app's choice:** a Super Admin has Domains and Global Tags; a Product Admin has the other five, on the Admin Panel tab of Settings, not here.
 
 ## Props
 

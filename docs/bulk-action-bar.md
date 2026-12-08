@@ -55,7 +55,7 @@ Each is a `Menu` that **opens upward** (the bar sits at the bottom of the window
 | Menu | Heading | Choices |
 |---|---|---|
 | **Status — development** (Figma's list) | Move to Status | Save as Draft, Submit, **Pending Review ›** (Accept, Reject), In Progress, Handoff, For Review, In QA, For QA, Ready for Deploy, Confirmed Prod, **Review ›** (Accept, Reject), Backlog |
-| **Status — design** | Move to Status | The same idea with design's own steps, and a submenu where it has a review. **Figma does not draw this list**; the stories build one from the status progression (with Design Review), for design to confirm |
+| **Status — product** | Move to Status | The same idea with product's own steps, and a submenu where it has a review. **Figma does not draw this list**; the stories build one from the status progression (with Design Review), for design to confirm |
 | **Urgency** | Urgency | Low, Normal, High, Urgent |
 | **Type** | Type | Type 1, Type 2, Type 3 |
 | **Cycle** | (none drawn) | "C33 (May 25, 2026 - Jun 08, 2026)" … a long list; Figma gives it a **search box** (`searchable`, which `Menu` has) |

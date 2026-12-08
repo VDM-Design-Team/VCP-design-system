@@ -32,10 +32,10 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | Viewer | Props | What they get |
 |---|---|---|
 | A domain's **Admin** | `domain` = their domain | The flows assigned to their domain; new flows are created only there |
-| A **User** the Super Admin let in | `domain`, `canManage={false}` | The same list, read-only |
 | A **Super Admin** | no `domain`, every domain's flows | Every flow with the domain it is assigned to, a filter by that domain, and **Assign to** in the dialog |
 
-Rights are the app's to decide: the page draws what its props allow.
+Rights are the app's to decide: the page draws what its props allow. A User doesn't get the page: Flows is for Admins
+and Super Admins only (decided 3 Dec 2026). A User meets a flow on its AVs, in the Flow card and the flow tag.
 
 **The list stops at a reading width** (`max-w-4xl`) on a wide screen. A flow's row is its name, its route and a ⋮;
 stretched across a wide screen, the ⋮ ends up far from the name it acts on.

@@ -36,14 +36,14 @@ const items = (...labels: string[]): DomainCardItem[] =>
 export const Domains: Story = {
   args: {
     title: 'Domains',
-    items: items('Design', 'BESA Content', 'BESA Partner'),
+    items: items('Product', 'BESA Content', 'BESA Partner'),
     onAdd: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
 };
 
-/** Super Admin sees these two; Design Admin sees the rest — the page decides, not the card. */
+/** Super Admin sees these two; Product Admin sees the rest — the page decides, not the card. */
 export const GlobalTags: Story = {
   args: { ...Domains.args, title: 'Global Tags', items: items('Bug', 'New Feature', 'Improvement') },
 };
@@ -170,7 +170,6 @@ export const DragPreviewIsTheRow: Story = {
 const DOMAINS: DomainCardItem[] = [
   { id: 'product', label: 'Product', status: 'active', address: 'product.valuechainplus.com' },
   { id: 'development', label: 'Development', status: 'active', address: 'development.valuechainplus.com' },
-  { id: 'design', label: 'Design', status: 'active', address: 'design.valuechainplus.com' },
   { id: 'qa', label: 'Quality Assurance', status: 'active', address: 'quality-assurance.valuechainplus.com' },
   { id: 'besa-content', label: 'BESA Content', status: 'active', address: 'besa-content.valuechainplus.com' },
   { id: 'besa-partner', label: 'BESA Partner', status: 'active', address: 'besa-partner.valuechainplus.com' },
@@ -193,7 +192,7 @@ export const DomainsWithSearch: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     const search = c.getByRole('searchbox', { name: 'Search domains by name or address' });
-    await expect(c.getAllByRole('listitem')).toHaveLength(7);
+    await expect(c.getAllByRole('listitem')).toHaveLength(6);
     await expect(c.getByText('Inactive')).toBeVisible();
     /* By name, whatever the case. */
     await userEvent.type(search, 'DEV');
@@ -206,7 +205,7 @@ export const DomainsWithSearch: Story = {
     await userEvent.click(c.getByRole('button', { name: 'Clear search' }));
     await expect(search).toHaveValue('');
     await expect(search).toHaveFocus();
-    await expect(c.getAllByRole('listitem')).toHaveLength(7);
+    await expect(c.getAllByRole('listitem')).toHaveLength(6);
   },
 };
 
@@ -236,6 +235,6 @@ export const SearchNoMatch: Story = {
     const search = c.getByRole('searchbox', { name: 'Search domains by name or address' });
     await expect(search).toHaveValue('');
     await expect(search).toHaveFocus();
-    await expect(c.getAllByRole('listitem')).toHaveLength(7);
+    await expect(c.getAllByRole('listitem')).toHaveLength(6);
   },
 };

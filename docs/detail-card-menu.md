@@ -72,6 +72,7 @@ is only chosen). The page asks first (`RemoveFromFlowModal`), then raises `toast
 | `flow` | `'proposed' \| 'under-way'` | — | The AV's flow is still live on it. Only on the flow's own domain's AV; an admin then gets Remove from flow |
 | `onRemoveFromFlow` | `() => void` | — | Remove from flow. It only reports; the page asks first (`RemoveFromFlowModal`) |
 | `label` | `string` | `AV options` | The button's accessible name |
+| `trigger` | `'header' \| 'row'` | `header` | `header`: the ⋮ beside an AV page's status buttons. `row`: the grey ⋯ (`neutral-tertiary`) in a table row's Actions column (`AVListPage`'s My Values), as every table's row menu is |
 | `className`, `ref` | | | On the wrapper |
 
 ## Tokens

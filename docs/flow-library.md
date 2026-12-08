@@ -41,8 +41,9 @@ The card never decides rights. It draws what its props allow, and the page passe
 | Viewer | Props | What they get |
 |---|---|---|
 | A domain's **Admin** | their domain's flows, `onAdd`, `onEdit`, `onDuplicate`, `onDelete` | Their own domain's flows, all four actions |
-| A **User** the Super Admin let in | the domain's flows, no handlers | The same list, read-only: no Add, no menus. Opening the page grants no editing |
 | A **Super Admin** | every domain's flows, `showOwner`, `domainFilter` and the handlers | Every flow with the domain it is assigned to, filterable by that domain |
+
+A User doesn't see the list: Flows is for Admins and Super Admins only (decided 3 Dec 2026).
 
 A row with `canManage: false` has no menu even when the handlers are given: a flow the viewer may see but not change.
 

@@ -63,10 +63,10 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 **Initiated to** is one grey-edged box per domain the AV was initiated to, with the domain's name on the left and its
 current status on the right, in the order given. Initiating to another domain adds another box under it. The domain
-names are the page's data (the same list `InitiateToOtherDomain` takes: Design (BESA), Development, Content,
+names are the page's data (the same list `InitiateToOtherDomain` takes: Product, Development, Content,
 Governance, Partners, Quality Assurance), and a status is a spine status or a domain's own step.
 
-**`domain`** trims it: **Design has no Cycle**; Development has every field. A field with no value is
+**`domain`** trims it: **Product has no Cycle**; Development has every field. A field with no value is
 left out of a read card.
 
 Not built here: **UI Changes** (the Modify / New UI / No UI section) is not wanted in an AV's detail card any more (design, 16 Nov 2026; confirmed 17 November 2026), and
@@ -77,7 +77,7 @@ Not built here: **UI Changes** (the Modify / New UI / No UI section) is not want
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `type` | `'viewing' \| 'initiated' \| 'editing' \| 'new'` | required | Which card; fixes the fields |
-| `domain` | `'design' \| 'development'` | `development` | Design has no Cycle |
+| `domain` | `'design' \| 'development'` | `development` | Product (`'design'`) has no Cycle |
 | `value` | `DetailCardValue` | required | Every field optional; the card draws the ones its type has. Dates are ISO `yyyy-mm-dd` |
 | `onChange` | `(value) => void` | — | Editing and new: the whole value, changed |
 | `options` | `{ people, roles, cycles, projects, categories, tags }` | — | The dropdowns' choices. `people` and `roles` feed the add / edit form (roles default to QA, Design and Assignee). A cycle carries its code and dates, so the read card draws a `CycleTag` |
@@ -136,7 +136,7 @@ Storybook: *Patterns/DetailCard → Chips Hold Their Lines On Hover*.
 
 ## Assignee availability
 
-**Development only** (Design is not checked): availability comes from capacity planning, which only Development has. Decided 13 Nov 2026, together with the rules below. The repo's behaviour, not the older Figma frame (`Assignee Busy Warning`, which draws assignees as rows), is the reference.
+**Development only** (Product is not checked): availability comes from capacity planning, which only Development has. Decided 13 Nov 2026, together with the rules below. The repo's behaviour, not the older Figma frame (`Assignee Busy Warning`, which draws assignees as rows), is the reference.
 
 Give a person in `options.people` an `availability` (`'available' | 'busy' | 'unavailable'`) and, for busy or unavailable, `until` ("May 17": when they are free again). With any of them set, the Assignee form uses `AssigneeSelectionDropdown` instead of the plain user field; without, nothing changes.
 
@@ -156,6 +156,19 @@ Submitting with an unavailable assignee still on the card is the page's to refus
 Every tag in the card is **large** (28 tall: GDL's Large, our `md`, the default): the date and cycle tags, status, urgency, type, projects, category
 and tags. The people chips are their own size. Urgency is drawn tonal (a pale fill) and type in the "Faint Fill" style (a white fill, a light grey edge) with the ⓘ, as the
 Detail card does in Figma. Capacity Points is a `Badge` (`lg`: 32 tall, 14 type, as Figma draws the number) when read and a `SearchSelect` dropdown of **0, 1, 2, 3, 5, 8, 13** when edited; dates are an `Input` with a calendar icon and a `DatePicker`. No field is new: each is an existing piece.
+
+## Type and Urgency, edited
+
+Decided 8 Dec 2026, from the live product's pickers (Figma's `Detail_Card` draws both fields closed and plain). Each
+row carries its glyph, as `TypeTag` and `UrgencyTag` draw it when read, and the field shows it before the pick
+(`SearchSelect`'s `renderOption` and `valueGlyph`, with `TypeGlyph` and `UrgencyGlyph`):
+
+- **Type**: a row is the glyph, the full name in semibold ("Type 1 - Core / Direct KPI Value", `AV_TYPE_NAME`) and what
+  the type covers under it (`AV_TYPE_DESCRIPTION`). The field says only "Type 1". Three such rows are taller than the
+  panel's list, so it scrolls, as the live picker does.
+- **Urgency**: a row is the glyph and the word: Low, Normal, High, Urgent (not V2's "Medium").
+
+Read, the Type tag's tooltip says the same full name and description (`tooltip="full"`), as the live AV page's ⓘ does.
 
 ## Tokens
 

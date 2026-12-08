@@ -34,7 +34,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `onChange` | `(value: string[], change: { value, checked }) => void` | — | Fires on every tick or untick with all ticked values (in the order of `options`) **and the one that changed**. Ticking a domain usually opens a section for it: read `change.checked`, or derive the section from `value` |
 | `defaultValue` | `string[]` | `[]` | Uncontrolled: ticked to begin with |
 | `title` | `ReactNode` | `Initiate to other Domains` | The card's title |
-| `disabled` | `boolean` | — | Disables every option and shows `disabledReason` under the title. Use it for an Added Value that came from another domain (Design to Development, say) and is edited in the second: the card is still there, but nothing can be ticked from here. Figma's set has no Disabled variant yet |
+| `disabled` | `boolean` | — | Disables every option and shows `disabledReason` under the title. Use it for an Added Value that came from another domain (Product to Development, say) and is edited in the second: the card is still there, but nothing can be ticked from here. Figma's set has no Disabled variant yet |
 | `disabledReason` | `ReactNode` | "This Added Value came from another domain, so it can't be initiated to others from here." | The line a disabled card shows, so the dimmed boxes are explained. Only drawn when `disabled` |
 | `className` | `string` | — | Merged via `cn()` |
 
