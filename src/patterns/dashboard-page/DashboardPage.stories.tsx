@@ -161,19 +161,30 @@ export const DevelopmentAdmin: Story = {
   },
 };
 
-/**
- * In the app, as a 1440 screen shows it: the rail open (256) leaves the title band 1120 wide. The filters stay on the
- * title's line, 16 from the switch: the Cycle filter keeps its whole label and the plain selects (here a long team name)
- * give up their spare width first. In a band under 68rem (a narrower screen) they wrap under the title instead.
- * Snapshotted at 1440; open it at 1440 or wider to see the one line.
- */
-export const InTheApp: Story = {
+/* Every filter's value shows in full: each select is at least as wide as the browser makes a copy of it holding only its
+   selected option; the Cycle filter's label fits its own box. */
+const expectFullValues = async (filters: HTMLElement) => {
+  for (const select of Array.from(filters.querySelectorAll('select'))) {
+    const copy = select.cloneNode(false) as HTMLSelectElement;
+    copy.style.cssText = 'position:absolute;visibility:hidden;width:auto;min-width:0;max-width:none';
+    copy.append(new Option(select.selectedOptions[0].text));
+    select.parentElement!.append(copy);
+    const needed = copy.getBoundingClientRect().width;
+    copy.remove();
+    await expect(Math.ceil(select.getBoundingClientRect().width)).toBeGreaterThanOrEqual(Math.floor(needed));
+  }
+  for (const label of within(filters).getAllByText(/^C37 /).filter((el) => el.clientWidth > 0)) {
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+  }
+};
+
+const inTheApp = (team: string): Story => ({
   parameters: { chromatic: { viewports: [1440] } },
   args: {
     filters: {
       ...globalFilters(true),
       filters: globalFilters(true).filters.map((f) =>
-        f.key === 'team' ? { ...f, options: ['All Teams', 'Team Platform Engineering', 'Team Growth'] } : f,
+        f.key === 'team' ? { ...f, value: team, options: ['All Teams', 'Team Platform Engineering', 'Team Growth'] } : f,
       ),
     },
   },
@@ -184,25 +195,53 @@ export const InTheApp: Story = {
       page={<DashboardPage {...args} />}
     />
   ),
+});
+
+const parts = (canvasElement: HTMLElement) => {
+  const c = within(canvasElement);
+  const band = c.getByRole('heading', { level: 1, name: 'Dashboard' }).closest('header')!;
+  return {
+    band,
+    filters: c.getByRole('group', { name: 'Dashboard filters' }),
+    views: c.getByRole('radiogroup', { name: 'Dashboard view' }),
+    roomy: parseFloat(getComputedStyle(band).width) - 64 >= 68 * 16,
+  };
+};
+const top = (e: Element) => Math.round(e.getBoundingClientRect().top);
+
+/**
+ * In the app, as a 1440 screen shows it: the rail open (256) leaves the title band 1120 wide. The filters stay on the
+ * title's line, 16 from the switch. A plain select gives up its spare width first, but never past its selected value:
+ * "All Teams" shows whole. In a band under 68rem (a narrower screen) they wrap under the title instead.
+ * Snapshotted at 1440; open it at 1440 or wider to see the one line.
+ */
+export const InTheApp: Story = {
+  ...inTheApp('All Teams'),
   play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
-    const band = c.getByRole('heading', { level: 1, name: 'Dashboard' }).closest('header')!;
-    const filters = c.getByRole('group', { name: 'Dashboard filters' });
-    const views = c.getByRole('radiogroup', { name: 'Dashboard view' });
-    const roomy = parseFloat(getComputedStyle(band).width) - 64 >= 68 * 16;
-    const top = (e: Element) => Math.round(e.getBoundingClientRect().top);
+    const { band, filters, views, roomy } = parts(canvasElement);
     if (roomy) {
       /* One line: the filters level with the switch, 16 clear of it, and nothing past the band's 32 padding. */
       await expect(top(filters)).toBe(top(views));
       await expect(Math.round(filters.getBoundingClientRect().left - views.getBoundingClientRect().right)).toBe(16);
       await expect(Math.round(band.getBoundingClientRect().right - filters.getBoundingClientRect().right)).toBe(32);
-      /* The cycle's whole label shows. */
-      const label = within(filters).getByText(/^C37 /);
-      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     } else {
       /* A narrower band: the filters wrap under the title, as before. */
       await expect(top(filters)).toBeGreaterThan(top(views));
     }
+    await expectFullValues(filters);
+  },
+};
+
+/**
+ * A long team picked: with every select down to its selected value the row still doesn't fit beside the title, so it
+ * wraps under it rather than cutting a value. Snapshotted at 1440.
+ */
+export const InTheAppLongTeam: Story = {
+  ...inTheApp('Team Platform Engineering'),
+  play: async ({ canvasElement }) => {
+    const { filters, views } = parts(canvasElement);
+    await expect(top(filters)).toBeGreaterThan(top(views));
+    await expectFullValues(filters);
   },
 };
 

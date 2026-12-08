@@ -36,7 +36,7 @@ export interface DashboardFilter {
   searchable?: boolean;
   /** The search box's placeholder and name. */
   searchPlaceholder?: string;
-  /** The filter's width, as a Tailwind width class, to pin one. Without it a searchable select hugs its value and a plain select hugs its longest option (capped at 20rem); beside the dashboard's title the plain selects narrow (to 6rem) when the row is short of room, the searchable one never does. */
+  /** The filter's width, as a Tailwind width class, to pin one. Without it a searchable select hugs its value and a plain select hugs its longest option (capped at 20rem); beside the dashboard's title a plain select narrows when the row is short of room, but never past its selected value, and the searchable one never narrows; when even that doesn't fit, the row wraps under the title. */
   className?: string;
 }
 
@@ -55,6 +55,45 @@ export interface DashboardFiltersProps extends Omit<React.HTMLAttributes<HTMLDiv
 
 export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFiltersProps>(
   ({ className, filters, onReset, resetLabel = 'Reset Filters', exportLabel, exportOptions, onExport, ...props }, ref) => {
+    /* Beside the dashboard's title a plain select may narrow, but never past its selected value: each one's floor (the
+       value) and its natural width (its longest option) are measured in its own font and handed to CSS. The row's
+       minimum is then the sum of those floors, so when even that doesn't fit beside the title, the row wraps under it. */
+    const selects = React.useRef(new Map<string, HTMLSelectElement>());
+    const [fit, setFit] = React.useState<Record<string, { min: number; max: number }>>({});
+    const measure = React.useCallback(() => {
+      const next: Record<string, { min: number; max: number }> = {};
+      selects.current.forEach((el, key) => {
+        const shell = el.parentElement;
+        if (!shell) return;
+        /* The browser's own width for a select holding only these options: an unseen copy, in the same shell, so the
+           same font and the select's own inner padding count. */
+        const natural = (texts: string[]) => {
+          const copy = el.cloneNode(false) as HTMLSelectElement;
+          copy.removeAttribute('id');
+          copy.setAttribute('aria-hidden', 'true');
+          copy.tabIndex = -1;
+          copy.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:auto;min-width:0;max-width:none';
+          texts.forEach((t) => copy.append(new Option(t)));
+          shell.append(copy);
+          const w = copy.getBoundingClientRect().width;
+          copy.remove();
+          return w;
+        };
+        /* The shell's border and the caret's room around the select. */
+        const around = shell.getBoundingClientRect().width - el.getBoundingClientRect().width;
+        next[key] = {
+          min: Math.ceil(around + natural([el.selectedOptions[0]?.text ?? ''])),
+          max: Math.ceil(around + natural(Array.from(el.options).map((o) => o.text))),
+        };
+      });
+      setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    }, []);
+    React.useLayoutEffect(measure);
+    React.useEffect(() => {
+      /* The face may still be loading on the first measure. */
+      document.fonts?.ready.then(measure);
+    }, [measure]);
+
     const exportButton = exportLabel ? (
       <Button
         variant="secondary"
@@ -67,7 +106,7 @@ export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFilter
     ) : null;
 
     return (
-      <div ref={ref} role="group" aria-label="Dashboard filters" className={cn('flex flex-wrap items-center justify-end gap-2 font-sans @min-[68rem]:min-w-0 @min-[68rem]:flex-nowrap', className)} {...props}>
+      <div ref={ref} role="group" aria-label="Dashboard filters" className={cn('flex flex-wrap items-center justify-end gap-2 font-sans @min-[68rem]:flex-1 @min-[68rem]:flex-nowrap', className)} {...props}>
         {filters.map((f) =>
           f.searchable ? (
             <SearchSelect
@@ -83,7 +122,31 @@ export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFilter
               onChange={f.onChange}
             />
           ) : (
-            <Select key={f.key} size="compact" edge="neutral" emphasis="regular" aria-label={f.label} className={cn('max-w-80 @min-[68rem]:min-w-24 @min-[68rem]:shrink-100', f.className)} value={f.value} options={f.options} onChange={f.onChange} />
+            <div
+              key={f.key}
+              /* Starts at its selected value and grows towards its longest option while the line has room. */
+              className={cn(
+                'flex max-w-80',
+                fit[f.key] && '@min-[68rem]:w-(--select-min) @min-[68rem]:max-w-(--select-max) @min-[68rem]:grow',
+                f.className,
+              )}
+              style={fit[f.key] ? ({ '--select-min': `${fit[f.key].min}px`, '--select-max': `${fit[f.key].max}px` } as React.CSSProperties) : undefined}
+            >
+              <Select
+                ref={(el) => {
+                  if (el) selects.current.set(f.key, el);
+                  else selects.current.delete(f.key);
+                }}
+                size="compact"
+                edge="neutral"
+                emphasis="regular"
+                fullWidth
+                aria-label={f.label}
+                value={f.value}
+                options={f.options}
+                onChange={f.onChange}
+              />
+            </div>
           ),
         )}
         {onReset && (
