@@ -7,6 +7,8 @@ remove it, and **Customize** on a step to leave out some of its domain's stages.
 Part of the V2 **Handoff Flows** feature (AV VCP-14289), redesigned on 2 December 2026 (4.0.0). Before, the owning domain was a
 locked step 1 and the steps after it moved up and down; now every step is chosen, and a flow can start at any domain.
 Later the same day (4.1.0), steps after the first can be moved again by their grip, and the Last step can be removed.
+On 8 December 2026 an Admin's flow got its locked start back: it starts in their own domain (`lockedStart`, see *A
+locked Start step*). A Super Admin still chooses every step.
 
 ## Composed of
 
@@ -87,8 +89,10 @@ there is nothing to swap: no grip, and an empty column keeps the fields lined up
 
 ## Customize: the stages of a step
 
-**Customize** opens a step's stages under it, ticked: an AV at that step goes through each. Untick one to leave it out,
-and the AV goes from the stage before it straight to the next one: a step can go from Draft straight to Completed.
+**Customize** opens a step's stages under it, ticked, under one heading: "Stages in Development at this step". Nothing
+else is written around the boxes (decided 8 December 2026). An AV at that step goes through each stage. Untick one to
+leave it out, and the AV goes from the stage before it straight to the next one: a step can go from Draft straight to
+Completed.
 
 | Stage | Where |
 |---|---|
@@ -96,15 +100,26 @@ and the AV goes from the stage before it straight to the next one: a step can go
 | Pending, In Progress | Every step |
 | The domain's own stages | `domainStages[domain]`: Development's For review, For QA, In QA, Ready for deploy, Confirmed prod; Design's In design, Design review |
 | Handoff | Every step |
-| Completed | Every step, **always kept**: the step ends there (its box is ticked and disabled, and says why) |
+| Completed | Every step, **always kept**: the step ends there (its box is ticked and dimmed; a screen reader hears "Completed always stays: the step ends there.") |
 
-Under the boxes, the stages the step keeps, in order (`HandoffFlowRoute`). Closed again, a step that leaves stages out says so:
-"2 stages left out:" and what it keeps. Choosing another domain at a step clears what it left out: the stages are
+Closed again, a step that leaves stages out says so: "2 stages left out:" and what it keeps, in order (`HandoffFlowRoute`).
+Open, the boxes say it: the "Untick a stage…" line, the "Completed always stays" line and the route under the boxes went
+on 8 December 2026. Choosing another domain at a step clears what it left out: the stages are
 another domain's.
 
 **Who may customize is the caller's** (`canCustomize(domain)`): a Super Admin every step, an Admin the steps in their
 own domain. A step that may not be customized keeps its **Customize**, inert, and is described by `customizeHint`
-("You can customize the steps in Development, your domain."); a step with no domain yet has it disabled. Leave
+("You can customize the steps in Development, your domain."), shown under the description once such a step is there;
+a step with no domain yet has it disabled.
+
+## A locked Start step
+
+**An Admin's flow starts in their own domain** (decided 8 December 2026). With `lockedStart`, the Start step isn't a
+list: it is a field to read, the domain, then `note` ("Your domain") and a lock, in `surface.neutral.subtle` like a
+disabled field. It can't be moved or removed (no Start step can) and is never missing. Its **Customize** works as
+`canCustomize` says. A screen reader hears "First step: Development, Your domain, can't be changed". Say it in the
+description too: "It starts in Development, your domain. A domain can come back later, never twice in a row."
+ Leave
 `canCustomize` out for no Customize at all.
 
 ## Props
@@ -115,7 +130,8 @@ own domain. A step that may not be customized keeps its **Customize**, inert, an
 | `onChange` | `(steps) => void` | required | The whole new list after every change. It is controlled |
 | `domains` | `string[]` | required | Every domain a step can be, in the order to list them |
 | `canCustomize` | `(domain) => boolean` | — | Which steps may be customized. Leave it out for no Customize |
-| `customizeHint` | `ReactNode` | — | Who may customize what, under the description. The inert Customize buttons point to it |
+| `customizeHint` | `ReactNode` | — | Who may customize what, under the description, once a step that can't be customized is there. Those Customize buttons point to it |
+| `lockedStart` | `{ note?: string }` | — | The Start step is set, not chosen: shown locked with `note` ("Your domain"). An Admin's flow |
 | `domainStages` | `Record<domain, string[]>` | `{}` | Each domain's own stages after In Progress |
 | `showErrors` | `boolean` | `false` | Say which steps still need a domain. Set it once a save was tried |
 | `title` | `string` | `Steps` | The card's heading |
@@ -147,6 +163,8 @@ The dark theme comes for free: every colour is a semantic token.
 - **One region, one name.** A `section` named by its heading ("Steps"). The steps are an ordered list.
 - **Read-only, the route is a list named "Route"**, each step read as "Step 1: Development". There is nothing to tab to
   in the card but what the caller puts in `notice`.
+- **A locked Start step is read, not operated**: a plain field with no tab stop, heard as "First step: Development, Your
+  domain, can't be changed". Its lock is decoration.
 - **Every control is named for its step**: the selects "First step", "Step 2", "Last step"; "Customize the stages of last
   step, Development"; "Remove step 2, Content", "Remove last step, Development"; "Move step 2, Content"; the **+** "Add a
   step before the last step". The step number beside each is decoration: the name already says it.
@@ -177,6 +195,7 @@ The dark theme comes for free: every colour is a semantic token.
 - **Don't offer several domains for one step.** A step is one domain.
 - **Don't let Completed be left out.** A step ends there.
 - **Don't let the first step move, or anything go above it.** It is where the work starts.
+- **Don't give an Admin a list for the Start step.** Their flow starts in their domain: pass `lockedStart`.
 - **Don't remove a step from a route of two.** A route always has a first and a last step.
 - **Don't draw a flow in use as a disabled editor.** Greyed-out lists say "not now"; `readOnly` says "this is the
   route", with the reason beside it.

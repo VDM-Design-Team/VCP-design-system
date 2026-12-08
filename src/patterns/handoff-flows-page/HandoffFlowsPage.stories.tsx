@@ -175,13 +175,20 @@ export const FlowsOffInADomain: Story = {
   },
 };
 
-/** Duplicating opens the editor with the route and "(copy)"; Save adds the new flow to the list. */
+/**
+ * Duplicating opens the editor with the route and "(copy)"; Save adds the new flow to the list. An Admin's copy starts in
+ * their domain (8 Dec 2026): "Design, then build" starts in Product, so its copy starts in Development, which then comes
+ * twice in a row, said at once. A new Last step fixes it.
+ */
 export const Duplicating: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Actions for Design, then build' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Duplicate' }));
     const d = within(await screen.findByRole('dialog', { name: 'Duplicate Flow' }));
+    await expect(d.getByText('First step:', { exact: false }).closest('div')).toHaveTextContent('Development');
+    await expect(d.getByText(/Development comes twice in a row/)).toBeInTheDocument();
+    await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Quality Assurance');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
     await waitFor(() => expect(canvas.getByRole('heading', { name: 'Design, then build (copy)' })).toBeInTheDocument());
   },

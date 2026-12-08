@@ -22,8 +22,10 @@ import { Select } from '../../atoms/select';
  * "Last step" until one is), a **+** between them to add steps in between, and **Customize** on a step to leave out some
  * of its domain's stages. Part of the V2 Handoff Flows feature (AV VCP-14289), redesigned 2 Dec 2026. One control, so a component.
  *
- * - **Every step is chosen, none is fixed.** A flow can start at any domain (decided 2 Dec 2026); a domain can come back
- *   later (Start and Last can be the same), never twice in a row (`checkHandoffFlowSteps` in `lib/handoff-flow-route`).
+ * - **Every step is chosen, unless the first is set.** A Super Admin's flow can start at any domain (decided 2 Dec 2026);
+ *   an Admin's starts in their own domain, and that step is shown locked, not chosen (`lockedStart`, decided 8 Dec 2026).
+ *   A domain can come back later (Start and Last can be the same), never twice in a row (`checkHandoffFlowSteps` in
+ *   `lib/handoff-flow-route`).
  * - **Steps are added before the Last step.** Every step but the first is removed with its ✕ (the Last step too, decided
  *   2 Dec 2026): removing the Last step makes the one before it the Last. A route always has a first and a last step,
  *   so with only two there is no ✕.
@@ -31,10 +33,12 @@ import { Select } from '../../atoms/select';
  *   Space to pick the step up, ↑ / ↓ to move it, Space to drop it, Escape to put it back. The first step never moves and
  *   nothing goes above it. Names follow the place: a step moved to the end is the Last step. With one step after the
  *   first there is nothing to reorder or remove: no grip and no ✕.
- * - **Customize** opens the step's stages under it: Draft (Start step only), Pending, In Progress, the domain's own stages
- *   (`domainStages`), Handoff, Completed. Untick one to leave it out at that step; Completed always stays. Who may
- *   customize which step is the caller's (`canCustomize`): a Super Admin every step, an Admin their own domain's.
- *   A step that can't be customized keeps its button, inert, and says why (`customizeHint`).
+ * - **Customize** opens the step's stages under it, under one heading, "Stages in Development at this step" (decided
+ *   8 Dec 2026: no other text around the boxes): Draft (Start step only), Pending, In Progress, the domain's own stages
+ *   (`domainStages`), Handoff, Completed. Untick one to leave it out at that step; Completed always stays, its box ticked
+ *   and dimmed, and a screen reader hears why. Who may customize which step is the caller's (`canCustomize`): a Super
+ *   Admin every step, an Admin their own domain's. A step that can't be customized keeps its button, inert, and says why
+ *   (`customizeHint`, shown once such a step is there).
  * - **Errors wait for a save, except a repeat.** A step with no domain says so once a save was tried (`showErrors`). A
  *   domain right after itself says so at once, at the second step.
  * - **Focus never drops.** Adding a step takes focus to its domain. Removing one gives focus to the ✕ of the step now in
@@ -62,8 +66,17 @@ export interface HandoffFlowStepsEditorProps extends Omit<React.HTMLAttributes<H
   domains: readonly string[];
   /** Which steps may be customized, by domain. Leave it out for no **Customize** at all. */
   canCustomize?: (domain: string) => boolean;
-  /** Says who may customize what, under the description. Steps that can't be customized point to it. */
+  /**
+   * Says who may customize what, under the description, once a step that can't be customized is there. Those steps
+   * point to it.
+   */
   customizeHint?: React.ReactNode;
+  /**
+   * The first step is set, not chosen: an Admin's flow starts in their own domain (decided 8 Dec 2026). It shows as a
+   * locked field, the domain then `note` ("Your domain") and a lock, with no list, and can't be moved or removed. Its
+   * stages can still be customized, as `canCustomize` says.
+   */
+  lockedStart?: { note?: string };
   /** Each domain's own stages after In Progress, by domain: `{ Development: ['For review', …, 'Confirmed prod'] }`. */
   domainStages?: Readonly<Record<string, readonly string[]>>;
   /** Say which steps still need a domain: set it once a save was tried. */
@@ -101,6 +114,7 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
       readOnly = false,
       notice,
       unavailableDomains = {},
+      lockedStart,
       ...props
     },
     ref,
@@ -321,7 +335,8 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
         <div className="flex flex-col gap-1">
           {heading}
           {description && <p className="m-0 text-body-sm-regular text-text-tertiary">{description}</p>}
-          {canCustomize && customizeHint && (
+          {/* Only once a step that can't be customized is there: an Admin's new flow, in their own domain, needs no hint. */}
+          {canCustomize && customizeHint && current.some((s) => s.domain && !canCustomize(s.domain)) && (
             <p id={ids.hint} className="m-0 flex items-start gap-1 text-body-sm-regular text-text-tertiary">
               <Icon name="info" size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
               {customizeHint}
@@ -444,6 +459,23 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
                       {n}
                     </span>
                     <div className="min-w-0 flex-1">
+                      {i === 0 && lockedStart ? (
+                        /* Set, not chosen: the domain, what it is to them, and a lock. Read, not focused: nothing to do here. */
+                        <div className="flex h-10 w-full items-center gap-2 rounded-md border border-stroke-subtle bg-surface-neutral-subtle px-3">
+                          <span className="min-w-0 flex-1 truncate text-body-sm-medium text-text-primary">
+                            <span className="sr-only">First step: </span>
+                            {step.domain}
+                          </span>
+                          {lockedStart.note && (
+                            <span className="shrink-0 text-caption-md-regular text-text-tertiary">
+                              <span className="sr-only">, </span>
+                              {lockedStart.note}
+                            </span>
+                          )}
+                          <Icon name="lock-simple" size={16} className="shrink-0 text-text-tertiary" aria-hidden="true" />
+                          <span className="sr-only">, can’t be changed</span>
+                        </div>
+                      ) : (
                       <Select
                         ref={(el) => {
                           selects.current.set(step.id, el);
@@ -459,6 +491,7 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
                         disabled={disabled}
                         fullWidth
                       />
+                      )}
                     </div>
                     {canCustomize && (
                       <Button
@@ -502,14 +535,10 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
                       aria-labelledby={`${panelId}-title`}
                       className="ml-20 flex min-w-0 flex-col gap-2 rounded-md bg-surface-neutral-faint p-3"
                     >
-                      <div className="flex flex-col gap-0.5">
-                        <p id={`${panelId}-title`} className="m-0 text-label-sm-medium text-text-primary">
-                          Stages in {step.domain} at this step
-                        </p>
-                        <p className="m-0 text-body-sm-regular text-text-tertiary">
-                          Untick a stage to leave it out: an AV goes from the stage before it straight to the next one.
-                        </p>
-                      </div>
+                      {/* The heading alone (decided 8 Dec 2026): the boxes say the rest. */}
+                      <p id={`${panelId}-title`} className="m-0 text-label-sm-medium text-text-primary">
+                        Stages in {step.domain} at this step
+                      </p>
                       <div className="-m-3 flex flex-wrap">
                         {stages.map((stage, s) => {
                           const isLast = s === stages.length - 1;
@@ -525,10 +554,10 @@ export const HandoffFlowStepsEditor = React.forwardRef<HTMLElement, HandoffFlowS
                           );
                         })}
                       </div>
-                      <p id={keepsLastId} className="m-0 text-caption-md-regular text-text-tertiary">
+                      {/* Not shown (8 Dec 2026), still heard: why the last box can't be unticked. */}
+                      <span id={keepsLastId} className="sr-only">
                         {stages[stages.length - 1]} always stays: the step ends there.
-                      </p>
-                      <HandoffFlowRoute steps={kept} size="sm" label={`Stages at ${nameOf(i).toLowerCase()}`} />
+                      </span>
                     </div>
                   ) : (
                     skip.length > 0 && (

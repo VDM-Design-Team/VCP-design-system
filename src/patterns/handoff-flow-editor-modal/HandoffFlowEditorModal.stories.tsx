@@ -62,21 +62,53 @@ export const SuperAdminAdd: Story = {
 };
 
 /**
- * A Development Admin adds a flow. There is nothing to assign: it says the flow will be created only in Development.
- * They can customize the Development step, not the Product one.
+ * A Development Admin adds a flow (Figma: Handoff Flows, H1, 8 Dec 2026). It starts in Development, their domain: the
+ * first step is set, locked, "Your domain". There is nothing to assign and no line saying where. They choose the Last
+ * step, and can customize the Development step, not Quality Assurance's; the hint says why once that step is there.
  */
 export const AdminAdd: Story = {
   play: async ({ args }) => {
     const d = await dialog('Add Flow');
     await expect(d.queryByRole('combobox', { name: /^Assign to/ })).not.toBeInTheDocument();
-    await expect(d.getByText(/This flow will be created only in/)).toHaveTextContent('This flow will be created only in Development.');
+    await expect(d.queryByText(/will be created only in/)).not.toBeInTheDocument();
+    await expect(d.getByText(/^It starts in/)).toHaveTextContent('It starts in Development, your domain. A domain can come back later, never twice in a row.');
+    /* The first step is set: no list to choose from. */
+    await expect(d.queryByRole('combobox', { name: 'First step' })).not.toBeInTheDocument();
+    await expect(d.getByText('First step:', { exact: false }).closest('div')).toHaveTextContent('First step: Development, Your domain, can’t be changed');
+    await expect(d.queryByText('You can customize the steps in Development, your domain.')).not.toBeInTheDocument();
+
     await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build, then check');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Development');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Quality Assurance');
-    await expect(d.getByRole('button', { name: 'Customize the stages of last step, Quality Assurance' })).toHaveAttribute('aria-disabled', 'true');
+    const qa = d.getByRole('button', { name: 'Customize the stages of last step, Quality Assurance' });
+    await expect(qa).toHaveAttribute('aria-disabled', 'true');
+    await expect(qa).toHaveAccessibleDescription('You can customize the steps in Development, your domain.');
     await expect(d.getByRole('button', { name: 'Customize the stages of first step, Development' })).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
     await expect(args.onSave).toHaveBeenCalledWith({ name: 'Build, then check', owner: 'Development', route: ['Development', 'Quality Assurance'], skip: [[], []] });
+  },
+};
+
+/**
+ * A Product Admin duplicates a flow a Super Admin made for Product that starts in Development. Their copy is a new flow,
+ * so it starts in Product, their domain, like any flow of theirs; the rest of the route stays.
+ */
+export const AdminDuplicate: Story = {
+  args: {
+    owner: 'Product',
+    mode: 'duplicate',
+    flow: { name: 'Build, then review', owner: 'Product', steps: ['Development', 'Quality Assurance', 'Product'] },
+  },
+  play: async ({ args }) => {
+    const d = await dialog('Duplicate Flow');
+    await expect(d.queryByRole('combobox', { name: 'First step' })).not.toBeInTheDocument();
+    await expect(d.getByText(/^It starts in/)).toHaveTextContent('It starts in Product, your domain.');
+    await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
+    await expect(args.onSave).toHaveBeenCalledWith({
+      name: 'Build, then review (copy)',
+      owner: 'Product',
+      route: ['Product', 'Quality Assurance', 'Product'],
+      skip: [[], [], []],
+    });
   },
 };
 
@@ -101,7 +133,6 @@ export const NameTaken: Story = {
   play: async ({ args }) => {
     const d = await dialog('Add Flow');
     await userEvent.type(d.getByRole('textbox', { name: /^Name/ }), 'Build and check');
-    await userEvent.selectOptions(d.getByRole('combobox', { name: 'First step' }), 'Development');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Last step' }), 'Quality Assurance');
     await userEvent.click(d.getByRole('button', { name: 'Add Flow' }));
     await expect(d.getByText('Development already has a flow called “Build and check”.')).toBeInTheDocument();
@@ -202,6 +233,9 @@ export const StepCantTakeNewAVs: Story = {
   },
   play: async ({ args }) => {
     const d = await dialog('Edit Flow');
+    /* An Admin's own flow: the first step stays theirs, locked, in Edit too. */
+    await expect(d.queryByRole('combobox', { name: 'First step' })).not.toBeInTheDocument();
+    await expect(d.getByText('Your domain')).toBeInTheDocument();
     await expect(d.getByRole('combobox', { name: 'Last step' })).toHaveAccessibleDescription(
       'Handoff Flows is off in Quality Assurance. While this step is here, the flow can’t take new AVs. Choose another domain.',
     );

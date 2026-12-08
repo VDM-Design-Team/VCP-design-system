@@ -16,10 +16,11 @@ import { Modal } from '../../components/modal';
  * its **Steps** (`HandoffFlowStepsEditor`: a Start step, a Last step and any between, each a domain, each one's stages
  * customizable), then **which domain it is for**. Part of the V2 Handoff Flows feature (AV VCP-14289), redesigned 2 Dec 2026.
  *
- * - **A flow is assigned to one domain**, the only one whose initiators and Admins can choose it for an AV. Its route can
- *   start anywhere, at that domain or another (decided 2 Dec 2026). A **Super Admin** (no `owner`) chooses the domain
- *   last, under the steps. An **Admin** passes their own as `owner` and is told the flow will be created only there.
- *   Editing keeps the domain: an assignment is never moved here. Duplicating lets a Super Admin choose again.
+ * - **A flow is assigned to one domain**, the only one whose initiators and Admins can choose it for an AV. A **Super
+ *   Admin** (no `owner`) chooses the domain last, under the steps, and their route can start anywhere (decided 2 Dec
+ *   2026). An **Admin** passes their own as `owner`: their flow is assigned to it and **starts in it**, the first step
+ *   shown locked, "Your domain", in Add and Duplicate alike (decided 8 Dec 2026; a copy of a flow that starts elsewhere
+ *   starts in theirs). Editing never changes the first step or the assignment. Duplicating lets a Super Admin choose again.
  * - **Who customizes which step.** A Super Admin can leave stages out at every step; an Admin only at the steps in their
  *   own domain. The rest say so.
  * - **Nothing is saved until Save, and nothing is lost by accident.** Cancel, ✕, Escape and the backdrop ask before
@@ -105,13 +106,18 @@ interface Draft {
 
 function startingDraft(mode: HandoffFlowEditorMode, flow: HandoffFlowEditorFlow | undefined, owner?: string): Draft {
   if (flow && mode !== 'add') {
+    const steps = toHandoffFlowSteps(flow.steps, flow.skip);
+    /* An Admin's new flow starts in their own domain, a copy too: a copy of one that starts elsewhere starts there
+       instead, with that step's stages as their domain has them. Editing keeps the start it was saved with. */
+    if (owner && mode === 'duplicate' && steps[0] && steps[0].domain !== owner) steps[0] = { ...steps[0], domain: owner, skip: undefined };
     return {
       name: mode === 'duplicate' ? `${flow.name} (copy)` : flow.name,
       owner: owner ?? flow.owner ?? flow.steps[0] ?? '',
-      steps: toHandoffFlowSteps(flow.steps, flow.skip),
+      steps,
     };
   }
-  return { name: '', owner: owner ?? '', steps: toHandoffFlowSteps() };
+  /* An Admin's flow starts in their own domain (decided 8 Dec 2026); a Super Admin's anywhere. */
+  return { name: '', owner: owner ?? '', steps: toHandoffFlowSteps(owner ? [owner, ''] : []) };
 }
 
 const snapshot = (d: Draft) =>
@@ -216,6 +222,12 @@ export function HandoffFlowEditorModal({
   );
 
   const canCustomize = React.useCallback((d: string) => superAdmin || d === adminDomain, [superAdmin, adminDomain]);
+  /* An Admin never chooses the first step: it is their domain, or, editing one a Super Admin made, where it was saved. */
+  const start = draft.steps[0]?.domain ?? '';
+  const ownStart = !superAdmin && start === adminDomain;
+  const stepsDescription = superAdmin
+    ? undefined
+    : `It starts in ${start}${ownStart ? ', your domain' : ''}. A domain can come back later, never twice in a row.`;
 
   return (
     <>
@@ -252,6 +264,8 @@ export function HandoffFlowEditorModal({
             unavailableDomains={unavailableDomains}
             readOnly={inUse > 0}
             notice={lockedNotice}
+            description={inUse > 0 ? undefined : stepsDescription}
+            lockedStart={superAdmin ? undefined : { note: ownStart ? 'Your domain' : undefined }}
           />
 
           {choosesDomain ? (
@@ -264,21 +278,16 @@ export function HandoffFlowEditorModal({
               <Select placeholder="Choose a domain" value={owner} onChange={(v) => set({ owner: v })} options={[...domains]} fullWidth />
             </Field>
           ) : (
-            <p className="m-0 flex items-start gap-2 rounded-md bg-surface-neutral-faint p-3 text-body-sm-regular text-text-secondary">
-              <Icon name="info" size={16} className="mt-0.5 shrink-0 text-text-tertiary" aria-hidden="true" />
-              <span>
-                {mode === 'edit' ? (
-                  <>
-                    This flow is assigned to <strong className="font-semibold text-text-primary">{owner}</strong>: only its initiators and
-                    Admins can choose it for an AV.
-                  </>
-                ) : (
-                  <>
-                    This flow will be created only in <strong className="font-semibold text-text-primary">{owner}</strong>.
-                  </>
-                )}
-              </span>
-            </p>
+            /* An Admin adding or duplicating isn't told where: the locked first step says it (decided 8 Dec 2026). */
+            mode === 'edit' && (
+              <p className="m-0 flex items-start gap-2 rounded-md bg-surface-neutral-faint p-3 text-body-sm-regular text-text-secondary">
+                <Icon name="info" size={16} className="mt-0.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+                <span>
+                  This flow is assigned to <strong className="font-semibold text-text-primary">{owner}</strong>: only its initiators and
+                  Admins can choose it for an AV.
+                </span>
+              </p>
+            )
           )}
         </div>
       </Modal>
