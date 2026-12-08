@@ -108,7 +108,10 @@ fold it back. A long label is cut with "…" and its ✕ stays inside the field.
 - **Select all** (`selectAll`, 8 December 2026, for Handoff Flows' Assign to) is a row like the others, first, over a
   `stroke.subtle` rule. Its box is mixed (`CheckboxMark indeterminate`, a dash) while some options are picked. It acts
   on every option that can be picked, never a disabled one. It hides while a search is typed: "all" would then mean
-  "all of these matches", which reads like all of them.
+  "all of these matches", which reads like all of them. **It stays on top while the rows scroll** (decided 8 December
+  2026), and the list is taller by its row, so the rows under it keep the usual 256 and part of the next one shows
+  that there is more. Without that, Select all and five rows filled the list exactly, and the rows that can't be
+  picked sat out of sight.
 
 ### 6. The panel is `Menu`'s dropdown, plus the viewers dropdown's search box
 
@@ -188,7 +191,7 @@ its own results.
 | Rows | `Menu`'s item: at least 40 tall, `radius.sm`, 12 either side, `label-sm-medium`; a 16 checkbox first when `multiple`, then the row's content (`text`: the name in `body-sm-medium` / `text.secondary`; `avatar`: a 24 avatar and the name; `icon`: a small glyph and the name; `tag`: a `Tag size="sm"`); a trailing check when single |
 | Row states | rest transparent in `text.secondary`; hover or keyboard-active `surface.brand.faint` with `text.primary`; pressed `surface.brand.subtle` |
 | Group heading | `caption-md-semibold` in `text.tertiary` over a `stroke.subtle` rule |
-| Select all | A row as above, first, then a `stroke.subtle` rule with 4 either side of it |
+| Select all | A row as above, first, then a `stroke.subtle` rule with 4 either side of it; on `surface.elevated`, pinned while the rows scroll. The list grows from 256 to 304 (`max-h-76`) |
 | Empty | `caption-md-semibold` in `text.tertiary`, outside the list |
 | Apply footer | A `stroke.subtle` rule across the full panel width, then Clear all (secondary) and Apply (primary), small |
 
