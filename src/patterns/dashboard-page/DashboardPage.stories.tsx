@@ -162,8 +162,8 @@ export const DevelopmentAdmin: Story = {
   },
 };
 
-/* Every filter's value shows in full: each select is at least as wide as the browser makes a copy of it holding only its
-   selected option; the Cycle filter's label fits its own box. */
+/* Every filter's value shows in full, and each select hugs it: each select is as wide as the browser makes a copy of it
+   holding only its selected option; the Cycle filter's label fits its own box. */
 const expectFullValues = async (filters: HTMLElement) => {
   for (const select of Array.from(filters.querySelectorAll('select'))) {
     const copy = select.cloneNode(false) as HTMLSelectElement;
@@ -173,6 +173,8 @@ const expectFullValues = async (filters: HTMLElement) => {
     const needed = copy.getBoundingClientRect().width;
     copy.remove();
     await expect(Math.ceil(select.getBoundingClientRect().width)).toBeGreaterThanOrEqual(Math.floor(needed));
+    /* And no wider: every select hugs its selected value, so "All Teams" carries no empty space after it. */
+    await expect(Math.floor(select.getBoundingClientRect().width)).toBeLessThanOrEqual(Math.ceil(needed) + 1);
   }
   for (const label of within(filters).getAllByText(/^C37 /).filter((el) => el.clientWidth > 0)) {
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
@@ -233,8 +235,8 @@ const wideWindow = async () => {
  * In the app, as a 1440 screen shows it with the rail open. **When the scrollbar takes no room** (a Mac's overlay
  * scrollbars) the title band is 1184 wide and the filters stay on the title's line, 16 from the switch, with about 10 to
  * spare. **When it does** (Windows, or a Mac with a mouse) the band is 15 to 17 narrower and the row wraps under the
- * title, every value whole. A plain select gives up its spare width first, but never past its selected value: "All Teams"
- * shows whole. Snapshotted at 1440; under `npm test` the play widens the window to 1460, so the band clears 1184 either
+ * title, every value whole. Every select hugs its selected value: "All Teams" is as
+ * tight as "2026", and shows whole. Snapshotted at 1440; under `npm test` the play widens the window to 1460, so the band clears 1184 either
  * way, and checks the one line.
  */
 export const InTheApp: Story = {

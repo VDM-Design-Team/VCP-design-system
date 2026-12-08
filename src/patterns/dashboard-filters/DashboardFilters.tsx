@@ -17,7 +17,7 @@ import { SearchSelect } from '../../components/search-select';
  *   (secondary, with a caret). Give it `exportOptions` and the button opens a menu of them (the formats, or which report), reported
  *   to `onExport(key)`; without options it is one button, and `onExport()` hears the press.
  * - **It does no filtering.** It reports each choice, and the page changes what the charts and cards are given.
- * - **The selects hug their longest option**, so none carries empty space and the whole row stays short (at 1440 wide it fits beside the title on one line when the scrollbar takes no room; with a visible scrollbar it wraps under the title, values whole).
+ * - **Every select hugs its selected value**, the plain ones and the searchable cycle alike, so none carries empty space and the whole row stays short (at 1440 wide it fits beside the title on one line when the scrollbar takes no room; with a visible scrollbar it wraps under the title, values whole). Picking a longer value widens its select.
  * - **Every control is 36 high**: the selects are `compact`, the buttons `sm` and the view switch beside the title `md`, the three sizes that are 36 (a plain
  *   small select is 32), as Figma draws the row.
  * - **It wraps**, right-aligned: in a narrow page the row breaks onto a second line instead of overflowing.
@@ -36,7 +36,7 @@ export interface DashboardFilter {
   searchable?: boolean;
   /** The search box's placeholder and name. */
   searchPlaceholder?: string;
-  /** The filter's width, as a Tailwind width class, to pin one. Without it a searchable select hugs its value and a plain select hugs its longest option (capped at 20rem); beside the dashboard's title a plain select narrows when the row is short of room, but never past its selected value, and the searchable one never narrows; when even that doesn't fit, the row wraps under the title. */
+  /** The filter's width, as a Tailwind width class, to pin one. Without it every select hugs its selected value (a plain one capped at 20rem) and never narrows past it; when the row doesn't fit beside the dashboard's title, it wraps under it. */
   className?: string;
 }
 
@@ -55,13 +55,13 @@ export interface DashboardFiltersProps extends Omit<React.HTMLAttributes<HTMLDiv
 
 export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFiltersProps>(
   ({ className, filters, onReset, resetLabel = 'Reset Filters', exportLabel, exportOptions, onExport, ...props }, ref) => {
-    /* Beside the dashboard's title a plain select may narrow, but never past its selected value: each one's floor (the
-       value) and its natural width (its longest option) are measured in its own font and handed to CSS. The row's
-       minimum is then the sum of those floors, so when even that doesn't fit beside the title, the row wraps under it. */
+    /* Every plain select hugs its selected value, as the searchable cycle does: one rule for the whole row (Eve, 8 Dec
+       2026). The value's width is measured in the select's own font and handed to CSS, and a select never narrows past
+       it, so when the row doesn't fit beside the title it wraps under it rather than cutting a value. */
     const selects = React.useRef(new Map<string, HTMLSelectElement>());
-    const [fit, setFit] = React.useState<Record<string, { min: number; max: number }>>({});
+    const [fit, setFit] = React.useState<Record<string, number>>({});
     const measure = React.useCallback(() => {
-      const next: Record<string, { min: number; max: number }> = {};
+      const next: Record<string, number> = {};
       selects.current.forEach((el, key) => {
         const shell = el.parentElement;
         if (!shell) return;
@@ -81,10 +81,7 @@ export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFilter
         };
         /* The shell's border and the caret's room around the select. */
         const around = shell.getBoundingClientRect().width - el.getBoundingClientRect().width;
-        next[key] = {
-          min: Math.ceil(around + natural([el.selectedOptions[0]?.text ?? ''])),
-          max: Math.ceil(around + natural(Array.from(el.options).map((o) => o.text))),
-        };
+        next[key] = Math.ceil(around + natural([el.selectedOptions[0]?.text ?? '']));
       });
       setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     }, []);
@@ -124,13 +121,9 @@ export const DashboardFilters = React.forwardRef<HTMLDivElement, DashboardFilter
           ) : (
             <div
               key={f.key}
-              /* Starts at its selected value and grows towards its longest option while the line has room. */
-              className={cn(
-                'flex max-w-80',
-                fit[f.key] && '@min-[68rem]:w-(--select-min) @min-[68rem]:max-w-(--select-max) @min-[68rem]:grow',
-                f.className,
-              )}
-              style={fit[f.key] ? ({ '--select-min': `${fit[f.key].min}px`, '--select-max': `${fit[f.key].max}px` } as React.CSSProperties) : undefined}
+              /* Exactly its selected value's width (capped at 20rem), and never squeezed below it. */
+              className={cn('flex max-w-80 shrink-0', fit[f.key] !== undefined && 'w-(--select-width)', f.className)}
+              style={fit[f.key] !== undefined ? ({ '--select-width': `${fit[f.key]}px` } as React.CSSProperties) : undefined}
             >
               <Select
                 ref={(el) => {
