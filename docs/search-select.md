@@ -105,6 +105,13 @@ fold it back. A long label is cut with "…" and its ✕ stays inside the field.
   Figma's status menu draws. A single pick has no box to tick, because picking closes the panel.
 - The checkbox is `CheckboxMark` (the checkbox's own box and tick, no input), because an `<input>`
   inside an `option` is invalid.
+- **Select all** (`selectAll`, 8 December 2026, for Handoff Flows' Assign to) is a row like the others, first, over a
+  `stroke.subtle` rule. Its box is mixed (`CheckboxMark indeterminate`, a dash) while some options are picked. It acts
+  on every option that can be picked, never a disabled one. It hides while a search is typed: "all" would then mean
+  "all of these matches", which reads like all of them. **It stays on top while the rows scroll** (decided 8 December
+  2026), and the list is taller by its row, so the rows under it keep the usual 256 and part of the next one shows
+  that there is more. Without that, Select all and five rows filled the list exactly, and the rows that can't be
+  picked sat out of sight.
 
 ### 6. The panel is `Menu`'s dropdown, plus the viewers dropdown's search box
 
@@ -133,6 +140,7 @@ nowhere. We kept the *name* and replaced the *design*: the old one is not coming
 | `renderOption` | `(option, { selected, active }) => ReactNode` | — | Draws a row's content, replacing what `rows` would. The checkbox or check, states, keyboard and ARIA stay the component's — keep it to content, no buttons or links |
 | `display` | `'summary' \| 'tags'` | `summary` | `multiple` only: "Amy Lee" / "3 selected", or a removable tag per pick |
 | `clearable` | `boolean \| string` | — | One pick only: with a value, a ✕ before the caret empties the field (`onChange('')`) and gives focus back to it (Figma's Manage filters, `940:171256`). Named "Clear" and the field's `aria-label` ("Clear Assignee"), or the string you pass. A sibling of the trigger, never inside it |
+| `selectAll` | `boolean \| string` | — | `multiple` only: a first row, "Select all" (or the text given), that ticks every option that can be picked, or clears them once all are; mixed while some are. Disabled options keep their state. Hidden while a search is typed; not with `collapsibleGroups` |
 | `confirm` | `boolean` | — | `multiple` only: ticks are a draft behind a Clear all / Apply footer. `onChange` fires on Apply; Escape or a click away discards |
 | `applyLabel` / `clearLabel` | `string` | `Apply` / `Clear all` | — |
 | `placeholder` | `string` | `Select…` | Shown in the field while nothing is picked |
@@ -149,6 +157,7 @@ nowhere. We kept the *name* and replaced the *design*: the old one is not coming
 | `emphasis` | `'medium' \| 'regular'` | `medium` | The weight of a chosen value in the field. **A filter passes `regular`**, so a row of filters sits quietly; the default is what a chosen value in a form reads as. The placeholder is regular either way |
 | `valuePrefix` | `string` | — | Words before what is picked, once something is: "Assignee" makes the field read "Assignee: Amy Lee" (or "Assignee: 2 selected"), so a filled field still says what it filters. The placeholder is unchanged. Drawn only: the trigger is already named by its label and then its value, so a screen reader is not told twice |
 | `leadingIcon` | `IconName` | — | A glyph before the value, in `text.subtle`: the calendar on the Kanban Board's cycle field. Decorative; the field is still named by its label and value. Not with `display="tags"` |
+| `valueGlyph` | `(value) => ReactNode` | — | The picked value's own glyph before it, drawn by the caller, so the field shows what its row showed: `DetailCard`'s Type and Urgency pass the type's and the urgency's glyph. Draw it `aria-hidden`; the field is still named by its label and value. One pick only; while something is picked it takes the place of `leadingIcon` |
 | `size` | `'sm' \| 'compact' \| 'md'` | `md` | 32 / 36 / 40 tall, as `Select`. `sm` and `compact` are under the 40 touch minimum, the same exception `Select` makes for its small size; `compact` (36) is for a toolbar beside a small Button, as the dashboard's header row has it |
 | `fullWidth` | `boolean` | `false` | Fill the container, as `Input` and `Select`. Off, the field hugs its content (at least 12rem); the panel still grows to its longest row |
 | `loading` | `boolean` | — | The rows are on their way: `aria-busy`, a spinner in place of the caret, and the panel says "Loading…" instead of the rows |
@@ -182,6 +191,7 @@ its own results.
 | Rows | `Menu`'s item: at least 40 tall, `radius.sm`, 12 either side, `label-sm-medium`; a 16 checkbox first when `multiple`, then the row's content (`text`: the name in `body-sm-medium` / `text.secondary`; `avatar`: a 24 avatar and the name; `icon`: a small glyph and the name; `tag`: a `Tag size="sm"`); a trailing check when single |
 | Row states | rest transparent in `text.secondary`; hover or keyboard-active `surface.brand.faint` with `text.primary`; pressed `surface.brand.subtle` |
 | Group heading | `caption-md-semibold` in `text.tertiary` over a `stroke.subtle` rule |
+| Select all | A row as above, first, then a `stroke.subtle` rule with 4 either side of it; on `surface.elevated`, pinned while the rows scroll. The list grows from 256 to 304 (`max-h-76`) |
 | Empty | `caption-md-semibold` in `text.tertiary`, outside the list |
 | Apply footer | A `stroke.subtle` rule across the full panel width, then Clear all (secondary) and Apply (primary), small |
 
@@ -215,7 +225,12 @@ Contrast, measured (4.5:1 for text, 3:1 for graphics), light / dark:
 - Every click opens the panel, whatever is behind it (a mouse, a screen reader, voice control, `element.click()`); Enter and Space are handled on key down.
 - Rows pick on a prevented `mousedown`, so a click never blurs the field mid-pick.
 - "+N" is a real button (`aria-expanded`, `aria-controls` the tags, named "Show 3 more"); opened out it becomes "Show less". A removed tag is announced politely ("Removed Bug, 4 selected") and focus moves to the neighbouring ✕.
+- In a `Field`, its helper or error describes the trigger (`aria-describedby`), as it does any control (fixed
+  December 2026: it used to be dropped).
 - With `error`, the message is tied to the field with `aria-describedby`, and the border and text turn critical; colour is never the only signal, because the message says what is wrong.
+- **Select all is an `option`** in the same listbox, the first stop for the arrow keys. It is `aria-selected` once
+  every option that can be picked is; its mixed box is decoration, since an option can't be "mixed". What it did is
+  announced politely: "All 5 selected", "None selected".
 - The checkbox squares, avatars and icons are decorative: each row is named by its label alone, and the
   row, not a nested input, is the control.
 - With `display="tags"` each tag's ✕ is a real button named `Remove <label>`, beside the trigger and

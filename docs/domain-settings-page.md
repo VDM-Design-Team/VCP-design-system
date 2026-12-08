@@ -44,7 +44,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | The strip | `DomainStatusTag`, the address, and on the right **Deactivate domain** (`critical-secondary`, red outlined) or **Activate domain** (`primary`) |
 | The banner | Only for an inactive domain: an info `Banner`, "Besa Digital Funnels is inactive", with the AVs waiting at its step counted |
 | **Modules** | An intro line, then a `ModuleRow` per module: title, line, switch. A module switched off but not saved says "Off when you save. Nothing in it is deleted." |
-| **Page access** | An intro line, the `PageAccessTable` (Page / Admin / User, grouped), and a footnote. The Admin Panel and the Flows page are Admins only. A group whose module is off locks: "Cycles is off for Product. Turn it on in Modules to choose who opens these pages." |
+| **Page access** | An intro line, the `PageAccessTable` (Page / Admin / User, grouped), and a footnote. The Admin Panel and the Handoff Flows page are Admins only. A group whose module is off locks: "Cycles is off for Product. Turn it on in Modules to choose who opens these pages." |
 | **Settings** | An intro line; **Cycles**: the cycle length in days (applies to new cycles only), locked while Cycles is off; **Announcements**: "Announcements to other domains", off by default, and when on, the domains the Admins can post to |
 | The save bar | `SaveBar`: "N unsaved changes" or "No unsaved changes", Cancel, Save Changes. One bar for all three tabs |
 
@@ -53,7 +53,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | Moment | What the page does |
 |---|---|
 | Any edit | **Nothing changes until Save Changes.** One draft holds all three tabs, so switching tabs keeps the edits. The bar counts each switch, tick and value that differs from what is saved |
-| Save Changes, Flows turned off | **Asks first**: "Turn off Flows for Product?", in the default (blue) tone, as nothing is lost. The message counts the flows it touches: the domain's own (`ownFlows`) and other domains' that pass through it (`passingFlows`). Its Cancel goes back with the change still unsaved; **Turn off Flows** saves |
+| Save Changes, Handoff Flows turned off | **Asks first**: "Turn off Handoff Flows for Product?", in the default (blue) tone, as nothing is lost. The message counts the flows it touches: the domain's own (`ownFlows`) and other domains' that pass through it (`passingFlows`). Its Cancel goes back with the change still unsaved; **Turn off Handoff Flows** saves |
 | Cancel, or ←, with changes | **The system's leave question** (`ConfirmModal` with `confirmations.leavePage()`): "Are you sure you want to leave?". Its Cancel stays, with the changes; Confirm drops them and calls `onLeave` |
 | Cancel, or ←, with no changes | Calls `onLeave`: no question |
 | Changes, and the tab closes or reloads | The browser asks (`beforeunload`) |
@@ -74,9 +74,9 @@ the toasts.
 
 | Moment | What the app passes and does |
 |---|---|
-| Save Changes (after the Flows question, if it asked) | `onSave(next)`: `next` is everything the page saves (`DomainSettings`). A list that is switched off keeps what was saved. Return a promise and Save Changes spins until it settles |
+| Save Changes (after the Handoff Flows question, if it asked) | `onSave(next)`: `next` is everything the page saves (`DomainSettings`). A list that is switched off keeps what was saved. Return a promise and Save Changes spins until it settles |
 | **Saved** | Pass the new `settings`, and show `toast(changesSaved())`, "Changes saved". The draft now matches, so the count goes to none |
-| **The save fails** | Leave `settings` alone, so the edits stay, reject the promise, and show a critical toast (`changesNotSaved()`: "Changes not saved … your changes are still here — try again"). A Flows question that asked stays open |
+| **The save fails** | Leave `settings` alone, so the edits stay, reject the promise, and show a critical toast (`changesNotSaved()`: "Changes not saved … your changes are still here — try again"). A Handoff Flows question that asked stays open |
 | Deactivate | `onDeactivate()`. Return a promise: Deactivate spins, the question closes when it resolves and stays open when it rejects (the app says why). Then pass `status: 'inactive'` |
 | Activate | `onActivate()`. Return a promise: the button spins. Then pass `status: 'active'` |
 | ←, Cancel, or Confirm in the leave question | `onLeave()`: go to the Domains list |
@@ -115,7 +115,7 @@ asks first). Every other module is plain data. A Page access group follows any m
 | `pageAccessGroups` | `DomainPageAccessGroup[]` | required | `PageAccessTable`'s groups, with `module?` in place of `disabled` and `note` |
 | `otherDomains` | `AnnouncementDomain[]` | required | `id`, `name`, `status?`: an inactive one says so beside its name |
 | `settings` | `DomainSettings` | required | What is saved: `modules`, `pageAccess`, `cycleLength` (days), `announcements` (`toOtherDomains`, `allDomains`, `domains`) |
-| `ownFlows` | `number` | `0` | The domain's own flows, in the Flows question |
+| `ownFlows` | `number` | `0` | The domain's own flows, in the Handoff Flows question |
 | `passingFlows` | `number` | `0` | Other domains' flows that pass through it |
 | `waitingAVs` | `number` | `0` | AVs on a flow waiting at its step: in the Deactivate question and the banner |
 | `onSave` | `(next) => void \| Promise` | required | |
@@ -149,7 +149,7 @@ footnotes `body-sm-regular` `text.tertiary`; section headings `body-sm-semibold`
 - The domains to post to are a fieldset named "Domains Product’s Admins can post to"; an inactive domain's box is named with its
   status ("Besa Digital Funnels Inactive").
 - The count in the save bar is a polite status, and describes Save Changes.
-- The Flows question is a `dialog`; the leave question and the Deactivate question are `alertdialog`s (their message is announced).
+- The Handoff Flows question is a `dialog`; the leave question and the Deactivate question are `alertdialog`s (their message is announced).
   Each takes focus in and gives it back to what opened it.
 - The inactive banner sits in a live region that is always in the page, so it is announced when the domain is deactivated here, and
   read in order when the page opens on an inactive domain.
@@ -158,7 +158,7 @@ footnotes `body-sm-regular` `text.tertiary`; section headings `body-sm-semibold`
 
 - **Don't save a switch on the spot here.** Everything waits for Save Changes, so the count and the leave question stay true.
 - **Don't run Deactivate through Save Changes.** It applies at once, after its own question.
-- **Don't ask a red question for Flows.** Nothing is lost; the answer is blue. The red one is Deactivate's.
+- **Don't ask a red question for Handoff Flows.** Nothing is lost; the answer is blue. The red one is Deactivate's.
 - **Don't hardcode the modules.** The set is the app's, per domain; the page knows only `cycles` and `flows` by id.
 - **Don't drop the edits when a save fails.** Leave `settings` as it was and say so in a critical toast.
 - **Don't let the sidebar leave without asking.** Use `onDirtyChange`, and ask with `confirmations.leavePage()`.

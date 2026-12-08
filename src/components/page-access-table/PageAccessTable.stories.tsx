@@ -25,7 +25,7 @@ const GROUPS: PageAccessGroup[] = [
     ],
   },
   { id: 'dashboard', title: 'Dashboard', pages: [{ id: 'export-cycle-report', title: 'Export cycle report' }] },
-  { id: 'flows', title: 'Flows', pages: [{ id: 'flows-page', title: 'Flows page', adminsOnly: true }] },
+  { id: 'flows', title: 'Handoff Flows', pages: [{ id: 'flows-page', title: 'Handoff Flows page', adminsOnly: true }] },
 ];
 
 const VALUES: PageAccessValues = {
@@ -108,14 +108,14 @@ export const Controlled: Story = {
   },
 };
 
-/** The Admin Panel and the Flows page are Admins only: a lock and the words in the User column, and no User switch. */
+/** The Admin Panel and the Handoff Flows page are Admins only: a lock and the words in the User column, and no User switch. */
 export const AdminsOnly: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getAllByText('Admins only')).toHaveLength(2);
     await expect(c.getByRole('switch', { name: 'Admin Panel Admin' })).toBeEnabled();
     await expect(c.queryByRole('switch', { name: 'Admin Panel User' })).not.toBeInTheDocument();
-    await expect(c.queryByRole('switch', { name: 'Flows page User' })).not.toBeInTheDocument();
+    await expect(c.queryByRole('switch', { name: 'Handoff Flows page User' })).not.toBeInTheDocument();
   },
 };
 

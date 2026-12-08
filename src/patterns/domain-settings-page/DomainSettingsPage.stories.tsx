@@ -21,7 +21,7 @@ const modulesFor = (name: string): DomainModule[] => [
   { id: 'dashboard', title: 'Dashboard', description: 'Capacity, cycle metrics and burndown charts.' },
   { id: 'holiday-registry', title: 'Holiday Registry', description: 'A holiday calendar that capacity planning counts.' },
   { id: 'multipart', title: 'Multipart', description: 'Split an accepted AV into parts, one per value set.' },
-  { id: 'flows', title: 'Flows', description: 'Send AVs through other domains in turn, on routes this domain’s Admins set.' },
+  { id: 'flows', title: 'Handoff Flows', description: 'Send AVs through other domains in turn, on routes this domain’s Admins set.' },
   { id: 'send-to-qa', title: 'Send completed AVs to QA', description: `Adds ${own(name)} completed AVs to the Test Script Queue in Quality Assurance.` },
   { id: 'announcements', title: 'Announcements', description: `${own(name)} Admins post announcements to ${name}.` },
 ];
@@ -49,7 +49,7 @@ const GROUPS: DomainPageAccessGroup[] = [
     ],
   },
   { id: 'dashboard', title: 'Dashboard', module: 'dashboard', pages: [{ id: 'export-cycle-report', title: 'Export cycle report' }] },
-  { id: 'flows', title: 'Flows', module: 'flows', pages: [{ id: 'flows-page', title: 'Flows page', adminsOnly: true }] },
+  { id: 'flows', title: 'Handoff Flows', module: 'flows', pages: [{ id: 'flows-page', title: 'Handoff Flows page', adminsOnly: true }] },
 ];
 
 const OTHER_DOMAINS: AnnouncementDomain[] = [
@@ -106,7 +106,7 @@ const meta = {
       description: {
         component:
           'The Super Admin’s page for one domain: back to the Domains list, its status and address with Deactivate domain (or Activate domain), and three ' +
-          'tabs, Modules, Page access and Settings, under one save bar. Nothing changes until Save Changes; turning Flows off asks first, leaving with ' +
+          'tabs, Modules, Page access and Settings, under one save bar. Nothing changes until Save Changes; turning Handoff Flows off asks first, leaving with ' +
           'changes asks the leave question, and deactivating asks in red and applies at once. The data, the save and the toasts are the app’s. Built to ' +
           'the domain page in Figma (3 Dec 2026). It goes in `AppShell`’s `page` slot.',
       },
@@ -218,8 +218,8 @@ export const Modules: Story = {
     ).toBeVisible();
     await expect(c.getAllByRole('switch')).toHaveLength(7);
     await expect(c.getByRole('switch', { name: 'Cycles' })).not.toBeChecked();
-    await expect(c.getByRole('switch', { name: 'Flows' })).toBeChecked();
-    await expect(c.getByRole('switch', { name: 'Flows' })).toHaveAccessibleDescription(
+    await expect(c.getByRole('switch', { name: 'Handoff Flows' })).toBeChecked();
+    await expect(c.getByRole('switch', { name: 'Handoff Flows' })).toHaveAccessibleDescription(
       'Send AVs through other domains in turn, on routes this domain’s Admins set.',
     );
     await expect(c.getByText('No unsaved changes')).toBeVisible();
@@ -229,63 +229,63 @@ export const Modules: Story = {
   },
 };
 
-/** Flows switched off, not saved yet (s05): the note says what Save will do, the bar counts it, and the edit survives a change of tab. */
+/** Handoff Flows switched off, not saved yet (s05): the note says what Save will do, the bar counts it, and the edit survives a change of tab. */
 export const FlowsOffUnsaved: Story = {
   render: app(),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
-    await expect(c.getByRole('switch', { name: 'Flows' })).not.toBeChecked();
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
+    await expect(c.getByRole('switch', { name: 'Handoff Flows' })).not.toBeChecked();
     await expect(c.getByText(NOTE)).toBeVisible();
     await expect(c.getByText('1 unsaved change')).toBeVisible();
     await expect(c.getByRole('button', { name: 'Save Changes' })).not.toHaveAttribute('aria-disabled');
     await waitFor(() => expect(asksBeforeLeaving()).toBe(true));
 
-    /* Page access: the Flows page locks while Flows is off. Then back: the edit is still there. */
+    /* Page access: the Handoff Flows page locks while Handoff Flows is off. Then back: the edit is still there. */
     await userEvent.click(c.getByRole('tab', { name: 'Page access' }));
-    await expect(c.getByRole('switch', { name: 'Flows page Admin' })).toBeDisabled();
-    await expect(c.getByText('Flows is off for Product. Turn it on in Modules to choose who opens these pages.')).toBeVisible();
+    await expect(c.getByRole('switch', { name: 'Handoff Flows page Admin' })).toBeDisabled();
+    await expect(c.getByText('Handoff Flows is off for Product. Turn it on in Modules to choose who opens these pages.')).toBeVisible();
     await userEvent.click(c.getByRole('tab', { name: 'Modules' }));
-    await expect(c.getByRole('switch', { name: 'Flows' })).not.toBeChecked();
+    await expect(c.getByRole('switch', { name: 'Handoff Flows' })).not.toBeChecked();
     await expect(c.getByText('1 unsaved change')).toBeVisible();
 
     /* Switched back on: nothing to save, and no note. */
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
     await expect(c.queryByText(NOTE)).not.toBeInTheDocument();
     await expect(c.getByText('No unsaved changes')).toBeVisible();
   },
 };
 
 /**
- * Save Changes with Flows off asks first (s06), in blue: nothing is lost. The question counts the flows it touches. Its Cancel goes
- * back with the change still unsaved and focus on Save Changes; Turn off Flows saves.
+ * Save Changes with Handoff Flows off asks first (s06), in blue: nothing is lost. The question counts the flows it touches. Its Cancel goes
+ * back with the change still unsaved and focus on Save Changes; Turn off Handoff Flows saves.
  */
 export const TurnOffFlowsQuestion: Story = {
   render: app(),
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
     const save = c.getByRole('button', { name: 'Save Changes' });
     await userEvent.click(save);
 
-    let question = await body().findByRole('dialog', { name: 'Turn off Flows for Product?' });
+    let question = await body().findByRole('dialog', { name: 'Turn off Handoff Flows for Product?' });
     await expect(question).toHaveAccessibleDescription(
       'No new AV can start a flow that has Product on its route: Product’s 3 flows, and 2 flows of other domains that pass through it. ' +
-        'AVs already on a flow finish their route. Product’s Admins lose the Flows page. Nothing is deleted: the flows work again when Flows is turned back on.',
+        'AVs already on a flow finish their route. Product’s Admins lose the Handoff Flows page. Nothing is deleted: the flows work again when Handoff Flows is turned back on.',
     );
-    await expect(within(question).getByRole('button', { name: 'Turn off Flows' }).className).toContain('bg-action-primary-surface-default');
+    await expect(within(question).getByRole('button', { name: 'Turn off Handoff Flows' }).className).toContain('bg-action-primary-surface-default');
     await expect(args.onSave).not.toHaveBeenCalled();
 
     await userEvent.click(within(question).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(body().queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(() => expect(save).toHaveFocus());
-    await expect(c.getByRole('switch', { name: 'Flows' })).not.toBeChecked();
+    await expect(c.getByRole('switch', { name: 'Handoff Flows' })).not.toBeChecked();
     await expect(c.getByText('1 unsaved change')).toBeVisible();
 
     await userEvent.click(save);
-    question = await body().findByRole('dialog', { name: 'Turn off Flows for Product?' });
-    await userEvent.click(within(question).getByRole('button', { name: 'Turn off Flows' }));
-    await expect(within(question).getByRole('button', { name: 'Turn off Flows' })).toHaveAttribute('aria-busy', 'true');
+    question = await body().findByRole('dialog', { name: 'Turn off Handoff Flows for Product?' });
+    await userEvent.click(within(question).getByRole('button', { name: 'Turn off Handoff Flows' }));
+    await expect(within(question).getByRole('button', { name: 'Turn off Handoff Flows' })).toHaveAttribute('aria-busy', 'true');
     await waitFor(() => expect(body().getByText('Changes saved')).toBeVisible(), { timeout: 3000 });
     await waitFor(() => expect(body().queryByRole('dialog')).not.toBeInTheDocument());
     await expect(args.onSave).toHaveBeenCalledWith(expect.objectContaining({ modules: expect.objectContaining({ flows: false }) }));
@@ -345,7 +345,7 @@ export const LeaveWithoutChanges: Story = {
 
 /**
  * The Page access tab (s07), with Cycles off: the Cycles group is locked with a readable line saying where to turn it on, and the
- * Admin Panel and the Flows page are Admins only. Turning Cycles on in Modules unlocks the group, and both edits count.
+ * Admin Panel and the Handoff Flows page are Admins only. Turning Cycles on in Modules unlocks the group, and both edits count.
  */
 export const PageAccessCyclesOff: Story = {
   args: { defaultTab: 'page-access' },
@@ -620,9 +620,9 @@ export const SingularCounts: Story = {
   render: app(),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
     await userEvent.click(c.getByRole('button', { name: 'Save Changes' }));
-    const flows = await body().findByRole('dialog', { name: 'Turn off Flows for Product?' });
+    const flows = await body().findByRole('dialog', { name: 'Turn off Handoff Flows for Product?' });
     await expect(flows).toHaveAccessibleDescription(
       /on its route: Product’s 1 flow, and 1 flow of another domain that passes through it\./,
     );
@@ -643,9 +643,9 @@ export const NothingToCount: Story = {
   render: app(),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
     await userEvent.click(c.getByRole('button', { name: 'Save Changes' }));
-    const flows = await body().findByRole('dialog', { name: 'Turn off Flows for Product?' });
+    const flows = await body().findByRole('dialog', { name: 'Turn off Handoff Flows for Product?' });
     await expect(flows).toHaveAccessibleDescription(
       /^No new AV can start a flow that has Product on its route\. AVs already on a flow finish their route\./,
     );

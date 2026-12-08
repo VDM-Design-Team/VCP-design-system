@@ -76,7 +76,7 @@ export type AVMultipart =
  * card: `step` (1-based) is the step the flow is at, not this AV's own (decided 3 Dec 2026); with `stopped`, where it
  * stopped; with `completed`, the last; with `waiting`, the step at an inactive domain where it waits (7 Dec 2026).
  */
-export interface AVTableFlow {
+export interface AVTableHandoffFlow {
   /** Not shown, to keep the row on one line (decided 3 Dec 2026): a screen reader hears it before the step. */
   name: string;
   step: number;
@@ -89,7 +89,7 @@ export interface AVTableFlow {
 }
 
 /** The word each flow state adds to the tag. */
-const FLOW_STATE_WORD: Record<NonNullable<AVTableFlow['state']>, string> = {
+const FLOW_STATE_WORD: Record<NonNullable<AVTableHandoffFlow['state']>, string> = {
   paused: 'Paused',
   stopped: 'Stopped',
   completed: 'Completed',
@@ -120,7 +120,7 @@ export interface AVTableRow {
    * when it isn't simply under way ("2/2 · Paused", "2/3 · Waiting"). The same on every AV of the flow; the flow's name
    * is heard, not shown.
    */
-  flow?: AVTableFlow;
+  flow?: AVTableHandoffFlow;
   /** Counts under the title. Omit or pass 0 and the glyph disappears. */
   attachments?: number;
   comments?: number;

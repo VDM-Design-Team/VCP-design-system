@@ -152,6 +152,8 @@ function MixedGlyph({ size }: { size: 'sm' | 'md' }) {
 
 export interface CheckboxMarkProps {
   checked?: boolean;
+  /** Mixed: some of what it stands for is ticked (`SearchSelect`'s Select all). Wins over `checked`. */
+  indeterminate?: boolean;
   disabled?: boolean;
   /** 16 (`sm`, default) or 20 (`md`), as `Checkbox`. */
   size?: 'sm' | 'md';
@@ -170,24 +172,26 @@ export interface CheckboxMarkProps {
  * they are kept in step by the `Mark` story's test, which compares the two in every
  * state and both themes. Change one, change the other.
  */
-export function CheckboxMark({ checked, disabled, size = 'sm', className }: CheckboxMarkProps) {
+export function CheckboxMark({ checked, indeterminate, disabled, size = 'sm', className }: CheckboxMarkProps) {
+  /* Selected and mixed share one fill, as in `Checkbox`: only the glyph differs. */
+  const filled = checked || indeterminate;
   return (
     <span
       aria-hidden="true"
       className={cn(
         'flex shrink-0 items-center justify-center rounded-xs border text-action-primary-content-default',
         size === 'md' ? 'size-5' : 'size-4',
-        checked
+        filled
           ? 'border-action-primary-surface-default bg-action-primary-surface-default'
           : 'border-stroke-strong bg-surface-base',
         disabled &&
-          (checked
+          (filled
             ? 'border-action-primary-surface-disabled bg-action-primary-surface-disabled'
             : 'border-stroke-subtle bg-surface-neutral-faint'),
         className,
       )}
     >
-      {checked && <CheckGlyph size={size} always />}
+      {indeterminate ? <MixedGlyph size={size} /> : checked && <CheckGlyph size={size} always />}
     </span>
   );
 }

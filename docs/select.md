@@ -59,7 +59,7 @@ Everything else (`id`, `name`, `required`, `aria-*`) is forwarded to the
 
 **A message that comes and goes: pass `null`, not `undefined`.** With `error` or `warning` set at all (even to
 `null`), the select sits in a wrapper that stays put, so a message appearing or clearing never rebuilds the
-`<select>` and focus stays on it. `FlowStepsEditor` does this: choosing a domain can raise or clear a message while
+`<select>` and focus stays on it. `HandoffFlowStepsEditor` does this: choosing a domain can raise or clear a message while
 the person is still on the select. Leave both out only for a select that never shows one.
 
 ## Tokens

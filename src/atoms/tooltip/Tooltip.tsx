@@ -193,7 +193,7 @@ export interface TooltipProps
   openDelay?: number;
   /**
    * `default`: a sentence, padded 12 by 8. `callout`: for one small piece that brings its own padding, a `StatusTag`
-   * (the Flow card's status, `FlowJourney`): 2 all round, and a pointer at the trigger, on the side it took.
+   * (the Flow card's status, `HandoffFlowJourney`): 2 all round, and a pointer at the trigger, on the side it took.
    */
   variant?: 'default' | 'callout';
   /**

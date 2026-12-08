@@ -215,7 +215,7 @@ const FLOWS = [
 ];
 
 /**
- * With `flow` (V2 Flows, AV VCP-14289): keep it in the domain, or send it through one of the domain's flows. Without
+ * With `flow` (V2 Handoff Flows, AV VCP-14289): keep it in the domain, or send it through one of the domain's flows. Without
  * the initiator's choice it opens on keeping it in Product. Choosing a flow shows its route and where it goes next, and
  * Confirm carries the flow.
  */
@@ -270,7 +270,7 @@ export const InitiatorsChoiceGone: Story = {
   },
 };
 
-/** Product's flows (VCP Pages - Flows, 04): Flows is off in Quality Assurance, and Marketing is inactive. */
+/** Product's flows (VCP Pages - Flows, 04): Handoff Flows is off in Quality Assurance, and Marketing is inactive. */
 const PRODUCT_FLOWS = [
   { id: 'p-dev', name: 'Build in Development', steps: ['Product', 'Development'] },
   { id: 'p-dqp', name: 'Build, test, then final review', steps: ['Product', 'Development', 'Quality Assurance', 'Product'] },

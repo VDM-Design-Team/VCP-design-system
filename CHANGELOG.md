@@ -1,5 +1,189 @@
 # Changelog
 
+## 5.0.0 — 2026-12-08
+
+### `HandoffFlowEditorModal` — a Super Admin assigns a flow to several domains, a copy each (December 2026)
+
+The lead's call, 8 December 2026 (draft A; Figma *Handoff Flows*, section 2346:4771, dialogs 2348:4825 and A2
+2351:4927; FigJam Admin · 05):
+
+- **Assign to comes right after the name** and takes several domains: `SearchSelect` with the picks as tags and Select
+  all. The dialog says "Name the flow, choose the domains it's for, then where it goes from there."
+- **One domain**: as before, the first step is chosen from any domain. An empty one starts as the assigned domain.
+- **Several domains**: each gets **its own copy, which starts in that domain**. The first step is locked, "Each assigned
+  domain", and its Customize says why it is greyed ("Step 1's stages are set in each domain's copy, once it's added."). A
+  box lists what Save adds, "Adds 3 flows, one in each domain", with each route, and Save says **Add 3 Flows**.
+- In Assign to, domains that can't take new AVs can't be assigned, and once a domain is, step 2's can't either
+  ("Development (its next step)"). Step 2 changed to an assigned domain says so at once. No domain: "Choose at least one
+  domain."
+- `HandoffFlowEditorResult` gains `copies`: every flow to add (one, or one per domain). Its own fields are the first's,
+  so a caller that adds one flow keeps working for one domain. `HandoffFlowsPage`'s `onSave` passes it on; the app adds
+  each.
+- `HandoffFlowStepsEditor`'s `lockedStart` gains `label` and `hint`, for "Each assigned domain".
+
+Nothing is renamed or removed. A caller that ignores `copies` adds only the first domain's flow, so add them all.
+
+### `SearchSelect` — Select all; `CheckboxMark` — mixed (December 2026)
+
+- **`SearchSelect`'s `selectAll`** (`multiple` only): a first row, "Select all" (or the text given), over a rule. It
+  ticks every option that can be picked, or clears them once all are, and its box is mixed while some are. Disabled
+  options keep their state. It is the first stop for the arrow keys, says what it did ("All 5 selected"), and hides
+  while a search is typed. It stays on top while the rows scroll, and the list is taller by its row, so part of the
+  next row always shows. For Handoff Flows' Assign to, where a Super Admin assigns a flow to several domains
+  (decided 8 December 2026, Figma 2348:4825).
+- **`CheckboxMark`'s `indeterminate`**: the checkbox's mixed state (the same fill, a dash), matched against `Checkbox`
+  by the `Mark` story's test.
+
+- **Fix: `SearchSelect` in a `Field` is described by the field's helper or error.** The `aria-describedby` a `Field`
+  passes used to be dropped, so a screen reader never heard the helper.
+
+Nothing is renamed or removed.
+
+### `HandoffFlowEditorModal`, `HandoffFlowStepsEditor` — an Admin's flow starts in their domain; Customize keeps its heading (December 2026)
+
+The lead's calls, 8 December 2026 (Figma, *Handoff Flows* page, section 2346:4771; FigJam Admin · 05):
+
+- **An Admin's flow starts in their own domain.** In Add Flow and Duplicate, the Start step is set, not chosen: a
+  locked field with the domain, "Your domain" and a lock, and the Steps card says "It starts in Development, your
+  domain. A domain can come back later, never twice in a row." Duplicating another domain's flow puts the Admin's
+  domain first. Editing keeps the Start step that was saved. A Super Admin still chooses every step.
+- The Admin's line "This flow will be created only in Development." is gone: the locked Start step says it.
+- **Customize keeps only its heading**, "Stages in Development at this step", and the boxes. The "Untick a stage…" line,
+  the "Completed always stays" line (still heard by a screen reader on Completed's box) and the route under the boxes
+  are gone. Closed, a step that leaves stages out still says "2 stages left out:" and what it keeps.
+- The hint "You can customize the steps in Development, your domain." shows once a step that can't be customized is
+  there, not before.
+
+New: `HandoffFlowStepsEditor`'s `lockedStart` (`{ note?: string }`). Nothing is renamed or removed.
+
+### Handoff Flows — the Flows feature is renamed, code names included (December 2026)
+
+The lead's call, 8 December 2026: the feature is **Handoff Flows**, V2's own name, everywhere. This reverses
+2 December's "Flows", which was chosen because Handoff already means delivering finished work. A single flow is still
+"a flow" (Add Flow, Remove from flow, the Flow card), as in V2.
+
+What people read:
+
+- The sidebar row and the page title are **Handoff Flows** (`Sidebar`'s `flows` row, `HandoffFlowsPage`'s and
+  `HandoffFlowLibrary`'s default `title`).
+- `DomainSettingsPage` asks "Turn off Handoff Flows for Product?", and the confirm button reads **Turn off Handoff
+  Flows**.
+- A blocked domain reads "Handoff Flows is off in Quality Assurance." In a list it reads "Quality Assurance (Handoff
+  Flows is off)".
+- The load error is "Handoff Flows couldn't load".
+- The module and page names in the stories are **Handoff Flows** and the **Handoff Flows page**. They're data, so an
+  app passes its own.
+
+Storybook titles, folders and docs follow, for example `Patterns/HandoffFlowsPage`, `src/patterns/handoff-flows-page`
+and `docs/handoff-flows-page.md`.
+
+Migration: every export with "Flow" in its name now says "HandoffFlow", and every import from the package root changes
+to match. Props, their values and data keys keep their names: `flow`, `flows`, `owner`, `unavailableDomains`,
+`'flows-off'`, the sidebar's `flows` key. The pieces:
+
+- `FlowsPage` → `HandoffFlowsPage`
+- `FlowLibrary` → `HandoffFlowLibrary`
+- `FlowEditorModal` → `HandoffFlowEditorModal`
+- `FlowStepsEditor` → `HandoffFlowStepsEditor`
+- `FlowChoice` → `HandoffFlowChoice`
+- `FlowJourney` → `HandoffFlowJourney`
+- `FlowAVList` and `FlowAVListToggle` → `HandoffFlowAVList` and `HandoffFlowAVListToggle`
+- `FlowRoute` → `HandoffFlowRoute`
+- `RemoveFromFlowModal` → `RemoveFromHandoffFlowModal`
+
+Each piece's `…Props` type follows its piece.
+
+The other types:
+
+- `FlowEditorResult`, `FlowEditorFlow` and `FlowEditorMode` → `HandoffFlowEditorResult`, `HandoffFlowEditorFlow` and
+  `HandoffFlowEditorMode`
+- `FlowLibraryFlow` and `FlowLibraryDomainFilter` → `HandoffFlowLibraryFlow` and `HandoffFlowLibraryDomainFilter`
+- `FlowsPageSaveContext` → `HandoffFlowsPageSaveContext`
+- `FlowChoiceFlow`, `FlowChoiceValue`, `FlowChoiceSuggestion` and `FlowChoiceLocked` → `HandoffFlowChoiceFlow`,
+  `HandoffFlowChoiceValue`, `HandoffFlowChoiceSuggestion` and `HandoffFlowChoiceLocked`
+- `FlowJourneyVisit` and `FlowJourneyStatus` → `HandoffFlowJourneyVisit` and `HandoffFlowJourneyStatus`
+- `FlowAV` → `HandoffFlowAV`
+- `FlowStep`, `FlowStepsCheck` and `FlowRouteCheck` → `HandoffFlowStep`, `HandoffFlowStepsCheck` and
+  `HandoffFlowRouteCheck`
+- `FlowDomainBlock` and `FlowUnavailableDomains` → `HandoffFlowDomainBlock` and `HandoffFlowUnavailableDomains`
+- `AVTableFlow` → `AVTableHandoffFlow`
+- `AcceptFlowOptions` → `AcceptHandoffFlowOptions`
+
+The helpers:
+
+- `initialFlowChoice` → `initialHandoffFlowChoice`
+- `flowChoiceComplete` → `handoffFlowChoiceComplete`
+- `whereFlowAVIs` and `sortFlowAVs` → `whereHandoffFlowAVIs` and `sortHandoffFlowAVs`
+- `removeFromFlowMessage` → `removeFromHandoffFlowMessage`
+- `checkFlowSteps` → `checkHandoffFlowSteps`
+- `flowStepStages` → `handoffFlowStepStages`
+- `newFlowStep` → `newHandoffFlowStep`
+- `toFlowSteps` → `toHandoffFlowSteps`
+- `checkFlowRoute` → `checkHandoffFlowRoute`
+- `FLOW_STAGE` → `HANDOFF_FLOW_STAGE`
+- `flowBlocks`, `flowBlockCause`, `flowBlockReason` and `flowBlockLabel` → `handoffFlowBlocks`,
+  `handoffFlowBlockCause`, `handoffFlowBlockReason` and `handoffFlowBlockLabel`
+- the toast recipe `removedFromFlow` → `removedFromHandoffFlow`
+
+A test that finds the page by its heading or the module by its switch name looks for "Handoff Flows".
+
+## 4.8.0 — 2026-12-08
+
+### `SettingsPage` — the user's Settings has a Manuals tab (December 2026)
+
+Everyone reads the manuals; only an admin manages them (decided 10 Nov 2026, kept 7 Dec 2026). `SETTINGS_TABS.user` is now
+**Personal Info · Manuals · Changelog · Password**, as Figma's user Settings now draws it (VCP Pages - Flows `2316:23837`). Before, it was
+Personal Info · Password · Changelog. The user's Manuals tab is the same `ManualsTable` as the admin's, and it is read-only: the table
+has no row actions, and Add Manual stays the admin's top-bar action.
+
+A page that passes a `manuals` panel for a user now shows the tab. A page that doesn't, doesn't. No prop was renamed or removed. New
+stories: `UserManuals`. `User` and `SwitchAudience` check the new order. `SwitchAudience` also checks that Manuals stays open
+when the audience changes.
+
+### A popup that opens on page load hands focus to the page's heading when it closes (December 2026)
+
+**`Modal` falls back to the page's heading.** The release popup (`ChangeLogModal`) often opens by itself on page
+load, because there are announcements the user hasn't seen. Nothing opened it, so there was no trigger to return to
+and "Got It" dropped focus on `<body>`, sending a screen reader user to the top of the page. Now, when a dialog opened
+with nothing focused, it returns focus to the page's `h1` inside `main` instead. A dialog opened by a button still
+returns to that button, as before. The page wires nothing.
+
+**`PageTitle`'s `h1` takes `tabIndex={-1}`**, so it can hold that focus without joining the Tab order. It shows the
+`stroke.focused` ring, as the back control does, only from the keyboard.
+
+**`ChangeLogModal` takes `returnFocusRef`** and passes it to its `Modal`, to send focus somewhere other than the
+heading. New stories: `OpensOnLoad` (focus lands on the page's heading) and `ReturnFocusElsewhere`.
+
+No prop was renamed or removed.
+
+### `AppShell` — the rail and the bar no longer scroll away (December 2026)
+
+On a long page, visually hidden text inside the page (a reaction chip's "Show 2
+more reactions", any `sr-only` label) was placed against the document rather than
+the shell's scroll region. It sat below the window, made the document taller than
+the screen, and the whole page scrolled, rail and top bar included, leaving the
+canvas showing underneath. The scroll region is now `relative`, so that text stays
+inside it.
+
+### InCaseYouMissedItCard: the time stays in the top-right corner
+
+The header row no longer reserves space for the ✕. The time aligns to the top right on every card, and the ✕ overlaps it while shown (hover, focus, always on touch).
+
+## 4.7.0 — 2026-12-08
+
+### `DetailCard` / `TypeTag` / `UrgencyTag` / `SearchSelect` — Type and Urgency pickers show their glyphs and what each type means (December 2026)
+
+Editing an AV, the Type and Urgency dropdowns were plain words. Decided 8 Dec 2026, from the live product's pickers:
+
+- **Type**: each row is the type's glyph, its full name ("Type 1 - Core / Direct KPI Value") and what it covers under
+  it, in the live product's words. Read, the Detail card's Type tooltip says the same (`TypeTag tooltip="full"`);
+  tables keep the short line.
+- **Urgency**: each row is the urgency's glyph and its word. Low, Normal, High, Urgent are unchanged.
+- Both fields show the picked value's glyph before it.
+
+New: `TypeGlyph`, `AV_TYPE_NAME` and `AV_TYPE_DESCRIPTION` (from `TypeTag`), `UrgencyGlyph` (from `UrgencyTag`), and
+`SearchSelect`'s `valueGlyph` prop. The type → glyph and urgency → glyph mappings still live only in the tags.
+
 ## 4.6.0 — 2026-12-08
 
 ### `BulkActionHandoffModal` — an Added Value on a flow warns when its next domain is inactive (December 2026)

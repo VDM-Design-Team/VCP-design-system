@@ -108,8 +108,8 @@ export const WithWarning: Story = {
         {...args}
         aria-label="Step 2"
         value="Quality Assurance"
-        options={['Product', { value: 'Quality Assurance', label: 'Quality Assurance (Flows is off)', disabled: true }]}
-        warning="Flows is off in Quality Assurance. Choose another domain."
+        options={['Product', { value: 'Quality Assurance', label: 'Quality Assurance (Handoff Flows is off)', disabled: true }]}
+        warning="Handoff Flows is off in Quality Assurance. Choose another domain."
         fullWidth
       />
       <Select {...args} aria-label="Both" warning="A warning." error="An error wins." fullWidth />
@@ -119,8 +119,8 @@ export const WithWarning: Story = {
     const canvas = within(canvasElement);
     const select = canvas.getByRole('combobox', { name: 'Step 2' });
     await expect(select).not.toHaveAttribute('aria-invalid');
-    await expect(select).toHaveAccessibleDescription('Flows is off in Quality Assurance. Choose another domain.');
-    await expect(canvas.queryByRole('alert', { name: /Flows is off/ })).not.toBeInTheDocument();
+    await expect(select).toHaveAccessibleDescription('Handoff Flows is off in Quality Assurance. Choose another domain.');
+    await expect(canvas.queryByRole('alert', { name: /Handoff Flows is off/ })).not.toBeInTheDocument();
     const both = canvas.getByRole('combobox', { name: 'Both' });
     await expect(both).toHaveAttribute('aria-invalid', 'true');
     await expect(both).toHaveAccessibleDescription('An error wins.');

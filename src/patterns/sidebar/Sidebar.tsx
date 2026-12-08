@@ -70,10 +70,10 @@ const ASSIGNED: SidebarNavItem = { key: 'assigned', label: 'Assigned', icon: 'as
 const DRAFTS: SidebarNavItem = { key: 'drafts', label: 'Drafts', icon: 'file' };
 const TASK_LOG: SidebarNavItem = { key: 'task-log', label: 'Task Log Trail', icon: 'list-dashes' };
 const MANAGE: SidebarNavItem = { key: 'manage', label: 'Manage', icon: 'rectangle-stack' };
-/* V2 Flows (AV VCP-14289): the routes that send an AV through several domains. An Admin's after Task Log Trail, a
+/* V2 Handoff Flows (AV VCP-14289): the routes that send an AV through several domains. An Admin's after Task Log Trail, a
    super admin's before Contact List, where V2 had it (decided 2 December 2026). The `git-branch` glyph is the one
-   `FlowJourney` heads its card with. */
-const FLOWS: SidebarNavItem = { key: 'flows', label: 'Flows', icon: 'git-branch' };
+   `HandoffFlowJourney` heads its card with. */
+const FLOWS: SidebarNavItem = { key: 'flows', label: 'Handoff Flows', icon: 'git-branch' };
 const ARCHIVE: SidebarNavItem = {
   key: 'archive',
   label: 'Archive',

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AVPage, type AVPageProps } from './AVPage';
 import { DescriptionCard } from '../../components/description-card';
-import type { FlowChoiceValue } from '../../components/flow-choice';
+import type { HandoffFlowChoiceValue } from '../../components/handoff-flow-choice';
 import type { DetailCardValue } from '../detail-card';
 import { backloggedBanner, rejectedBanner } from './avBanners';
 
@@ -266,7 +266,7 @@ const DESIGN_FLOWS = [
 ];
 
 /**
- * To edit, with flows (V2 Flows, AV VCP-14289): the **Flow** card under "Initiate to other Domains". Initiating makes a
+ * To edit, with flows (V2 Handoff Flows, AV VCP-14289): the **Flow** card under "Initiate to other Domains". Initiating makes a
  * copy for each domain at once; a flow sends this one through domains in turn. The Admin sees the choice when accepting.
  */
 export const EditingWithAFlow: Story = {
@@ -281,7 +281,7 @@ export const EditingWithAFlow: Story = {
     },
   },
   render: function Render(args: AVPageProps) {
-    const [value, setValue] = React.useState<FlowChoiceValue>({ mode: 'flow', flowId: 'd-dev-d' });
+    const [value, setValue] = React.useState<HandoffFlowChoiceValue>({ mode: 'flow', flowId: 'd-dev-d' });
     return <AVPage {...args} flow={args.flow && { ...args.flow, value, onChange: setValue }} />;
   },
   play: async ({ canvasElement }) => {
@@ -295,7 +295,7 @@ export const EditingWithAFlow: Story = {
 };
 
 /**
- * Reading an AV that goes through a flow (V2 Flows): the **Flow** card under the detail card. This is Product's visit,
+ * Reading an AV that goes through a flow (V2 Handoff Flows): the **Flow** card under the detail card. This is Product's visit,
  * Completed, while the flow carries on in Development: the card selects Development, where the flow is now.
  */
 export const ReadingOnAFlow: Story = {

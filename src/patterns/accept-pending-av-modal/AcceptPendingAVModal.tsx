@@ -1,15 +1,15 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { focusFirstInvalid } from '../../lib/focus-first-invalid';
-import type { FlowUnavailableDomains } from '../../lib/flow-route';
+import type { HandoffFlowUnavailableDomains } from '../../lib/handoff-flow-route';
 import {
-  FlowChoice,
-  flowChoiceComplete,
-  initialFlowChoice,
-  type FlowChoiceFlow,
-  type FlowChoiceSuggestion,
-  type FlowChoiceValue,
-} from '../../components/flow-choice';
+  HandoffFlowChoice,
+  handoffFlowChoiceComplete,
+  initialHandoffFlowChoice,
+  type HandoffFlowChoiceFlow,
+  type HandoffFlowChoiceSuggestion,
+  type HandoffFlowChoiceValue,
+} from '../../components/handoff-flow-choice';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
 import { Button } from '../../atoms/button';
 import { Checkbox } from '../../atoms/checkbox';
@@ -43,9 +43,9 @@ import { Input } from '../../atoms/input';
  * With fewer than two parts there is nothing to split, so the checkbox is
  * disabled and says why (decided 9 Nov 2026).
  *
- * **The flow** (`flow`, V2 Flows, AV VCP-14289). Given the domain's flows, the
+ * **The flow** (`flow`, V2 Handoff Flows, AV VCP-14289). Given the domain's flows, the
  * dialog also asks whether the value stays in the domain or goes through a
- * flow (`FlowChoice`), with the route and the next domain shown before
+ * flow (`HandoffFlowChoice`), with the route and the next domain shown before
  * Confirm. It opens on the initiator's choice (`flow.suggested`) or, without
  * one, on keeping it in the domain. Confirm with "Send it through a flow" and
  * no flow chosen says what is missing and moves focus there; it never accepts
@@ -53,7 +53,7 @@ import { Input } from '../../atoms/input';
  * `flowId`.
  *
  * **A proposed flow that can't take new AVs** (designed 7 Dec 2026): with
- * `flow.unavailableDomains`, a flow through a domain where Flows is off or
+ * `flow.unavailableDomains`, a flow through a domain where Handoff Flows is off or
  * that is inactive can't be chosen. If it is the initiator's, the dialog
  * still opens on it, with the error already showing under Which flow ("…
  * can't take new AVs: Marketing is inactive. Choose another flow, or keep it
@@ -65,17 +65,17 @@ import { Input } from '../../atoms/input';
  * never hardcode a hex, px value, or arbitrary Tailwind class.
  */
 /** The flow choice: the AV's domain, its flows, and the initiator's choice. */
-export interface AcceptFlowOptions {
+export interface AcceptHandoffFlowOptions {
   /** The AV's domain, whose flows these are. */
   domain: string;
-  flows: readonly FlowChoiceFlow[];
+  flows: readonly HandoffFlowChoiceFlow[];
   /** The flow the initiator chose in the form, if any. */
-  suggested?: FlowChoiceSuggestion;
+  suggested?: HandoffFlowChoiceSuggestion;
   /** Whether the flows have loaded. */
   status?: 'ready' | 'loading' | 'error';
   onRetry?: () => void;
-  /** Domains where Flows is off or that are inactive: a flow through one can't be chosen. As `FlowChoice`'s. */
-  unavailableDomains?: FlowUnavailableDomains;
+  /** Domains where Handoff Flows is off or that are inactive: a flow through one can't be chosen. As `HandoffFlowChoice`'s. */
+  unavailableDomains?: HandoffFlowUnavailableDomains;
 }
 
 /** One part a multipart value would be split into: a problem set. */
@@ -115,7 +115,7 @@ export interface AcceptPendingAVModalProps {
    * Ask whether it stays in the domain or goes through one of its flows.
    * Leave it out for the dialog without the choice (no flows feature).
    */
-  flow?: AcceptFlowOptions;
+  flow?: AcceptHandoffFlowOptions;
   title?: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -147,12 +147,12 @@ export function AcceptPendingAVModal({
   const [titles, setTitles] = React.useState<string[]>([]);
   const [previews, setPreviews] = React.useState<boolean[]>([]);
   /* The flow choice: the initiator's flow, or kept in the domain. Fresh each time it opens. */
-  const [choice, setChoice] = React.useState<FlowChoiceValue>(() => initialFlowChoice(flow?.suggested));
+  const [choice, setChoice] = React.useState<HandoffFlowChoiceValue>(() => initialHandoffFlowChoice(flow?.suggested));
   const [tried, setTried] = React.useState(false);
   const flowRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     if (open) {
-      setChoice(initialFlowChoice(flow?.suggested));
+      setChoice(initialHandoffFlowChoice(flow?.suggested));
       setTried(false);
     }
     // Only on opening: the initiator's choice is read as it is then, and a new `flow` object must not undo the Admin's.
@@ -165,7 +165,7 @@ export function AcceptPendingAVModal({
     }
   }, [open, parts]);
   const confirm = () => {
-    if (flow && !flowChoiceComplete(choice, flow.status && flow.status !== 'ready' ? [] : flow.flows, flow.unavailableDomains)) {
+    if (flow && !handoffFlowChoiceComplete(choice, flow.status && flow.status !== 'ready' ? [] : flow.flows, flow.unavailableDomains)) {
       setTried(true);
       /* The Flow select, once it says what it needs; while the flows can't be chosen, the answer itself. */
       requestAnimationFrame(() => {
@@ -285,7 +285,7 @@ export function AcceptPendingAVModal({
         </div>
       )}
       {flow && (
-        <FlowChoice
+        <HandoffFlowChoice
           ref={flowRef}
           className={cn(showMultipart && 'mt-6')}
           domain={flow.domain}
