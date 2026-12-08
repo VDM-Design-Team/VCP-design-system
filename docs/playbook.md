@@ -279,10 +279,9 @@ Storybook is the shared visual library, the review surface and the test runner a
 ### Published Storybook and visual review (Chromatic)
 
 - `.github/workflows/chromatic.yml` builds Storybook (`npm run storybook:build`) on every push to `main` and every PR. `main` publishes to a fixed URL; each PR gets its own.
-- **TurboSnap** (`onlyChanged: true`) snapshots only affected stories. Tokens are invisible to its module trace (stories import the built `dist/`), so `externals: '{tokens/**,style-dictionary.config.mjs}'` forces a full snapshot whenever tokens change. PR #66 deleted a colour ramp and was not snapshotted before this was added.
-- `autoAcceptChanges: main`: every `main` build becomes the new baseline automatically, so PRs always diff against the current `main`.
-- A sticky **🔍 Visual review** comment on each PR, updated on every push, links the before/after diffs and the branch's Storybook, deep-linked to the Docs page of each piece the PR touched.
-- Diffs are approved by the PR's reviewer, never its author. Chromatic's free plan allows 5,000 snapshots a month. When it runs out, “UI Tests: pending” means no tests ran, not that diffs await approval.
+- A sticky **🔍 Visual review** comment on each PR, updated on every push, links the branch's Storybook, deep-linked to the Docs page of each piece the PR touched.
+- **Visual tests are off** (8 Dec 2026): UI Tests and UI Review are turned off on the Chromatic project's Manage page, so Chromatic takes no snapshots and only publishes Storybook, which has no limit on the free plan. The free 5,000 snapshots a month ran out within days at our pace. The reviewer compares the branch's Storybook with `main`'s by eye.
+- **Turning them back on** (a paid plan) means restoring three settings in `chromatic.yml`. **TurboSnap** (`onlyChanged: true`) snapshots only affected stories. Tokens are invisible to its module trace (stories import the built `dist/`), so `externals: '{tokens/**,style-dictionary.config.mjs}'` forces a full snapshot whenever tokens change; PR #66 deleted a colour ramp and was not snapshotted before this was added. `autoAcceptChanges: main` makes every `main` build the new baseline, so PRs always diff against the current `main`. Diffs are then approved by the PR's reviewer, never its author.
 
 ### Storybook for agents
 
@@ -412,7 +411,7 @@ Five questions, answered in product terms (“secondary buttons need a subtle va
 
 ### Review
 
-Review starts from the pictures: Chromatic before/after diffs first, then the branch Storybook (hover, focus, dark, mobile width), then the code. The reviewer's checklist: matches the design · old variants still right · tokens only · all states present · API guessable · mobile and dark · keyboard, focus, contrast · stories and docs updated. An agent reviewing for a person shows before/after visuals one change at a time, then asks “OK to merge?”: yes merges, no posts a Request-changes review.
+Review starts from the pictures: the branch Storybook beside `main`'s (hover, focus, dark, mobile width), then the code. The reviewer's checklist: matches the design · old variants still right · tokens only · all states present · API guessable · mobile and dark · keyboard, focus, contrast · stories and docs updated. An agent reviewing for a person shows before/after visuals one change at a time, then asks “OK to merge?”: yes merges, no posts a Request-changes review.
 
 | Change | Who approves the merge |
 | --- | --- |
@@ -593,8 +592,8 @@ Each of these cost the team real time once. Most now have a check or a helper; t
 | --- | --- | --- |
 | Tailwind v4 only scans visible source | It skips `.gitignore`d paths, `node_modules` included, so an app's Tailwind never sees the component classes | `theme.css` carries `@source "./index.js"`. An unstyled utility means: check `dist/theme.css` before touching the component |
 | tailwind-merge and the type ramp | `text-label-sm-medium` is filed as a colour and silently dropped beside `text-text-primary` | The ramp is declared in `cn.ts`; `lint:tokens` keeps it in sync |
-| TurboSnap can't see tokens | A token change repaints every story but traces to none, so Chromatic skipped PR #66, which deleted a colour ramp | `externals: '{tokens/**,style-dictionary.config.mjs}'` |
-| Chromatic snapshot budget | The free 5,000 a month ran out in October; “UI Tests: pending” then means nothing ran | Read the job log; review by eye from the branch Storybook; never accept baselines for someone else |
+| TurboSnap can't see tokens | A token change repaints every story but traces to none, so Chromatic skipped PR #66, which deleted a colour ramp | `externals: '{tokens/**,style-dictionary.config.mjs}'`, if visual tests are ever turned back on |
+| Chromatic snapshot budget | The free 5,000 a month ran out in October and again within days in December; “UI Tests: pending” then meant nothing ran | Visual tests off since 8 Dec 2026; Chromatic only publishes Storybook, and review is by eye from the branch Storybook |
 | `decorators: []` | Removes nothing; the meta's frame still squeezes the story | The meta decorator steps aside on a parameter; `lint:stories` |
 | Dialogs on the Docs page | All stories share one document, so several open dialogs stack and trap focus against each other | `OVERLAY_DOCS_STORY` gives each its own iframe |
 | Theme class on a wrapper | Portalled overlays (Modal, Toast) escape the wrapper and stay light | `.dark` goes on `<html>`, in Storybook and in apps |
@@ -641,7 +640,7 @@ VCP went from an empty repo to tokens, a Button, Storybook and Chromatic CI on i
 **4. Checks**
 
 - [ ] `lint:tokens`, `lint:composition`, `lint:stories`, `lint:changes`, the contract check, the field-contrast check, `typecheck`, story tests in Vitest browser mode; `npm test` runs them all.
-- [ ] `ci.yml` runs each as a named step; `chromatic.yml` with TurboSnap, token `externals`, `autoAcceptChanges: main` and the sticky visual-review comment.
+- [ ] `ci.yml` runs each as a named step; `chromatic.yml` publishing Storybook for `main` and every PR, with the sticky visual-review comment (visual tests need a paid plan at any real pace: then TurboSnap, token `externals` and `autoAcceptChanges: main`).
 - [ ] `changes/README.md` and the `npm run changelog` release script.
 
 **5. Breadth**

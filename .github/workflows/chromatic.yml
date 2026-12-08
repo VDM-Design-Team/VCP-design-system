@@ -28,53 +28,33 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           buildScriptName: 'storybook:build'
-          onlyChanged: true        # TurboSnap: only snapshot affected stories
-          # TurboSnap decides what to re-snapshot by tracing changed files
-          # through the Storybook module graph. Token sources are invisible to
-          # that trace: `npm run tokens` compiles `tokens/` into `dist/`, and
-          # `dist/` is gitignored — so the only file git ever sees change is the
-          # source, which no story imports. Storybook consumes the built output
-          # instead (`.storybook/storybook.css` imports `dist/theme.css`, the
-          # gallery imports `dist/tokens.json`), which means a token change
-          # repaints every story while tracing to none. PR #66 deleted a whole
-          # colour ramp and Chromatic skipped the build; it was only verified
-          # after it had already reached main. `externals` disables TurboSnap
-          # when a matching file changes, so a token change snapshots
-          # everything — which is right, because a token change can affect
-          # everything.
-          externals: '{tokens/**,style-dictionary.config.mjs}'
           exitOnceUploaded: true
-          # Every build on main becomes the new baseline, with no one in the loop.
-          # Without this, baselines only advance when a human accepts a build — and
-          # if nobody does, each new build diffs against an ever-older snapshot until
-          # the changes pile up into noise and the tool stops being read at all.
-          # The trade is deliberate: a visual regression that lands on main is
-          # accepted silently. PR builds still diff against main, which is the
-          # comparison worth looking at, and they stay non-blocking.
-          autoAcceptChanges: main
+          # Visual tests are off (8 Dec 2026): UI Tests and UI Review are turned
+          # off on the Chromatic project's Manage page, so Chromatic takes no
+          # snapshots and this job only builds and publishes Storybook: `main` to
+          # its fixed URL, each PR to its own. The free plan's 5,000 snapshots a
+          # month ran out within days at our pace, and publishing has no limit.
+          # Turning tests back on also means restoring TurboSnap
+          # (`onlyChanged: true`), the token `externals` and
+          # `autoAcceptChanges: main`; docs/playbook.md explains each.
 
-      # One sticky comment per PR with the two links a reviewer needs: the
-      # Chromatic build (side-by-side before/after of every changed story)
-      # and the live Storybook built from this branch. Updated in place on
-      # every push so the PR never collects a trail of stale link comments.
-      - name: Post visual review links on the PR
+      # One sticky comment per PR with the link a reviewer needs: the live
+      # Storybook built from this branch. Updated in place on every push so
+      # the PR never collects a trail of stale link comments.
+      - name: Post the branch Storybook link on the PR
         if: github.event_name == 'pull_request'
         uses: actions/github-script@v7
         env:
-          BUILD_URL: ${{ steps.chromatic.outputs.buildUrl }}
           STORYBOOK_URL: ${{ steps.chromatic.outputs.storybookUrl }}
         with:
           script: |
             const fs = require('fs');
             const path = require('path');
             const marker = '<!-- visual-review-links -->';
-            // TurboSnap skips the whole build when a push touches no frontend
-            // files — a skipped build has no URLs, so never render dead links.
-            // Token sources are covered by `externals` above, so a skip here
-            // really does mean nothing visual changed.
-            const buildUrl = process.env.BUILD_URL;
+            // A build that published nothing has no URL, so never render a
+            // dead link.
             const storybookUrl = process.env.STORYBOOK_URL;
-            const skipped = !buildUrl || buildUrl === 'undefined';
+            const skipped = !storybookUrl || storybookUrl === 'undefined';
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
 
@@ -108,12 +88,10 @@ jobs:
 
             const comments = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
             const existing = comments.data.find(c => c.body.includes(marker));
-            // A skipped build says nothing about the PR as a whole — earlier
-            // pushes may have produced real diffs. If the sticky comment
-            // already holds build links, keep them and just note that the
-            // latest push added nothing visual.
-            const staleNote = '_The latest push had nothing visual to diff; links are from the last snapshotted push._';
-            if (skipped && existing && existing.body.includes('chromatic.com/build')) {
+            // If the sticky comment already holds a link from an earlier push,
+            // keep it and just note that the latest push published nothing.
+            const staleNote = '_No Storybook was published for the latest push; the link is from the last push that published one._';
+            if (skipped && existing && existing.body.includes('Open Storybook')) {
               if (!existing.body.includes(staleNote)) {
                 await github.rest.issues.updateComment({
                   owner, repo, comment_id: existing.id,
@@ -125,7 +103,7 @@ jobs:
             const lines = [marker, '## 🔍 Visual review', ''];
             if (skipped) {
               lines.push(
-                '_This push changes no story, component, or token files — there is nothing visual to diff, so Chromatic skipped snapshotting it._'
+                '_No Storybook was published for this push; the job log says why._'
               );
             } else {
               const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: issue_number, per_page: 100 });
@@ -137,26 +115,19 @@ jobs:
               const landingLabel = stories.length
                 ? `**Live Storybook for this branch** — opens on \`${stories[0].title}\``
                 : '**Live Storybook for this branch** — click through the real components';
-              lines.push(
-                '| What | Where |',
-                '|---|---|',
-                `| **Before → after diffs** — every story this PR changes, side by side against \`main\` | [Open in Chromatic](${buildUrl}) |`,
-                `| ${landingLabel} | [Open Storybook](${landing}) |`,
-                ''
-              );
+              lines.push(`${landingLabel}: [Open Storybook](${landing})`, '');
               if (stories.length > 1) {
                 lines.push('**Pieces this PR touches**', '');
                 for (const s of stories) lines.push(`- [${s.title}](${docsUrl(s.id)})`);
                 lines.push('');
               } else if (stories.length === 0) {
                 lines.push(
-                  '_No component folder changed, so there is no single story to land on. A token change repaints everything — the diffs link is the one to read._',
+                  '_No component folder changed, so there is no single story to land on. A token change repaints everything: compare the pieces it reaches with `main`\'s Storybook._',
                   ''
                 );
               }
               lines.push(
-                '_Updated automatically on every push. Diffs may take a minute to finish after this comment appears._',
-                '_The diff link asks you to sign in the first time — use **Connect with GitHub** and your access to this repo carries over. The Storybook link needs no account._'
+                '_Updated automatically on every push. The Storybook link needs no account. There are no before/after diffs: visual tests are off (8 Dec 2026), so compare with [`main`\'s Storybook](https://main--6aba746352fe3d50eea0cdab.chromatic.com) by eye._'
               );
             }
             const body = lines.join('\n');

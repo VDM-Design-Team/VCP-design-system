@@ -240,16 +240,15 @@ search and filters on the scenario list) merged on 2 December, and
 system's toast recipes) on 1 December; the lead's answers to #50's seven
 questions are on the PR, and two of them are work (see "What to build next").
 
-**3. Chromatic's snapshot plan — the lead's call.** The account reached its
-snapshot limit on 27 October. Since then the "UI Tests" status mostly sits at
-pending, which looks like visual changes waiting for approval but means no
-tests ran. Snapshots came back on 1 December, and the interaction tests failed
-there because Chromatic tests the production build, which skips React's `act`;
-[#467](https://github.com/VDM-Design-Team/VCP-design-system/pull/467) fixed the
-stories. By the last merge that day, `main` read "Update your plan to resume
-testing" again. Nothing is blocked: the required checks are `verify` and the
-`chromatic` job, and every branch still publishes its Storybook for review by
-eye. The choice is a bigger plan or carrying on like this.
+**3. Chromatic's snapshot plan — decided 8 December: visual tests off.** The
+account reached its snapshot limit on 27 October, and again within days of
+the 1 December reset, so the "UI Tests" status mostly sat at pending, which
+looked like visual changes waiting for approval but meant no tests ran. The
+lead chose to turn visual tests off rather than pay: UI Tests and UI Review are
+off on the Chromatic project's Manage page, and `chromatic.yml` only builds and
+publishes Storybook, which has no limit and stays free for every product.
+Review is by eye from the branch Storybook. The required checks are still
+`verify` and the `chromatic` job.
 
 **4. Where do the email templates and the website header and footer live?**
 [Issue #404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)
