@@ -8,10 +8,19 @@ import { DomainsPage, type DomainsPageProps } from './DomainsPage';
 
 const rows = (...labels: string[]): DomainCardItem[] => labels.map((label) => ({ id: label, label }));
 
-/** The Super Admin's two lists. */
+/**
+ * The Super Admin's three lists. Projects (today's Global Tags, moved over) and Categories are the same in every domain: the AV form's
+ * Project field and the Tags field's Category group read them (AV VCP-14316, Figma `2357:26455`).
+ */
 const LISTS: TagManagementList[] = [
   { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Product', 'BESA Content', 'BESA Partner') },
-  { id: 'global-tags', title: 'Global Tags', items: rows('Bug', 'New Feature', 'Improvement') },
+  {
+    id: 'projects',
+    title: 'Projects',
+    noun: 'Project',
+    items: rows('VCP', 'OfferPump', 'WHU', 'NT', 'CAF', 'QA1000', 'SelfieCash', 'OfferPump MA', 'Peathena', 'Landers', 'COJ'),
+  },
+  { id: 'categories', title: 'Categories', noun: 'Category', items: rows('Bug', 'Improvement', 'New Feature') },
 ];
 
 /** What the app does: it owns the lists, and changes them when it is asked. */
@@ -41,7 +50,7 @@ const meta = {
       story: OVERLAY_DOCS_STORY,
       description: {
         component:
-          'The main content of the Super Admin’s Domains page: the title, then the Domains and Global Tags cards with their dialogs, laid out once. It goes in `AppShell`’s `page` slot; the app only passes the lists.',
+          'The main content of the Super Admin’s Domains page: the title, then the Domains, Projects and Categories cards with their dialogs, laid out once. It goes in `AppShell`’s `page` slot; the app only passes the lists.',
       },
     },
   },
@@ -58,14 +67,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The page: its title, then the two lists. **Add New** opens the dialog, and the new name lands in its card. */
+/** The page: its title, then the three lists. **Add New** opens the dialog, and the new name lands in its card. */
 export const Default: Story = {
   args: { management: { lists: LISTS } },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('heading', { level: 1, name: 'Domains' })).toBeVisible();
     const domains = c.getByRole('region', { name: 'Domains' });
-    await expect(c.getByRole('region', { name: 'Global Tags' })).toBeVisible();
+    await expect(c.getByRole('region', { name: 'Projects' })).toBeVisible();
+    await expect(c.getByRole('region', { name: 'Categories' })).toBeVisible();
 
     await userEvent.click(within(domains).getByRole('button', { name: /Add New/ }));
     const dialog = await screen.findByRole('dialog', { name: /Add a new Domain/ });
