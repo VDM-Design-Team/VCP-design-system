@@ -222,6 +222,8 @@ Contrast, measured (4.5:1 for text, 3:1 for graphics), light / dark:
 - Every click opens the panel, whatever is behind it (a mouse, a screen reader, voice control, `element.click()`); Enter and Space are handled on key down.
 - Rows pick on a prevented `mousedown`, so a click never blurs the field mid-pick.
 - "+N" is a real button (`aria-expanded`, `aria-controls` the tags, named "Show 3 more"); opened out it becomes "Show less". A removed tag is announced politely ("Removed Bug, 4 selected") and focus moves to the neighbouring ✕.
+- In a `Field`, its helper or error describes the trigger (`aria-describedby`), as it does any control (fixed
+  December 2026: it used to be dropped).
 - With `error`, the message is tied to the field with `aria-describedby`, and the border and text turn critical; colour is never the only signal, because the message says what is wrong.
 - **Select all is an `option`** in the same listbox, the first stop for the arrow keys. It is `aria-selected` once
   every option that can be picked is; its mixed box is decoration, since an option can't be "mixed". What it did is

@@ -11,4 +11,7 @@ bump: minor
 - **`CheckboxMark`'s `indeterminate`**: the checkbox's mixed state (the same fill, a dash), matched against `Checkbox`
   by the `Mark` story's test.
 
+- **Fix: `SearchSelect` in a `Field` is described by the field's helper or error.** The `aria-describedby` a `Field`
+  passes used to be dropped, so a screen reader never heard the helper.
+
 Nothing is renamed or removed.

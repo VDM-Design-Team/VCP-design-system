@@ -366,6 +366,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
       id,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
       onBlur,
       onKeyDown: onWrapperKeyDown,
       ...props
@@ -963,7 +964,8 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
               aria-label={ariaLabel}
               aria-labelledby={triggerName}
               aria-invalid={isInvalid || undefined}
-              aria-describedby={error || isWarning ? errorId : undefined}
+              /* A `Field`'s helper or error, then this field's own message: both are heard with the field. */
+              aria-describedby={[ariaDescribedBy, error || isWarning ? errorId : undefined].filter(Boolean).join(' ') || undefined}
               disabled={disabled}
               onKeyDown={(e) => onKeyDown(e, false)}
               /* Enter and Space are handled on keydown, which also stops the click the browser

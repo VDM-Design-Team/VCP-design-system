@@ -875,6 +875,8 @@ export const InAField: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /Assignee/ });
     await expect(trigger).toBeVisible();
+    /* The Field's helper is heard with the field (it was dropped before December 2026). */
+    await expect(trigger).toHaveAccessibleDescription('Who is doing the work.');
     /* The label focuses the field, as it does a native Select, and does not open the panel. */
     await userEvent.click(canvas.getByText('Assignee'));
     await expect(trigger).toHaveFocus();
