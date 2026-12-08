@@ -10,7 +10,7 @@ import { Tag, type TagProps } from '../../atoms/tag';
  * **The vocabulary is open, and deliberately so.** An AV's flow is a fixed
  * spine with a per-domain middle: the flow board's `Custom Statuses` section
  * sits between `Accepted` and `Completed` and holds one chain per domain.
- * Two domains are defined today — Design has one step, Development has five —
+ * Two domains are defined today — Product has one step, Development has five —
  * and a domain can add steps and rename them, so those names are data and
  * cannot be enumerated here (issue #68). More domains may follow; nothing
  * here counts them.

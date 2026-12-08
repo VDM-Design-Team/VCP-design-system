@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AVPage, type AVPageProps } from './AVPage';
 import { DescriptionCard } from '../../components/description-card';
+import type { FlowChoiceValue } from '../../components/flow-choice';
 import type { DetailCardValue } from '../detail-card';
 import { backloggedBanner, rejectedBanner } from './avBanners';
 
@@ -87,7 +88,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The main content of an Added Value’s page, to read or to edit: the header, then the left column (title, the four description blocks, multipart, status history, ' +
+          'The main content of an Added Value’s page, to read or to edit: the header, then the left column (title, multipart, the four description blocks, status history, ' +
           'comments or initiate) and the right (the detail card and the deliverables). The page passes each piece’s own props; a section shows only when it is passed.',
       },
     },
@@ -173,6 +174,44 @@ export const BackloggedInAnotherDomain: Story = {
   },
 };
 
+/** An AV initiated to other domains, turned down in two of them: one banner for each, one under another, above the title. */
+export const SeveralBanners: Story = {
+  args: {
+    banner: [
+      rejectedBanner({ domain: 'Development', message: 'Out of scope for this cycle.' }),
+      backloggedBanner({ domain: 'Content', message: 'Waiting on the new copy guidelines.' }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const rejected = c.getByText('This Added Value was rejected in Development Domain');
+    const backlogged = c.getByText('This Added Value was moved to the backlog in Content Domain');
+    await expect(rejected).toBeVisible();
+    await expect(backlogged).toBeVisible();
+    /* In the order given, both above the title. */
+    await expect(rejected.compareDocumentPosition(backlogged) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(backlogged.compareDocumentPosition(c.getByRole('heading', { name: 'Some Title Here' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+};
+
+/** A parent of a multipart set: its parts come first, under the title, then the four blocks. */
+export const ReadingAParent: Story = {
+  args: {
+    multipart: {
+      hint: 'This Added Value is split into parts. Each part is tracked on its own; the Added Value is done when every part is completed.',
+      parts: [
+        { id: 1, title: '(1/2) Parent AV Title is Here', status: 'Completed' },
+        { id: 2, title: '(2/2) Parent AV Title is Here', status: 'In Progress' },
+      ],
+      onOpenPart: fn(),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(inOrder(c, ['Some Title Here', 'Multipart', 'Problems', 'Solutions', 'Acceptance', 'Desired outcome', 'Status History'])).toBe(true);
+  },
+};
+
 /** `actions.confirmDiscard`: Discard asks first ("Are you sure you want to discard this Added Value?"), and `onDiscard` fires only on Confirm. */
 export const DiscardAsksFirst: Story = {
   args: { ...EDIT, actions: { ...EDIT.actions!, onDiscard: fn(), confirmDiscard: true } },
@@ -221,7 +260,73 @@ export const Editing: Story = {
   },
 };
 
-/** A draft being read: the same page with the draft's buttons, and only the sections it has. */
+const DESIGN_FLOWS = [
+  { id: 'd-dev', name: 'Design, then build', steps: ['Design', 'Development'] },
+  { id: 'd-dev-d', name: 'Design, build, design review', steps: ['Product', 'Development', 'Product'] },
+];
+
+/**
+ * To edit, with flows (V2 Flows, AV VCP-14289): the **Flow** card under "Initiate to other Domains". Initiating makes a
+ * copy for each domain at once; a flow sends this one through domains in turn. The Admin sees the choice when accepting.
+ */
+export const EditingWithAFlow: Story = {
+  args: {
+    ...EDIT,
+    flow: {
+      domain: 'Product',
+      flows: DESIGN_FLOWS,
+      value: { mode: 'local' },
+      onChange: fn(),
+      flowHint: 'Product works on it first, then the flow’s other domains, one after another. The Admin sees your choice when accepting it, and can change it.',
+    },
+  },
+  render: function Render(args: AVPageProps) {
+    const [value, setValue] = React.useState<FlowChoiceValue>({ mode: 'flow', flowId: 'd-dev-d' });
+    return <AVPage {...args} flow={args.flow && { ...args.flow, value, onChange: setValue }} />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const initiate = c.getByText('Initiate to other Domains');
+    const flow = c.getByRole('group', { name: 'Flow' });
+    // The Flow card comes after "Initiate to other Domains".
+    await expect(initiate.compareDocumentPosition(flow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(c.getByRole('list', { name: 'Route of Design, build, design review' })).toBeInTheDocument();
+  },
+};
+
+/**
+ * Reading an AV that goes through a flow (V2 Flows): the **Flow** card under the detail card. This is Product's visit,
+ * Completed, while the flow carries on in Development: the card selects Development, where the flow is now.
+ */
+export const ReadingOnAFlow: Story = {
+  args: {
+    journey: {
+      flowName: 'Build, test, then final review',
+      activeId: 'v2',
+      flowStatus: 'in-progress',
+      visits: [
+        { id: 'v1', domain: 'Product', status: 'Completed' },
+        { id: 'v2', domain: 'Development', status: 'In Progress' },
+        { id: 'v3', domain: 'Quality Assurance' },
+        { id: 'v4', domain: 'Product' },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const flow = c.getByRole('region', { name: 'Flow' });
+    // In the right column, after the detail card and before the deliverables.
+    const deliverables = c.getAllByRole('heading', { name: /Deliverables/ }).at(-1) as HTMLElement;
+    await expect(flow.compareDocumentPosition(deliverables) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const steps = within(within(flow).getByRole('list', { name: 'Route of Build, test, then final review' })).getAllByRole('listitem');
+    await expect(steps[1]).toHaveTextContent('Development, now here: In Progress');
+  },
+};
+
+/**
+ * A draft being read: its ⋮ menu and no status buttons, as Figma draws it (`AV in Draft Status`, 1331:26533): a Draft is submitted from its
+ * edit page. The pattern leaves them out for a Draft by itself. Only the sections it has.
+ */
 export const ReadingADraft: Story = {
   args: {
     ...VIEW,
@@ -236,6 +341,9 @@ export const ReadingADraft: Story = {
     await expect(c.queryByRole('heading', { name: 'Comments' })).toBeNull();
     await expect(c.queryByRole('heading', { name: 'Status History (3)' })).toBeNull();
     await expect(c.getByRole('heading', { name: 'Some Title Here' })).toBeVisible();
+    await expect(c.getByRole('button', { name: 'AV options' })).toBeVisible();
+    await expect(c.queryByRole('group', { name: /^Move this Added Value on/ })).toBeNull();
+    await expect(c.queryByRole('button', { name: /^(Save as Draft|Submit)$/ })).toBeNull();
   },
 };
 

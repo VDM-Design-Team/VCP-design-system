@@ -84,9 +84,17 @@ export interface FilterBarCycle {
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
+  /**
+   * Where the field sits. `fields` (default): among the other fields, labelled "Cycle", saying just the code. `top`: in
+   * the top row before Reset Filters, always shown, saying the code and its dates with a calendar glyph, as the
+   * Kanban Board draws it (K1): there the cycle is what the page is of, not one filter among others.
+   */
+  placement?: 'fields' | 'top';
 }
 
 export interface FilterBarSelect {
+  /** The field's label. Priority's is "Priority"; the Kanban Board calls the same field "Urgency". */
+  label?: string;
   options: ReadonlyArray<string | SelectOption>;
   /** `''` shows the placeholder. */
   value?: string;
@@ -124,6 +132,12 @@ export type FilterBarUser = {
     }
 );
 
+/** The fields, by name, for `fieldOrder`. */
+export type FilterBarField = 'priority' | 'tags' | 'status' | 'period' | 'cycle' | 'users';
+
+/** The order the Manage table draws (`940:167946`). */
+const DEFAULT_FIELD_ORDER: readonly FilterBarField[] = ['priority', 'tags', 'status', 'period', 'cycle', 'users'];
+
 export interface FilterBarProps extends React.HTMLAttributes<HTMLDivElement> {
   search?: string;
   onSearchChange?: (value: string) => void;
@@ -144,6 +158,12 @@ export interface FilterBarProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultFiltersOpen?: boolean;
   onFiltersOpenChange?: (open: boolean) => void;
   filtersLabel?: string;
+  /**
+   * The order of the fields. Defaults to the Manage table's: priority, tags, status, period, cycle, then the people.
+   * The Kanban Board puts the people first (Assignee, Team, Urgency, Tags), as V2 does. A field you leave out of the
+   * order is not drawn; `children` always come last.
+   */
+  fieldOrder?: readonly FilterBarField[];
   /** Extra fields, in the same row as the others. */
   children?: React.ReactNode;
 }
@@ -181,6 +201,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
     defaultFiltersOpen = false,
     onFiltersOpenChange,
     filtersLabel = 'Filters',
+    fieldOrder = DEFAULT_FIELD_ORDER,
     children,
     ...props
   },
@@ -196,7 +217,8 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
   /* A cycle's dates read like every date: dd/mm/yyyy, or the person's locale. */
   const cycleRange = (c: FilterBarCycleOption) => dateRange(c.start, c.end);
 
-  const hasFields = !!(period || cycle || status || priority || tags || users?.length || children);
+  const cycleOnTop = cycle?.placement === 'top';
+  const hasFields = !!(period || (cycle && !cycleOnTop) || status || priority || tags || users?.length || children);
   /* With no fields showing (folded away, or none passed) the search takes the room they leave. */
   const showFields = hasFields && open;
   const range = period?.value;
@@ -225,6 +247,169 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
     </div>
   );
   const periodLabel = period?.label ?? 'Date';
+  const { label: priorityLabel = 'Priority', ...prioritySelect } = priority ?? ({} as FilterBarSelect);
+
+  /* Each field, drawn in `fieldOrder`. */
+  const fieldNodes: Record<FilterBarField, React.ReactNode> = {
+    priority:
+      priority &&
+      labelled(
+        ids.priority,
+        priorityLabel,
+        <Select edge="neutral" emphasis="regular" placeholder="Select priority" {...prioritySelect} id={ids.priority} className="w-full min-w-0" />,
+      ),
+    tags:
+      tags &&
+      labelled(
+        ids.tags,
+        'Tags',
+        <SearchSelect
+          edge="neutral"
+          emphasis="regular"
+          multiple
+          display="tags"
+          searchPlaceholder="Search tags"
+          placeholder="Select tags"
+          {...tags}
+          id={ids.tags}
+          className="w-full min-w-0"
+        />,
+        true,
+      ),
+    status:
+      status &&
+      labelled(
+        ids.status,
+        'Status',
+        <SearchSelect
+          edge="neutral"
+          emphasis="regular"
+          multiple
+          display="summary"
+          confirm
+          searchable={false}
+          placeholder="Select status"
+          {...status}
+          id={ids.status}
+          className="w-full min-w-0"
+        />,
+      ),
+    period:
+      period &&
+      labelled(
+        ids.period,
+        periodLabel,
+        <Popover
+          open={periodOpen}
+          onOpenChange={setPeriodOpen}
+          width="auto"
+          align="right"
+          panelClassName="p-0"
+          className="w-full min-w-0"
+          trigger={
+            <button
+              id={ids.period}
+              type="button"
+              /* The visible label first, then the range, so the name starts with what is on screen. */
+              aria-label={periodText ? `${periodLabel}, ${periodText}` : periodLabel}
+              className={cn(
+                'flex h-10 w-full items-center gap-2 rounded-md border border-neutral-outline-border-default bg-surface-elevated px-3 text-left transition-colors',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
+              )}
+            >
+              <Icon name="calendar-blank" size="sm" aria-hidden="true" className="shrink-0 text-text-subtle" />
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate',
+                  /* Regular like the fields beside it: filters read regular (docs/select.md). */
+                  periodText ? 'text-body-sm-regular text-text-primary' : 'text-body-sm-regular text-text-subtle',
+                )}
+              >
+                {periodText ?? period.placeholder ?? 'Select period'}
+              </span>
+            </button>
+          }
+          content={
+            <DatePicker
+              mode="range"
+              dualView={!narrow}
+              mobile={narrow}
+              presets={period.presets}
+              value={range?.start}
+              rangeEnd={range?.end}
+              onRangeChange={(start, end) => {
+                period.onChange?.(end ? { start, end } : { start });
+                if (end) setPeriodOpen(false);
+              }}
+              onClear={() => {
+                period.onChange?.({});
+                setPeriodOpen(false);
+              }}
+              className="shadow-none"
+            />
+          }
+        />,
+        true,
+      ),
+    cycle:
+      cycle &&
+    !cycleOnTop &&
+      labelled(
+        ids.cycle,
+        'Cycle',
+        <SearchSelect
+          edge="neutral"
+          emphasis="regular"
+          id={ids.cycle}
+          placeholder={cycle.placeholder ?? 'Select cycle'}
+          searchPlaceholder="Search cycles"
+          value={cycle.value ?? ''}
+          onChange={cycle.onChange}
+          /* The row says everything (and search matches the dates); the field says the code. */
+          options={cycle.options.map((c) => ({
+            value: c.value,
+            label: `${c.code} (${cycleRange(c)})`,
+            shortLabel: c.code,
+          }))}
+          renderOption={(option) => {
+            const c = cycle.options.find((x) => x.value === option.value);
+            return c ? (
+              <span className="min-w-0 truncate">
+                <span className="text-label-sm-bold text-text-primary">{c.code}</span>
+                {/* The space is its own text node: a leading space inside an inline span is dropped from the accessible name. */}
+                {' '}
+                <span className="text-label-sm-regular">{`(${cycleRange(c)})`}</span>
+              </span>
+            ) : (
+              option.label
+            );
+          }}
+          className="w-full min-w-0"
+        />,
+        true,
+      ),
+    users:
+      users?.map(({ label, placeholder, ...rest }, i) =>
+      labelled(
+        ids.user(i),
+        label,
+        <SearchSelect
+          edge="neutral"
+          emphasis="regular"
+          {...({
+            id: ids.user(i),
+            placeholder: placeholder ?? `Select ${label.toLowerCase()}`,
+            searchPlaceholder: 'Search by name',
+            rows: 'avatar',
+            /* One person: a ✕ empties the field (Figma's "Filter by Assignee and Clear", 940:171256). */
+            ...(rest.multiple ? {} : { clearable: true }),
+            ...rest,
+            className: 'w-full min-w-0',
+          } as SearchSelectProps)}
+        />,
+      ),
+      ),
+  };
 
   return (
     <div ref={ref} className={cn('flex flex-col gap-4 font-sans', className)} {...props}>
@@ -241,6 +426,22 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
           className="w-full md:max-w-80"
         />
         <div className="flex items-center justify-end gap-2">
+          {cycle && cycleOnTop && (
+            <SearchSelect
+              edge="neutral"
+              emphasis="regular"
+              aria-label="Cycle"
+              leadingIcon="calendar-dots"
+              placeholder={cycle.placeholder ?? 'Select cycle'}
+              searchPlaceholder="Search cycles"
+              value={cycle.value ?? ''}
+              onChange={cycle.onChange}
+              /* On top the field says it all: the code and its dates, as K1 draws it. */
+              options={cycle.options.map((c) => ({ value: c.value, label: `${c.code} (${cycleRange(c)})` }))}
+              /* 304: the code and both dates fit beside the calendar and the caret. */
+              className="w-76 min-w-0"
+            />
+          )}
           <Button variant="tertiary" onClick={onReset}>
             {resetLabel}
           </Button>
@@ -264,157 +465,9 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
           id={fieldsId}
           className={cn(open ? 'grid grid-cols-2 items-start gap-x-4 gap-y-3 md:grid-cols-3 lg:grid-cols-6' : 'hidden')}
         >
-          {priority &&
-            labelled(
-              ids.priority,
-              'Priority',
-              <Select edge="neutral" emphasis="regular" placeholder="Select priority" {...priority} id={ids.priority} className="w-full min-w-0" />,
-            )}
-          {tags &&
-            labelled(
-              ids.tags,
-              'Tags',
-              <SearchSelect
-                edge="neutral"
-                emphasis="regular"
-                multiple
-                display="tags"
-                searchPlaceholder="Search tags"
-                placeholder="Select tags"
-                {...tags}
-                id={ids.tags}
-                className="w-full min-w-0"
-              />,
-              true,
-            )}
-          {status &&
-            labelled(
-              ids.status,
-              'Status',
-              <SearchSelect
-                edge="neutral"
-                emphasis="regular"
-                multiple
-                display="summary"
-                confirm
-                searchable={false}
-                placeholder="Select status"
-                {...status}
-                id={ids.status}
-                className="w-full min-w-0"
-              />,
-            )}
-          {period &&
-            labelled(
-              ids.period,
-              periodLabel,
-              <Popover
-                open={periodOpen}
-                onOpenChange={setPeriodOpen}
-                width="auto"
-                align="right"
-                panelClassName="p-0"
-                className="w-full min-w-0"
-                trigger={
-                  <button
-                    id={ids.period}
-                    type="button"
-                    /* The visible label first, then the range, so the name starts with what is on screen. */
-                    aria-label={periodText ? `${periodLabel}, ${periodText}` : periodLabel}
-                    className={cn(
-                      'flex h-10 w-full items-center gap-2 rounded-md border border-neutral-outline-border-default bg-surface-elevated px-3 text-left transition-colors',
-                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
-                    )}
-                  >
-                    <Icon name="calendar-blank" size="sm" aria-hidden="true" className="shrink-0 text-text-subtle" />
-                    <span
-                      className={cn(
-                        'min-w-0 flex-1 truncate',
-                        /* Regular like the fields beside it: filters read regular (docs/select.md). */
-                        periodText ? 'text-body-sm-regular text-text-primary' : 'text-body-sm-regular text-text-subtle',
-                      )}
-                    >
-                      {periodText ?? period.placeholder ?? 'Select period'}
-                    </span>
-                  </button>
-                }
-                content={
-                  <DatePicker
-                    mode="range"
-                    dualView={!narrow}
-                    mobile={narrow}
-                    presets={period.presets}
-                    value={range?.start}
-                    rangeEnd={range?.end}
-                    onRangeChange={(start, end) => {
-                      period.onChange?.(end ? { start, end } : { start });
-                      if (end) setPeriodOpen(false);
-                    }}
-                    onClear={() => {
-                      period.onChange?.({});
-                      setPeriodOpen(false);
-                    }}
-                    className="shadow-none"
-                  />
-                }
-              />,
-              true,
-            )}
-          {cycle &&
-            labelled(
-              ids.cycle,
-              'Cycle',
-              <SearchSelect
-                edge="neutral"
-                emphasis="regular"
-                id={ids.cycle}
-                placeholder={cycle.placeholder ?? 'Select cycle'}
-                searchPlaceholder="Search cycles"
-                value={cycle.value ?? ''}
-                onChange={cycle.onChange}
-                /* The row says everything (and search matches the dates); the field says the code. */
-                options={cycle.options.map((c) => ({
-                  value: c.value,
-                  label: `${c.code} (${cycleRange(c)})`,
-                  shortLabel: c.code,
-                }))}
-                renderOption={(option) => {
-                  const c = cycle.options.find((x) => x.value === option.value);
-                  return c ? (
-                    <span className="min-w-0 truncate">
-                      <span className="text-label-sm-bold text-text-primary">{c.code}</span>
-                      {/* The space is its own text node: a leading space inside an inline span is dropped from the accessible name. */}
-                      {' '}
-                      <span className="text-label-sm-regular">{`(${cycleRange(c)})`}</span>
-                    </span>
-                  ) : (
-                    option.label
-                  );
-                }}
-                className="w-full min-w-0"
-              />,
-              true,
-            )}
-          {users?.map(({ label, placeholder, ...rest }, i) =>
-            labelled(
-              ids.user(i),
-              label,
-              <SearchSelect
-                edge="neutral"
-                emphasis="regular"
-                {...({
-                  id: ids.user(i),
-                  placeholder: placeholder ?? `Select ${label.toLowerCase()}`,
-                  searchPlaceholder: 'Search by name',
-                  rows: 'avatar',
-                  /* One person: a ✕ empties the field (Figma's "Filter by Assignee and Clear", 940:171256). */
-                  ...(rest.multiple ? {} : { clearable: true }),
-                  ...rest,
-                  className: 'w-full min-w-0',
-                } as SearchSelectProps)}
-              />,
-            ),
-          )}
+          {fieldOrder.map((name) => (
+            <React.Fragment key={name}>{fieldNodes[name]}</React.Fragment>
+          ))}
           {children}
         </div>
       )}

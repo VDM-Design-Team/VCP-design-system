@@ -32,6 +32,9 @@ import { UrgencyTag, type AVUrgency } from '../../components/urgency-tag';
  *   its own, so Confirm goes through once each has one or the other, and says so under the field otherwise ("Enter feedback, or some for each Added Value.").
  * - **It does nothing itself.** `onConfirm` is the page's cue to make the change, then close, and say so (a toast, or `BulkActionFailedModal` for the ones that failed).
  *   Handoff is not here: it is its own multi-step popup.
+ * - **Some go onto a flow** (`accept-pending`, `proposedFlows`, decided 7 Dec 2026, Figma VCP Pages - Flows, 08): each Added Value whose initiator proposed a flow is accepted onto it, as accepting it alone
+ *   would by default, and one line under the field says so: "2 go onto the flow their initiator chose. To change a flow, or keep one in Development, accept that Added Value on its own."
+ *   The dialog changes nothing about it: the page accepts each one onto its own proposed flow.
  * - **The list is collapsed until asked for** (`defaultExpanded`); each line is the reference and the title, cut with "…". **A reference with an `href` is a blue link that opens the Added Value in a new tab**; without one it is plain grey text. Everything resets each time it opens.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add the
@@ -95,6 +98,11 @@ export type BulkActionConfirmModalProps = BaseProps &
     | {
         action: 'accept-pending';
         domain: BulkDomain;
+        /**
+         * How many of the selected Added Values have a flow their initiator proposed, and the name of the domain accepting them ("Development"). Each goes onto its proposed
+         * flow, and a line under the field says so. Leave it out, or give 0, when none has one.
+         */
+        proposedFlows?: { count: number; domain: string };
         onConfirm: (choice: BulkChoice<boolean> | null) => void;
       }
     | {
@@ -112,6 +120,12 @@ export type BulkActionConfirmModalProps = BaseProps &
 const HELPER = 'This will be applied to all selected Added Values unless overridden below.';
 
 const plural = (n: number) => `${n} Added Value${n === 1 ? '' : 's'}`;
+
+/** The line for the Added Values that go onto their initiator's proposed flow (Figma 08 draws the plural). */
+const flowLineFor = (count: number, domain: string): string =>
+  count === 1
+    ? `1 goes onto the flow its initiator chose. To change the flow, or keep it in ${domain}, accept that Added Value on its own.`
+    : `${count} go onto the flow their initiator chose. To change a flow, or keep one in ${domain}, accept that Added Value on its own.`;
 
 const titleFor = (props: BulkActionConfirmModalProps, n: number): string => {
   switch (props.action) {
@@ -301,6 +315,12 @@ export function BulkActionConfirmModal(props: BulkActionConfirmModalProps) {
     return reason.explanation ? <p className="m-0 text-caption-md-regular text-text-tertiary">{reason.explanation}</p> : null;
   };
 
+  /* Accepting Pending ones: the line for those that go onto their initiator's proposed flow, 12 under the field, as Figma 08 draws it. */
+  const flowLine =
+    props.action === 'accept-pending' && props.proposedFlows && props.proposedFlows.count > 0 ? (
+      <p className="m-0 text-caption-md-regular text-text-tertiary">{flowLineFor(props.proposedFlows.count, props.proposedFlows.domain)}</p>
+    ) : null;
+
   const states = spec?.kind === 'check' ? effectiveAll() : [];
   const allOn = states.length > 0 && states.every(Boolean);
   const mixed = states.some(Boolean) && !allOn;
@@ -430,7 +450,14 @@ export function BulkActionConfirmModal(props: BulkActionConfirmModalProps) {
             {target}
           </div>
         )}
-        {bulkField}
+        {flowLine ? (
+          <div className="flex flex-col gap-3">
+            {bulkField}
+            {flowLine}
+          </div>
+        ) : (
+          bulkField
+        )}
         <Divider />
         <div className="flex flex-col gap-4">
           <button

@@ -28,8 +28,8 @@ The header does not know roles. It takes the view switch as data and the filters
 | **Development admin** | Cycle / Quarter | Cycle, year, team, Reset, Export (Cycle view only: the Quarter view's chart has its own) |
 | **Development user** | Cycle / Quarter | Cycle, year, Reset; no team, no export (Cycle view only) |
 | **Super admin** | none | Domain and month (`SuperAdminFilters`, 36 high) |
-| **Design user** | none | none |
-| **Design admin** | not designed yet | not designed yet |
+| **Product user** | none | none |
+| **Product admin** | not designed yet | not designed yet |
 
 The development user and design user rows come from the product's description, not from a Figma frame.
 

@@ -1,2 +1,9 @@
-export { DashboardPage } from './DashboardPage';
-export type { DashboardPageProps, DashboardView, DashboardCycleSections, DashboardQuarterSections } from './DashboardPage';
+export { DashboardPage, DASHBOARD_AUDIENCES } from './DashboardPage';
+export type {
+  DashboardPageProps,
+  DashboardView,
+  DashboardCycleSections,
+  DashboardQuarterSections,
+  DashboardAudience,
+  DashboardAudiencePreset,
+} from './DashboardPage';

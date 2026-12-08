@@ -17,7 +17,7 @@ import type { AVStatus } from '../status-tag';
  * exception: see `pendingDeploy` below, named in issue #60 (7 Sep 2026).
  *
  * It does **not** own the middle any more. Two domains are defined today —
- * Design has one step, Development has five — and their steps are renameable
+ * Product has one step, Development has five — and their steps are renameable
  * (issue #68). Nothing here counts domains, so a third costs no change.
  * The domain passes its ordered `chain`; this derives
  * the moves from position in it, exactly as the flow board draws them: one

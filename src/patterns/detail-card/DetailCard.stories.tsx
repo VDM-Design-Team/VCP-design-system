@@ -49,7 +49,7 @@ const meta = {
       description: {
         component:
           'The facts about one Added Value, down the right of its page. `type` picks which of the four cards it is ' +
-          '(`viewing`, `initiated`, `editing`, `new`), each a fixed list of fields; `domain` trims it (Design has no Cycle). ' +
+          '(`viewing`, `initiated`, `editing`, `new`), each a fixed list of fields; `domain` trims it (Product has no Cycle). ' +
           'Values in as `value`, changes out through `onChange`, dropdown choices as `options`.',
       },
     },
@@ -242,7 +242,7 @@ export const NewAV: Story = {
 
 /** An AV initiated to another domain: an "Initiated to" row, and no people or dates to plan. */
 export const InitiatedToOtherDomain: Story = {
-  args: { type: 'initiated', value: { ...VIEWING, status: 'Initiated', initiatedTo: [{ domain: 'Design', status: 'Initiated' }] } },
+  args: { type: 'initiated', value: { ...VIEWING, status: 'Initiated', initiatedTo: [{ domain: 'Product', status: 'Initiated' }] } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('group', { name: 'Initiated to' })).toBeVisible();
@@ -370,7 +370,7 @@ export const InitiatedAssigneesLocked: Story = {
       ...AVAILABILITY_BASE,
       ...AVAILABILITY_DATES,
       assignees: [{ name: 'John Kestrel', description: 'Assignee', points: 3, availability: 'available' }],
-      initiatedTo: [{ domain: 'Design', status: 'Initiated' }],
+      initiatedTo: [{ domain: 'Product', status: 'Initiated' }],
     },
   },
   play: async ({ canvasElement }) => {
@@ -396,7 +396,7 @@ export const InitiatedToSeveralDomains: Story = {
       ...VIEWING,
       status: 'Initiated',
       initiatedTo: [
-        { domain: 'Design (BESA)', status: 'Initiated' },
+        { domain: 'Product', status: 'Initiated' },
         { domain: 'Development', status: 'In Progress' },
         { domain: 'Content', status: 'Draft' },
         { domain: 'Governance', status: 'Pending' },
@@ -412,8 +412,8 @@ export const InitiatedToSeveralDomains: Story = {
   },
 };
 
-/** Design has no Cycle; Development has every field. */
-export const DesignHasNoCycle: Story = {
+/** Product has no Cycle; Development has every field. */
+export const ProductHasNoCycle: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
   args: { domain: 'design' },

@@ -71,6 +71,31 @@ export type AVMultipart =
     }
   | { kind: 'parent'; /** How many parts are completed. */ completed: number; total: number };
 
+/**
+ * The flow an AV is on, for its row's tag. Every AV of the flow carries the same tag, as every one shows the same Flow
+ * card: `step` (1-based) is the step the flow is at, not this AV's own (decided 3 Dec 2026); with `stopped`, where it
+ * stopped; with `completed`, the last; with `waiting`, the step at an inactive domain where it waits (7 Dec 2026).
+ */
+export interface AVTableFlow {
+  /** Not shown, to keep the row on one line (decided 3 Dec 2026): a screen reader hears it before the step. */
+  name: string;
+  step: number;
+  of: number;
+  /**
+   * The word after the step when the flow isn't simply under way: `paused` (its AV is in the Backlog), `stopped`,
+   * `completed`, or `waiting` (it is at a domain that is inactive, and waits there until it is active again).
+   */
+  state?: 'paused' | 'stopped' | 'completed' | 'waiting';
+}
+
+/** The word each flow state adds to the tag. */
+const FLOW_STATE_WORD: Record<NonNullable<AVTableFlow['state']>, string> = {
+  paused: 'Paused',
+  stopped: 'Stopped',
+  completed: 'Completed',
+  waiting: 'Waiting',
+};
+
 export interface AVTableRow {
   /** The row's identity — used for selection. Give it the AV's real id. */
   id: string;
@@ -82,7 +107,7 @@ export interface AVTableRow {
    * chip on a child, and a coloured edge at the far left of a parent's row. See `AVMultipart`. Deliberately not Figma's two-column cell: see `docs/av-table.md`.
    */
   multipart?: AVMultipart;
-  /** The domain badge beside the title — "VCP", "Design". */
+  /** The domain badge beside the title — "VCP", "Product". */
   domain?: string;
   /** The AV has passed BESA: a green seal after the reference, "BESA Passed" in its tooltip. */
   besaPassed?: boolean;
@@ -90,6 +115,12 @@ export interface AVTableRow {
   rejected?: { reason: string };
   /** The AV was sent back to the backlog: a grey info glyph at the end of the details, `reason` in its tooltip. */
   backlogged?: { reason: string };
+  /**
+   * The AV is on a flow: a tag on the details line, after the domain, with the step the flow is at ("2/2"), and a word
+   * when it isn't simply under way ("2/2 · Paused", "2/3 · Waiting"). The same on every AV of the flow; the flow's name
+   * is heard, not shown.
+   */
+  flow?: AVTableFlow;
   /** Counts under the title. Omit or pass 0 and the glyph disappears. */
   attachments?: number;
   comments?: number;
@@ -316,7 +347,7 @@ export function AVTable({
         );
         /* BESA Passed sits right after the reference, in Figma's `_AV_Table_ID`. */
         const besa = row.besaPassed && <Flag text="BESA Passed" tone="success" icon="seal-check" />;
-        const details = (multipart || row.domain || row.attachments || row.comments || row.rejected || row.backlogged) && (
+        const details = (multipart || row.domain || row.flow || row.attachments || row.comments || row.rejected || row.backlogged) && (
           <div className="flex w-max items-center gap-2">
             {multipart && (
               <MultipartTableTag
@@ -330,6 +361,19 @@ export function AVTable({
             {row.domain && (
               <Tag tone="brand" size="sm">
                 {row.domain}
+              </Tag>
+            )}
+            {row.flow && (
+              <Tag
+                tone="neutral"
+                variant="tonal"
+                size="sm"
+                icon={<Icon name="git-branch" size="sm" aria-hidden="true" />}
+              >
+                {/* The name is heard, not shown: with it the details ran under the next column (decided 3 Dec 2026). */}
+                <span className="sr-only">Flow: {row.flow.name}, </span>
+                {row.flow.step}/{row.flow.of}
+                {row.flow.state ? ` · ${FLOW_STATE_WORD[row.flow.state]}` : ''}
               </Tag>
             )}
             {multipart?.kind === 'child' && (

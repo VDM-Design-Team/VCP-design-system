@@ -25,7 +25,7 @@ const ACCOUNTS = PEOPLE.map((name, i) => ({
   name,
   email: `${name.toLowerCase()}@vdm.technology`,
   /* Sarah is in six, which wrap onto several lines: the tags keep their room above and below. */
-  domains: name === 'Sarah' ? ['Design', 'BESA Content', 'Development', 'Governance', 'Partners', 'QA'] : i % 3 === 2 ? ['Design', 'BESA Content'] : ['Design'],
+  domains: name === 'Sarah' ? ['Product', 'BESA Content', 'Development', 'Governance', 'Partners', 'QA'] : i % 3 === 2 ? ['Product', 'BESA Content'] : ['Product'],
   dateAdded: ago(DAYS[i]),
   days: DAYS[i],
 }));
@@ -196,7 +196,7 @@ export const Loading: Story = {
 /* ---- The whole page: what the table asks for, and what the page does about it. ---- */
 
 const DOMAINS: DomainAccessRow[] = [
-  { id: 'design', domain: 'Design', access: false, admin: false },
+  { id: 'product', domain: 'Product', access: false, admin: false },
   { id: 'content', domain: 'BESA Content', access: false, admin: false },
   { id: 'partner', domain: 'BESA Partner', access: false, admin: false },
   { id: 'test', domain: 'BESA Test', access: false, admin: false },

@@ -1,5 +1,15 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { focusFirstInvalid } from '../../lib/focus-first-invalid';
+import type { FlowUnavailableDomains } from '../../lib/flow-route';
+import {
+  FlowChoice,
+  flowChoiceComplete,
+  initialFlowChoice,
+  type FlowChoiceFlow,
+  type FlowChoiceSuggestion,
+  type FlowChoiceValue,
+} from '../../components/flow-choice';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
 import { Button } from '../../atoms/button';
 import { Checkbox } from '../../atoms/checkbox';
@@ -33,10 +43,41 @@ import { Input } from '../../atoms/input';
  * With fewer than two parts there is nothing to split, so the checkbox is
  * disabled and says why (decided 9 Nov 2026).
  *
+ * **The flow** (`flow`, V2 Flows, AV VCP-14289). Given the domain's flows, the
+ * dialog also asks whether the value stays in the domain or goes through a
+ * flow (`FlowChoice`), with the route and the next domain shown before
+ * Confirm. It opens on the initiator's choice (`flow.suggested`) or, without
+ * one, on keeping it in the domain. Confirm with "Send it through a flow" and
+ * no flow chosen says what is missing and moves focus there; it never accepts
+ * as local work in its place. The chosen flow travels with the answer as
+ * `flowId`.
+ *
+ * **A proposed flow that can't take new AVs** (designed 7 Dec 2026): with
+ * `flow.unavailableDomains`, a flow through a domain where Flows is off or
+ * that is inactive can't be chosen. If it is the initiator's, the dialog
+ * still opens on it, with the error already showing under Which flow ("…
+ * can't take new AVs: Marketing is inactive. Choose another flow, or keep it
+ * in Product."), so the Admin sees it before pressing anything. Confirm does
+ * nothing but move focus there until another flow or the domain is chosen.
+ *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class.
  */
+/** The flow choice: the AV's domain, its flows, and the initiator's choice. */
+export interface AcceptFlowOptions {
+  /** The AV's domain, whose flows these are. */
+  domain: string;
+  flows: readonly FlowChoiceFlow[];
+  /** The flow the initiator chose in the form, if any. */
+  suggested?: FlowChoiceSuggestion;
+  /** Whether the flows have loaded. */
+  status?: 'ready' | 'loading' | 'error';
+  onRetry?: () => void;
+  /** Domains where Flows is off or that are inactive: a flow through one can't be chosen. As `FlowChoice`'s. */
+  unavailableDomains?: FlowUnavailableDomains;
+}
+
 /** One part a multipart value would be split into: a problem set. */
 export interface AcceptMultipartPart {
   /** What the design calls it: "Problem Set 1". */
@@ -52,9 +93,10 @@ export interface AcceptPendingAVModalProps {
   /**
    * Accepted, carrying the decision. With `parts` and multipart ticked,
    * `titles` holds one title per part, trimmed, in order; `''` means "use the
-   * default". The dialog does not close itself.
+   * default". With `flow`, `flowId` is the flow chosen, or absent to keep it
+   * in the domain. The dialog does not close itself.
    */
-  onConfirm: (options: { multipart: boolean; titles?: string[] }) => void;
+  onConfirm: (options: { multipart: boolean; titles?: string[]; flowId?: string }) => void;
   /** Whether the value is split into parts. Controlled. */
   multipart?: boolean;
   onMultipartChange?: (multipart: boolean) => void;
@@ -69,6 +111,11 @@ export interface AcceptPendingAVModalProps {
    * each. Leave it out and the dialog is the checkbox alone.
    */
   parts?: readonly AcceptMultipartPart[];
+  /**
+   * Ask whether it stays in the domain or goes through one of its flows.
+   * Leave it out for the dialog without the choice (no flows feature).
+   */
+  flow?: AcceptFlowOptions;
   title?: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -84,6 +131,7 @@ export function AcceptPendingAVModal({
   onMultipartChange,
   showMultipart = true,
   parts,
+  flow,
   title = 'Are you sure you want to accept this task?',
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
@@ -98,6 +146,17 @@ export function AcceptPendingAVModal({
   /* The titles typed, and which previews are open. Fresh each time it opens. */
   const [titles, setTitles] = React.useState<string[]>([]);
   const [previews, setPreviews] = React.useState<boolean[]>([]);
+  /* The flow choice: the initiator's flow, or kept in the domain. Fresh each time it opens. */
+  const [choice, setChoice] = React.useState<FlowChoiceValue>(() => initialFlowChoice(flow?.suggested));
+  const [tried, setTried] = React.useState(false);
+  const flowRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (open) {
+      setChoice(initialFlowChoice(flow?.suggested));
+      setTried(false);
+    }
+    // Only on opening: the initiator's choice is read as it is then, and a new `flow` object must not undo the Admin's.
+  }, [open]); // eslint-disable-line
   React.useEffect(() => {
     if (open) {
       setTitles([]);
@@ -105,8 +164,20 @@ export function AcceptPendingAVModal({
       setPreviews((parts ?? []).map((_, i) => i === 0));
     }
   }, [open, parts]);
-  const confirm = () =>
-    onConfirm(naming ? { multipart, titles: (parts ?? []).map((_, i) => (titles[i] ?? '').trim()) } : { multipart: multipart && !tooFew });
+  const confirm = () => {
+    if (flow && !flowChoiceComplete(choice, flow.status && flow.status !== 'ready' ? [] : flow.flows, flow.unavailableDomains)) {
+      setTried(true);
+      /* The Flow select, once it says what it needs; while the flows can't be chosen, the answer itself. */
+      requestAnimationFrame(() => {
+        const root = flowRef.current;
+        if (!focusFirstInvalid(root)) root?.querySelector<HTMLElement>('input[type="radio"]:checked')?.focus();
+      });
+      return;
+    }
+    const flowId = flow && choice.mode === 'flow' ? choice.flowId : undefined;
+    const base = naming ? { multipart, titles: (parts ?? []).map((_, i) => (titles[i] ?? '').trim()) } : { multipart: multipart && !tooFew };
+    onConfirm(flowId ? { ...base, flowId } : base);
+  };
 
   return (
     <Modal
@@ -212,6 +283,21 @@ export function AcceptPendingAVModal({
             );
           })}
         </div>
+      )}
+      {flow && (
+        <FlowChoice
+          ref={flowRef}
+          className={cn(showMultipart && 'mt-6')}
+          domain={flow.domain}
+          flows={flow.flows}
+          suggested={flow.suggested}
+          status={flow.status}
+          onRetry={flow.onRetry}
+          unavailableDomains={flow.unavailableDomains}
+          value={choice}
+          onChange={setChoice}
+          showRequired={tried}
+        />
       )}
     </Modal>
   );

@@ -27,7 +27,7 @@ const meta = {
   argTypes: {
     userType: {
       control: 'inline-radio',
-      options: ['user', 'admin', 'admin-dev', 'super-admin'],
+      options: ['user', 'user-dev', 'admin', 'admin-dev', 'super-admin'],
     },
     collapsed: { control: 'boolean' },
     showDomainSelector: { control: 'boolean' },
@@ -126,7 +126,7 @@ export const EveryUserType: Story = {
        height and "Report a problem" sits at the bottom of each — the gap
        above it, at least the rail's own 32, shows it is pinned there. */
     <div className="flex gap-6 overflow-x-auto bg-surface-canvas p-6">
-      {(['user', 'admin', 'admin-dev', 'super-admin'] as SidebarUserType[]).map((t) => (
+      {(['user', 'user-dev', 'admin', 'admin-dev', 'super-admin'] as SidebarUserType[]).map((t) => (
         <div key={t} className="flex flex-col gap-2">
           <p className="text-label-sm-medium text-text-tertiary">{t}</p>
           <Sidebar userType={t} active="dashboard" className="flex-1 rounded-md border" />
@@ -246,8 +246,8 @@ export const SubRowNavigation: Story = {
 export const WithDomainSelector: Story = {
   args: {
     showDomainSelector: true,
-    domain: 'Design',
-    domains: ['Design', 'Development'],
+    domain: 'Product',
+    domains: ['Product', 'Development'],
   },
   render: function Render(args) {
     const [collapsed, toggle] = useCollapseToggle(args.collapsed);
@@ -259,7 +259,7 @@ export const WithDomainSelector: Story = {
   },
   play: async ({ canvasElement }) => {
     const rail = within(canvasElement);
-    const trigger = rail.getByRole('button', { name: 'Domain: Design. Change domain' });
+    const trigger = rail.getByRole('button', { name: 'Domain: Product. Change domain' });
     await userEvent.click(trigger);
     const menu = await rail.findByRole('menu');
     /* Flush to the trigger: as wide as it, and no wider (a fixed panel's

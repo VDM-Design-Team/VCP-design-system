@@ -151,8 +151,54 @@ export const AcceptPendingOther: Story = {
   },
 };
 
-/** Accept: development asks **Require Cypress Test Script**, design asks **Copy to Dev**, anything else asks nothing. */
-export const AcceptDevelopmentAndDesign: Story = {
+/** Figma 08's three Pending Added Values: two have a flow their initiator chose. */
+const FLOW_ITEMS = [
+  { href: '#/added-values/VCP-1201', ref: 'VCP-1201', title: 'Supplier scorecard on the planning page' },
+  { href: '#/added-values/VCP-1204', ref: 'VCP-1204', title: 'Holiday registry export' },
+  { href: '#/added-values/VCP-1205', ref: 'VCP-1205', title: 'Filters for the notification inbox' },
+];
+
+/**
+ * Accept Pending, some with a proposed flow (decided 7 Dec 2026, Figma VCP Pages - Flows, 08): each goes onto the flow its initiator chose, and one line under the field says so. To change a
+ * flow, or keep one in the domain, that Added Value is accepted on its own.
+ */
+export const AcceptPendingWithFlows: Story = {
+  render: () => (
+    <BulkActionConfirmModal
+      open
+      onClose={fn()}
+      onConfirm={fn()}
+      action="accept-pending"
+      domain="development"
+      proposedFlows={{ count: 2, domain: 'Development' }}
+      items={FLOW_ITEMS}
+      defaultExpanded
+    />
+  ),
+  play: async () => {
+    const d = await dialog('Accept 3 Pending Added Values');
+    await expect(
+      d.getByText('2 go onto the flow their initiator chose. To change a flow, or keep one in Development, accept that Added Value on its own.'),
+    ).toBeVisible();
+  },
+};
+
+/** One with a flow, in Product (no field there): the line alone, in the singular. */
+export const AcceptPendingOneFlow: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept-pending" domain="design" proposedFlows={{ count: 1, domain: 'Product' }} items={ITEMS} />
+  ),
+  play: async () => {
+    const d = await dialog('Accept 2 Pending Added Values');
+    await expect(d.getByText('1 goes onto the flow its initiator chose. To change the flow, or keep it in Product, accept that Added Value on its own.')).toBeVisible();
+    await expect(d.queryByRole('checkbox')).toBeNull();
+  },
+};
+
+/** Accept: development asks **Require Cypress Test Script**, Product (`design`) asks **Copy to Dev**, anything else asks nothing. */
+export const AcceptDevelopmentAndProduct: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept" domain="development" items={ITEMS} />,
@@ -161,7 +207,7 @@ export const AcceptDevelopmentAndDesign: Story = {
   },
 };
 
-export const AcceptDesign: Story = {
+export const AcceptProduct: Story = {
   render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={fn()} action="accept" domain="design" items={ITEMS} />,
   play: async () => {
     await expect((await dialog('Accept 2 Added Values')).getByRole('checkbox', { name: 'Copy to Dev' })).toBeVisible();

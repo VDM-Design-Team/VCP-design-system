@@ -40,7 +40,7 @@ const ROWS: AVTableRow[] = [
     id: 'av-3',
     ref: 'VCP-12511',
     title: 'Audit every empty state for copy that blames the reader',
-    domain: 'Design',
+    domain: 'Product',
     comments: 12,
     due: { date: '2027-03-04' },
     urgency: 'Low',
@@ -206,7 +206,7 @@ export const WithActions: Story = {
         {...args}
         onOpen={() => {}}
         actions={(row) => (
-          <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="tertiary" />
+          <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="neutral-tertiary" />
         )}
       />
     </div>
@@ -228,7 +228,7 @@ export const FullyLoaded: Story = {
           onDeleteSelected={() => setSelected([])}
           onOpen={() => {}}
           actions={(row) => (
-            <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="tertiary" />
+            <IconButton icon="dots-three" label={`Actions for ${row.ref}`} variant="neutral-tertiary" />
           )}
           page={page}
           pageCount={25}
@@ -484,6 +484,72 @@ export const Flags: Story = {
     const seal = canvas.getByRole('button', { name: 'BESA Passed' });
     await expect(reference.closest('td')).toBe(seal.closest('td'));
     await expect(Boolean(reference.compareDocumentPosition(seal) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  },
+};
+
+/**
+ * AVs on a flow (FigJam AV · 12, approved 3 Dec 2026): a neutral tag after the domain with the step the flow is at.
+ * Every AV of a flow shows the same tag, as it shows the same Flow card: Product's AV, its part done, says where the flow
+ * is now ("2/2 · Paused"), not its own step. A flow that isn't simply under way says so in words: Paused, Stopped,
+ * Completed. The flow's name is heard, not shown, so a long one can't push the details under the next column.
+ */
+export const OnAFlow: Story = {
+  args: {
+    rows: [
+      { ...ROWS[0], id: 'fl-1', ref: 'VCP-1221', domain: 'Product', status: { status: 'Completed' }, flow: { name: 'Build in Development', step: 2, of: 2, state: 'paused' } },
+      { ...ROWS[1], id: 'fl-2', ref: 'VCP-1231', domain: 'Development', status: { status: 'Backlog' }, flow: { name: 'Build in Development', step: 2, of: 2, state: 'paused' } },
+      { ...ROWS[2], id: 'fl-3', ref: 'VCP-1232', domain: 'Development', status: { status: 'Rejected' }, flow: { name: 'Build in Development', step: 2, of: 2, state: 'stopped' } },
+      { ...ROWS[3], id: 'fl-4', ref: 'VCP-1233', domain: 'Development', status: { status: 'Completed' }, flow: { name: 'Build and check', step: 2, of: 2, state: 'completed' } },
+      {
+        ...ROWS[0],
+        id: 'fl-5',
+        ref: 'VCP-1240',
+        domain: 'Product',
+        status: { status: 'In Progress' },
+        flow: { name: 'Build, test, then a final review in Product', step: 1, of: 4 },
+      },
+    ],
+  },
+  render: (args) => (
+    <div className="bg-surface-canvas p-6">
+      <AVTable {...args} onOpen={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    /* The Tag and its label span both hold the whole text: any match will do. */
+    const tag = (text: string) => canvas.getAllByText((_, el) => el?.textContent === text);
+    /* Both AVs of the paused flow: the same tag. */
+    await expect(new Set(tag('Flow: Build in Development, 2/2 · Paused').map((el) => el.closest('tr'))).size).toBe(2);
+    await expect(tag('Flow: Build in Development, 2/2 · Stopped')).not.toHaveLength(0);
+    await expect(tag('Flow: Build and check, 2/2 · Completed')).not.toHaveLength(0);
+    await expect(tag('Flow: Build, test, then a final review in Product, 1/4')).not.toHaveLength(0);
+    /* The name is only in visually hidden text. */
+    const name = canvas.getByText((_, el) => el?.textContent === 'Flow: Build, test, then a final review in Product, ' && el.tagName === 'SPAN');
+    await expect(name).toHaveClass('sr-only');
+  },
+};
+
+/**
+ * A flow waiting at an inactive domain (Figma VCP Pages - Flows, 05c, 7 Dec 2026): the tag's fourth word, "Waiting".
+ * Product's AV, its part done, and Marketing's, Pending there, carry the same tag.
+ */
+export const OnAFlowThatWaits: Story = {
+  args: {
+    rows: [
+      { ...ROWS[0], id: 'fw-1', ref: 'VCP-1250', domain: 'Product', status: { status: 'Completed' }, flow: { name: 'Marketing first', step: 2, of: 3, state: 'waiting' } },
+      { ...ROWS[1], id: 'fw-2', ref: 'VCP-1251', domain: 'Marketing', status: { status: 'Pending' }, flow: { name: 'Marketing first', step: 2, of: 3, state: 'waiting' } },
+    ],
+  },
+  render: (args) => (
+    <div className="bg-surface-canvas p-6">
+      <AVTable {...args} onOpen={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tags = canvas.getAllByText((_, el) => el?.textContent === 'Flow: Marketing first, 2/3 · Waiting');
+    await expect(new Set(tags.map((el) => el.closest('tr'))).size).toBe(2);
   },
 };
 

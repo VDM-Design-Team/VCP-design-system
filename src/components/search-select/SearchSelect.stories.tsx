@@ -293,6 +293,41 @@ export const RegularForFilters: Story = {
   },
 };
 
+/**
+ * `leadingIcon`: a glyph before the value. The Kanban Board's cycle field (Figma K1) carries the calendar; the field is
+ * still named by its label and value, never the glyph.
+ */
+export const LeadingIcon: Story = {
+  render: () => (
+    /* 304, as the Kanban Board gives it: the code and both dates fit. */
+    <div className="w-76">
+      <SearchSelect
+        aria-label="Cycle"
+        edge="neutral"
+        emphasis="regular"
+        leadingIcon="calendar-dots"
+        searchPlaceholder="Search cycles"
+        fullWidth
+        options={[
+          { value: 'c46', label: 'C46 (27/11/2026 - 10/12/2026)' },
+          { value: 'c47', label: 'C47 (11/12/2026 - 24/12/2026)' },
+        ]}
+        value="c46"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const field = canvasElement.querySelector('button[aria-haspopup="listbox"]') as HTMLElement;
+    await expect(field).toHaveAccessibleName(/^Cycle/);
+    await expect(field).toHaveTextContent('C46 (27/11/2026 - 10/12/2026)');
+    /* At 304 nothing is cut. */
+    const text = field.querySelector('.truncate') as HTMLElement;
+    await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+    /* The glyph is drawn, not read. */
+    await expect(field.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  },
+};
+
 /** The search box is the combobox: arrows move, Enter picks, Escape closes and returns focus. */
 export const Keyboard: Story = {
   tags: ['!dev', '!autodocs'],

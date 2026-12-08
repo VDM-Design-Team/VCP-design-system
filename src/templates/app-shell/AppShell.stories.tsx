@@ -194,7 +194,7 @@ const PlaygroundRail = ({
   onToggleCollapse: () => void;
 }) => {
   const [active, setActive] = React.useState('dashboard');
-  const [domain, setDomain] = React.useState('Design');
+  const [domain, setDomain] = React.useState('Product');
   return (
     <Sidebar
       userType={userType}
@@ -209,7 +209,7 @@ const PlaygroundRail = ({
       onToggleCollapse={onToggleCollapse}
       showDomainSelector={domainSelector}
       domain={domain}
-      domains={['Design', 'Development']}
+      domains={['Product', 'Development']}
       onDomainChange={setDomain}
     />
   );
@@ -285,9 +285,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
     userType: {
       name: 'User type',
-      description: 'Which of the four rails the design draws (`userType`).',
+      description: 'Which of the five rails the design draws (`userType`).',
       ...select('Sidebar', {
         user: 'User',
+        'user-dev': 'User Dev',
         admin: 'Admin',
         'admin-dev': 'Admin Dev',
         'super-admin': 'Super Admin',
@@ -539,7 +540,7 @@ export const WithAPagePattern: Story = {
       <ContactsPage
         table={{
           rows: [
-            { id: 1, email: 'michael.ross@example.com', subject: 'Access to the Design domain', message: 'Could someone give me access to the Design domain?' },
+            { id: 1, email: 'michael.ross@example.com', subject: 'Access to the Product domain', message: 'Could someone give me access to the Product domain?' },
             { id: 2, email: 'sara.lind@example.com', subject: 'Capacity points look wrong', message: 'My capacity for Cycle 27 shows 0 points.' },
           ],
           page: 1,

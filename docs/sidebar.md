@@ -65,9 +65,10 @@ starts being used routinely, the vocabulary has moved and this should follow.
 | User type | Rows |
 |---|---|
 | `user` | Dashboard, My Values, Assigned, Drafts, Task Log Trail, Holiday Registry, Archive▾ |
-| `admin` | Dashboard, My Values, Manage, Assigned, Drafts, Task Log Trail, Archive▾ |
-| `admin-dev` | + Planning▾ |
-| `super-admin` | Dashboard, Accounts, Domains, Domain Budget, Contact List |
+| `user-dev` | + Kanban Board, after My Values |
+| `admin` | Dashboard, My Values, Manage, Assigned, Drafts, Task Log Trail, Flows, Archive▾ |
+| `admin-dev` | + Kanban Board, after My Values; + Planning▾ |
+| `super-admin` | Dashboard, Accounts, Domains, Domain Budget, Flows, Contact List |
 
 ▾ = has sub-items. `Archive` opens Completed / Rejected / Backlogs;
 `Planning` opens Planning List / Gantt Chart / Holiday Registry.
@@ -80,6 +81,17 @@ resolved version.)
 
 **A super admin's Domain Budget** (`domain-budget`, the `wallet` glyph) is where every domain's points for a quarter
 are set, as Figma's super admin rail draws it (Domain Budget Edit, `696:54963`).
+
+**Flows** (`flows`, the `git-branch` glyph) is where an Admin or the super admin manages the routes that send an AV
+through several domains (V2 Flows, AV VCP-14289; the page is `FlowsPage`). An Admin's sits after Task Log Trail; the
+super admin's before Contact List, where V2 had it (decided 2 December 2026). A user's rail has none yet: letting a
+domain's users see its flows waits on the Domains AV (VCP-14294).
+
+**Kanban Board** (`kanban`, the `kanban` glyph) is the Development domain's board of a cycle's stages (V2 Kanban,
+AV VCP-14299; the page is `KanbanPage`). It sits right after My Values for the domain's Admins and its Users, as the
+Kanban frames draw it (K1, K11; decided 3 December 2026). Only Development has it, so it is in the two `-dev` rails,
+and `user-dev` exists for it: a Development user's rail is a user's plus this row. Page access can still turn the
+page off for a domain's Users or Admins; then the rail drops the row (pass `items`).
 
 ## Sub-rows are destinations
 
@@ -99,6 +111,7 @@ same way; one with its own `href`, `onNavigate` or `selected` keeps them.
 
 **`admin-dev` is not in the Claude Design export.** The export had three
 roles; the design has four, and `Admin Dev` is the only rail with `Planning`.
+`user-dev` came later, with the Kanban Board (3 December 2026).
 
 **`Status` is not a nav item.** It exists in the preset set, with its own
 dropdown, and appears in no rail — confirmed 8 Sep 2026. It is deliberately
@@ -144,7 +157,7 @@ trigger (`surface.neutral.subtle` with a 1px `neutral.outline.border` stroke, ra
 12 horizontal padding and a 40 height, the minimum target, 14 medium in `text.secondary`) with a 20 up-down caret that follows the border's colour through every state, opening the
 system's `Menu` flush to the trigger's width (placed `absolute` inside the rail, so its `w-full` is the trigger's; a `fixed` panel's would be the screen's). The stroke is an addition to the design (design review): it takes the neutral outline family's states, so the border steps darker on hover and holds the pressed step while the menu is open; it is disabled when there are no domains. It is not the native `Select`,
 whose popup the platform draws and a design cannot style. The trigger is named
-"Domain: Design. Change domain" so the current value is announced. The open list marks
+"Domain: Product. Change domain" so the current value is announced. The open list marks
 the current domain too: each item passes `selected`, so it is a `menuitemradio`
 with `aria-checked` and a check icon, not only the trigger.
 

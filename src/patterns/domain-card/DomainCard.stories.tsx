@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { DomainCard, type DomainCardItem } from './DomainCard';
 
 const meta = {
@@ -36,14 +36,14 @@ const items = (...labels: string[]): DomainCardItem[] =>
 export const Domains: Story = {
   args: {
     title: 'Domains',
-    items: items('Design', 'BESA Content', 'BESA Partner'),
+    items: items('Product', 'BESA Content', 'BESA Partner'),
     onAdd: fn(),
     onEdit: fn(),
     onDelete: fn(),
   },
 };
 
-/** Super Admin sees these two; Design Admin sees the rest — the page decides, not the card. */
+/** Super Admin sees these two; Product Admin sees the rest — the page decides, not the card. */
 export const GlobalTags: Story = {
   args: { ...Domains.args, title: 'Global Tags', items: items('Bug', 'New Feature', 'Improvement') },
 };
@@ -164,5 +164,77 @@ export const DragPreviewIsTheRow: Story = {
     /* Gone once the browser has its picture. */
     await waitFor(() => expect(el.isConnected).toBe(false));
     row.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }));
+  },
+};
+
+const DOMAINS: DomainCardItem[] = [
+  { id: 'product', label: 'Product', status: 'active', address: 'product.valuechainplus.com' },
+  { id: 'development', label: 'Development', status: 'active', address: 'development.valuechainplus.com' },
+  { id: 'qa', label: 'Quality Assurance', status: 'active', address: 'quality-assurance.valuechainplus.com' },
+  { id: 'besa-content', label: 'BESA Content', status: 'active', address: 'besa-content.valuechainplus.com' },
+  { id: 'besa-partner', label: 'BESA Partner', status: 'active', address: 'besa-partner.valuechainplus.com' },
+  { id: 'funnels', label: 'Besa Digital Funnels', status: 'inactive', address: 'besa-digital-funnels.valuechainplus.com' },
+];
+
+/** The query is the page's: this harness holds it, as the Domains page does. */
+function SearchableDomains({ initial = '', ...args }: React.ComponentProps<typeof DomainCard> & { initial?: string }) {
+  const [query, setQuery] = React.useState(initial);
+  return <DomainCard {...args} query={query} onQueryChange={setQuery} />;
+}
+
+/**
+ * The Super Admin's Domains list (V2 Domains AV VCP-14294, designed 3 Dec 2026): a search in the card, each domain's status in
+ * words and its address, and one ⋯ on every row: Settings, Rename and Delete. Inactive domains stay in the list.
+ */
+export const DomainsWithSearch: Story = {
+  args: { title: 'Domains', items: DOMAINS, onAdd: fn(), onSettings: fn(), onEdit: fn(), onDelete: fn() },
+  render: (args) => <SearchableDomains {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    const search = c.getByRole('searchbox', { name: 'Search domains by name or address' });
+    await expect(c.getAllByRole('listitem')).toHaveLength(6);
+    await expect(c.getByText('Inactive')).toBeVisible();
+    /* By name, whatever the case. */
+    await userEvent.type(search, 'DEV');
+    await expect(c.getAllByRole('listitem')).toHaveLength(1);
+    await expect(c.getByRole('status')).toHaveTextContent('1 match');
+    await userEvent.click(c.getByRole('button', { name: 'Actions for Development' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }));
+    await expect(args.onSettings).toHaveBeenCalledWith(expect.objectContaining({ id: 'development' }));
+    /* The ✕ empties it and keeps focus in the field. */
+    await userEvent.click(c.getByRole('button', { name: 'Clear search' }));
+    await expect(search).toHaveValue('');
+    await expect(search).toHaveFocus();
+    await expect(c.getAllByRole('listitem')).toHaveLength(6);
+  },
+};
+
+/** A pasted URL finds its domain by the host. */
+export const SearchByPastedUrl: Story = {
+  args: { ...DomainsWithSearch.args },
+  render: (args) => <SearchableDomains {...args} initial="https://quality-assurance.valuechainplus.com/avs?tab=all" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getAllByRole('listitem')).toHaveLength(1);
+    await expect(c.getByText('Quality Assurance')).toBeVisible();
+  },
+};
+
+/** Nothing matches: the card says so, and Clear search empties the field and puts focus back in it. */
+export const SearchNoMatch: Story = {
+  args: { ...DomainsWithSearch.args },
+  render: (args) => <SearchableDomains {...args} initial="marketing" />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { name: 'No domains match your search' })).toBeVisible();
+    await expect(c.getByText('Search by a domain’s name or its address.')).toBeVisible();
+    await waitFor(() => expect(c.getByRole('status')).toHaveTextContent('No domains match your search'));
+    /* The ✕ in the field and the button under the message do the same; this is the button. */
+    const [, clear] = c.getAllByRole('button', { name: 'Clear search' });
+    await userEvent.click(clear);
+    const search = c.getByRole('searchbox', { name: 'Search domains by name or address' });
+    await expect(search).toHaveValue('');
+    await expect(search).toHaveFocus();
+    await expect(c.getAllByRole('listitem')).toHaveLength(6);
   },
 };

@@ -94,7 +94,7 @@ draws it: the avatar's `3xl` size (Figma's XXL).
 - `Modal`'s: a named dialog (the title), focus trapped and returned, Escape closes.
 - Every field has a visible label; an error sits under its field and is announced (`aria-invalid`, `role="alert"`).
 - **Upload** is named "Upload profile photo" (it contains its visible word); the file input behind it is hidden from assistive tech.
-- The access table's boxes are named for their row and column ("Design access").
+- The access table's boxes are named for their row and column ("Product access").
 
 ## Don't
 

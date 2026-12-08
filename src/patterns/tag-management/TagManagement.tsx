@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { ConfirmDeleteModal } from '../confirm-delete-modal';
 import { DomainCard, type DomainCardItem } from '../domain-card';
-import { TagManagementModal } from '../tag-management-modal';
+import { TagManagementModal, type TagManagementModalProps } from '../tag-management-modal';
 
 /**
  * TagManagement — the Admin Panel tab of Settings: the lists an admin keeps (Domains, Global Tags, Domain Tags, Roles, Status, Assignee Types,
@@ -10,7 +10,7 @@ import { TagManagementModal } from '../tag-management-modal';
  * (Add New Tag, Add New Domain, Delete Domain).
  *
  * **The page passes the lists; this draws them and runs the dialogs.** A card's **Add New** opens "Add a new Tag" (or Domain), a row's pencil opens
- * the same form to rename it, and a row's bin asks before deleting. Which lists a person sees (Super Admin: Domains and Global Tags; Design Admin:
+ * the same form to rename it, and a row's bin asks before deleting. Which lists a person sees (Super Admin: Domains and Global Tags; Product Admin:
  * the rest) is the page's choice: pass only those.
  *
  * - **A list's `kind`** is `tag` (the default) or `domain`. It picks the delete question: a domain's is the system's
@@ -22,6 +22,9 @@ import { TagManagementModal } from '../tag-management-modal';
  * - **It is controlled.** `lists` is the truth, and `onAdd`, `onRename`, `onDelete` and `onReorder` only *ask*. A callback may return a promise: the
  *   dialog's button spins until it settles, the dialog closes when it succeeds, and it **stays open when the promise rejects**, so the page can say
  *   why (a toast, say) and the person can try again. A callback that returns nothing closes the dialog at once.
+ * - **The Domains list** (V2 Domains AV VCP-14294, designed 3 Dec 2026). A list's rows can carry a `status` and an `address`; a list
+ *   with `onQueryChange` gets a search (its `query` is the page's, so it is kept when the person comes back); `onSettings` puts a
+ *   **Settings** in the ⋯ menu of a domain list's rows; and `domainAddress` shows, in "Add a new Domain", the address the name makes (`DomainAddressPreview`).
  * - **Focus is never dropped.** A closed dialog gives focus back to what opened it, and a deleted row takes that with it, so after a delete focus
  *   goes to the card's **Add New**.
  *
@@ -41,6 +44,14 @@ export interface TagManagementList {
   noun?: string;
   /** The add button's label. Default "Add New". */
   addLabel?: string;
+  /** The search's text: yours, so it survives leaving and coming back. */
+  query?: string;
+  /** Pass it and the card has a search. */
+  onQueryChange?: (query: string) => void;
+  /** The search's placeholder and accessible name. */
+  searchPlaceholder?: string;
+  /** The line under "No … match your search". */
+  searchHint?: string;
 }
 
 /** What a callback may return: nothing, or a promise the dialog waits for. */
@@ -56,6 +67,18 @@ export interface TagManagementProps extends Omit<React.HTMLAttributes<HTMLDivEle
   onDelete?: (list: TagManagementList, item: DomainCardItem) => Pending;
   /** A list's draggable rows were moved: the whole new order of that list's ids. */
   onReorder?: (list: TagManagementList, ids: string[]) => void;
+  /** **Settings** was chosen in a domain's ⋯ menu: open its page. Only `kind: 'domain'` lists get it. */
+  onSettings?: (list: TagManagementList, item: DomainCardItem) => void;
+  /**
+   * "Add a new Domain": the address the typed name makes, and whether it can be had (`DomainAddressPreview`'s props), with
+   * `onNameChange` to hear each keystroke. Leave it out and the dialog has no preview.
+   */
+  domainAddress?: NonNullable<TagManagementModalProps['address']> & { onNameChange?: (name: string) => void };
+}
+
+/** The preview's own props, without the keystroke callback. */
+function addressProps({ onNameChange: _onNameChange, ...preview }: NonNullable<TagManagementProps['domainAddress']>): NonNullable<TagManagementModalProps['address']> {
+  return preview;
 }
 
 type Dialog =
@@ -63,7 +86,17 @@ type Dialog =
   | { action: 'rename'; listId: string; itemId: string }
   | { action: 'delete'; listId: string; itemId: string };
 
-export function TagManagement({ className, lists, onAdd, onRename, onDelete, onReorder, ...props }: TagManagementProps) {
+export function TagManagement({
+  className,
+  lists,
+  onAdd,
+  onRename,
+  onDelete,
+  onReorder,
+  onSettings,
+  domainAddress,
+  ...props
+}: TagManagementProps) {
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
   const [busy, setBusy] = React.useState(false);
   const cards = React.useRef(new Map<string, HTMLElement | null>());
@@ -117,6 +150,11 @@ export function TagManagement({ className, lists, onAdd, onRename, onDelete, onR
             title={l.title}
             items={l.items}
             addLabel={l.addLabel}
+            query={l.query}
+            onQueryChange={l.onQueryChange}
+            searchPlaceholder={l.searchPlaceholder}
+            searchHint={l.searchHint}
+            onSettings={onSettings && l.kind === 'domain' ? (row) => onSettings(l, row) : undefined}
             onAdd={onAdd ? () => setDialog({ action: 'add', listId: l.id }) : undefined}
             onEdit={onRename ? (row) => setDialog({ action: 'rename', listId: l.id, itemId: row.id }) : undefined}
             onDelete={onDelete ? (row) => setDialog({ action: 'delete', listId: l.id, itemId: row.id }) : undefined}
@@ -133,6 +171,8 @@ export function TagManagement({ className, lists, onAdd, onRename, onDelete, onR
         noun={noun}
         initialName={item?.label}
         loading={busy}
+        address={kind === 'domain' && domainAddress ? addressProps(domainAddress) : undefined}
+        onNameChange={kind === 'domain' ? domainAddress?.onNameChange : undefined}
         onClose={close}
         onSubmit={(name) => {
           if (!list) return;
