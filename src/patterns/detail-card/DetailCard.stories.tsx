@@ -279,7 +279,8 @@ export const NewAV: Story = {
 /**
  * Project and Tags (AV VCP-14316, designed 8 Dec 2026). **Project** is one pick from the same list in every domain,
  * shown as its name, as Type is. **Tags** is one list in two groups, one pick each: the **Category** (required) and
- * the domain's own tag (optional). A second pick in a group replaces the first. The field shows the category, then the
+ * the domain's own tag (optional). No checkboxes: each group's pick is the highlighted row. A second pick in a group replaces
+ * the first, and each pick closes the list (decided 8 Dec 2026), so the field shows what was added: the category, then the
  * domain tag, each with its ✕.
  */
 export const ChoosingProjectAndTags: Story = {
@@ -300,25 +301,34 @@ export const ChoosingProjectAndTags: Story = {
     await userEvent.click(canvas.getByRole('option', { name: 'VCP' }));
     await expect(canvas.queryByRole('option', { name: 'OfferPump' })).toBeNull();
     await expect(canvas.getByRole('button', { name: /^Project/ })).toHaveTextContent('VCP');
-    /* Tags: one list, two groups. */
-    await userEvent.click(canvas.getByRole('button', { name: /^Tags/ }));
+    /* Tags: one list, two groups. Each pick closes it and shows the tag; open it again for the next. */
+    const tags = () => canvas.getByRole('button', { name: /^Tags/ });
+    const pickTag = async (name: string) => {
+      await userEvent.click(tags());
+      await userEvent.click(canvas.getByRole('option', { name }));
+      await expect(canvas.queryByRole('listbox')).toBeNull();
+    };
+    await userEvent.click(tags());
     await expect(canvas.getByRole('group', { name: 'Category · pick one' })).toBeVisible();
     await expect(canvas.getByRole('group', { name: 'Domain Tags · optional' })).toBeVisible();
-    /* A second category replaces the first; so does a second domain tag. */
     await userEvent.click(canvas.getByRole('option', { name: 'Bug' }));
-    await userEvent.click(canvas.getByRole('option', { name: 'Improvement' }));
-    await userEvent.click(canvas.getByRole('option', { name: 'Governance' }));
-    await userEvent.click(canvas.getByRole('option', { name: 'HR' }));
+    await expect(canvas.getByRole('button', { name: 'Remove Bug' })).toBeVisible();
+    /* A second category replaces the first; so does a second domain tag. */
+    await pickTag('Improvement');
+    await pickTag('Governance');
+    await pickTag('HR');
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ project: 'VCP', category: 'Improvement', tags: ['HR'] }),
     );
-    await expect(canvas.getByRole('option', { name: 'Bug' })).toHaveAttribute('aria-selected', 'false');
-    await expect(canvas.getByRole('option', { name: 'Governance' })).toHaveAttribute('aria-selected', 'false');
+    await expect(canvas.queryByRole('button', { name: 'Remove Bug' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Remove Governance' })).toBeNull();
     /* The field: the category first, then the domain tag, each removable. */
-    await userEvent.keyboard('{Escape}');
-    await expect(canvas.getByRole('button', { name: 'Remove Improvement' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Remove HR' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Remove Improvement' }).compareDocumentPosition(canvas.getByRole('button', { name: 'Remove HR' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    /* Open again: each group's pick is the highlighted row. */
+    await userEvent.click(tags());
+    await expect(canvas.getByRole('option', { name: 'Improvement' })).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByRole('option', { name: 'HR' })).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByRole('option', { name: 'Bug' })).toHaveAttribute('aria-selected', 'false');
   },
 };
 

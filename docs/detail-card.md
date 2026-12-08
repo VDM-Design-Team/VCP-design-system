@@ -77,7 +77,7 @@ section `2357:23109`) and drawn on the FigJam board as AV · 13. It replaced the
 | Field | Holds | Picks | Required | Edited | Read |
 |---|---|---|---|---|---|
 | **Project** | `value.project`, from `options.projects`: the same list in every domain (today's Global Tags, moved over) | One. Picking closes the list; another replaces it | Yes | Its name in the field, as Type | A brand tag |
-| **Tags** | `value.category`, from `options.categories` (Bug, Improvement, New Feature), then `value.tags`, from `options.tags` (the domain's own) | One list in two groups, **"Category · pick one"** and **"Domain Tags · optional"**: one pick in each. A second pick in a group replaces the first | The category, yes; a domain tag, never | Removable tags in the field: the category, then the domain tag | Grey tags, the category first |
+| **Tags** | `value.category`, from `options.categories` (Bug, Improvement, New Feature), then `value.tags`, from `options.tags` (the domain's own) | One list in two groups, **"Category · pick one"** and **"Domain Tags · optional"**: one pick in each (`SearchSelect`'s `onePerGroup`). No checkboxes: a group's pick is the highlighted row. A second pick in a group replaces the first, and each pick closes the list, so the tag shows before the next | The category, yes; a domain tag, never | Removable tags in the field: the category, then the domain tag | Grey tags, the category first |
 
 - **The Super Admin keeps the Projects and Categories lists** (on the Domains page: see `docs/domains-page.md`); a
   domain's Admins keep its Domain Tags. The card takes them as `options`.

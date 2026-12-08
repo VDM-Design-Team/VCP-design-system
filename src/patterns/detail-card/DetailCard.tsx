@@ -35,8 +35,8 @@ import { useDateFormat } from '../../lib/format-date';
  * **Project and Tags** (AV VCP-14316, designed 8 Dec 2026): an AV has **one Project**, from the same list in
  * every domain (it replaces Global Tags). **Tags** is one dropdown in two groups, one pick each: its
  * **Category** (Bug, Improvement, New Feature: `value.category`, required to submit) and one of the
- * domain's own tags (`value.tags`, optional). A second pick in a group replaces the first. There is no
- * separate AV Category field.
+ * domain's own tags (`value.tags`, optional). A second pick in a group replaces the first, and each pick
+ * closes the list (`SearchSelect`'s `onePerGroup`). There is no separate AV Category field.
  *
  * Values go in as `value` and come out through `onChange` (editing), and the options for the
  * dropdowns as `options`. **People are added, edited and removed in the card**, as the design's flow
@@ -244,19 +244,10 @@ function tagRows(
   ];
 }
 
-/**
- * The Tags dropdown's change, back to the value: one pick per group, so a new pick in a group replaces the one before it.
- */
-function fromTagPicks(next: readonly string[], before: readonly string[]): Pick<DetailCardValue, 'category' | 'tags'> {
-  const added = next.filter((v) => !before.includes(v));
-  const latest = (key: string) => {
-    const fresh = added.filter((v) => v.startsWith(key));
-    const kept = next.filter((v) => v.startsWith(key));
-    const pick = fresh.length ? fresh[fresh.length - 1] : kept[kept.length - 1];
-    return pick?.slice(key.length);
-  };
-  const category = latest(CATEGORY_KEY);
-  const tag = latest(TAG_KEY);
+/** The Tags dropdown's picks, back to the value: the category, and the one domain tag. */
+function fromTagPicks(next: readonly string[]): Pick<DetailCardValue, 'category' | 'tags'> {
+  const category = next.find((v) => v.startsWith(CATEGORY_KEY))?.slice(CATEGORY_KEY.length);
+  const tag = next.find((v) => v.startsWith(TAG_KEY))?.slice(TAG_KEY.length);
   return { category, tags: tag === undefined ? [] : [tag] };
 }
 
@@ -439,7 +430,8 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
       <Tag size="md" tone="brand">{value.project}</Tag>
     ) : null;
 
-    /* The category first, then the domain's tag: in the field as removable tags, and read as grey tags. */
+    /* The category first, then the domain's tag: in the field as removable tags, and read as grey tags. One pick per group
+       (`onePerGroup`): the picked row is highlighted, a second pick replaces it, and each pick closes the list (8 Dec 2026). */
     const tagPicks = [
       ...(value.category ? [CATEGORY_KEY + value.category] : []),
       ...(value.tags ?? []).map((t) => TAG_KEY + t),
@@ -448,6 +440,7 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
     body.tags = editing ? (
       <SearchSelect
         multiple
+        onePerGroup
         display="tags"
         aria-label="Tags"
         fullWidth
@@ -455,7 +448,7 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
         searchPlaceholder="Search tags"
         options={tagRows(options?.categories, options?.tags, value)}
         value={tagPicks}
-        onChange={(v: string[]) => set(fromTagPicks(v, tagPicks))}
+        onChange={(v: string[]) => set(fromTagPicks(v))}
         error={errors?.category ?? errors?.tags}
         disabled={locked('tags') || locked('category')}
       />

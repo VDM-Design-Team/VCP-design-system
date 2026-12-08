@@ -17,3 +17,10 @@ AV VCP-14316, "Project Selection Refinement", designed in Figma on 8 Dec 2026 an
 Migration: rename `value.projects` (a list) to `value.project` (one name), `errors.projects` to `errors.project` and
 `readOnly: ['projects']` to `readOnly: ['project']`. Keep passing `value.category` and `options.categories`; the card
 now shows them inside Tags, so drop any check for an "AV Category" field. `value.tags` holds at most one domain tag.
+
+### `SearchSelect` — `onePerGroup`: one pick in each group (December 2026)
+
+For the AV's Tags field (AV VCP-14316, decided 8 Dec 2026). With `multiple` and grouped options, `onePerGroup` takes one
+pick per group: the rows have no checkboxes and each group's pick is the highlighted row; a pick replaces its group's
+last one and closes the panel, focus back on the field, so the new tag shows before the next pick. The picks keep the
+rows' order. A new prop, so nothing changes for existing fields.
