@@ -69,3 +69,27 @@ Claude Design project — those mirror this repo, not the other way round.
 Work on a branch, open a PR, tag the engineering owner. Describe the change in
 product terms in the PR body ("secondary buttons need a subtle variant for the
 settings page"), not in CSS terms. Never push to `main`.
+
+## Contributors (people outside the design team)
+
+- **Is the person you're working with on the design team?** If you can't
+  tell, ask. For anyone outside it (a developer, a PM), a new feature or
+  change is a **sketch** (or draft). They can design using any tool or any
+  flow, and the deliverable can be anything; the only rule is to use this
+  repo to design: its components and tokens on `main`, never a hand-built
+  stand-in for something a component already does. That keeps the work
+  visually coherent and brings the UX built into the system (states, focus,
+  spacing, wording) with it. It goes the usual way
+  (branch, draft PR, checks,
+  ready for review), and the PR says it's a sketch for the design team.
+  Don't run the design team's steps yourself: no Figma design, no FigJam
+  flow, no prototype screens, no scenarios.
+- **A sketch never adds or changes** a component, pattern or token, or an
+  existing component's props, and never touches releases or `CHANGELOG.md`.
+  If the idea needs one, say so in the PR instead.
+- **Fixes that raise no design question** (a bug, an accessibility fix, a
+  test, a docs correction) aren't sketches: they're reviewed as they are.
+- **Before starting, look for overlap**: open PRs and issues on the same
+  page or component. Name them in the PR.
+- The PM decides what contributors touch. See *Contributing from outside the
+  design team* in `docs/workflow.md`.
