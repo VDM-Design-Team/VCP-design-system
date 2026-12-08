@@ -22,15 +22,21 @@ import { useDateFormat } from '../../lib/format-date';
 
 /**
  * DetailCard — the facts about one Added Value, down the right of its page: who started it and
- * who is on it, the dates, the cycle, the status, how urgent it is, what kind, which projects and
+ * who is on it, the dates, the cycle, the status, how urgent it is, what kind, its project and its
  * tags. Read it, or edit it in place. Read off Figma's `Detail_Card` set and its `_Detail_Card_Item_*`
  * rows.
  *
  * **`type` picks which of the four cards it is**, and each is a fixed list of fields, as the design
  * draws them (the table is in `docs/detail-card.md`): `viewing` (everything), `initiated` (an AV
  * initiated to another domain: an "Initiated to" row, no people or dates), `editing` (the fields that can
- * be changed, so no Status) and `new` (an AV being created: Initiator, Projects, Category, Tags,
- * Type, Urgency). `domain` then trims it: **Product has no Cycle**; Development has every field.
+ * be changed, so no Status) and `new` (an AV being created: Initiator, Project, Tags, Type, Urgency).
+ * `domain` then trims it: **Product has no Cycle**; Development has every field.
+ *
+ * **Project and Tags** (AV VCP-14316, designed 8 Dec 2026): an AV has **one Project**, from the same list in
+ * every domain (it replaces Global Tags). **Tags** is one dropdown in two groups, one pick each: its
+ * **Category** (Bug, Improvement, New Feature: `value.category`, required to submit) and one of the
+ * domain's own tags (`value.tags`, optional). A second pick in a group replaces the first. There is no
+ * separate AV Category field.
  *
  * Values go in as `value` and come out through `onChange` (editing), and the options for the
  * dropdowns as `options`. **People are added, edited and removed in the card**, as the design's flow
@@ -79,8 +85,11 @@ export interface DetailCardValue {
   status?: string;
   urgency?: AVUrgency;
   type?: AVType;
-  projects?: readonly string[];
+  /** The AV's one project, from `options.projects`: the same list in every domain. Required to submit (the page says so through `errors.project`). */
+  project?: string;
+  /** Its category, from `options.categories` (Bug, Improvement, New Feature). Shown and picked in the Tags field, first. Required to submit (`errors.category`). */
   category?: string;
+  /** The domain's own tag, from `options.tags`: one at most, optional. Shown in the Tags field after the category. */
   tags?: readonly string[];
   capacityPoints?: number;
   initiatedTo?: readonly DetailCardInitiatedDomain[];
@@ -105,27 +114,38 @@ export interface DetailCardOptions {
   /** The roles an Assignee can be given. Default QA, Design and Assignee. */
   roles?: readonly string[];
   cycles?: readonly DetailCardCycle[];
+  /** The Projects the Super Admin keeps: the same list in every domain. */
   projects?: ReadonlyArray<string | SearchSelectOption>;
+  /** The Categories the Super Admin keeps: the Tags field's first group. */
   categories?: ReadonlyArray<string | SearchSelectOption>;
+  /** The domain's own tags, kept by its Admins: the Tags field's second group. */
   tags?: ReadonlyArray<string | SearchSelectOption>;
 }
 
-/* THE mapping — card type → the fields it has, in order. Off Figma's four `Detail_Card` types. */
+/* THE mapping — card type → the fields it has, in order. Off Figma's four `Detail_Card` types. The category has no
+   row of its own: it is the Tags field's first group (AV VCP-14316). */
 const FIELDS: Record<DetailCardType, readonly DetailCardField[]> = {
   viewing: [
     'initiators', 'assignees', 'startDate', 'dueDate', 'cycle', 'status', 'urgency', 'type',
-    'projects', 'category', 'tags', 'capacityPoints', 'deploymentDate', 'dateInitiated',
+    'project', 'tags', 'capacityPoints', 'deploymentDate', 'dateInitiated',
   ],
   initiated: [
-    'initiators', 'initiatedTo', 'status', 'urgency', 'type', 'projects', 'category', 'tags',
+    'initiators', 'initiatedTo', 'status', 'urgency', 'type', 'project', 'tags',
     'deploymentDate', 'dateInitiated',
   ],
   editing: [
-    'initiators', 'assignees', 'startDate', 'dueDate', 'cycle', 'projects', 'category', 'tags',
+    'initiators', 'assignees', 'startDate', 'dueDate', 'cycle', 'project', 'tags',
     'type', 'urgency', 'capacityPoints',
   ],
-  new: ['initiators', 'projects', 'category', 'tags', 'type', 'urgency'],
+  new: ['initiators', 'project', 'tags', 'type', 'urgency'],
 };
+
+/* The Tags dropdown's two group headings, as Figma draws them (`2357:23717`). */
+const CATEGORY_GROUP = 'Category · pick one';
+const DOMAIN_TAGS_GROUP = 'Domain Tags · optional';
+/* A category and a domain tag can share a name, so each pick's value says which group it is from. */
+const CATEGORY_KEY = 'category:';
+const TAG_KEY = 'tag:';
 
 const LABEL: Partial<Record<DetailCardField, string>> = {
   initiators: 'Initiator',
@@ -137,8 +157,7 @@ const LABEL: Partial<Record<DetailCardField, string>> = {
   status: 'Status',
   urgency: 'Urgency',
   type: 'Type',
-  projects: 'Projects',
-  category: 'AV Category',
+  project: 'Project',
   tags: 'Tags',
   capacityPoints: 'Capacity Points',
 };
@@ -168,7 +187,7 @@ export interface DetailCardProps
   onChange?: (value: DetailCardValue) => void;
   /** The dropdowns' options. */
   options?: DetailCardOptions;
-  /** Editing and new: a message under a field, which also marks it invalid. */
+  /** Editing and new: a message under a field, which also marks it invalid. A missing category is `errors.category`: it shows under Tags. */
   errors?: Partial<Record<DetailCardField, string>>;
   /**
    * Editing and new: fields shown but locked, as Figma's multipart part edit
@@ -197,6 +216,49 @@ export interface DetailCardProps
 const POINTS = ['0', '1', '2', '3', '5', '8', '13'];
 
 const toOptions = (rows: ReadonlyArray<string | SearchSelectOption> = []) => rows;
+const asOption = (row: string | SearchSelectOption): SearchSelectOption =>
+  typeof row === 'string' ? { value: row, label: row } : row;
+
+/**
+ * The Tags dropdown's rows: the categories under one heading, the domain's tags under the other. A value already on the
+ * AV that is no longer in its list still gets a row, so it keeps its name and can be removed.
+ */
+function tagRows(
+  categories: ReadonlyArray<string | SearchSelectOption> = [],
+  tags: ReadonlyArray<string | SearchSelectOption> = [],
+  value: DetailCardValue,
+): SearchSelectOption[] {
+  const group = (
+    rows: ReadonlyArray<string | SearchSelectOption>,
+    picked: readonly string[],
+    key: string,
+    name: string,
+  ) => {
+    const list = rows.map(asOption);
+    const missing = picked.filter((v) => !list.some((o) => o.value === v)).map((v) => ({ value: v, label: v }));
+    return [...list, ...missing].map((o) => ({ ...o, value: key + o.value, group: name }));
+  };
+  return [
+    ...group(categories, value.category ? [value.category] : [], CATEGORY_KEY, CATEGORY_GROUP),
+    ...group(tags, value.tags ?? [], TAG_KEY, DOMAIN_TAGS_GROUP),
+  ];
+}
+
+/**
+ * The Tags dropdown's change, back to the value: one pick per group, so a new pick in a group replaces the one before it.
+ */
+function fromTagPicks(next: readonly string[], before: readonly string[]): Pick<DetailCardValue, 'category' | 'tags'> {
+  const added = next.filter((v) => !before.includes(v));
+  const latest = (key: string) => {
+    const fresh = added.filter((v) => v.startsWith(key));
+    const kept = next.filter((v) => v.startsWith(key));
+    const pick = fresh.length ? fresh[fresh.length - 1] : kept[kept.length - 1];
+    return pick?.slice(key.length);
+  };
+  const category = latest(CATEGORY_KEY);
+  const tag = latest(TAG_KEY);
+  return { category, tags: tag === undefined ? [] : [tag] };
+}
 
 export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
   (
@@ -360,47 +422,29 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
       <TypeTag size="md" variant="faint" info tooltip="full" type={value.type} />
     ) : null;
 
-    const tagList = (items: readonly string[] | undefined, tone: 'brand' | 'neutral') => (
-      <div className="flex flex-wrap gap-2">
-        {(items ?? []).map((t) => (
-          <Tag key={t} size="md" tone={tone}>
-            {t}
-          </Tag>
-        ))}
-      </div>
-    );
-    body.projects = editing ? (
+    /* One pick, shown as its name in the field, as Type is. Read, it is a brand tag. */
+    body.project = editing ? (
       <SearchSelect
-        multiple
-        display="tags"
-        aria-label="Projects"
+        aria-label="Project"
         fullWidth
-        placeholder="Select projects"
+        placeholder="Select project"
         searchPlaceholder="Search projects"
         options={toOptions(options?.projects)}
-        value={[...(value.projects ?? [])]}
-        onChange={(v: string[]) => set({ projects: v })}
-        error={errors?.projects}
-        disabled={locked('projects')}
+        value={value.project ?? ''}
+        onChange={(v: string) => set({ project: v })}
+        error={errors?.project}
+        disabled={locked('project')}
       />
-    ) : (
-      tagList(value.projects, 'brand')
-    );
-    body.category = editing ? (
-      <SearchSelect
-        aria-label="AV Category"
-        fullWidth
-        placeholder="Select category"
-        searchable={false}
-        options={toOptions(options?.categories)}
-        value={value.category ?? ''}
-        onChange={(v: string) => set({ category: v })}
-        error={errors?.category}
-        disabled={locked('category')}
-      />
-    ) : value.category ? (
-      <Tag size="md" tone="neutral">{value.category}</Tag>
+    ) : value.project ? (
+      <Tag size="md" tone="brand">{value.project}</Tag>
     ) : null;
+
+    /* The category first, then the domain's tag: in the field as removable tags, and read as grey tags. */
+    const tagPicks = [
+      ...(value.category ? [CATEGORY_KEY + value.category] : []),
+      ...(value.tags ?? []).map((t) => TAG_KEY + t),
+    ];
+    const tagNames = [...(value.category ? [value.category] : []), ...(value.tags ?? [])];
     body.tags = editing ? (
       <SearchSelect
         multiple
@@ -409,15 +453,21 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
         fullWidth
         placeholder="Select tags"
         searchPlaceholder="Search tags"
-        options={toOptions(options?.tags)}
-        value={[...(value.tags ?? [])]}
-        onChange={(v: string[]) => set({ tags: v })}
-        error={errors?.tags}
-        disabled={locked('tags')}
+        options={tagRows(options?.categories, options?.tags, value)}
+        value={tagPicks}
+        onChange={(v: string[]) => set(fromTagPicks(v, tagPicks))}
+        error={errors?.category ?? errors?.tags}
+        disabled={locked('tags') || locked('category')}
       />
-    ) : (
-      tagList(value.tags, 'neutral')
-    );
+    ) : tagNames.length > 0 ? (
+      <div className="flex flex-wrap gap-2">
+        {tagNames.map((t, i) => (
+          <Tag key={`${i}-${t}`} size="md" tone="neutral">
+            {t}
+          </Tag>
+        ))}
+      </div>
+    ) : null;
     body.capacityPoints = editing ? (
       <SearchSelect
         aria-label="Capacity Points"

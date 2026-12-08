@@ -14,9 +14,10 @@ const OPTIONS = {
     { value: 'c18', code: 'C18', start: '2025-09-20', end: '2026-10-02' },
     { value: 'c19', code: 'C19', start: '2026-10-03', end: '2026-10-16' },
   ],
-  projects: ['VCP', 'BESA', 'Planning'],
-  categories: ['Improvement', 'Bug', 'New Feature'],
-  tags: ['Development', 'Design', 'Operations'],
+  /* The Super Admin's lists, the same in every domain (AV VCP-14316), and the domain's own tags. */
+  projects: ['VCP', 'OfferPump', 'WHU', 'NT', 'CAF', 'QA1000', 'SelfieCash'],
+  categories: ['Bug', 'Improvement', 'New Feature'],
+  tags: ['Governance', 'HR', 'Finance', 'Legal', 'PM'],
 };
 
 const VIEWING: DetailCardValue = {
@@ -31,9 +32,9 @@ const VIEWING: DetailCardValue = {
   status: 'In Progress',
   urgency: 'Low',
   type: 'Type 1',
-  projects: ['VCP'],
-  category: 'Improvement',
-  tags: ['Development'],
+  project: 'VCP',
+  category: 'Bug',
+  tags: ['Governance'],
   capacityPoints: 10,
   deploymentDate: '2025-10-07',
   dateInitiated: '2025-09-01',
@@ -79,9 +80,12 @@ type Story = StoryObj<typeof meta>;
 export const Viewing: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    for (const name of ['Initiator', 'Assignee', 'Start Date', 'Due Date', 'Cycle', 'Status', 'Urgency', 'Type', 'Projects', 'AV Category', 'Tags', 'Capacity Points']) {
+    for (const name of ['Initiator', 'Assignee', 'Start Date', 'Due Date', 'Cycle', 'Status', 'Urgency', 'Type', 'Project', 'Tags', 'Capacity Points']) {
       await expect(canvas.getByRole('group', { name })).toBeVisible();
     }
+    /* The category is a tag under Tags, first; there is no AV Category row. */
+    await expect(canvas.queryByRole('group', { name: 'AV Category' })).toBeNull();
+    await expect(canvas.getByRole('group', { name: 'Tags' })).toHaveTextContent(/^Tags\s*Bug\s*Governance$/);
     /* Every date reads dd/mm/yyyy, like every date in the system. */
     for (const date of ['01/10/2025', '01/10/2099', '07/10/2025', '01/09/2025', '12/09/2025']) {
       await expect(canvas.getByText(date)).toBeVisible();
@@ -187,16 +191,16 @@ export const TypeAndUrgencyPickers: Story = {
 
 /**
  * `readOnly`: a multipart part's edit page (Figma `1404:132644`) greys the fields it takes from its parent —
- * Projects, AV Category, Tags, Type and Urgency. They show their values but can't be opened or changed.
+ * Project, Tags, Type and Urgency. They show their values but can't be opened or changed.
  */
 export const EditingWithReadOnlyFields: Story = {
   name: 'Editing, some fields read-only',
-  args: { type: 'editing', viewerCount: undefined, onChange: fn(), readOnly: ['projects', 'category', 'tags', 'type', 'urgency'] },
+  args: { type: 'editing', viewerCount: undefined, onChange: fn(), readOnly: ['project', 'tags', 'type', 'urgency'] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    /* Each field's control, by its name (a single select is a combobox; a multiple one, Projects and Tags, a button). */
+    /* Each field's control, by its name (a select without search is a combobox; one with search, Project and Tags, a button). */
     const control = (name: string) => canvas.getAllByLabelText(new RegExp(`^${name}`)).find((el) => el.matches('button, [role="combobox"]'))!;
-    for (const name of ['Projects', 'AV Category', 'Tags', 'Type', 'Urgency']) {
+    for (const name of ['Project', 'Tags', 'Type', 'Urgency']) {
       await expect(control(name)).toBeDisabled();
     }
     /* The rest still change. */
@@ -259,13 +263,62 @@ export const EditingPeople: Story = {
   },
 };
 
-/** An AV being created: only Initiator, Projects, Category, Tags, Type and Urgency. */
+/** An AV being created: only Initiator, Project, Tags, Type and Urgency. */
 export const NewAV: Story = {
-  args: { type: 'new', value: { initiators: [{ name: 'Marvin R' }], projects: ['VCP'], category: 'Improvement', tags: ['Development'], type: 'Type 1', urgency: 'Low' }, viewerCount: undefined },
+  args: { type: 'new', value: { initiators: [{ name: 'Marvin R' }], project: 'VCP', category: 'Bug', tags: ['Governance'], type: 'Type 1', urgency: 'Low' }, viewerCount: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole('group', { name: 'Due Date' })).toBeNull();
-    await expect(canvas.getByRole('group', { name: 'Projects' })).toBeVisible();
+    for (const name of ['Initiator', 'Project', 'Tags', 'Type', 'Urgency']) {
+      await expect(canvas.getByRole('group', { name })).toBeVisible();
+    }
+    await expect(canvas.queryByRole('group', { name: 'AV Category' })).toBeNull();
+  },
+};
+
+/**
+ * Project and Tags (AV VCP-14316, designed 8 Dec 2026). **Project** is one pick from the same list in every domain,
+ * shown as its name, as Type is. **Tags** is one list in two groups, one pick each: the **Category** (required) and
+ * the domain's own tag (optional). A second pick in a group replaces the first. The field shows the category, then the
+ * domain tag, each with its ✕.
+ */
+export const ChoosingProjectAndTags: Story = {
+  name: 'New, choosing a Project and Tags',
+  args: { type: 'new', value: { initiators: [{ name: 'Marvin R' }] }, viewerCount: undefined, onChange: fn() },
+  render: (args) => {
+    const [value, setValue] = React.useState<DetailCardValue>(args.value);
+    return (
+      <div className="h-[36rem]">
+        <DetailCard {...args} value={value} onChange={(next) => { setValue(next); args.onChange?.(next); }} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    /* Project: one pick, and the list closes. */
+    await userEvent.click(canvas.getByRole('button', { name: /^Project/ }));
+    await userEvent.click(canvas.getByRole('option', { name: 'VCP' }));
+    await expect(canvas.queryByRole('option', { name: 'OfferPump' })).toBeNull();
+    await expect(canvas.getByRole('button', { name: /^Project/ })).toHaveTextContent('VCP');
+    /* Tags: one list, two groups. */
+    await userEvent.click(canvas.getByRole('button', { name: /^Tags/ }));
+    await expect(canvas.getByRole('group', { name: 'Category · pick one' })).toBeVisible();
+    await expect(canvas.getByRole('group', { name: 'Domain Tags · optional' })).toBeVisible();
+    /* A second category replaces the first; so does a second domain tag. */
+    await userEvent.click(canvas.getByRole('option', { name: 'Bug' }));
+    await userEvent.click(canvas.getByRole('option', { name: 'Improvement' }));
+    await userEvent.click(canvas.getByRole('option', { name: 'Governance' }));
+    await userEvent.click(canvas.getByRole('option', { name: 'HR' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ project: 'VCP', category: 'Improvement', tags: ['HR'] }),
+    );
+    await expect(canvas.getByRole('option', { name: 'Bug' })).toHaveAttribute('aria-selected', 'false');
+    await expect(canvas.getByRole('option', { name: 'Governance' })).toHaveAttribute('aria-selected', 'false');
+    /* The field: the category first, then the domain tag, each removable. */
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByRole('button', { name: 'Remove Improvement' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Remove HR' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Remove Improvement' }).compareDocumentPosition(canvas.getByRole('button', { name: 'Remove HR' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   },
 };
 
@@ -289,9 +342,9 @@ const AVAILABILITY_PEOPLE: DetailCardPerson[] = [
 const AVAILABILITY_OPTIONS = { ...OPTIONS, people: AVAILABILITY_PEOPLE };
 const AVAILABILITY_BASE: DetailCardValue = {
   initiators: [{ name: 'Marvin R' }],
-  projects: ['VCP'],
-  category: 'Improvement',
-  tags: ['Development'],
+  project: 'VCP',
+  category: 'Bug',
+  tags: ['Governance'],
   type: 'Type 1',
   urgency: 'Low',
 };
@@ -453,15 +506,25 @@ export const ProductHasNoCycle: Story = {
   },
 };
 
-/** A missing required field: its message under it, and the field marked invalid. */
-export const WithAnError: Story = {
-  tags: ['!dev', '!autodocs'],
-  parameters: { chromatic: { disableSnapshot: true } },
-  args: { type: 'new', value: { initiators: [{ name: 'Marvin R' }] }, errors: { projects: 'Please select a project before submitting' } },
+/**
+ * Submitted without a Project or a Category: each field's message under it, and the field marked invalid. A missing
+ * category is `errors.category`, shown under Tags; a domain tag is never required. The page words the messages and
+ * raises one Missing input toast per field (`missingInput('Project')`, `missingInput('Category')`).
+ */
+export const WithoutAProjectOrACategory: Story = {
+  name: 'New, without a Project or a Category',
+  args: {
+    type: 'new',
+    value: { initiators: [{ name: 'Marvin R' }], type: 'Type 1', urgency: 'Low' },
+    errors: { project: 'Please select a project before submitting.', category: 'Please select a category before submitting.' },
+    viewerCount: undefined,
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Please select a project before submitting')).toBeVisible();
-    await expect(canvas.getByRole('button', { name: /^Projects/ })).toHaveAttribute('aria-invalid', 'true');
+    await expect(canvas.getByText('Please select a project before submitting.')).toBeVisible();
+    await expect(canvas.getByText('Please select a category before submitting.')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /^Project/ })).toHaveAttribute('aria-invalid', 'true');
+    await expect(canvas.getByRole('button', { name: /^Tags/ })).toHaveAttribute('aria-invalid', 'true');
   },
 };
 
