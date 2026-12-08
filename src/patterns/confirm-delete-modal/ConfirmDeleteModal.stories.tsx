@@ -87,6 +87,6 @@ export const CustomWords: Story = {
     confirmLabel: 'Delete domain',
     cancelLabel: 'Keep it',
     itemLabel: 'Domain',
-    itemName: 'Design',
+    itemName: 'Product',
   },
 };

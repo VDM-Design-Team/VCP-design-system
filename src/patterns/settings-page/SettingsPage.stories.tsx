@@ -38,7 +38,7 @@ const MANUALS: ManualRow[] = [
 
 /** The admin's Admin Panel tab: Tag Management. The page owns the lists, so adding, renaming and deleting change them here. */
 const ADMIN_LISTS: TagManagementList[] = [
-  { id: 'domains', title: 'Domains', kind: 'domain', items: ['Design', 'BESA Content', 'BESA Partner'].map((label) => ({ id: label, label })) },
+  { id: 'domains', title: 'Domains', kind: 'domain', items: ['Product', 'BESA Content', 'BESA Partner'].map((label) => ({ id: label, label })) },
   { id: 'global-tags', title: 'Global Tags', items: ['Bug', 'New Feature', 'Improvement'].map((label) => ({ id: label, label })) },
   { id: 'domain-tags', title: 'Domain Tags', items: [{ id: 'General Design', label: 'General Design' }] },
 ];
@@ -124,13 +124,13 @@ type Story = StoryObj<typeof meta>;
 
 const tabNames = (c: ReturnType<typeof within>) => c.getAllByRole('tab').map((t: HTMLElement) => t.textContent);
 
-/** The user's Settings: Personal Info, Password, Changelog. Personal Info shows first. */
+/** The user's Settings: Personal Info, Manuals, Changelog, Password. Personal Info shows first. */
 export const User: Story = {
   args: { audience: 'user', backLabel: 'Back to the dashboard', onBack: fn() },
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
-    await expect(tabNames(c)).toEqual(['Personal Info', 'Password', 'Changelog']);
+    await expect(tabNames(c)).toEqual(['Personal Info', 'Manuals', 'Changelog', 'Password']);
     await expect(c.getByRole('tab', { name: 'Personal Info' })).toHaveAttribute('aria-selected', 'true');
     await expect(c.getByRole('textbox', { name: 'Name' })).toBeVisible();
     await userEvent.click(c.getByRole('tab', { name: 'Password' }));
@@ -140,6 +140,29 @@ export const User: Story = {
     const panel = c.getByRole('tabpanel', { name: 'Password' });
     await expect(c.getByRole('tab', { name: 'Password' })).toHaveAttribute('aria-controls', panel.id);
     await expect(c.queryByRole('textbox', { name: 'Name' })).toBeNull();
+    /* The user reads the manuals too. */
+    await userEvent.click(c.getByRole('tab', { name: 'Manuals' }));
+    await expect(args.onTabChange).toHaveBeenCalledWith('manuals');
+    await expect(c.getByRole('table', { name: 'Manuals' })).toBeVisible();
+  },
+};
+
+/**
+ * The user's Manuals tab: the same `ManualsTable` as the admin's, read-only. Everyone reads the manuals; only an admin adds them, from the
+ * top bar, which a user's page does not give. The table has no row actions for anyone. Figma `2316:23837`.
+ */
+export const UserManuals: Story = {
+  args: { audience: 'user', defaultTab: 'manuals' },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('tab', { name: 'Manuals' })).toHaveAttribute('aria-selected', 'true');
+    const panel = within(c.getByRole('tabpanel', { name: 'Manuals' }));
+    await expect(panel.getByRole('table', { name: 'Manuals' })).toBeVisible();
+    await expect(panel.getByText('Getting started with VCP')).toBeVisible();
+    await expect(panel.getByText('Grace Hopper')).toBeVisible();
+    /* Nothing to add, edit or delete. */
+    await expect(c.queryByRole('button', { name: /Add Manual/ })).toBeNull();
+    await expect(panel.queryByRole('button', { name: /Edit|Delete|Remove/ })).toBeNull();
   },
 };
 
@@ -195,12 +218,16 @@ export const SwitchAudience: Story = {
     await expect(tabNames(c)).toHaveLength(6);
     await expect(c.getByRole('tab', { name: 'Users' })).toHaveAttribute('aria-selected', 'true');
     await userEvent.click(c.getByRole('radio', { name: 'User' }));
-    await expect(tabNames(c)).toEqual(['Personal Info', 'Password', 'Changelog']);
+    await expect(tabNames(c)).toEqual(['Personal Info', 'Manuals', 'Changelog', 'Password']);
     /* Users is the admin's: the user's Settings opens on its first tab instead of showing nothing. */
     await expect(c.getByRole('tab', { name: 'Personal Info' })).toHaveAttribute('aria-selected', 'true');
     await expect(c.getByRole('textbox', { name: 'Name' })).toBeVisible();
+    /* Manuals is both audiences': it stays open across the switch. */
+    await userEvent.click(c.getByRole('tab', { name: 'Manuals' }));
     await userEvent.click(c.getByRole('radio', { name: 'Admin' }));
     await expect(tabNames(c)).toHaveLength(6);
+    await expect(c.getByRole('tab', { name: 'Manuals' })).toHaveAttribute('aria-selected', 'true');
+    await expect(c.getByText('Getting started with VCP')).toBeVisible();
   },
 };
 

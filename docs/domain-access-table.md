@@ -68,7 +68,7 @@ The table is `Checkbox`es and `Tag`s on the page's surface: header cells `body-s
 ## Accessibility
 
 - A real `<table>`, named by `caption`, with column headers (`scope="col"`) and each domain a row header (`scope="row"`).
-- Each box is named for its row and column — "Design access", "Design admin" — so six identical "Access" boxes never meet a screen
+- Each box is named for its row and column — "Product access", "Product admin" — so six identical "Access" boxes never meet a screen
   reader. Each `Checkbox` keeps its own 40 target.
 - Role is text ("User", "Admin", "No Access"), never colour alone.
 

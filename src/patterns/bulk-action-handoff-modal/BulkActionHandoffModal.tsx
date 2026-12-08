@@ -5,7 +5,7 @@ import { IconButton } from '../../atoms/icon-button';
 import { PaginationDots } from '../../atoms/pagination-dots';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
 import { HandoffForm, blankHandoffEntry, isHandoffComplete, type HandoffAttachment, type HandoffEntry } from '../handoff-form';
-import type { HandoffDomain } from '../handoff-av-modal';
+import { HandoffNextStepBanner, type HandoffDomain, type HandoffNextStep } from '../handoff-av-modal/HandoffAVModal';
 
 /**
  * BulkActionHandoffModal — handing several Added Values on at once. One page per Added Value, each the shared **`HandoffForm`** (a **Handoff Date**, **Demo Links** and **Attachments** and, for a late one,
@@ -19,6 +19,9 @@ import type { HandoffDomain } from '../handoff-av-modal';
  * - **`onHandoff` gets one draft per Added Value** (by `ref`), once. The page then makes the change and says so (a toast, or `BulkActionFailedModal` for the ones that failed).
  * - **Publish is Development's.** Other domains do not draw it.
  * - **A reference with an `href` is a blue link that opens the Added Value in a new tab**; without one it is plain grey text.
+ * - **On a flow whose next step is at an inactive domain** (`nextStep`, designed 7 Dec 2026, Figma VCP Pages - Flows, B2b), that
+ *   Added Value's page has `HandoffAVModal`'s warning banner under its reference, before the form. The handoff still goes ahead
+ *   (it is not one of the details Handoff waits for): the AV goes there as Pending and waits until the domain is active again.
  * - **The popup is the system's `lg` (640)**, not Figma's 592.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add the
@@ -36,6 +39,11 @@ export interface BulkHandoffAV {
   attachments?: readonly HandoffAttachment[];
   /** Prefills its date (ISO `yyyy-mm-dd`). It starts blank: a handoff date is chosen, not assumed. */
   defaultDate?: string;
+  /**
+   * On a flow: its next step's domain and `unavailableDomains[domain]`, as `HandoffAVModal` takes it. `inactive` gives its page
+   * the warning banner; `flows-off` and none show nothing. Leave it out off a flow or at its last step.
+   */
+  nextStep?: HandoffNextStep;
 }
 
 export interface BulkHandoffDraft {
@@ -163,6 +171,8 @@ export function BulkActionHandoffModal({ open, onClose, items, domain = 'design-
               {item.title}
             </span>
           </p>
+          {/* Where the AV goes, before what the form asks: the flow's banner first, as in a single handoff. */}
+          <HandoffNextStepBanner nextStep={item.nextStep} />
           <HandoffForm
             overdueDays={item.overdueDays}
             attachments={item.attachments}

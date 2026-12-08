@@ -12,7 +12,7 @@ const meta = {
           'of VCP’s status vocabulary and its status → treatment mapping. **The vocabulary is ' +
           'open.** The ten spine statuses are fixed and each keeps its own fill, measured off ' +
           'the Figma `Status_Tag_General` set. Domain steps — anything a domain defines in its ' +
-          'own chain, Design and Development being the two defined today — are passed as ' +
+          'own chain, Product and Development being the two defined today — are passed as ' +
           '`custom` and all wear one treatment, because this component knows nothing about a ' +
           'step it did not define. Not clickable by design: changing status is the options ' +
           'dropdown’s job.',
@@ -50,7 +50,7 @@ export const DomainSteps: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-28 text-label-sm-medium text-text-secondary">Design</span>
+        <span className="w-28 text-label-sm-medium text-text-secondary">Product</span>
         {['Design review'].map((label) => (
           <StatusTag key={label} custom={label} />
         ))}

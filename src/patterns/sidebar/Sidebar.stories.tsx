@@ -246,8 +246,8 @@ export const SubRowNavigation: Story = {
 export const WithDomainSelector: Story = {
   args: {
     showDomainSelector: true,
-    domain: 'Design',
-    domains: ['Design', 'Development'],
+    domain: 'Product',
+    domains: ['Product', 'Development'],
   },
   render: function Render(args) {
     const [collapsed, toggle] = useCollapseToggle(args.collapsed);
@@ -259,7 +259,7 @@ export const WithDomainSelector: Story = {
   },
   play: async ({ canvasElement }) => {
     const rail = within(canvasElement);
-    const trigger = rail.getByRole('button', { name: 'Domain: Design. Change domain' });
+    const trigger = rail.getByRole('button', { name: 'Domain: Product. Change domain' });
     await userEvent.click(trigger);
     const menu = await rail.findByRole('menu');
     /* Flush to the trigger: as wide as it, and no wider (a fixed panel's

@@ -28,7 +28,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `empty` | "Type a name to see its address" | — |
 | `checking` | the address | "Checking the address…" |
 | `available` | the address | ✓ "Available", green |
-| `taken` | the address | ⓘ "Design already has this address. Choose another name." (`takenBy`), red |
+| `taken` | the address | ⓘ "Product already has this address. Choose another name." (`takenBy`), red |
 | `invalid` | "—" | ⓘ "This name can’t make an address: …" (`invalidReason`), red |
 | `failed` | the address | ⚠ "The address couldn’t be checked." and **Try again** (`onRetry`). The sentence stays grey, only the icon is amber; Try again keeps its underline, since blue on the grey sentence is 2.1:1 and colour alone wouldn't mark it as a link |
 

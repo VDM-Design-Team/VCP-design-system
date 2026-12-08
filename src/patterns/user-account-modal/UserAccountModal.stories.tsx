@@ -6,14 +6,14 @@ import type { DomainAccessRow } from '../../components/domain-access-table';
 import { Button } from '../../atoms/button';
 
 const DOMAINS: DomainAccessRow[] = [
-  { id: 'design', domain: 'Design', access: false, admin: false },
+  { id: 'product', domain: 'Product', access: false, admin: false },
   { id: 'content', domain: 'BESA Content', access: false, admin: false },
   { id: 'partner', domain: 'BESA Partner', access: false, admin: false },
   { id: 'test', domain: 'BESA Test', access: false, admin: false },
 ];
 
-/* What Figma shows for John: access to Design only. */
-const JOHN_DOMAINS = DOMAINS.map((d) => (d.id === 'design' ? { ...d, access: true } : d));
+/* What Figma shows for John: access to Product only. */
+const JOHN_DOMAINS = DOMAINS.map((d) => (d.id === 'product' ? { ...d, access: true } : d));
 
 const meta = {
   title: 'Patterns/UserAccountModal',
@@ -121,14 +121,14 @@ export const Submits: Story = {
     await userEvent.type(d.getByRole('textbox', { name: 'Email' }), 'ada@vdm.technology');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Status' }), 'Pending');
     await userEvent.selectOptions(d.getByRole('combobox', { name: 'Proficiency' }), 'Senior');
-    await userEvent.click(d.getByRole('checkbox', { name: 'Design access' }));
+    await userEvent.click(d.getByRole('checkbox', { name: 'Product access' }));
     await userEvent.click(d.getByRole('checkbox', { name: 'BESA Test admin' }));
     await userEvent.click(d.getByRole('button', { name: 'Submit' }));
 
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
     const draft = (args.onSubmit as ReturnType<typeof fn>).mock.calls[0][0];
     await expect(draft).toMatchObject({ name: 'Ada Lovelace', email: 'ada@vdm.technology', status: 'Pending', proficiency: 'Senior' });
-    await expect(draft.access.find((r: DomainAccessRow) => r.id === 'design')).toMatchObject({ access: true, admin: false });
+    await expect(draft.access.find((r: DomainAccessRow) => r.id === 'product')).toMatchObject({ access: true, admin: false });
     await expect(draft.access.find((r: DomainAccessRow) => r.id === 'test')).toMatchObject({ access: true, admin: true });
   },
 };
@@ -190,7 +190,7 @@ export const Submitting: Story = {
     await expect(d.getByRole('button', { name: 'Submit' })).toHaveAttribute('aria-busy', 'true');
     await expect(d.getByRole('textbox', { name: 'Name' })).toBeDisabled();
     await expect(d.getByRole('combobox', { name: 'Status' })).toBeDisabled();
-    await expect(d.getByRole('checkbox', { name: 'Design access' })).toBeDisabled();
+    await expect(d.getByRole('checkbox', { name: 'Product access' })).toBeDisabled();
   },
 };
 

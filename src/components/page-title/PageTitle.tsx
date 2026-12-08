@@ -55,6 +55,9 @@ const BACK_CONTROL = cn(
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
 );
 
+/* The ring the title shows when a closing dialog hands it focus from the keyboard, as the back control's. The title is `w-fit` so the ring hugs its words, not the subtitle under it. */
+const TITLE_FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused';
+
 const TITLE_TYPE = {
   md: 'text-body-lg-semibold text-text-secondary',
   sm: 'text-body-sm-regular text-text-primary',
@@ -96,8 +99,10 @@ export const PageTitle = React.forwardRef<HTMLElement, PageTitleProps>(
           )
         )}
         <div className="min-w-0">
-          {/* The page's one h1 — TopBar deliberately has none so this can. */}
-          <h1 className={cn('min-w-0 truncate', TITLE_TYPE[size])}>{title}</h1>
+          {/* The page's one h1 — TopBar deliberately has none so this can.
+              `tabIndex={-1}`: a dialog that opened by itself on page load hands
+              focus here when it closes (Modal), without joining the Tab order. */}
+          <h1 tabIndex={-1} className={cn('w-fit min-w-0 max-w-full truncate rounded-sm', TITLE_TYPE[size], TITLE_FOCUS)}>{title}</h1>
           {subtitle && <p className="mt-1 truncate text-body-sm-regular text-text-secondary">{subtitle}</p>}
         </div>
         {beside}

@@ -79,7 +79,7 @@ page would.
 | Sidebar | User type | `Sidebar`'s `userType`: User, Admin, Admin Dev, Super Admin |
 | | Collapsed | `collapsed`, the 76-wide rail. The rail's own toggle flips it too |
 | | Groups open | `defaultOpen` with Archive and Planning (hidden for Super Admin, which has neither) |
-| | Domain switcher | `showDomainSelector`, with Design and Development |
+| | Domain switcher | `showDomainSelector`, with Product and Development |
 | Top bar | Left side | `primaryAction` (the "Create Added Value" `Button`), the logo with or without `homeHref`, or `showLeftSide={false}` |
 | | Bell | `notifications`: 3 unread, 0, or left out (no bell) |
 | | Mode switch | `theme`. Flipping it changes the story's theme |

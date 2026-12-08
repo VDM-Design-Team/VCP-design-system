@@ -53,9 +53,9 @@ export const Available: Story = {
 
 /** Another domain has it: named, in red. */
 export const Taken: Story = {
-  args: { state: 'taken', address: 'design.valuechainplus.com', takenBy: 'Design' },
+  args: { state: 'taken', address: 'product.valuechainplus.com', takenBy: 'Product' },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Design already has this address. Choose another name.');
+    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Product already has this address. Choose another name.');
   },
 };
 
@@ -87,7 +87,7 @@ export const AllStates: Story = {
       <DomainAddressPreview state="empty" />
       <DomainAddressPreview state="checking" address="design-ops.valuechainplus.com" />
       <DomainAddressPreview state="available" address="design-ops.valuechainplus.com" />
-      <DomainAddressPreview state="taken" address="design.valuechainplus.com" takenBy="Design" />
+      <DomainAddressPreview state="taken" address="product.valuechainplus.com" takenBy="Product" />
       <DomainAddressPreview state="invalid" invalidReason="[the rule, from the provisioning contract]" />
       <DomainAddressPreview state="failed" address="design-ops.valuechainplus.com" onRetry={() => {}} />
     </div>

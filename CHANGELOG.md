@@ -1,5 +1,239 @@
 # Changelog
 
+## 4.7.0 — 2026-12-08
+
+### `DetailCard` / `TypeTag` / `UrgencyTag` / `SearchSelect` — Type and Urgency pickers show their glyphs and what each type means (December 2026)
+
+Editing an AV, the Type and Urgency dropdowns were plain words. Decided 8 Dec 2026, from the live product's pickers:
+
+- **Type**: each row is the type's glyph, its full name ("Type 1 - Core / Direct KPI Value") and what it covers under
+  it, in the live product's words. Read, the Detail card's Type tooltip says the same (`TypeTag tooltip="full"`);
+  tables keep the short line.
+- **Urgency**: each row is the urgency's glyph and its word. Low, Normal, High, Urgent are unchanged.
+- Both fields show the picked value's glyph before it.
+
+New: `TypeGlyph`, `AV_TYPE_NAME` and `AV_TYPE_DESCRIPTION` (from `TypeTag`), `UrgencyGlyph` (from `UrgencyTag`), and
+`SearchSelect`'s `valueGlyph` prop. The type → glyph and urgency → glyph mappings still live only in the tags.
+
+## 4.6.0 — 2026-12-08
+
+### `BulkActionHandoffModal` — an Added Value on a flow warns when its next domain is inactive (December 2026)
+
+Each item takes `nextStep` (`{ domain, reason }`), as `HandoffAVModal` does. When that domain is **inactive**, that Added
+Value's own page shows the same warning banner as a single handoff, under its reference and before the form (Figma VCP
+Pages - Flows, B2b). The handoff still goes ahead; Flows off shows nothing. The banner is now `HandoffAVModal`'s shared
+`HandoffNextStepBanner`, so the two dialogs say it in the same words, and its type is exported as `HandoffNextStep`. The
+docs give the toast the page raises after a bulk Handoff on flows: "Added Values handed off".
+
+## 4.5.1 — 2026-12-08
+
+### `DomainLabel` — Product gets its own code and glyph: PD and a package (December 2026)
+
+Product took over the `design` key on 7 Dec 2026 but still drew Design's **DS** and pen nib. It now shows **PD** with the
+**package** glyph, chosen in Figma first (the VCP Design Library's `_Domain_Label`, Product variants). The package glyph
+was already in the icon set and means nothing else in VCP. The `design` key, the colour and the "Added by Product"
+words are unchanged, so no call site changes. `FileAttachment`'s corner badge and `DeliverableLink` follow, because both
+read the mapping from `DomainLabel`.
+
+## 4.5.0 — 2026-12-07
+
+### `BulkActionConfirmModal` — bulk Accept says which go onto a flow (December 2026)
+
+Decided 7 Dec 2026 in the Flows check (Figma VCP Pages - Flows, 08): a bulk Accept accepts each Pending Added Value onto the flow its initiator chose. The new `proposedFlows` prop
+(`accept-pending` only) takes how many have one and the accepting domain's name, and one line under the field says so: "2 go onto the flow their initiator chose. To change a flow, or keep one
+in Development, accept that Added Value on its own." Leave it out and nothing changes.
+
+### `FlowJourney`, `FlowsPage`, `FlowLibrary` — docs: Remove from flow, and no User view (December 2026)
+
+Wording only, from the end-to-end Flows check (7 Dec 2026). `flow-journey.md`'s Don't list no longer says a flow can't be
+stopped on purpose: an Admin ends it with Remove from flow, in the AV's ⋮ menu (`DetailCardMenu`). `flows-page.md` and
+`flow-library.md` drop the "User the Super Admin let in" row: Flows is for Admins and Super Admins only (decided 3 Dec
+2026). The `ReadOnly` stories of both say the same. No code changes.
+
+### The Product domain replaces "Design (BESA)" and "Design" (December 2026)
+
+VCP has one name for this domain now: **Product** (decided 7 Dec 2026). It used to appear as "Design (BESA)" and as plain
+"Design".
+
+- **`DomainLabel`** shows **Product** for the `design` key, in both its short and full name. The key itself, its `DS`
+  code and its pen-nib glyph are unchanged, so no call site changes.
+- **Stories and docs** that named the domain now say Product: the flow stories (`FlowChoice`, `FlowJourney`,
+  `FlowStepsEditor`, `FlowEditorModal`, `FlowsPage`), `InitiateToOtherDomain`, `NotificationItem`, `AVTable`,
+  `DetailCard`, `DomainAccessTable`, `DomainAddressPreview`, `StatusTag`, `StatusProgression`, `AccountsTable`,
+  `AccountsPage`, `AVPage`, `DashboardHeader`, `DeliverablesCard`, `BulkActionBar`, `TagManagement`, `Sidebar`,
+  `UserAccountModal` and others, and their docs. Prop comments that explained the `design` key now call it Product.
+  Stories named after the domain are renamed too (`DetailCard` · Product Has No Cycle, `TagManagement` · Product Admin,
+  `DeliverablesCard` · Viewing/Editing Product, `DashboardHeader` · Product User, `BulkActionBar` · Status Menu Product,
+  `BulkActionConfirmModal` · Accept Product, `PlanningFilters` · Product Domain Statuses).
+- **Where a list or route would have had Product twice**, the duplicate is gone: `DomainCard`'s and `TagManagement`'s
+  domain lists and `DomainSettingsPage`'s announcement list drop their Design entry. `FlowJourney`'s "Proposed, its
+  domain not on the route" is now a Content AV, and `flow-choice`'s "A flow that starts at another domain" starts at
+  Development.
+
+Flow names ("Design first", "Design, then build"), stage names ("In design", "Design review"), the design team, and the
+`design` keys of `DomainLabel`, `DetailCard`, `DeliverablesCard`, `ReviewAVModal` and `BulkActionConfirmModal` keep their
+names.
+
+### `theme.css` — every enabled button shows the hand cursor (December 2026)
+
+Tailwind v4 leaves buttons on the arrow cursor, and only some pieces had added
+`cursor-pointer`, so Button, IconButton and a Combobox's trigger showed the arrow
+while Tabs, Menu and Select showed the hand. `theme.css` now gives every enabled
+`<button>` and `role="button"` the hand; a disabled one keeps the arrow. A piece's
+own `cursor-*` class still wins.
+
+### `AVListPage` — the bulk action bar's menus open over the table's info glyphs (December 2026)
+
+The Status, Urgency, Type and Cycle menus open upwards from the bar, and where they crossed the table's header, the
+ⓘ glyphs showed on top of them. The bar now sits above the table, so its menus cover the whole table.
+
+### `DashboardPage` — presets: `audience` owns each role's dashboard (December 2026)
+
+`audience` (`admin`, `admin-without-cycles`, `user`) keeps only that role's views and cards, from `DASHBOARD_AUDIENCES`, and whether it has the filters: a card or
+view the role doesn't have is left out even if passed, so an app can't drift from the design and a change here reaches it with the release. The Development admin,
+a domain without cycles (Quarter view: budget, Value Cards, In Case You Missed it) and a user (Value Cards and the strip) stories use their presets. Without
+`audience`, nothing changes.
+
+### `AVListPage` — presets: `page` owns each list page's setup (December 2026)
+
+`page` (`my-values`, `assigned`, `drafts`, `manage`, `archive-completed`, `archive-rejected`, `archive-backlogged`) sets the page up from `AV_LIST_PAGES`: its
+title, its filter fields, the checkbox column and bulk bar (Assigned, Drafts, Manage), the totals strip and the ⋯ column (My Values). Anything a page doesn't have is left
+out even if passed, so an app can't drift from the design and a change here reaches it with the release. My Values' ⋯ is drawn by the pattern from `rowMenu`
+(each row's `DetailCardMenu` props). Without `page`, nothing changes. `DetailCardMenu` gets `trigger: 'row'`, the grey ⋯ a table row uses (`neutral-tertiary`, as every table's row menu). The stories use the presets;
+new story `PresetsLeaveOutWhatAPageHasNot`.
+
+### `AVPage` — several banners, a Draft's page without status buttons, and Multipart under the title (December 2026)
+
+So the prototype's Added Value page can move onto the pattern without losing anything:
+
+- **`banner` takes a list.** The banners stack in its order above the title, 16 apart: an AV initiated to other domains says
+  so for each copy that was rejected or backlogged there. One banner still works as before.
+- **A Draft's page has its ⋮ menu and no status buttons**, as Figma draws it (`AV in Draft Status`, 1331:26533): a Draft is
+  submitted from its edit page. The pattern leaves them out for a Draft by itself; before, it drew Save as Draft and Submit.
+- **Multipart sits right under the title**, before the four description blocks, in both modes (decided by design,
+  2 December 2026). It used to come after them.
+
+New stories: `SeveralBanners`, `ReadingAParent`. `ReadingADraft` now shows the ⋮ menu without the buttons.
+
+### `DashboardPage` — In Case You Missed It on the Quarter view, and the user's dashboard (December 2026)
+
+The Quarter view takes an optional `missed` section (`DashboardQuarterSections.missed`), drawn after Value Cards. A domain that plans no cycles (Design, Content) has only the Quarter view, and the strip is about the person's own late work, not about cycles, so it belongs there too (design lead, 1 Dec 2026). Story `QuarterOnlyWithMissed`.
+
+The `DevelopmentUser` story and the "Development user" row in `docs/dashboard-page.md` now match Figma's user dashboard (`ICYMI_Dashboard`, 1552:13939): Value Cards for their own Added Values, then In Case You Missed It, with no team figures, no switch and no filters. Their Value Cards' "whose" select offers only their own Added Values: All, Initiated, Assigned, and no Team (design lead, 7 Dec 2026). Before, they described the admin's dashboard without Team Capacity, from the product's description.
+
+## 4.4.0 — 2026-12-07
+
+### `DetailCardMenu` / `RemoveFromFlowModal` / toast recipes — Remove from flow (December 2026)
+
+Flows design review, 7 December 2026 (Figma VCP Pages - Flows, 07): a flow AVs use keeps its steps and can't be deleted,
+so an Admin can now **take an AV off its flow** to free it. This reverses 3 December's "a flow can't be stopped on
+purpose" for this case.
+
+- **`DetailCardMenu`:** new `flow` (`proposed` | `under-way`) and `onRemoveFromFlow`. An admin gets **Remove from flow**
+  after Edit and before Delete, on the flow's own domain's AV while its flow is live. Never for a user, never on a Draft.
+- **New `RemoveFromFlowModal`** (component): "Remove “Checkout redesign” from its flow?" Under way it asks in red: removing
+  it ends the flow, every domain's AV of it stays where it is, and it can't be undone. Proposed it asks in blue: only the
+  proposal is cleared. Also `removeFromFlowMessage()`.
+- **New toast recipe `removedFromFlow()`:** "Removed from the flow", success.
+
+No prop was renamed or removed.
+
+### `FlowJourney` / `AVTable` / `HandoffAVModal` / `Tooltip` — a flow waiting at an inactive domain (December 2026)
+
+Flows design review, 7 December 2026 (Figma VCP Pages - Flows, 05 and 06): **a flow under way at a domain that is
+inactive waits there** until it is active again, and the pages where it shows now say so. Where Flows is off nothing
+changes: AVs already on a flow finish it.
+
+- **`FlowJourney`:** new `unavailableDomains`, the same map as `FlowsPage`'s. While the flow is under way
+  (`in-progress` or `paused`) at an inactive domain, one line under the steps, with a warning glyph: "Marketing is
+  inactive. The flow waits there until it is active again."
+- **`FlowJourney`:** the selected step's status on hover and focus is in the callout's shape again (Ali, 7 Dec 2026): a
+  white box, 2 all round, with a pointer at the step. Still on hover and focus only, still closed by Escape.
+- **`Tooltip`:** new `variant="callout"` for that: 2 padding instead of 12 by 8, and a pointer on the side the bubble
+  took, aimed at the trigger's middle even when the bubble slides along the screen's edge. For one small piece with its
+  own padding, a `StatusTag`; a sentence keeps the default.
+- **`AVTable`:** the flow tag's `state` takes `waiting`: "2/3 · Waiting".
+- **`HandoffAVModal`:** new `nextStep: { domain, reason? }`. When the next step's domain is inactive, a warning banner
+  above the form says the AV goes there as Pending and waits until it is active again. The handoff still goes ahead.
+
+No prop was renamed or removed.
+
+### `FlowChoice` / `AcceptPendingAVModal` — a flow that can't take new AVs can't be chosen (December 2026)
+
+Flows design review, 7 December 2026: a flow whose route passes a domain where Flows is off, or that is inactive, can't
+take new AVs, so it can't be chosen for one. Figma: VCP Pages - Flows, page Flows, screens 03 (the AV form) and 04 (the
+accept dialog).
+
+- **New `unavailableDomains`** on `FlowChoice` and on `AcceptPendingAVModal`'s `flow`, the same map as `FlowsPage`'s:
+  `{ Marketing: 'inactive', 'Quality Assurance': 'flows-off' }`.
+- **`FlowChoice`:**
+  - such a flow is listed but can't be chosen: "Marketing first (can't take new AVs)". No reason there, as an initiator
+    doesn't see domain settings;
+  - when none of the domain's flows can, **Send it through a flow** is off and one line says "None of Product's flows can
+    take new AVs right now, so it stays in Product.";
+  - a flow chosen before it stopped taking new AVs (the initiator's proposal, a Draft's choice) stays chosen and shows
+    the error at once: "Marketing first can't take new AVs: Marketing is inactive. Choose another flow, or keep it in
+    Product." No route under it.
+- **`flowChoiceComplete(value, flows, unavailableDomains?)`:** new third argument. With it, a chosen flow that can't
+  take new AVs is not complete.
+- **`AcceptPendingAVModal`:** opens on such a proposal with the error showing; Confirm moves focus to **Which flow**
+  until the Admin chooses another flow or keeps it in the domain.
+- **`lib/flow-route`:** new `flowBlockCause`, the reason without its full stop ("Marketing is inactive").
+
+No prop was renamed or removed. Without `unavailableDomains`, nothing changes.
+
+### `FlowLibrary` / `FlowStepsEditor` / `FlowEditorModal` / `FlowsPage` / `Select` — flows that can't take new AVs (December 2026)
+
+Flows design review, 7 December 2026: **a flow through a domain where Flows is off, or that is inactive, can't take new
+AVs.** The AVs under way on it carry on: past a domain where Flows is off, they still finish the route; at an inactive
+domain, they wait at its step until it is active again. The Admin sees why on the Flows page and can change the route.
+Figma: VCP Pages - Flows, page Flows, screens 01 and 02c.
+
+- **New `unavailableDomains`** on `FlowsPage`, `FlowLibrary`, `FlowEditorModal` and `FlowStepsEditor`:
+  `{ Marketing: 'inactive', Content: 'flows-off' }`.
+- **`FlowLibrary`:** such a flow keeps its place and its ⋯, and gets a **Can't take new AVs** tag (sm, tonal warning)
+  and a line under its route per domain: "Flows is off in Content. AVs already under way on this flow still finish
+  the route." or "Marketing is inactive. AVs that reach its step wait there until it is active again."
+- **`FlowStepsEditor`:** those domains stay in each step's list but can't be chosen ("Marketing (inactive)", "Content
+  (Flows is off)"). A step already on one gets a warning, not an error: "Marketing is inactive. While this step is here,
+  the flow can't take new AVs. Choose another domain, or remove the step." Saving is still allowed.
+- **`lib/flow-route`:** new `flowBlocks`, `flowBlockReason`, `flowBlockLabel` and the `FlowDomainBlock` /
+  `FlowUnavailableDomains` types.
+- **`Select`:** new `warning` prop, as `SearchSelect`'s: an amber edge and a message under it, not invalid, and an
+  `error` wins.
+- **`Select` fix:** a message appearing or clearing under the select (`error`, now also `warning`) rebuilt the
+  `<select>`, so focus dropped off it. Pass `null` while a message can come and go and the select now stays put.
+  `FlowStepsEditor` does, so choosing a domain that clears a "twice in a row" error keeps focus on the select. A
+  `Select` given neither prop renders exactly as before.
+- **`Select` fix:** a disabled option was drawn in `text.primary`, as pickable-looking as the rest, wherever the browser
+  honours option colours (Chromium on Windows and Linux, Firefox). It is `text.disabled` now.
+
+No prop was renamed or removed.
+
+### `FlowEditorModal` / `FlowsPage` / `FlowStepsEditor` / new `FlowAVList` — a flow AVs use keeps its steps (December 2026)
+
+Flows design review, 7 December 2026: **a flow AVs use can't have its steps changed or be deleted** until those AVs are
+removed from it. Its name can always change. This replaces 2 December's "an AV keeps the route it started with". In use
+means an AV has proposed the flow (Pending, Backlog or Rejected) or is on it. Drafts, completed and stopped flows don't
+count. Figma: VCP Pages - Flows, page Flows, screen 02.
+
+- **New `FlowAVList`** (component): the AVs a flow is in use on, each with its ID, its title as a link and where it is
+  ("Under way · at Development, In Progress"). Under way comes first, furthest along first. Five per page, with the
+  compact `Pagination` past five. Under the list: "Open an AV, then ⋮ → Remove from flow." `FlowAVListToggle` is the
+  "3 AVs" in a sentence that opens it.
+- **`FlowEditorModal`:** editing a flow in use (`flow.usedBy` above 0) keeps **Name** editable and shows the steps
+  read-only under "It's in use on 3 AVs, so its steps can't change. To change them, remove those AVs from the flow
+  first." "3 AVs" opens the list (new `flow.usedOn`). The 4.0.0 "In use on N AVs" info banner is gone. Duplicating is
+  never locked.
+- **`FlowsPage`:** Delete on a flow in use opens "You can't delete this flow", with the same list and Close, instead of
+  "Delete this flow?". `onDelete` is called only for a flow no AV uses. The delete confirm no longer mentions AVs.
+- **`FlowStepsEditor`:** new `readOnly` (the route as numbered domains, no controls) and `notice` (why, under the
+  description).
+- **`FlowLibraryFlow`:** new `usedOn`; `usedBy` now counts proposed and under-way AVs only.
+
+No prop was renamed or removed. What changes for an app: pass `usedBy` with the new meaning, and `usedOn` for the list.
+Expect `onDelete` only for unused flows, and refuse the delete of a flow in use on the server too.
+
 ## 4.3.0 — 2026-12-07
 
 ### `KanbanPage`, the Kanban Board in the Sidebar, and what the page needed (December 2026)

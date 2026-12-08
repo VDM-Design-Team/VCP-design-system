@@ -138,7 +138,7 @@ export const WithDomains: Story = {
     people: [
       { name: 'Jack Morgan', domain: 'Development', role: 'Assignee' },
       { name: 'Ashley Reed', domain: 'Development', role: 'Assignee' },
-      { name: 'Frank Ito', domain: 'Design', role: 'Initiator, Assignee' },
+      { name: 'Frank Ito', domain: 'Product', role: 'Initiator, Assignee' },
       { name: 'Lena Novak', domain: 'Development', role: 'Initiator' },
     ],
   },
@@ -167,8 +167,8 @@ export const WithDomains: Story = {
     /* The chip: one person to a line. */
     const chip = avatars[avatars.length - 1] as HTMLElement;
     await userEvent.hover(chip);
-    await waitFor(() => expect(tip('Frank Ito (Design) — Initiator, Assignee')).toBeVisible());
-    const hidden = tip('Frank Ito (Design) — Initiator, Assignee')!;
+    await waitFor(() => expect(tip('Frank Ito (Product) — Initiator, Assignee')).toBeVisible());
+    const hidden = tip('Frank Ito (Product) — Initiator, Assignee')!;
     await expect(hidden).toHaveTextContent('Lena Novak (Development) — Initiator');
     await expect(hidden.getBoundingClientRect().height).toBeLessThan(line(hidden) * 2.5 + 16);
   },

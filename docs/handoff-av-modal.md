@@ -56,7 +56,8 @@ is **inactive**, the handoff still goes ahead: the AV goes there as Pending and 
 
 Nothing else changes: the same fields, the same rules, the same footer. **Flows off** at the next step's domain shows
 nothing, since AVs already on a flow finish it (decision 6). The dialog decides which reason shows a banner, so a caller
-passes the reason as it is, never a yes/no of its own.
+passes the reason as it is, never a yes/no of its own. `BulkActionHandoffModal` shows the same banner on that Added
+Value's own page (its items take the same `nextStep`), so a single handoff and a bulk one say it in the same words.
 
 Late as well, the flow's banner comes first (where the AV goes), then the form's own (how late it is).
 
@@ -85,7 +86,7 @@ was pressed.
 | `onHandoff` | `(draft, { publish }) => void` | required | The draft, once |
 | `domain` | `design-governance \| development` | `design-governance` | Which footer |
 | `overdueDays` | `number` | — | Switches to the overdue variant |
-| `nextStep` | `{ domain, reason? }` | — | On a flow: the next step's domain, and `unavailableDomains[domain]`. `inactive` shows the warning banner; `flows-off` or none shows nothing. Leave it out off a flow or at its last step |
+| `nextStep` | `HandoffNextStep` (`{ domain, reason? }`) | — | On a flow: the next step's domain, and `unavailableDomains[domain]`. `inactive` shows the warning banner; `flows-off` or none shows nothing. Leave it out off a flow or at its last step |
 | `attachments` | `{ id?, name, kind?, thumb?, src? }[]` | `[]` | Files already on the value: cards that preview on click and can be removed (staged: the ids come back in `removedAttachments`) |
 | `defaultDate` | `string` | `''` | Prefills the date (ISO `yyyy-mm-dd`). The caller owns what "today" is; it starts blank when left out |
 | `loading` | `boolean` | `false` | Spins whichever button was pressed |

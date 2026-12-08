@@ -41,11 +41,17 @@ moves it down a tier, per CLAUDE.md's composition rule.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `type` | `AVType` | — | Required. Three values; a typo is a compile error |
-| `tooltip` | `boolean` | `true` | Says what the type means on hover — "Type 3: Non-critical, no meaningful KPI impact" — as the design's tag does. The tag is not focusable, so this is a pointer nicety: the same meanings are on the Type column's header ⓘ, which keyboards reach. Turn it off where the meaning is already on screen |
+| `tooltip` | `boolean \| 'full'` | `true` | Says what the type means on hover — "Type 3: Non-critical, no meaningful KPI impact" — as the design's tag does. The tag is not focusable, so this is a pointer nicety: the same meanings are on the Type column's header ⓘ, which keyboards reach. Turn it off where the meaning is already on screen. `'full'` says the full name and what the type covers instead ("Type 2 - Indirect / Enablement / Optimization", then its description), as the live AV page's ⓘ does: the Detail card's read-only Type (decided 8 Dec 2026). Tables keep the short line |
 
 `AV_TYPES` exports the vocabulary heaviest-first, the order the design ranks
-them in. `AV_TYPE_MEANING` holds what each type means — the one place that copy lives — and
+them in. `AV_TYPE_MEANING` holds what each type means in a line — the one place that copy lives — and
 `TYPE_COLUMN_HINT` is the Type column's header tooltip built from it (the three meanings, the type in bold).
+
+`AV_TYPE_NAME` ("Core / Direct KPI Value") and `AV_TYPE_DESCRIPTION` (what the type covers, in full) are the live
+product's words, from its type picker and its AV page ⓘ (8 Dec 2026). `TypeGlyph` is a type's glyph alone, in its
+colour and `aria-hidden`, for a place that draws a type its own way, such as `DetailCard`'s Type picker (a row: the
+glyph, "Type 1 - Core / Direct KPI Value", the description under it; the field: the glyph and "Type 1"). Use these
+rather than writing the words or the glyph again.
 
 ## The mapping
 
@@ -85,7 +91,7 @@ same pixels under a different name. Read a spec off the canvas by value.
 
 ## Don't
 
-- **Don't re-derive the mapping at a call site.**
+- **Don't re-derive the mapping at a call site.** Need the glyph without the tag? `TypeGlyph`.
 - **Don't colour the label by type.**
 - **Don't invent a Type 4.** Three is the design's vocabulary.
 - **Don't make it clickable.**

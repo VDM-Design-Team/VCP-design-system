@@ -62,6 +62,15 @@ const URGENCY: Record<AVUrgency, { icon: IconName; className: string }> = {
   Urgent: { icon: 'fire-solid', className: 'text-accent-critical-outline-content-default' },
 };
 
+/**
+ * An urgency's glyph alone, in its colour: for a place that draws the urgency its own way (a picker's row, the
+ * picked value in a field) and must not say the mapping again. Decorative: the word beside it names the urgency.
+ */
+export function UrgencyGlyph({ urgency, size = 'sm', className }: { urgency: AVUrgency; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const { icon, className: tone } = URGENCY[urgency];
+  return <Icon name={icon} size={size} aria-hidden="true" className={cn('shrink-0', tone, className)} />;
+}
+
 /** How the tag is drawn: the glyph and word alone (the default), on a pale fill, or in a bordered pill. */
 export type UrgencyTagVariant = 'textual' | 'tonal' | 'outline';
 

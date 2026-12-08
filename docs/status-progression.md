@@ -40,7 +40,7 @@ first — see `pendingDeploy` below. Named and resolved in issue #60
 (7 Sep 2026); design was explicit this is a known exception, not a pattern to
 extend to other domains.
 
-**It does not own the middle.** Two domains are defined today — Design has one
+**It does not own the middle.** Two domains are defined today — Product has one
 step, Development has five — and their steps are renameable (issue #68).
 Nothing here counts domains, so a third costs no code change. The domain passes its ordered `chain`; the moves derive from
 position in it, exactly as the flow board draws them: one step back, one step
