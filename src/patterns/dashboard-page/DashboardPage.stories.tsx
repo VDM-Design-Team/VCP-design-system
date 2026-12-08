@@ -207,16 +207,19 @@ const parts = (canvasElement: HTMLElement) => {
     band,
     filters: c.getByRole('group', { name: 'Dashboard filters' }),
     views: c.getByRole('radiogroup', { name: 'Dashboard view' }),
-    roomy: parseFloat(getComputedStyle(band).width) - 64 >= 68 * 16,
+    /* Wide enough for the one line: 1184, what a 1440 screen gives with the rail open. */
+    fits: parseFloat(getComputedStyle(band).width) >= ONE_LINE,
   };
 };
 const top = (e: Element) => Math.round(e.getBoundingClientRect().top);
 
-/* Under `npm test` (Vitest's browser mode) the story's window is small, so the title band is never 68rem wide and the
-   one line would never be tested. Size the window wide enough first: 1460 leaves the band 1187 wide even with a visible
-   scrollbar (17), above the 1184 a 1440 screen gives with overlay scrollbars. In the Storybook UI there is no Vitest and
-   the window is yours to size, so these stories check the one line only once the band is that wide. */
-const WIDE = { width: 1460, height: 900 };
+/* The title band at 1440 with the rail open: 1440 − 256. `AppShell` draws no scrollbar, so it is this wide on every
+   system, and the row fits beside the title with about 10 to spare. */
+const ONE_LINE = 1184;
+/* Under `npm test` (Vitest's browser mode) the story's window is small, so the title band is never that wide and the
+   one line would never be tested. Size the window to a 1440 screen first. In the Storybook UI there is no Vitest and
+   the window is yours to size, so these stories check the one line only once the band is at least 1184. */
+const WIDE = { width: 1440, height: 900 };
 const wideWindow = async () => {
   let page: typeof import('vitest/browser').page;
   try {
@@ -232,21 +235,19 @@ const wideWindow = async () => {
 };
 
 /**
- * In the app, as a 1440 screen shows it with the rail open. **When the scrollbar takes no room** (a Mac's overlay
- * scrollbars) the title band is 1184 wide and the filters stay on the title's line, 16 from the switch, with about 10 to
- * spare. **When it does** (Windows, or a Mac with a mouse) the band is 15 to 17 narrower and the row wraps under the
- * title, every value whole. Every select hugs its selected value: "All Teams" is as
- * tight as "2026", and shows whole. Snapshotted at 1440; under `npm test` the play widens the window to 1460, so the band clears 1184 either
- * way, and checks the one line.
+ * In the app, as a 1440 screen shows it with the rail open: the title band is 1184 wide (`AppShell` draws no scrollbar,
+ * so on every system) and the filters stay on the title's line, 16 from the switch, with about 10 to spare. Every select
+ * hugs its selected value: "All Teams" is as tight as "2026", and shows whole. Snapshotted at 1440; under `npm test` the
+ * play sizes the window to 1440 and checks the one line.
  */
 export const InTheApp: Story = {
   ...inTheApp('All Teams'),
   play: async ({ canvasElement }) => {
     const restore = await wideWindow();
     try {
-      const { band, filters, views, roomy } = parts(canvasElement);
-      if (restore) await expect(parseFloat(getComputedStyle(band).width)).toBeGreaterThanOrEqual(1184);
-      if (restore || roomy) {
+      const { band, filters, views, fits } = parts(canvasElement);
+      if (restore) await expect(parseFloat(getComputedStyle(band).width)).toBeGreaterThanOrEqual(ONE_LINE);
+      if (restore || fits) {
         /* One line: the filters level with the switch, 16 clear of it, and nothing past the band's 32 padding. */
         await expect(top(filters)).toBe(top(views));
         await expect(Math.round(filters.getBoundingClientRect().left - views.getBoundingClientRect().right)).toBe(16);
@@ -261,7 +262,7 @@ export const InTheApp: Story = {
 
 /**
  * A long team picked: with every select down to its selected value the row still doesn't fit beside the title, so it
- * wraps under it rather than cutting a value. Snapshotted at 1440; under `npm test` checked in the same wide window as
+ * wraps under it rather than cutting a value. Snapshotted at 1440; under `npm test` checked in the same 1440 window as
  * `InTheApp`, so the wrap is the long team's doing, not a narrow band's.
  */
 export const InTheAppLongTeam: Story = {
@@ -270,7 +271,7 @@ export const InTheAppLongTeam: Story = {
     const restore = await wideWindow();
     try {
       const { band, filters, views } = parts(canvasElement);
-      if (restore) await expect(parseFloat(getComputedStyle(band).width)).toBeGreaterThanOrEqual(1184);
+      if (restore) await expect(parseFloat(getComputedStyle(band).width)).toBeGreaterThanOrEqual(ONE_LINE);
       await expect(top(filters)).toBeGreaterThan(top(views));
       await expectFullValues(filters);
     } finally {

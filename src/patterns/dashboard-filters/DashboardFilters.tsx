@@ -17,7 +17,7 @@ import { SearchSelect } from '../../components/search-select';
  *   (secondary, with a caret). Give it `exportOptions` and the button opens a menu of them (the formats, or which report), reported
  *   to `onExport(key)`; without options it is one button, and `onExport()` hears the press.
  * - **It does no filtering.** It reports each choice, and the page changes what the charts and cards are given.
- * - **Every select hugs its selected value**, the plain ones and the searchable cycle alike, so none carries empty space and the whole row stays short (at 1440 wide it fits beside the title on one line when the scrollbar takes no room; with a visible scrollbar it wraps under the title, values whole). Picking a longer value widens its select.
+ * - **Every select hugs its selected value**, the plain ones and the searchable cycle alike, so none carries empty space and the whole row stays short (at 1440 wide it fits beside the title on one line, with about 10 to spare: `AppShell` draws no scrollbar, so the band is 1184 on every system). Picking a longer value widens its select.
  * - **Every control is 36 high**: the selects are `compact`, the buttons `sm` and the view switch beside the title `md`, the three sizes that are 36 (a plain
  *   small select is 32), as Figma draws the row.
  * - **It wraps**, right-aligned: in a narrow page the row breaks onto a second line instead of overflowing.
