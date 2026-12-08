@@ -5,7 +5,11 @@ import { AVPage, type AVPageProps } from './AVPage';
 import { DescriptionCard } from '../../components/description-card';
 import type { HandoffFlowChoiceValue } from '../../components/handoff-flow-choice';
 import type { DetailCardValue } from '../detail-card';
-import { backloggedBanner, rejectedBanner } from './avBanners';
+import { Button } from '../../atoms/button';
+import { AppShell } from '../../templates/app-shell';
+import { Sidebar } from '../sidebar';
+import { TopBar } from '../top-bar';
+import { backloggedBanner, inactiveDomainBanner, rejectedBanner } from './avBanners';
 
 const PEOPLE = [{ name: 'Marvin R' }, { name: 'John Kestrel' }, { name: 'Jane Doe' }, { name: 'Amy Lee' }];
 const OPTIONS = {
@@ -320,6 +324,74 @@ export const ReadingOnAFlow: Story = {
     await expect(flow.compareDocumentPosition(deliverables) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const steps = within(within(flow).getByRole('list', { name: 'Route of Build, test, then final review' })).getAllByRole('listitem');
     await expect(steps[1]).toHaveTextContent('Development, now here: In Progress');
+  },
+};
+
+/**
+ * A Super Admin looking at an AV in a domain that was deactivated (decided 8 Dec 2026, Figma 12c). The page's `notice`, across both
+ * columns, says why nothing can be done; there are no status buttons and no ⋮ menu, and the comments are read-only.
+ */
+const LOOK_ONLY: Partial<AVPageProps> = {
+  header: { title: 'VCP-123', backLabel: 'Back to Domains', onBack: fn(), showStatusActions: false },
+  notice: inactiveDomainBanner({ domain: 'Product' }),
+  details: { type: 'viewing', domain: 'design', value: { initiators: [{ name: 'Marvin R' }], status: 'Pending', urgency: 'Low', type: 'Type 1', projects: ['VCP'], category: 'Improvement', tags: ['Development'], dateInitiated: '2025-09-01' }, viewerCount: 3 },
+  deliverables: undefined,
+  comments: {
+    currentUser: { id: 'me', name: 'John Smith' },
+    members: MEMBERS,
+    readOnly: true,
+    onAddComment: fn(),
+    onReply: fn(),
+    comments: [{ id: 'c1', author: { id: 'amy', name: 'Amy Lee' }, time: '2 days ago', body: [{ type: 'text', text: 'Ready for review.' }] }],
+  },
+};
+
+export const LookOnly: Story = {
+  args: LOOK_ONLY,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const notice = c.getByText('Product is inactive');
+    await expect(notice).toBeVisible();
+    /* Under the header, across both columns: wider than the left column's title card. */
+    const title = c.getByRole('heading', { name: 'Some Title Here' });
+    const box = (el: Element) => el.getBoundingClientRect();
+    const banner = notice.closest('[class*="rounded"]')!;
+    await expect(box(banner).bottom).toBeLessThanOrEqual(box(title).top);
+    await expect(box(banner).width).toBeGreaterThan(box(title.closest('[class*="rounded"]')!).width + 100);
+    /* Nothing to do here: no status buttons, no ⋮ menu, no box to comment in, no Reply. */
+    await expect(c.queryByRole('button', { name: /^Move to/ })).toBeNull();
+    await expect(c.queryByRole('button', { name: 'AV options' })).toBeNull();
+    await expect(c.queryByRole('textbox')).toBeNull();
+    await expect(c.queryByRole('button', { name: /^Reply\b/ })).toBeNull();
+    await expect(c.getByText('Ready for review.')).toBeVisible();
+  },
+};
+
+/** As Figma 12c draws it: in the Super Admin's shell, with Create Added Value disabled in the top bar. */
+export const LookOnlyInTheShell: Story = {
+  args: LOOK_ONLY,
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: (args) => (
+    <AppShell
+      sidebar={<Sidebar userType="super-admin" />}
+      topBar={
+        <TopBar
+          primaryAction={
+            <Button size="sm" disabled>
+              Create Added Value
+            </Button>
+          }
+          notifications={1}
+          user={{ name: 'Francis M.' }}
+        />
+      }
+      page={<AVPage {...args} />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('button', { name: 'Create Added Value' })).toBeDisabled();
+    await expect(c.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   },
 };
 

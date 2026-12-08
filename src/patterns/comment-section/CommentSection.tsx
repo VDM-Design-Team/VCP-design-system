@@ -77,6 +77,12 @@ export interface CommentSectionProps
   onReact?: (id: string, emoji: string) => void;
   /** What Copy Link copies for the comment `id`. Giving this shows Copy Link. */
   getLink?: (id: string) => string;
+  /**
+   * The comments can be read, not added to: no box to write in, and no Reply, Edit, Delete or reactions, whatever
+   * handlers are given. Copy Link and the sort stay. For a page the person may only look at: a Super Admin in an inactive
+   * domain (decided 8 Dec 2026, Figma 12c).
+   */
+  readOnly?: boolean;
 
   /** The text above the box. Default "Comments". */
   title?: string;
@@ -127,11 +133,12 @@ export const CommentSection = React.forwardRef<HTMLElement, CommentSectionProps>
       members,
       comments,
       onAddComment,
-      onReply,
-      onEdit,
-      onDelete,
-      onReact,
+      onReply: replyHandler,
+      onEdit: editHandler,
+      onDelete: deleteHandler,
+      onReact: reactHandler,
       getLink,
+      readOnly = false,
       title = 'Comments',
       headingLevel = 2,
       sort,
@@ -144,6 +151,11 @@ export const CommentSection = React.forwardRef<HTMLElement, CommentSectionProps>
     },
     ref,
   ) => {
+    /* Read-only drops every way to add or change a comment, so no page has to strip the handlers one by one. */
+    const onReply = readOnly ? undefined : replyHandler;
+    const onEdit = readOnly ? undefined : editHandler;
+    const onDelete = readOnly ? undefined : deleteHandler;
+    const onReact = readOnly ? undefined : reactHandler;
     const headingId = React.useId();
     const [ownSort, setOwnSort] = React.useState<CommentSort>(defaultSort);
     const order = sort ?? ownSort;
@@ -307,7 +319,7 @@ export const CommentSection = React.forwardRef<HTMLElement, CommentSectionProps>
             }}
           />
         </div>
-        <CommentComposer user={currentUser} members={members} onSubmit={onAddComment} />
+        {!readOnly && <CommentComposer user={currentUser} members={members} onSubmit={onAddComment} />}
         {comments.length === 0 ? emptyState : <div className="flex flex-col">{top.map(render)}</div>}
       </section>
     );

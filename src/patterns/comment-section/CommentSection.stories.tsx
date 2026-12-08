@@ -161,6 +161,27 @@ export const Empty: Story = {
   },
 };
 
+/**
+ * Read-only: the comments can be read, not added to. No box, and no Reply, Edit, Delete or reactions, even with every handler
+ * given. Copy Link and the sort stay. For a Super Admin looking at an AV in an inactive domain (Figma 12c).
+ */
+export const ReadOnly: Story = {
+  render: function Render(args) {
+    const demo = useDemo(SEED);
+    return <CommentSection {...args} {...demo} getLink={(id) => `https://example.com/av/42#comment-${id}`} readOnly defaultRepliesOpen />;
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { name: 'Comments' })).toBeVisible();
+    await expect(c.queryByRole('textbox')).toBeNull();
+    await expect(c.queryByRole('button', { name: /^Reply\b/ })).toBeNull();
+    await expect(c.queryByRole('button', { name: /^Edit\b/ })).toBeNull();
+    await expect(c.queryByRole('button', { name: /^Delete\b/ })).toBeNull();
+    await expect(c.getAllByRole('button', { name: /^Copy link/i }).length).toBeGreaterThan(0);
+    await expect(c.getByText('Can we move the review to Thursday?')).toBeVisible();
+  },
+};
+
 /** Every colour is a semantic token, so the dark theme comes for free via `.dark`. */
 export const LightAndDark: Story = {
   name: 'Light and dark',
