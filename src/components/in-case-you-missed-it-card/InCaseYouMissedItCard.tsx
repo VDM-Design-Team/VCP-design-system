@@ -26,7 +26,8 @@ import { Tag, type TagTone } from '../../atoms/tag';
  * - **Its accessible name is the title** (who and when, and the type and message, are its description), so a list of cards
  *   reads as a list of titles.
  * - **The ✕ dismisses it** (`onDismiss`): a tonal red disc in the top-right corner, a sibling of the face (never
- *   inside it — a button does not contain a button), shown on hover and on focus, always on touch. Whether a
+ *   inside it — a button does not contain a button), shown on hover and on focus, always on touch. It overlaps the
+ *   corner, so it covers the time while shown; the time keeps its place, aligned to the top right. Whether a
  *   dismissed card stays away across a refresh is the caller's: the design says it must, "even after logging out
  *   and in".
  *
@@ -127,13 +128,11 @@ export const InCaseYouMissedItCard = React.forwardRef<HTMLDivElement, InCaseYouM
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
           )}
         >
-          {/* With a ✕ the time keeps clear of its corner: the disc reaches about 30 in from the face's right edge, and the face's own padding is 16. */}
+          {/* The time sits in the top-right corner whether or not there is a ✕: the ✕ overlaps it on hover and focus, and
+              reserves no space of its own (decided 7 Dec 2026). */}
           <span
             id={metaId}
-            className={cn(
-              'flex items-center justify-between gap-2 text-caption-md-regular text-text-tertiary',
-              onDismiss && 'pr-6',
-            )}
+            className="flex items-center justify-between gap-2 text-caption-md-regular text-text-tertiary"
           >
             <span className="flex min-w-0 items-center gap-1">
               <Avatar name={user.name} src={user.src} size="xs" aria-hidden="true" />
