@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Button } from '../../atoms/button';
 import { Banner } from '../../components/banner';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
-import type { FlowDomainBlock } from '../../lib/flow-route';
+import type { HandoffFlowDomainBlock } from '../../lib/handoff-flow-route';
 import {
   HandoffForm,
   HANDOFF_EVIDENCE_ERROR,
@@ -43,7 +43,7 @@ export type { OverdueReasonOption };
  *
  * **On a flow whose next step is at an inactive domain** (`nextStep`, designed 7 Dec 2026, Figma VCP Pages - Flows,
  * 06), the handoff still goes ahead: the AV goes there as Pending and waits until the domain is active again. A warning
- * banner says so first, above the form. Nothing else changes. Flows off there changes nothing: AVs already on a flow
+ * banner says so first, above the form. Nothing else changes. Handoff Flows off there changes nothing: AVs already on a flow
  * finish it (Domain settings, decision 6).
  *
  * Uncontrolled, like `ReportProblemModal`: the draft lives here and leaves once
@@ -60,11 +60,11 @@ export type HandoffDomain = 'design-governance' | 'development';
 
 /**
  * An AV on a flow: its next step's domain, and why that domain can't take new AVs, if it can't
- * (`unavailableDomains[domain]`, the map `FlowsPage` takes).
+ * (`unavailableDomains[domain]`, the map `HandoffFlowsPage` takes).
  */
 export interface HandoffNextStep {
   domain: string;
-  reason?: FlowDomainBlock;
+  reason?: HandoffFlowDomainBlock;
 }
 
 /**
@@ -110,7 +110,7 @@ export interface HandoffAVModalProps {
   attachments?: readonly HandoffAttachment[];
   /**
    * The AV is on a flow: its next step's domain, and why that domain can't take new AVs, if it can't
-   * (`unavailableDomains[domain]`, the map `FlowsPage` takes). `inactive` shows the warning banner; `flows-off` and none
+   * (`unavailableDomains[domain]`, the map `HandoffFlowsPage` takes). `inactive` shows the warning banner; `flows-off` and none
    * show nothing. Leave it out for an AV that isn't on a flow, or is at its last step.
    */
   nextStep?: HandoffNextStep;

@@ -9,7 +9,7 @@ import {
   changesSaved,
   discarded,
   missingInput,
-  removedFromFlow,
+  removedFromHandoffFlow,
   undoDeletion,
   unavailableAssignee,
 } from './recipes';
@@ -879,7 +879,7 @@ function RecipeButtons() {
       <Button variant="secondary" size="sm" onClick={() => toast(undoDeletion('Problem set', () => {}))}>
         Undo deletion
       </Button>
-      <Button variant="secondary" size="sm" onClick={() => toast(removedFromFlow())}>
+      <Button variant="secondary" size="sm" onClick={() => toast(removedFromHandoffFlow())}>
         Removed from flow
       </Button>
     </div>

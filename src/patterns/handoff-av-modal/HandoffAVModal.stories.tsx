@@ -96,7 +96,7 @@ export const NextStepInactiveAndOverdue: Story = {
   },
 };
 
-/** Flows is off at the next step's domain: nothing to say, since AVs already on a flow finish it. No banner. */
+/** Handoff Flows is off at the next step's domain: nothing to say, since AVs already on a flow finish it. No banner. */
 export const NextStepFlowsOff: Story = {
   args: { nextStep: { domain: 'Quality Assurance', reason: 'flows-off' } },
   play: async () => {

@@ -29,7 +29,7 @@ import { Menu, type MenuItem } from '../menu';
  *
  * **Remove from flow** (designed 7 Dec 2026, Figma VCP Pages - Flows, 07): an admin's, after Edit and before Delete, while the AV's
  * flow is still live on it (`flow`: proposed, or under way) and it isn't a Draft. It is how an Admin frees a flow so its steps can be
- * edited or it can be deleted. The page asks first (`RemoveFromFlowModal`).
+ * edited or it can be deleted. The page asks first (`RemoveFromHandoffFlowModal`).
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -52,7 +52,7 @@ export interface DetailCardMenuProps {
    * or its flow is completed or stopped. A Draft never gets it: its flow is only chosen.
    */
   flow?: 'proposed' | 'under-way';
-  /** Remove from flow. It only reports; the page asks first (`RemoveFromFlowModal`). */
+  /** Remove from flow. It only reports; the page asks first (`RemoveFromHandoffFlowModal`). */
   onRemoveFromFlow?: () => void;
   onDelete?: () => void;
   /** The button's accessible name. Default "AV options". */

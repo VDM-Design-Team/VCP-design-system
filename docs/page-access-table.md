@@ -28,7 +28,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | A group's title | The area: "Added Values", "Cycles". A header for the rows under it (`scope="rowgroup"`) |
 | A group's `note` | A line under the title, in readable text. The domain page uses it for "Cycles is off for Product. Turn it on in Modules to choose who opens these pages." |
 | A page | Its name (the row's header), the **Admin** switch, the **User** switch |
-| An `adminsOnly` page | The **Admin** switch, and in the User column a lock and "Admins only", with **no switch**: the Admin Panel and the Flows page can never open to Users |
+| An `adminsOnly` page | The **Admin** switch, and in the User column a lock and "Admins only", with **no switch**: the Admin Panel and the Handoff Flows page can never open to Users |
 
 **A group that is off** (`disabled`) locks its switches and greys its title and page names; its note stays readable. Its rows carry
 `aria-disabled`, which the row role supports, so the group reads as inactive as a whole.

@@ -44,7 +44,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 ## On a flow
 
-Designed 7 December 2026 (Figma VCP Pages - Flows, section "Flows · bulk Handoff with AVs on a flow", B1–B3). In a bulk
+Designed 7 December 2026 (Figma VCP Pages - Flows, section "Handoff Flows · bulk Handoff with AVs on a flow", B1–B3). In a bulk
 Handoff **each Added Value does what its own Handoff does**: one on a flow, not at its last step, moves on to the flow's next
 step (a System copy, Pending, in that step's domain); the others, and one at its flow's last step, go to Review. The dialog
 itself does not change, and does not say where each one goes (B2).
@@ -57,7 +57,7 @@ itself does not change, and does not say where each one goes (B2).
   > It's the next step of this AV's flow. After the handoff the AV goes there as Pending and waits until Marketing is
   > active again.
 
-  The handoff still goes ahead: the banner is not one of the details Handoff waits for. **Flows off** at the next domain
+  The handoff still goes ahead: the banner is not one of the details Handoff waits for. **Handoff Flows off** at the next domain
   shows nothing, since AVs already on a flow finish it. Leave `nextStep` out for an Added Value off a flow or at its last step.
 - **After the handoff, the page says so in one toast** (B3), a `success` with no recipe, since it is raised only here (see
   *Writing toast copy* in `docs/toast.md`): **Added Values handed off**, then "3 are ready for review. 1 moved on to the next

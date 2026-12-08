@@ -154,7 +154,7 @@ export interface SelectProps
   error?: React.ReactNode;
   /**
    * A caution under the select, in the warning colour, with an amber edge: the value is allowed but worth a second look
-   * ("Flows is off in Quality Assurance…"). Announced with the select (`aria-describedby`). `error` wins if both are set.
+   * ("Handoff Flows is off in Quality Assurance…"). Announced with the select (`aria-describedby`). `error` wins if both are set.
    * While a message can come and go, pass `null` rather than leaving the prop out, so the select keeps focus when it changes.
    */
   warning?: React.ReactNode;

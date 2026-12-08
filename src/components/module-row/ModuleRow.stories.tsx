@@ -19,7 +19,7 @@ const meta = {
     },
   },
   args: {
-    title: 'Flows',
+    title: 'Handoff Flows',
     description: 'Send AVs through other domains in turn, on routes this domain’s Admins set.',
     checked: true,
     onChange: fn(),
@@ -40,7 +40,7 @@ type Story = StoryObj<typeof meta>;
 export const On: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
-    const flows = c.getByRole('switch', { name: 'Flows' });
+    const flows = c.getByRole('switch', { name: 'Handoff Flows' });
     await expect(flows).toBeChecked();
     await expect(flows).toHaveAccessibleDescription('Send AVs through other domains in turn, on routes this domain’s Admins set.');
     await userEvent.click(flows);
@@ -60,7 +60,7 @@ export const Off: Story = {
 export const WithNote: Story = {
   args: { checked: false, note: NOTE },
   play: async ({ canvasElement }) => {
-    const flows = within(canvasElement).getByRole('switch', { name: 'Flows' });
+    const flows = within(canvasElement).getByRole('switch', { name: 'Handoff Flows' });
     await expect(flows).toHaveAccessibleDescription(
       `Send AVs through other domains in turn, on routes this domain’s Admins set. ${NOTE}`,
     );
@@ -76,10 +76,10 @@ export const NoteFollowsTheSwitch: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByText(NOTE)).not.toBeInTheDocument();
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
     await expect(c.getByText(NOTE)).toBeVisible();
     await expect(c.getByText(NOTE).closest('[aria-live="polite"]')).not.toBeNull();
-    await userEvent.click(c.getByRole('switch', { name: 'Flows' }));
+    await userEvent.click(c.getByRole('switch', { name: 'Handoff Flows' }));
     await expect(c.queryByText(NOTE)).not.toBeInTheDocument();
   },
 };
@@ -88,7 +88,7 @@ export const NoteFollowsTheSwitch: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('switch', { name: 'Flows' })).toBeDisabled();
+    await expect(within(canvasElement).getByRole('switch', { name: 'Handoff Flows' })).toBeDisabled();
   },
 };
 
@@ -101,7 +101,7 @@ export const List: Story = {
     <div>
       <ModuleRow title="Cycles" description="Cycles, the Planning List, the Gantt Chart and Cycle Settings." checked={false} />
       <ModuleRow title="Dashboard" description="Capacity, cycle metrics and burndown charts." checked />
-      <ModuleRow title="Flows" description="Send AVs through other domains in turn, on routes this domain’s Admins set." checked={false} note={NOTE} />
+      <ModuleRow title="Handoff Flows" description="Send AVs through other domains in turn, on routes this domain’s Admins set." checked={false} note={NOTE} />
       <ModuleRow title="Announcements" description="Product’s Admins post announcements to Product." checked />
     </div>
   ),

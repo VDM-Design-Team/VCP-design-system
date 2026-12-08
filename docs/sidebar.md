@@ -66,9 +66,9 @@ starts being used routinely, the vocabulary has moved and this should follow.
 |---|---|
 | `user` | Dashboard, My Values, Assigned, Drafts, Task Log Trail, Holiday Registry, Archive▾ |
 | `user-dev` | + Kanban Board, after My Values |
-| `admin` | Dashboard, My Values, Manage, Assigned, Drafts, Task Log Trail, Flows, Archive▾ |
+| `admin` | Dashboard, My Values, Manage, Assigned, Drafts, Task Log Trail, Handoff Flows, Archive▾ |
 | `admin-dev` | + Kanban Board, after My Values; + Planning▾ |
-| `super-admin` | Dashboard, Accounts, Domains, Domain Budget, Flows, Contact List |
+| `super-admin` | Dashboard, Accounts, Domains, Domain Budget, Handoff Flows, Contact List |
 
 ▾ = has sub-items. `Archive` opens Completed / Rejected / Backlogs;
 `Planning` opens Planning List / Gantt Chart / Holiday Registry.
@@ -82,8 +82,8 @@ resolved version.)
 **A super admin's Domain Budget** (`domain-budget`, the `wallet` glyph) is where every domain's points for a quarter
 are set, as Figma's super admin rail draws it (Domain Budget Edit, `696:54963`).
 
-**Flows** (`flows`, the `git-branch` glyph) is where an Admin or the super admin manages the routes that send an AV
-through several domains (V2 Flows, AV VCP-14289; the page is `FlowsPage`). An Admin's sits after Task Log Trail; the
+**Handoff Flows** (`flows`, the `git-branch` glyph) is where an Admin or the super admin manages the routes that send an AV
+through several domains (V2 Handoff Flows, AV VCP-14289; the page is `HandoffFlowsPage`). An Admin's sits after Task Log Trail; the
 super admin's before Contact List, where V2 had it (decided 2 December 2026). A user's rail has none yet: letting a
 domain's users see its flows waits on the Domains AV (VCP-14294).
 

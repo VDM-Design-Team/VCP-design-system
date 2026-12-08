@@ -483,7 +483,7 @@ export const StaysOnScreen: Story = {
 
 /**
  * `variant="callout"`: for one small piece that brings its own padding, a status tag (the Flow card's status,
- * `FlowJourney`). 2 all round and a pointer at the trigger, on the side it took (Ali, 7 Dec 2026). Shown open on both
+ * `HandoffFlowJourney`). 2 all round and a pointer at the trigger, on the side it took (Ali, 7 Dec 2026). Shown open on both
  * of its usual sides.
  */
 export const Callout: Story = {

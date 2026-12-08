@@ -8,7 +8,7 @@ import { Toggle } from '../../atoms/toggle';
  * **User**. Built to the Page access tab of Figma's domain page (VCP Pages - Flows → Domain Page, "Domain settings · VCP v2",
  * 3 Dec 2026). Part of the V2 Domains AV (VCP-14294). Modelled on `DomainAccessTable`.
  *
- * - **A page can be Admins only** (`adminsOnly`): the Admin Panel, the Flows page. Its User cell is a lock and the words "Admins
+ * - **A page can be Admins only** (`adminsOnly`): the Admin Panel, the Handoff Flows page. Its User cell is a lock and the words "Admins
  *   only", with no switch, so nobody can open it to Users by mistake.
  * - **A group can be off** (`disabled`, with a `note` saying why): its switches lock and its title and pages grey, but the note
  *   stays readable. The domain page turns a group off while the module it belongs to is off ("Cycles is off for Product…").
@@ -26,7 +26,7 @@ export interface PageAccessPage {
   id: string;
   /** The page's name, as the sidebar says it: "Manage AVs", "Gantt Chart". */
   title: string;
-  /** Only Admins can ever open it (the Admin Panel, the Flows page): the User column shows a lock, not a switch. */
+  /** Only Admins can ever open it (the Admin Panel, the Handoff Flows page): the User column shows a lock, not a switch. */
   adminsOnly?: boolean;
 }
 

@@ -17,6 +17,6 @@ export {
   bulkUpdated,
   discarded,
   undoDeletion,
-  removedFromFlow,
+  removedFromHandoffFlow,
 } from './recipes';
 export type { MissingInputKind } from './recipes';

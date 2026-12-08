@@ -48,7 +48,7 @@ publishing.
 
 From 3 November to 1 December: 226 merged PRs, and fourteen releases after
 0.1.0. Four more followed on 1 and 2 December: two patches about toasts, then
-two minors for the first V2 feature, Flows:
+two minors for the first V2 feature, Handoff Flows:
 
 - **3.2.1 (1 December,
   [#475](https://github.com/VDM-Design-Team/VCP-design-system/pull/475)):** a
@@ -66,20 +66,20 @@ two minors for the first V2 feature, Flows:
   the pointer and the browser dropped the click. The ✕ often needed two clicks.
 - **3.3.0 (2 December,
   [#485](https://github.com/VDM-Design-Team/VCP-design-system/pull/485)):**
-  **Flows** (AV VCP-14289), reusable named routes that send an Added Value
-  through several domains in order. Seven pieces in four PRs: `FlowRoute` and
-  `FlowLibrary` ([#480](https://github.com/VDM-Design-Team/VCP-design-system/pull/480)),
-  `FlowStepsEditor`, `FlowEditorModal` and `FlowsPage`
+  **Handoff Flows** (AV VCP-14289), reusable named routes that send an Added Value
+  through several domains in order. Seven pieces in four PRs: `HandoffFlowRoute` and
+  `HandoffFlowLibrary` ([#480](https://github.com/VDM-Design-Team/VCP-design-system/pull/480)),
+  `HandoffFlowStepsEditor`, `HandoffFlowEditorModal` and `HandoffFlowsPage`
   ([#481](https://github.com/VDM-Design-Team/VCP-design-system/pull/481)),
-  `FlowChoice` in the AV form and the accept dialog
+  `HandoffFlowChoice` in the AV form and the accept dialog
   ([#482](https://github.com/VDM-Design-Team/VCP-design-system/pull/482)), and
-  `FlowJourney` on the AV page
+  `HandoffFlowJourney` on the AV page
   ([#483](https://github.com/VDM-Design-Team/VCP-design-system/pull/483)).
   `AcceptPendingAVModal` and `AVPage` take them as optional props, so a product
   that passes nothing new sees no change.
 - **3.4.0 (2 December,
   [#487](https://github.com/VDM-Design-Team/VCP-design-system/pull/487)):**
-  `Sidebar` has a **Flows** row
+  `Sidebar` has a **Handoff Flows** row
   ([#486](https://github.com/VDM-Design-Team/VCP-design-system/pull/486)):
   after Task Log Trail for an admin, before Contact List for the super admin.
   A user's rail has none yet (see "What to build next").
@@ -141,17 +141,18 @@ multipart values ([#272](https://github.com/VDM-Design-Team/VCP-design-system/pu
 notifications, Announcements, Tag Management, the Holiday Registry and the
 Gantt chart ([#204](https://github.com/VDM-Design-Team/VCP-design-system/pull/204)).
 On 2 December `src/` held 34 atoms · 91 components · 73 patterns · 1 template
-(33 · 88 · 70 · 1 before Flows; 20 · 33 · 10 · 1 on 11 September).
+(33 · 88 · 70 · 1 before Handoff Flows; 20 · 33 · 10 · 1 on 11 September).
 
 **V2 is being designed here, one feature at a time.** An audit of the live
 product against V2 became a list of feature AVs on the live site. Each one is
 designed from the audit and this system, built here as pieces, reviewed piece
 by piece with the lead, released, and then built in the prototype. V2 is a
-reference, not a spec: Flows keeps V2's route rules but says what V2 did
+reference, not a spec: Handoff Flows keeps V2's route rules but says what V2 did
 silently (a starting domain that clashes with step 2 blocks Save instead of
 being skipped). The lead's decisions, most of them also in the 3.3.0 and 3.4.0
-entries of [CHANGELOG.md](../CHANGELOG.md): the name is **Flows**, because
-Handoff already means delivering finished work; the super admin and a domain's
+entries of [CHANGELOG.md](../CHANGELOG.md): the feature was first called **Flows**,
+because Handoff already means delivering finished work, and on 8 December it was
+renamed **Handoff Flows**, V2's own name, code names included (5.0.0); the super admin and a domain's
 admins manage flows; the initiator and the admin both choose one; an AV keeps
 the route it started with when its flow is edited; and with Multipart, each
 part goes through the flow.
@@ -178,7 +179,7 @@ took 3.2.1 and dropped its own toast workaround (`viewportClassName="z-60"`),
 [#56](https://github.com/VDM-Design-Team/VCP-prototype/pull/56) took 3.2.2 and
 [#57](https://github.com/VDM-Design-Team/VCP-prototype/pull/57) took 3.3.0;
 [#59](https://github.com/VDM-Design-Team/VCP-prototype/pull/59) moves it to
-3.4.0 and is still open. The Flows screens are not in the prototype yet.
+3.4.0 and is still open. The Handoff Flows screens are not in the prototype yet.
 
 **Every role has the domain switcher now.** On 2 December the lead asked for
 it in the User and Super Admin rails too, not only the admin's
@@ -189,13 +190,13 @@ every domain. It needed nothing from the design system, since `Sidebar`'s
 every role. What a user's or the super admin's pick should change is item 10
 under "Waiting on a person".
 
-**What used to be "user flows" are Scenarios now.** "Flows" names the product
+**What used to be "user flows" are Scenarios now.** "Handoff Flows" names the product
 feature, so on 2 December the prototype's user flows were renamed
 **Scenarios**, and the cards inside each (one set of conditions, such as
 "Submit with a field missing") **Cases**
 ([VCP-prototype#58](https://github.com/VDM-Design-Team/VCP-prototype/pull/58)).
 A shared link is `/scenarios/<scenario>/<case>`, and `/flows` is the product's
-Flows page. Read "flow" in History below, in older PRs and on the FigJam pages
+Handoff Flows page. Read "flow" in History below, in older PRs and on the FigJam pages
 as "scenario".
 
 **The September questions are settled:**
@@ -320,7 +321,7 @@ the 14 October DataTable review) has no box ticked, but at least its first item
 is done: `CopyText` and `InlineEdit` are exported.
 
 **Behaviour tests:** [issue #94](https://github.com/VDM-Design-Team/VCP-design-system/issues/94)
-(`play` stories for every piece with behaviour; its title still says "Flows")
+(`play` stories for every piece with behaviour; its title still says "Handoff Flows")
 has 30 boxes left and 7 done.
 
 **Play functions must wait for what appears.** Chromatic runs the production
@@ -371,7 +372,7 @@ places the design file has not caught up.
 
 **The VCP Design Library was last synced to 3.0.0, on 25 November**, and
 published by the lead. Nothing records a sync since, so 3.0.1 to 3.4.0 are
-unchecked against Figma. That includes the seven Flows pieces, which were
+unchecked against Figma. That includes the seven Handoff Flows pieces, which were
 designed here first: nothing records them being drawn in the library. One
 known difference: Figma still draws the AV table's multipart title in two
 columns (`_AV_Table_Item_AV_Title_Multipart`), where the code puts it on one
@@ -394,13 +395,13 @@ piece's doc says why.
 Nothing is blocked on a missing piece. In order:
 
 1. **Clear the review queue**: items 1 and 2 above.
-2. **Flows in the prototype.** Once #59 is in: the Flows page for an admin
+2. **Handoff Flows in the prototype.** Once #59 is in: the Handoff Flows page for an admin
    and for the super admin, the choice in the AV form and the accept dialog,
    and the journey on the AV page, each as a scenario with its cases.
 3. **The next V2 feature: Domains** (AV VCP-14294). Its per-domain settings
-   are also where Flows' last part goes: a switch for Flows in each domain, and
-   whether a domain's users may open the Flows page (admins on, users off by
-   default). Until then no user has a Flows row. Rejected and cancelled
+   are also where Handoff Flows' last part goes: a switch for Handoff Flows in each domain, and
+   whether a domain's users may open the Handoff Flows page (admins on, users off by
+   default). Until then no user has a Handoff Flows row. Rejected and cancelled
    journeys are not designed either; the audit never ran them.
 4. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
    Added Value is one problem, one solution, one acceptance criterion and **one
@@ -411,7 +412,7 @@ Nothing is blocked on a missing piece. In order:
    website header and footer are built here at all.
 6. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
    in #170), then the behaviour tests in #94.
-7. **Sync Figma to 3.4.0**, Flows included.
+7. **Sync Figma to 3.4.0**, Handoff Flows included.
 8. **Settle inventory.md's "Still to build"**: build or drop each of the five
    export pieces it lists.
 

@@ -149,7 +149,7 @@ export const Overdue: Story = {
 
 /**
  * Figma B2b: an Added Value whose flow goes on to an inactive domain has the warning on its own page, under its reference and before
- * the form. The handoff still goes ahead, so Handoff is not held up by it. Flows off at the next domain (the third) says nothing.
+ * the form. The handoff still goes ahead, so Handoff is not held up by it. Handoff Flows off at the next domain (the third) says nothing.
  */
 export const NextStepInactive: Story = {
   args: {
