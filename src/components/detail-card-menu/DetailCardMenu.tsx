@@ -5,16 +5,18 @@ import { Menu, type MenuItem } from '../menu';
 
 /**
  * DetailCardMenu — the ⋮ button at the head of an Added Value page, and the menu it opens:
- * Edit and Delete for everyone, with the moves between Draft, Pending and Backlog that the
- * person's role and the AV's status allow. Read off Figma's `Detail_Card_Menu` (the button) and
- * `AV_Options_Dropdown` (the five menus); the admin's moves on a Rejected AV and on one that is
- * accepted or in progress are the live product's (decided 13 Nov 2026), which Figma does not draw.
+ * Edit and Delete for an admin and for the AV's initiator, with the moves between Draft, Pending
+ * and Backlog that the person's role and the AV's status allow. Read off Figma's `Detail_Card_Menu`
+ * (the button) and `AV_Options_Dropdown` (the five menus); the admin's moves on a Rejected AV and on
+ * one that is accepted or in progress are the live product's (decided 13 Nov 2026), which Figma does
+ * not draw.
  *
  * **The component owns which actions are offered**, the way `StatusTag` owns status → tone, so no
  * page decides it again:
  *
  * | Role | Status | Menu |
  * |---|---|---|
+ * | user who didn't raise it (`initiator={false}`) | any | no ⋮ at all |
  * | user | Draft | Move to Backlog · Edit · Delete |
  * | user | any other | Edit · Delete |
  * | admin | Draft | Move to Backlog · Edit · Delete |
@@ -26,6 +28,11 @@ import { Menu, type MenuItem } from '../menu';
  *
  * The moves sit above a divider, then Edit, then Delete in the critical colour. No icons: the design's menu is words only. It only reports:
  * each action's handler is the page's.
+ *
+ * **A user gets the menu only on an AV she raised** (decided 3 Dec 2026 with the Kanban board, K12; the AV page drawn 9 Dec,
+ * Figma VCP Pages - Flows, `2425:9170`). An assignee who isn't one of its initiators gets no Edit, no Delete and no Move to
+ * Backlog on a Draft, which leaves nothing, so there is no button: an empty or greyed-out ⋮ would tell her nothing. An admin's
+ * menu doesn't depend on it.
  *
  * **Remove from flow** (designed 7 Dec 2026, Figma VCP Pages - Flows, 07): an admin's, after Edit and before Delete, while the AV's
  * flow is still live on it (`flow`: proposed, or under way) and it isn't a Draft. It is how an Admin frees a flow so its steps can be
@@ -40,6 +47,11 @@ export type DetailCardMenuRole = 'user' | 'admin';
 export interface DetailCardMenuProps {
   /** Who is looking. Admins can move an AV between Draft, Pending and Backlog, reopen a Rejected one, and park one that is in progress. */
   role?: DetailCardMenuRole;
+  /**
+   * The person looking raised this AV: she is its initiator, or one of them. Default `true`, the menu as before. Pass `false`
+   * for a user who didn't (an assignee, say): she gets nothing, so the ⋮ isn't drawn. An admin's menu doesn't depend on it.
+   */
+  initiator?: boolean;
   /** The AV's status. A user gets a move only on a Draft. An admin gets moves on everything but a Completed AV; a domain step (For QA, In QA…) counts as in progress. */
   status?: string;
   onMoveToBacklog?: () => void;
@@ -83,6 +95,7 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
   (
     {
       role = 'user',
+      initiator = true,
       status,
       onMoveToBacklog,
       onMoveToDraft,
@@ -97,6 +110,9 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
     },
     ref,
   ) => {
+    /* A user's Edit, Delete and Draft move are the initiator's (decided 3 Dec 2026). Without them she has nothing here. */
+    if (role !== 'admin' && !initiator) return null;
+
     const handlers = { backlog: onMoveToBacklog, draft: onMoveToDraft, pending: onMoveToPending };
     const labels = { backlog: 'Move to Backlog', draft: 'Move to Draft', pending: 'Move to Pending' };
     const moves = movesFor(role, status);

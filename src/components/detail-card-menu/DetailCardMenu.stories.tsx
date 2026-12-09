@@ -10,10 +10,10 @@ const meta = {
     docs: {
       description: {
         component:
-          'The ⋮ button at the head of an Added Value page and its menu: Edit and Delete for everyone, with the ' +
-          'moves between Draft, Pending and Backlog that the role and the status allow (an admin can also reopen a ' +
-          'Rejected AV and park one that is in progress). The component owns which ' +
-          'actions are offered; the handlers are the page\'s.',
+          'The ⋮ button at the head of an Added Value page and its menu: Edit and Delete for an admin and for the ' +
+          'AV\'s initiator, with the moves between Draft, Pending and Backlog that the role and the status allow (an ' +
+          'admin can also reopen a Rejected AV and park one that is in progress). A user who didn\'t raise the AV ' +
+          'gets nothing, so no ⋮. The component owns which actions are offered; the handlers are the page\'s.',
       },
     },
   },
@@ -28,6 +28,7 @@ const meta = {
   },
   argTypes: {
     role: { control: 'inline-radio', options: ['user', 'admin'] },
+    initiator: { control: 'boolean' },
     status: { control: 'select', options: ['Draft', 'Pending', 'Backlog', 'Rejected', 'Accepted', 'In Progress', 'Review', 'Completed'] },
   },
   decorators: [
@@ -46,7 +47,7 @@ type Story = StoryObj<typeof meta>;
 const names = () =>
   screen.getAllByRole('menuitem').map((item) => item.textContent?.replace(/destructive action$/, ''));
 
-/** A user on an AV past Draft: Edit and Delete. */
+/** A user on an AV she raised, past Draft: Edit and Delete. */
 export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'AV options' }));
@@ -73,6 +74,31 @@ export const AdminBacklog: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'AV options' }));
     await expect(names()).toEqual(['Move to Pending', 'Move to Draft', 'Edit', 'Delete']);
+  },
+};
+
+/**
+ * A user who didn't raise the AV (an assignee, say) gets no Edit, no Delete and no Move to Backlog on a Draft: nothing, so no ⋮,
+ * on the page or in a My Values row (decided 3 Dec 2026 with the Kanban board; Figma VCP Pages - Flows, `2425:9170`). An
+ * admin's menu doesn't depend on it, so the one ⋮ drawn here is the admin's.
+ */
+export const UserWhoDidNotRaiseIt: Story = {
+  args: { initiator: false, status: 'In Progress' },
+  render: (args) => (
+    <div className="flex gap-4">
+      <DetailCardMenu {...args} label="User, in progress" />
+      <DetailCardMenu {...args} status="Draft" label="User, Draft" />
+      <DetailCardMenu {...args} trigger="row" label="User, My Values row" />
+      <DetailCardMenu {...args} role="admin" label="Admin, in progress" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ['User, in progress', 'User, Draft', 'User, My Values row']) {
+      await expect(canvas.queryByRole('button', { name })).toBeNull();
+    }
+    await userEvent.click(canvas.getByRole('button', { name: 'Admin, in progress' }));
+    await expect(names()).toEqual(['Move to Backlog', 'Move to Draft', 'Edit', 'Delete']);
   },
 };
 

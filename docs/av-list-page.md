@@ -47,8 +47,8 @@ setup here reaches every app with the release (decided by design, 2 December 202
 | `manage` | Manage Added Values | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
 | `archive-completed`, `archive-rejected`, `archive-backlogged` | Archived Values: Completed / Rejected / Backlogged | Priority, Tags, Date | — | — | — |
 
-**The ⋯ column on My Values is the pattern's**: pass `rowMenu`, each row's `DetailCardMenu` props (role, status and the handlers), and the pattern draws the ⋯
-(`DetailCardMenu`'s `row` trigger, "Actions for VCP-1234") and its menu. The menu's contents are `DetailCardMenu`'s, as on the AV page.
+**The ⋯ column on My Values is the pattern's**: pass `rowMenu`, each row's `DetailCardMenu` props (role, status, `initiator` and the handlers), and the pattern draws the ⋯
+(`DetailCardMenu`'s `row` trigger, "Actions for VCP-1234") and its menu. The menu's contents are `DetailCardMenu`'s, as on the AV page: a row a user didn't raise has no ⋯.
 
 **Assigned has the checkboxes and the bulk bar, for everyone**: Figma draws the bar on "Assigned Added Values" (`1707:168089`) with no role rules, as the
 prototype's bulk actions do (AV · 09). The frame named "Assigned Page" (`350:46136`) is the generic list, titled "Page Title", with nothing selected *(design lead,
