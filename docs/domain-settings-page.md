@@ -146,7 +146,8 @@ through it", "the 1 AV … waits there"). A name ending in s takes a bare apostr
 
 The content column is 880 wide (`max-w-220`), 32 in from the sides, as Figma draws it. The card is `surface.elevated` with `radius.md`;
 its tabs and panels are 24 in, and the save bar sits under a `stroke.subtle` rule. Intro lines `body-md-regular` `text.secondary`;
-footnotes `body-sm-regular` `text.tertiary`; section headings `body-sm-semibold` `text.primary`. The address is `body-md-regular`
+footnotes `body-sm-regular` `text.secondary` (until 9 Dec 2026 the lighter `text.tertiary`; Figma draws them
+`text/secondary`, found in the review of #571); section headings `body-sm-semibold` `text.primary`. The address is `body-md-regular`
 `text.secondary`. Everything else is its pieces' own. No new tokens.
 
 ## Accessibility

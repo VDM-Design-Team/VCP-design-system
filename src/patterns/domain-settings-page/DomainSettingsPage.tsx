@@ -256,7 +256,8 @@ type Asking = 'flows' | 'leave' | 'deactivate' | null;
 type Pending = 'save' | 'deactivate' | 'activate' | null;
 
 const INTRO = 'text-body-md-regular text-text-secondary';
-const FOOTNOTE = 'text-body-sm-regular text-text-tertiary';
+/* Figma's grey for a footnote or a hint under a section (review of #571, 9 Dec 2026). */
+const FOOTNOTE = 'text-body-sm-regular text-text-secondary';
 const SECTION_HEADING = 'text-body-sm-semibold';
 
 export function DomainSettingsPage({
