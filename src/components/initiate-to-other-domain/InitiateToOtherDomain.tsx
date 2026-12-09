@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Checkbox } from '../../atoms/checkbox';
+import { DomainStatusTag, type DomainStatus } from '../domain-status-tag';
 
 /**
  * InitiateToOtherDomain — the card on an Added Value that offers to initiate it into
@@ -23,6 +24,10 @@ import { Checkbox } from '../../atoms/checkbox';
  * second: the card is still there, nothing can be ticked, and a line under the title says why
  * (`disabledReason`). The line is the group's description, so a screen reader hears it too.
  *
+ * **An inactive domain stays listed** (`status: 'inactive'`): its box can't be ticked, and `DomainStatusTag` says
+ * "Inactive" beside it, so it is not mistaken for one that is simply off (decided 8 Dec 2026, Figma 12d). Copies sent
+ * before it was deactivated are not this card's: they wait in that domain until it is active again.
+ *
  * The rows are tighter in Figma (16 apart) than `Checkbox`'s 40 minimum touch target allows,
  * so they sit edge to edge: each option is a full-height target and there is no gap between.
  *
@@ -36,6 +41,11 @@ export interface InitiateDomainOption {
   /** The domain's name as it reads in the sentence — "Product". */
   name: string;
   disabled?: boolean;
+  /**
+   * The domain's status. `inactive` (it was deactivated) can't be ticked and says "Inactive" beside its name. Leave it out
+   * for an active domain.
+   */
+  status?: DomainStatus;
 }
 
 export interface InitiateToOtherDomainProps
@@ -107,15 +117,29 @@ export const InitiateToOtherDomain = React.forwardRef<HTMLFieldSetElement, Initi
           </p>
         )}
         <div className="clear-both flex flex-col">
-          {options.map((option) => (
-            <Checkbox
-              key={option.value}
-              checked={chosen.includes(option.value)}
-              disabled={option.disabled}
-              onChange={(on) => toggle(option.value, on)}
-              label={`Initiate to ${option.name} assignment`}
-            />
-          ))}
+          {options.map((option) => {
+            const sentence = `Initiate to ${option.name} assignment`;
+            const inactive = option.status === 'inactive';
+            return (
+              <Checkbox
+                key={option.value}
+                checked={chosen.includes(option.value)}
+                disabled={option.disabled || inactive}
+                onChange={(on) => toggle(option.value, on)}
+                /* The tag is part of the label, so the box is named "Initiate to Product assignment Inactive". */
+                label={
+                  inactive ? (
+                    <span className="inline-flex items-center gap-2">
+                      {sentence}
+                      <DomainStatusTag status="inactive" />
+                    </span>
+                  ) : (
+                    sentence
+                  )
+                }
+              />
+            );
+          })}
         </div>
       </fieldset>
     );
