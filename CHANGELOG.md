@@ -1,5 +1,31 @@
 # Changelog
 
+## 6.5.0 — 2026-12-09
+
+### `DomainSettingsPage` — the docs no longer give Development a Kanban module (December 2026)
+
+The doc and the story comment said the app's module set had "Kanban only on Development". There is no Kanban module
+(Figma 04b, decided 9 Dec 2026): the Kanban Board is a Cycles page, so Development's Modules tab has Product's seven rows and
+its Cycles line names the board. The page is unchanged; the stories give Development that Cycles line, as Figma 04b
+draws it.
+
+### `DetailCardMenu` — Edit and Delete are the initiator's, for a user (December 2026)
+
+New prop **`initiator`** (default `true`, the menu as before). A user gets Edit and Delete only on an AV she raised, as its
+initiator or one of them, the rule the Kanban card's menu already follows (decided 3 Dec 2026, Figma K12). An assignee who
+isn't an initiator gets neither, and no Move to Backlog on a Draft, so with `initiator={false}` a user gets **no ⋮ at all**,
+on the AV page (`AVPage`'s `header.menu`) and in a My Values row (`AVListPage`'s `rowMenu`). Drawn for the AV page on 9 Dec
+(Figma VCP Pages - Flows, `2425:9170`). An admin's menu doesn't depend on it.
+
+### `KanbanBoard` — the page no longer slides sideways (December 2026)
+
+In `AppShell`'s `page` slot, with more stages than the board's width holds, the whole page (title, filters and
+board) could slide about 500 pixels sideways, on a trackpad swipe or when a far card was scrolled into view. Each card's
+points are also written out for a screen reader ("3 points") in visually hidden text, which is placed absolutely; with
+no positioned parent on the board, that text was placed against the page's scroll region, reached past the last
+stage and widened the page. The board is now that text's containing block (`relative`), so its own sideways scroll
+clips it and only the board scrolls. `KanbanPage`'s new `InTheApp` story checks it in the app shell at 1920.
+
 ## 6.4.0 — 2026-12-09
 
 ### `Sidebar` — rows a User is given (December 2026)
