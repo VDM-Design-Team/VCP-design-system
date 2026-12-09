@@ -43,9 +43,9 @@ export const Domains: Story = {
   },
 };
 
-/** Super Admin sees these two; Product Admin sees the rest — the page decides, not the card. */
-export const GlobalTags: Story = {
-  args: { ...Domains.args, title: 'Global Tags', items: items('Bug', 'New Feature', 'Improvement') },
+/** The Super Admin's Categories (AV VCP-14316): Super Admin sees Domains, Projects and Categories; a domain's Admin the rest — the page decides, not the card. */
+export const Categories: Story = {
+  args: { ...Domains.args, title: 'Categories', items: items('Bug', 'Improvement', 'New Feature') },
 };
 
 export const OneRow: Story = {
