@@ -88,6 +88,31 @@ const SAVED: DomainSettings = {
 const CYCLES_ON: DomainSettings = { ...SAVED, modules: { ...SAVED.modules, cycles: true } };
 
 const PRODUCT: DomainSettingsDomain = { name: 'Product', address: 'product.valuechainplus.com', status: 'active' };
+
+/* Development's Page access (Kanban K15, K16): the Kanban Board row sits in Cycles, right after Planning List, as in V2.
+   Only Development has it. Both switches start On where nothing was saved yet; a saved choice is always kept. */
+const DEVELOPMENT: DomainSettingsDomain = { name: 'Development', address: 'development.valuechainplus.com', status: 'active' };
+const DEV_GROUPS: DomainPageAccessGroup[] = GROUPS.map((g) =>
+  g.id === 'cycles'
+    ? { ...g, pages: [g.pages[0], { id: 'kanban-board', title: 'Kanban Board' }, ...g.pages.slice(1)] }
+    : g,
+);
+const DEV_SAVED: DomainSettings = {
+  ...CYCLES_ON,
+  pageAccess: { ...SAVED.pageAccess, 'kanban-board': { admin: true, user: true } },
+};
+const DEV_CYCLES_OFF: DomainSettings = { ...DEV_SAVED, modules: { ...DEV_SAVED.modules, cycles: false } };
+const DEV_ARGS = {
+  domain: DEVELOPMENT,
+  modules: modulesFor('Development'),
+  pageAccessGroups: DEV_GROUPS,
+  otherDomains: [{ id: 'product', name: 'Product' }, ...OTHER_DOMAINS.filter((d) => d.id !== 'development')],
+  defaultTab: 'page-access' as const,
+};
+const CYCLES_PAGES = ['Planning List', 'Kanban Board', 'Gantt Chart', 'Cycle Settings'];
+/* The page names in the table, in order. */
+const pageNames = (canvasElement: HTMLElement) =>
+  [...canvasElement.querySelectorAll('th[scope="row"]')].map((th) => th.textContent?.trim());
 const FUNNELS: DomainSettingsDomain = {
   name: 'Besa Digital Funnels',
   address: 'besa-digital-funnels.valuechainplus.com',
@@ -371,6 +396,66 @@ export const PageAccessCyclesOff: Story = {
     await userEvent.click(c.getByRole('switch', { name: 'Planning List User' }));
     await expect(c.getByRole('switch', { name: 'Planning List User' })).toBeChecked();
     await expect(c.getByText('2 unsaved changes')).toBeVisible();
+  },
+};
+
+/**
+ * Development's Page access (Kanban K15): a Kanban Board row in Cycles, right after Planning List, with Admin and User both
+ * On (nothing saved yet). Turning one off is an edit like any other: it counts, and nothing changes until Save Changes.
+ * Turning it back on clears the edit, so the story rests as K15.
+ */
+export const PageAccessDevelopment: Story = {
+  args: { ...DEV_ARGS, settings: DEV_SAVED },
+  render: app(),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('table', { name: 'Page access for Development' })).toBeVisible();
+    const names = pageNames(canvasElement);
+    const at = names.indexOf('Planning List');
+    await expect(names.slice(at, at + 4)).toEqual(CYCLES_PAGES);
+    for (const role of ['Admin', 'User']) {
+      const toggle = c.getByRole('switch', { name: `Kanban Board ${role}` });
+      await expect(toggle).toBeEnabled();
+      await expect(toggle).toBeChecked();
+    }
+    await userEvent.click(c.getByRole('switch', { name: 'Kanban Board User' }));
+    await expect(c.getByRole('switch', { name: 'Kanban Board User' })).not.toBeChecked();
+    await expect(c.getByText('1 unsaved change')).toBeVisible();
+    await userEvent.click(c.getByRole('switch', { name: 'Kanban Board User' }));
+    await expect(c.getByRole('switch', { name: 'Kanban Board User' })).toBeChecked();
+    await expect(c.getByText('No unsaved changes')).toBeVisible();
+  },
+};
+
+/**
+ * Development with Cycles off (Kanban K16): the Kanban Board row keeps its saved switches but can't be changed, like the
+ * rest of Cycles. Turning Cycles back on brings the saved choices back: nothing is lost.
+ */
+export const PageAccessDevelopmentCyclesOff: Story = {
+  args: { ...DEV_ARGS, settings: DEV_CYCLES_OFF },
+  render: app(),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText('Cycles is off for Development. Turn it on in Modules to choose who opens these pages.')).toBeVisible();
+    for (const page of CYCLES_PAGES)
+      for (const role of ['Admin', 'User']) await expect(c.getByRole('switch', { name: `${page} ${role}` })).toBeDisabled();
+    /* The board's saved choices are kept, not cleared. */
+    await expect(c.getByRole('switch', { name: 'Kanban Board Admin' })).toBeChecked();
+    await expect(c.getByRole('switch', { name: 'Kanban Board User' })).toBeChecked();
+  },
+};
+
+/** Other domains have no Kanban Board row: Product's Cycles group is Planning List, Gantt Chart and Cycle Settings. */
+export const PageAccessNoKanbanElsewhere: Story = {
+  args: { defaultTab: 'page-access', settings: CYCLES_ON },
+  render: app(),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('table', { name: 'Page access for Product' })).toBeVisible();
+    await expect(c.queryByRole('switch', { name: 'Kanban Board Admin' })).not.toBeInTheDocument();
+    const names = pageNames(canvasElement);
+    const at = names.indexOf('Planning List');
+    await expect(names.slice(at, at + 3)).toEqual(['Planning List', 'Gantt Chart', 'Cycle Settings']);
   },
 };
 
