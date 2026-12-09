@@ -85,7 +85,7 @@ the toasts.
 ```tsx
 <DomainSettingsPage
   domain={{ name: 'Product', address: 'product.valuechainplus.com', status }}
-  modules={modules}                 // the app's set: Test Script Queue only on Quality Assurance, Kanban only on Development
+  modules={modules}                 // the app's set: Test Script Queue only on Quality Assurance; no Kanban module (below)
   pageAccessGroups={groups}         // { module: 'cycles' } locks a group while that module is off
   otherDomains={domains}
   settings={saved}
@@ -113,6 +113,10 @@ admin: true, user: true }` in `settings.pageAccess`, because the table shows a p
 kept. With Cycles off the row locks with the rest of the group and keeps its switches, so turning Cycles back on brings them back.
 Admin Off or User Off hides the board from that role, and a link to it shows `AccessDenied`; Super Admins always open it. Stories:
 *Page Access Development*, *Page Access Development Cycles Off* and *Page Access No Kanban Elsewhere*.
+
+**There is no Kanban module** (Figma 04b, decided 9 Dec 2026). The Kanban Board is a Cycles page, so Development's Modules tab has
+Product's seven rows, and its Cycles line names the board: "Cycles, the Planning List, the Kanban Board, the Gantt Chart and Cycle
+Settings." Turning Cycles off locks the board with the rest of the group, as above.
 
 ## Props
 
