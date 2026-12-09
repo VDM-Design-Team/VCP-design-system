@@ -10,6 +10,7 @@ import { AppShell } from '../../templates/app-shell';
 import { Sidebar } from '../sidebar';
 import { TopBar } from '../top-bar';
 import { backloggedBanner, inactiveDomainBanner, rejectedBanner } from './avBanners';
+import { PROJECT_MANAGER_DEFAULT_RIGHTS } from '../../lib/project-manager-rights';
 
 const PEOPLE = [{ name: 'Marvin R' }, { name: 'John Kestrel' }, { name: 'Jane Doe' }, { name: 'Amy Lee' }];
 const OPTIONS = {
@@ -143,6 +144,27 @@ export const Reading: Story = {
     await expect(Boolean(move.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     await expect(c.getByRole('heading', { name: 'Deliverables' })).toBeVisible();
     await expect(c.queryByRole('button', { name: 'Discard' })).toBeNull();
+  },
+};
+
+/**
+ * A Project Manager reading a Pending AV of a project they manage, with the default rights (VCP v2, decided 9 Dec 2026; Figma's
+ * Note · 12): `role="admin"` and `projectManager` on the header. The Admin's Reject and Accept, and the Admin's ⋮ without Delete
+ * (Delete AVs is off until a Super Admin turns it on). The same prop reaches both, so each follows its own right.
+ */
+export const ReadingAsAProjectManager: Story = {
+  args: {
+    header: { ...VIEW.header, role: 'admin', status: 'Pending', projectManager: { rights: PROJECT_MANAGER_DEFAULT_RIGHTS } },
+    details: { ...VIEW.details!, value: { ...VIEWING, status: 'Pending' } },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const moves = c.getByRole('group', { name: /Move this Added Value on/ });
+    await expect(within(moves).getAllByRole('button').map((b) => b.textContent)).toEqual(['Reject', 'Accept']);
+    await userEvent.click(c.getByRole('button', { name: 'AV options' }));
+    const items = within(document.body).getAllByRole('menuitem').map((i) => i.textContent);
+    await expect(items).toEqual(['Move to Backlog', 'Move to Draft', 'Edit']);
+    await userEvent.keyboard('{Escape}');
   },
 };
 

@@ -83,6 +83,7 @@ went would be worse than offering nothing.
 | `onTransition` | `(t: AVTransition) => void` | — | A button press. The AV does not move until the caller moves it |
 | `disabled` | `boolean` | `false` | Every button |
 | `loading` | `boolean` | `false` | Spins the forward button only |
+| `projectManager` | `{ rights, as? }` | — | With `role="admin"`: the viewer is a Project Manager on an AV of a project they manage. The Admin's buttons only where the status's right is on; otherwise their own role's (`as`: `initiator`, `assignee`, `assignee-initiator`), or none. See *A Project Manager* |
 
 ## The transitions
 
@@ -122,6 +123,31 @@ draws these two Rejects differently depending on lifecycle stage, not role.
 `Review`, as Figma's admin Backlog page draws them (`1094:97734`, decided
 9 Nov 2026). Taking it back to Pending or Draft without deciding is
 `DetailCardMenu`'s, not a button here.
+
+### A Project Manager
+
+VCP v2 (decided 9 Dec 2026, option A; Figma VCP Pages - Flows, Project Manager section `2394:2471`, Note · 12). On an AV of
+a project they manage, a Project Manager gets the Admin AV page with only what their rights allow; on every other AV they are
+a User. Pass `role="admin"` and `projectManager={{ rights, as }}`: `rights` are the Permissions page's (`PROJECT_MANAGER_DEFAULT_RIGHTS`
+until a Super Admin changes them), `as` their own role on this AV, if they have one.
+
+Which right each status needs is one owned list, `PROJECT_MANAGER_AV_RIGHTS.progression`:
+
+| Status | Needs |
+|---|---|
+| Draft (Save as Draft, Submit on someone else's draft) | Edit any of the project's AVs, not only their own |
+| Pending, Backlog (Reject, Accept) | Accept or reject pending AVs (Backlog too, decided in the review of #579: under the move right, parking a Pending AV and accepting it from the Backlog would get round this one) |
+| Accepted, In Progress, every chain step, Completed's Deploy | Move stages without being assigned, or skip one |
+| Review (Reject, Accept) | Accept or reject a handoff |
+
+With the right on they get the Admin's buttons. With it off they get **what their own role gives them, whatever the rights**: an
+assignee still moves their AV through the stages, an initiator still decides its Review, as anyone with that role does. With no
+role on the AV, no buttons. Skipping a stage isn't a button here; it is the bulk bar's, which follows the same right
+(`PROJECT_MANAGER_BULK_RIGHTS`).
+
+```tsx
+<StatusProgression role="admin" step={av.step} chain={domain.steps} projectManager={{ rights, as: av.assignedToMe ? 'assignee' : undefined }} />
+```
 
 ## Resolved: issue #60's seven unnamed Figma variants
 

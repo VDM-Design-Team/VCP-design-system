@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import { DetailCardMenu } from './DetailCardMenu';
+import { PROJECT_MANAGER_DEFAULT_RIGHTS } from '../../lib/project-manager-rights';
 
 const meta = {
   title: 'Components/Overlays/DetailCardMenu',
@@ -219,5 +220,51 @@ export const RemoveFromFlowOnlyWhereLive: Story = {
       await expect(names()).toEqual(expected);
       await userEvent.keyboard('{Escape}');
     }
+  },
+};
+
+/**
+ * A Project Manager on a Pending AV of a project they manage, with the default rights (VCP v2, decided 9 Dec 2026): the Admin's
+ * menu without Delete, since Delete AVs is off until a Super Admin turns it on. Each item follows one right
+ * (`PROJECT_MANAGER_AV_RIGHTS.menu`; Figma's Note · 12). No `initiator` here: for a Project Manager it defaults to `false`, so a page
+ * that forgets it gives nothing past their rights.
+ */
+export const ProjectManager: Story = {
+  args: { role: 'admin', status: 'Pending', flow: 'proposed', projectManager: { rights: PROJECT_MANAGER_DEFAULT_RIGHTS } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'AV options' }));
+    await expect(names()).toEqual(['Move to Backlog', 'Move to Draft', 'Edit', 'Remove from flow']);
+  },
+};
+
+/**
+ * Fewer rights. Without *Move to Backlog or Pending* the moves go together; without *Edit any of the project's AVs* Edit goes; an AV
+ * they raised keeps an initiator's own whatever the rights (a Draft's Move to Backlog, Edit, Delete). Left with nothing, there is no ⋮.
+ */
+export const ProjectManagerFewerRights: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { role: 'admin', status: 'Draft' },
+  render: (args) => {
+    const none = { ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'move-backlog-pending': false, 'edit-any': false, 'remove-from-flow': false, delete: false };
+    return (
+      <div className="flex gap-4">
+        <DetailCardMenu {...args} status="Accepted" initiator={false} projectManager={{ rights: { ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'move-backlog-pending': false } }} label="No moves" />
+        <DetailCardMenu {...args} initiator projectManager={{ rights: none }} label="Their own Draft" />
+        <span data-testid="nothing-left">
+          <DetailCardMenu {...args} status="Accepted" initiator={false} projectManager={{ rights: none }} label="Nothing left" />
+        </span>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'No moves' }));
+    await expect(names()).toEqual(['Edit']);
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(canvas.getByRole('button', { name: 'Their own Draft' }));
+    await expect(names()).toEqual(['Move to Backlog', 'Edit', 'Delete']);
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.queryByRole('button', { name: 'Nothing left' })).toBeNull();
   },
 };
