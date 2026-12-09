@@ -139,7 +139,7 @@ export function TagManagement({
 
   return (
     <div className={cn('@container font-sans', className)} {...props}>
-      <div className="grid grid-cols-1 items-stretch gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-3 @3xl:grid-cols-2 @5xl:grid-cols-3">
         {lists.map((l) => (
           <DomainCard
             key={l.id}
