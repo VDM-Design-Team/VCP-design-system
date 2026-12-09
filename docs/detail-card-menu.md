@@ -1,8 +1,8 @@
 # DetailCardMenu *(component)*
 
-The ⋮ button at the head of an Added Value page, and the menu it opens: Edit and Delete for
-everyone, with the moves between Draft, Pending and Backlog that the person's role and the AV's
-status allow.
+The ⋮ button at the head of an Added Value page, and the menu it opens: Edit and Delete for an
+admin and for the AV's initiator, with the moves between Draft, Pending and Backlog that the
+person's role and the AV's status allow. A user who didn't raise the AV gets nothing, so no ⋮.
 
 Read off Figma's `Detail_Card_Menu` (the button: default, hover, pressed) and `AV_Options_Dropdown`
 (five menus, by role and status). The admin's moves on a Rejected AV and on one that is accepted or
@@ -31,6 +31,7 @@ decides it again.
 
 | `role` | `status` | Menu |
 |---|---|---|
+| user who didn't raise it (`initiator={false}`) | any | no ⋮ at all |
 | user | Draft | Move to Backlog · Edit · Delete |
 | user | any other | Edit · Delete |
 | admin | Draft | Move to Backlog · Edit · Delete |
@@ -51,7 +52,16 @@ offers an admin:
   progress like Accepted and Review.
 - **Completed gets no moves.** The live product was not checked for it, so nothing is assumed.
 
-A user's menu is unchanged: one move, on a Draft.
+A user's moves are unchanged: one, on a Draft.
+
+### A user who didn't raise the AV
+
+Decided 3 Dec 2026 with the Kanban board (Figma VCP Pages - Flows, K12 and its note `2238:724`: "a card's menu offers exactly
+what the AV page offers that person"), and drawn for the AV page on 9 Dec (`2425:9170`, approved by the design lead). **A user
+gets Edit and Delete only on an AV she raised**: she is its initiator, or one of them. An assignee who isn't gets neither, and
+no Move to Backlog on a Draft either (a draft is its initiator's). That leaves nothing, so **there is no ⋮**, on the AV page or
+in a My Values row: not an empty menu, not a greyed-out button. Pass `initiator={false}` for her; the default, `true`, is the
+menu as before. An admin's menu doesn't depend on it.
 
 ### Remove from flow
 
@@ -66,6 +76,7 @@ is only chosen). The page asks first (`RemoveFromHandoffFlowModal`), then raises
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `role` | `'user' \| 'admin'` | `user` | Admins can move an AV between Draft, Pending and Backlog, reopen a Rejected one and park one in progress |
+| `initiator` | `boolean` | `true` | The person looking raised this AV (its initiator, or one of them). `false` for a user who didn't: no ⋮ at all. An admin's menu doesn't depend on it |
 | `status` | `string` | — | A user gets a move only on a Draft; an admin on everything but Completed. Without a status there are no moves |
 | `onEdit`, `onDelete` | `() => void` | — | Edit and Delete. It only reports; the page opens the editor or the confirm dialog |
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |
@@ -90,10 +101,14 @@ no icons, as the design draws it; Delete turns its warning glyph off (`icon: fal
 - Delete is in the critical colour and is last; `Menu` also gives it a screen-reader qualifier
   ("destructive action"), so colour is not the only thing that sets it apart. The page should still confirm it.
 - 36 is under the 40 touch minimum, so a touch screen gets 40.
+- A user who didn't raise the AV gets **no button**, rather than one that opens nothing or is disabled: there is nothing to tab
+  to, and nothing announced that she can't use. Her status buttons, if she has any, are still there.
 
 ## Don't
 
-- **Don't decide the menu's contents on the page.** Pass the role and the status.
+- **Don't decide the menu's contents on the page.** Pass the role, the status and, for a user, `initiator`.
+- **Don't hide the ⋮ on the page, or leave out `onEdit` and `onDelete`, for a user who didn't raise the AV.** Pass
+  `initiator={false}`: the menu owns that rule, as the Kanban card's menu follows it.
 - **Don't make Delete act at once.** It reports; confirm in a dialog.
 - **Don't pass `flow` on another domain's AV of the flow,** or once the flow is completed or stopped. Remove from flow is the
   flow's own domain's, while the flow is live.

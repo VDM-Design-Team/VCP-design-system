@@ -113,8 +113,9 @@ export interface AVPageHeader {
   /** A status button was pressed, straight from `StatusProgression`. */
   onTransition?: (transition: AVTransition) => void;
   /**
-   * The ⋮ menu's handlers (`onEdit`, `onDelete`, the moves between Draft, Pending and Backlog). Give it and the menu is drawn when reading; **what is in it comes from `role` and `status`**
-   * (`DetailCardMenu` owns the mapping), so the page passes no list. Leave it out and there is no menu.
+   * The ⋮ menu's handlers (`onEdit`, `onDelete`, the moves between Draft, Pending and Backlog), and `initiator` (this person raised the AV). Give it and the menu is drawn when
+   * reading; **what is in it comes from `role`, `status` and `initiator`** (`DetailCardMenu` owns the mapping), so the page passes no list. A user who didn't raise the AV gets
+   * no menu. Leave it out and there is no menu.
    */
   menu?: Omit<DetailCardMenuProps, 'role' | 'status'>;
   /** Anything else for the right-hand side, before the status buttons. */
