@@ -12,15 +12,17 @@ import { TableEmpty } from '../../components/table-empty';
 import { UserLabel } from '../../components/user-label';
 
 /**
- * AccountsTable — the Accounts page's list of users: a search box, a table of who they are, which domains they are in and when they
- * were added, an edit and a delete button on every row, and the pages beneath. Built to Figma's `Accounts_Page_Content`
+ * AccountsTable — the Accounts page's list of users: a search box, a table of who they are, which domains they are in, which projects
+ * they manage, and when they were added, an edit and a delete button on every row, and the pages beneath. Built to Figma's `Accounts_Page_Content`
  * (`_Accounts_Table`, `Accounts_Table_Row` and `_Accounts_Row_*`).
  *
  * It is `DataTable` specialised, as `PlanningTable` and `BudgetTable` are: the generic table keeps the `<table>` semantics and the
- * sorting contract; this adds the four columns, the search and the pagination.
+ * sorting contract; this adds the five columns, the search and the pagination.
  *
  * - **Name** — the person's avatar, their name and, under it, their email (`UserLabel`). Sortable.
  * - **Domains** — one neutral `Tag` per domain they are in. None reads empty.
+ * - **Project Manager** — one neutral `Tag` per project they manage, as a Project Manager (VCP v2, Figma 07, decided 9 Dec 2026).
+ *   Empty for everyone else, and for a Project Manager whose last project was deleted.
  * - **Date Added** — already formatted ("7 days ago"): this table does not do relative time. Sortable.
  * - **Actions** — edit and delete, each named for the person ("Edit John").
  *
@@ -40,6 +42,8 @@ export interface AccountRow {
   avatarSrc?: string;
   /** The domains they are in, as they should read: "Product", "BESA Content". */
   domains: readonly string[];
+  /** The projects they manage as a Project Manager, as they should read: "VCP", "OfferPump". Left out (or empty) for everyone else. */
+  projects?: readonly string[];
   /** When they were added, already formatted: "7 days ago". */
   dateAdded: string;
 }
@@ -65,6 +69,20 @@ export interface AccountsTableProps
   empty?: React.ReactNode;
   /** The table's accessible name. */
   caption?: string;
+}
+
+/* 16 above and below, as the Planning title cell has it: one line of tags is the row's 56, and when they wrap (the column narrows)
+   the lines keep their room. Domains and projects both. */
+function TagCell({ tags }: { tags: readonly string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2 py-4">
+      {tags.map((tag) => (
+        <Tag key={tag} size="sm">
+          {tag}
+        </Tag>
+      ))}
+    </div>
+  );
 }
 
 /* The row's two buttons are the plain `IconButton` (`tertiary`, the glyph-only one) and nothing more, exactly as the Deliverable
@@ -98,23 +116,20 @@ export function AccountsTable({
       key: 'name',
       label: 'Name',
       sortable: true,
-      width: '46%',
+      width: '32%',
       render: (row) => <UserLabel name={row.name} description={row.email} src={row.avatarSrc} />,
     },
     {
       key: 'domains',
       label: 'Domains',
-      width: '30%',
-      render: (row) => (
-        /* 16 above and below, as the Planning title cell has it: one line of tags is the row's 56, and when they wrap (the column narrows) the lines keep their room. */
-        <div className="flex flex-wrap gap-2 py-4">
-          {row.domains.map((domain) => (
-            <Tag key={domain} size="sm">
-              {domain}
-            </Tag>
-          ))}
-        </div>
-      ),
+      width: '22%',
+      render: (row) => <TagCell tags={row.domains} />,
+    },
+    {
+      key: 'projects',
+      label: 'Project Manager',
+      width: '22%',
+      render: (row) => <TagCell tags={row.projects ?? []} />,
     },
     {
       key: 'dateAdded',
@@ -153,6 +168,7 @@ export function AccountsTable({
       </div>
     ),
     domains: <Skeleton width={72} height={24} />,
+    projects: <Skeleton width={72} height={24} />,
     dateAdded: <Skeleton width={72} textStyle="body-sm" />,
     actions: <Skeleton width={88} height={40} />,
   };

@@ -301,3 +301,184 @@ export const RemovePhotoThenClose: Story = {
     await expect(again.getByRole('button', { name: 'Remove profile photo' })).toBeVisible();
   },
 };
+
+/* ---- Project Manager: VCP v2, Figma section 2394:2471 (01–04, 08, 09), called final 9 Dec 2026 ---- */
+
+/* The Super Admin's Projects list, as Figma 02 draws it. */
+const PROJECTS = ['VCP', 'OfferPump', 'WHU', 'NT', 'CAF', 'QA1000', 'SelfieCash'];
+const JOHN = { name: 'John', email: 'john@vdm.technology', status: 'Approved', proficiency: 'Junior', capacityPoints: 10 };
+/* Sarah, Figma 09: an Admin in Product, a User in BESA Content. */
+const SARAH_DOMAINS = DOMAINS.map((d) =>
+  d.id === 'product' ? { ...d, access: true, admin: true } : d.id === 'content' ? { ...d, access: true } : d,
+);
+/* The field's trigger, found by its label. */
+const projectsField = (d: ReturnType<typeof within>) => d.getByRole('button', { name: /^Projects they manage/ });
+/*
+ * axe (run on every story after its play) reads a label that is scrolled out of the dialog's body as hidden, and then calls the
+ * switch "labelled by its description only" (label-title-only). A screen reader names it either way. So each story here ends
+ * with the switch in view, where a person would be looking at it.
+ */
+const showSwitch = async (d: ReturnType<typeof within>) =>
+  d.getByRole('switch', { name: 'Project Manager' }).scrollIntoView({ block: 'center' });
+/* A click away closes the list. */
+const clickAway = (d: ReturnType<typeof within>) => userEvent.click(d.getByText('Admin rights on the Added Values of the projects they manage.'));
+
+/** Figma 01: with `projectOptions`, a **Project Manager** switch under the domain table, off. Off, there is no projects field. */
+export const ProjectManagerOff: Story = {
+  args: { mode: 'edit', domains: JOHN_DOMAINS, initial: JOHN, projectOptions: PROJECTS },
+  play: async () => {
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
+    const toggle = d.getByRole('switch', { name: 'Project Manager' });
+    await expect(toggle).not.toBeChecked();
+    /* Named by its heading, described by the line under it: said once each. */
+    await expect(toggle).toHaveAccessibleDescription('Admin rights on the Added Values of the projects they manage.');
+    await expect(d.queryByText('Projects they manage')).toBeNull();
+    await showSwitch(d);
+  },
+};
+
+/** Figma 02–03: switched on, **Projects they manage** appears; two picks show as tags, and Submit sends them. */
+export const ProjectManagerOn: Story = {
+  args: { mode: 'edit', domains: JOHN_DOMAINS, initial: JOHN, projectOptions: PROJECTS },
+  play: async ({ args }) => {
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
+    await userEvent.click(d.getByRole('switch', { name: 'Project Manager' }));
+    const field = projectsField(d);
+    /* Where the projects count, from the domain table: John opens Product as a User. */
+    await expect(d.getByText('In the domains John can open: Product. What a Project Manager can do is set on the Permissions page.')).toBeVisible();
+    await userEvent.click(field);
+    await userEvent.click(d.getByRole('option', { name: 'VCP' }));
+    await userEvent.click(d.getByRole('option', { name: 'OfferPump' }));
+    await clickAway(d);
+    await expect(d.getByRole('button', { name: 'Remove VCP' })).toBeVisible();
+    await expect(d.getByRole('button', { name: 'Remove OfferPump' })).toBeVisible();
+    await userEvent.click(d.getByRole('button', { name: 'Submit' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ projectManager: true, projects: ['VCP', 'OfferPump'] })),
+    );
+    await showSwitch(d);
+  },
+};
+
+/**
+ * Figma 04: on, with no project, Submit is blocked. The field says “Choose at least one project.” (the helper stays under it),
+ * focus goes to it, and `onInvalid('missing-projects')` is where the page raises `toast(missingInput('project', 'select-any'))`.
+ * A Project Manager whose last project was deleted opens like this (decided 9 Dec 2026).
+ */
+export const ProjectManagerNeedsAProject: Story = {
+  args: {
+    mode: 'edit',
+    domains: JOHN_DOMAINS,
+    initial: { ...JOHN, projectManager: true, projects: [] },
+    projectOptions: PROJECTS,
+    onInvalid: fn(),
+  },
+  play: async ({ args }) => {
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
+    await userEvent.click(d.getByRole('button', { name: 'Submit' }));
+    await expect(await d.findByText('Choose at least one project.')).toBeVisible();
+    await expect(d.getByText(/^In the domains John can open: Product\./)).toBeVisible();
+    await expect(args.onInvalid).toHaveBeenCalledWith('missing-projects');
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    const field = projectsField(d);
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => expect(field).toHaveFocus());
+    /* A second Submit moves focus back to it too. */
+    await userEvent.click(d.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(field).toHaveFocus());
+    /* A pick clears the error. */
+    await userEvent.click(field);
+    await userEvent.click(d.getByRole('option', { name: 'WHU' }));
+    await expect(d.queryByText('Choose at least one project.')).toBeNull();
+    await showSwitch(d);
+  },
+};
+
+/**
+ * Figma 09: an Admin can be a Project Manager too. Admin wins where they are an Admin, so the helper says the projects count
+ * where they are a User, and that being an Admin already covers every AV in Product. It follows the table as it is ticked.
+ */
+export const AdminAndProjectManager: Story = {
+  args: {
+    mode: 'edit',
+    domains: SARAH_DOMAINS,
+    initial: { name: 'Sarah', email: 'sarah@vdm.technology', status: 'Approved', proficiency: 'Junior', capacityPoints: 10, projectManager: true, projects: ['WHU'] },
+    projectOptions: PROJECTS,
+  },
+  play: async () => {
+    const d = within(await body().findByRole('dialog', { name: 'Sarah' }));
+    await expect(d.getByRole('switch', { name: 'Project Manager' })).toBeChecked();
+    await expect(d.getByRole('button', { name: 'Remove WHU' })).toBeVisible();
+    await expect(
+      d.getByText(
+        'In the domains Sarah can open as a User: BESA Content. In Product Sarah is an Admin, which already covers every AV there. ' +
+          'What a Project Manager can do is set on the Permissions page.',
+      ),
+    ).toBeVisible();
+    /* No longer an Admin in Product: the projects count there too. */
+    await userEvent.click(d.getByRole('checkbox', { name: 'Product admin' }));
+    await expect(d.getByText(/^In the domains Sarah can open: Product and BESA Content\./)).toBeVisible();
+    await showSwitch(d);
+  },
+};
+
+/** Figma 08: Add New User has the same switch and field, under the domain table, with the same rule. */
+export const AddNewUserAsProjectManager: Story = {
+  args: { mode: 'new', domains: JOHN_DOMAINS, projectOptions: PROJECTS },
+  play: async ({ args }) => {
+    const d = within(await body().findByRole('dialog', { name: 'User' }));
+    await userEvent.type(d.getByRole('textbox', { name: 'Name' }), 'Anna');
+    await userEvent.type(d.getByRole('textbox', { name: 'Email' }), 'anna@vdm.technology');
+    await userEvent.click(d.getByRole('switch', { name: 'Project Manager' }));
+    await expect(d.getByText(/^In the domains Anna can open: Product\./)).toBeVisible();
+    await userEvent.click(projectsField(d));
+    await userEvent.click(d.getByRole('option', { name: 'VCP' }));
+    await clickAway(d);
+    await userEvent.click(d.getByRole('button', { name: 'Submit' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ name: 'Anna', projectManager: true, projects: ['VCP'] })),
+    );
+    await showSwitch(d);
+  },
+};
+
+/** Off keeps the picks while the dialog is open (on again brings them back), and Submit sends no projects while it is off. */
+export const ProjectManagerSwitchedOff: Story = {
+  args: {
+    mode: 'edit',
+    domains: JOHN_DOMAINS,
+    initial: { ...JOHN, projectManager: true, projects: ['VCP'] },
+    projectOptions: PROJECTS,
+  },
+  play: async ({ args }) => {
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
+    const toggle = d.getByRole('switch', { name: 'Project Manager' });
+    await userEvent.click(toggle);
+    await expect(d.queryByRole('button', { name: 'Remove VCP' })).toBeNull();
+    await userEvent.click(toggle);
+    await expect(d.getByRole('button', { name: 'Remove VCP' })).toBeVisible();
+    await userEvent.click(toggle);
+    await userEvent.click(d.getByRole('button', { name: 'Submit' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ projectManager: false, projects: [] })),
+    );
+    await showSwitch(d);
+  },
+};
+
+/** The Settings Users tab's dialog (`roles`) has no domain table, so no Project Manager switch either. */
+export const NoProjectManagerWithRoles: Story = {
+  args: { ...WithRoles.args, projectOptions: PROJECTS },
+  play: async () => {
+    const d = within(await body().findByRole('dialog', { name: 'John' }));
+    await expect(d.queryByRole('switch', { name: 'Project Manager' })).toBeNull();
+  },
+};
+
+/** Sarah's dialog in the dark theme: tokens only, so it comes for free. */
+export const ProjectManagerDarkTheme: Story = {
+  ...AdminAndProjectManager,
+  globals: { theme: 'dark' },
+  play: async () => showSwitch(within(await body().findByRole('dialog', { name: 'Sarah' }))),
+};
+

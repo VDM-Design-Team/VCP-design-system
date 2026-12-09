@@ -6,7 +6,7 @@ import { ACCOUNT_STATUS_OPTIONS } from '../../components/account-status-tag';
 import type { DataTableSort } from '../../components/data-table';
 import type { DomainAccessRow } from '../../components/domain-access-table';
 import { Button } from '../../atoms/button';
-import { ToastProvider, ToastViewport, useToast } from '../../components/toast';
+import { ToastProvider, ToastViewport, missingInput, useToast } from '../../components/toast';
 import { ConfirmDeleteModal } from '../confirm-delete-modal';
 import { UserAccountModal, type UserAccountDraft } from '../user-account-modal';
 
@@ -26,6 +26,8 @@ const ACCOUNTS = PEOPLE.map((name, i) => ({
   email: `${name.toLowerCase()}@vdm.technology`,
   /* Sarah is in six, which wrap onto several lines: the tags keep their room above and below. */
   domains: name === 'Sarah' ? ['Product', 'BESA Content', 'Development', 'Governance', 'Partners', 'QA'] : i % 3 === 2 ? ['Product', 'BESA Content'] : ['Product'],
+  /* Project Managers, as Figma 07 draws them: John manages VCP and OfferPump, Sarah manages WHU. Everyone else, none. */
+  projects: name === 'John' ? ['VCP', 'OfferPump'] : name === 'Sarah' ? ['WHU'] : undefined,
   dateAdded: ago(DAYS[i]),
   days: DAYS[i],
 }));
@@ -111,7 +113,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Figma's page: a name with their email, the domains, when they were added, and edit and delete. */
+/** Figma's page: a name with their email, the domains, the projects a Project Manager manages, when they were added, and edit and delete. */
 export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
@@ -119,6 +121,11 @@ export const Default: Story = {
     await expect(c.getByText('john@vdm.technology')).toBeVisible();
     await expect(c.getByText('7 days ago')).toBeVisible();
     await expect(c.getAllByText('BESA Content').length).toBeGreaterThan(0);
+    /* Project Manager (Figma 07): John's two projects in their own column; Michael manages none, so his cell is empty. */
+    await expect(c.getByRole('columnheader', { name: 'Project Manager' })).toBeVisible();
+    const john = c.getByText('john@vdm.technology').closest('tr')!.querySelectorAll('td')[2] as HTMLElement;
+    await expect(john).toHaveTextContent('VCPOfferPump');
+    await expect(c.getByText('michael@vdm.technology').closest('tr')!.querySelectorAll('td')[2]).toHaveTextContent('');
     /* Sarah's six domains wrap onto several lines, and keep 16 above and below (the row grows to fit rather than the tags touching its edges). */
     const cell = c.getByText('sarah@vdm.technology').closest('tr')!.querySelectorAll('td')[1] as HTMLElement;
     const tags = [...cell.querySelectorAll('span')].filter((el) => el.className.includes('rounded-sm'));
@@ -141,6 +148,7 @@ export const Default: Story = {
     await expect(c.getByRole('button', { name: /Name/ })).toBeVisible();
     await expect(c.getByRole('button', { name: /Date Added/ })).toBeVisible();
     await expect(c.queryByRole('button', { name: /Domains/ })).toBeNull();
+    await expect(c.queryByRole('button', { name: /Project Manager/ })).toBeNull();
   },
 };
 
@@ -195,6 +203,9 @@ export const Loading: Story = {
 
 /* ---- The whole page: what the table asks for, and what the page does about it. ---- */
 
+/* The Super Admin's Projects list. */
+const PROJECTS = ['VCP', 'OfferPump', 'WHU', 'NT', 'CAF', 'QA1000', 'SelfieCash'];
+
 const DOMAINS: DomainAccessRow[] = [
   { id: 'product', domain: 'Product', access: false, admin: false },
   { id: 'content', domain: 'BESA Content', access: false, admin: false },
@@ -230,11 +241,16 @@ function AccountsPage() {
         name: draft.name,
         email: draft.email,
         domains: draft.access.filter((d) => d.access || d.admin).map((d) => d.domain),
+        projects: draft.projects?.length ? draft.projects : undefined,
         dateAdded: 'just now',
         days: 0,
       };
       setAll((a) => [added, ...a]);
       toast({ tone: 'success', title: 'User added', description: `${draft.name} was added.` });
+    } else if (editing) {
+      /* The Project Manager column follows what was saved. */
+      const projects = draft.projects?.length ? draft.projects : undefined;
+      setAll((a) => a.map((x) => (x.id === editing.id ? { ...x, projects } : x)));
     }
     setEditing(null);
   };
@@ -256,12 +272,23 @@ function AccountsPage() {
         mode={editing === 'new' ? 'new' : 'edit'}
         initial={
           editing && editing !== 'new'
-            ? { name: editing.name, email: editing.email, status: 'approved', proficiency: 'Junior', capacityPoints: 10 }
+            ? {
+                name: editing.name,
+                email: editing.email,
+                status: 'approved',
+                proficiency: 'Junior',
+                capacityPoints: 10,
+                projectManager: Boolean(editing.projects),
+                projects: editing.projects,
+              }
             : undefined
         }
         domains={DOMAINS}
         statusOptions={ACCOUNT_STATUS_OPTIONS}
         proficiencyOptions={['Junior', 'Mid', 'Senior']}
+        projectOptions={PROJECTS}
+        /* The Project Manager switch on with no project: the field says so, and the page's toast too. */
+        onInvalid={() => toast(missingInput('project', 'select-any'))}
         onSubmit={submit}
       />
 
@@ -298,10 +325,13 @@ export const OnThePage: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    /* Edit: the dialog opens with the person's name as its title. */
+    /* Edit: the dialog opens with the person's name as its title, and John's Project Manager switch on with his two projects. */
     await userEvent.click(c.getByRole('button', { name: 'Edit John' }));
     await expect(await screen.findByRole('dialog', { name: 'John' })).toBeVisible();
-    await userEvent.click(within(screen.getByRole('dialog', { name: 'John' })).getByRole('button', { name: 'Close' }));
+    const john = within(screen.getByRole('dialog', { name: 'John' }));
+    await expect(john.getByRole('switch', { name: 'Project Manager' })).toBeChecked();
+    await expect(john.getByRole('button', { name: 'Remove OfferPump' })).toBeVisible();
+    await userEvent.click(john.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     /* Delete: it asks first — nothing is deleted yet. */
@@ -334,6 +364,9 @@ export const OnThePage: Story = {
     /* Add Account: a new, empty dialog. */
     await userEvent.click(c.getByRole('button', { name: 'Add Account' }));
     await expect(await screen.findByRole('dialog', { name: 'User' })).toBeVisible();
+    /* axe reads a label scrolled out of the dialog's body as hidden, and would call the Project Manager switch labelled by its
+       description only. End with it in view (see the user dialog's Project Manager stories). */
+    within(screen.getByRole('dialog', { name: 'User' })).getByRole('switch', { name: 'Project Manager' }).scrollIntoView({ block: 'center' });
   },
 };
 
