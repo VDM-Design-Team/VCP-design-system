@@ -55,7 +55,15 @@ export const PageRefused: Story = {
   args: {
     subject: 'Page: Kanban Board',
     reason: 'You don’t have permission to view this page. To access it, you need:',
-    steps: ['Access to the Kanban Board page in the Development Domain.', 'Please contact a SUPER ADMIN for page access.'],
+    /* K18 bolds the page, the domain and SUPER ADMIN. */
+    steps: [
+      <>
+        Access to the <strong>Kanban Board</strong> page in the <strong>Development Domain</strong>.
+      </>,
+      <>
+        Please contact a <strong>SUPER ADMIN</strong> for page access.
+      </>,
+    ],
     onBack: fn(),
   },
   play: async ({ canvasElement, args }) => {
