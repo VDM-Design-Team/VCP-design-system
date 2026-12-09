@@ -53,7 +53,7 @@ Until a Super Admin changes them, a Project Manager has every one but **Delete A
 
 - **Nothing changes until Save Changes.** The page holds a draft; the bar counts each switch that differs from what is saved, so a
   switch flipped back drops off the count.
-- **Cancel puts every switch back** to what is saved and stays on the page: there is no list to go back to.
+- **Cancel puts every switch back** to what is saved and stays on the page: there is no list to go back to. It doesn't ask first: only the flips since the last save are lost, each one click to redo (decided 9 Dec 2026, in the review of #571; written into Figma's Note · 06).
 - **While a save is in flight** the switches lock and Save Changes spins.
 - **Saved rights that change underneath** (a save landed, or they loaded late) are followed by a page with no edits; a page with edits
   keeps them.
@@ -98,7 +98,7 @@ It is **controlled for the saved rights and holds only the draft**. The app owns
 The card is 880 wide (`max-w-220`), 32 in from the sides, `surface.elevated` with `radius.md`, as Figma draws it. Its heading is
 `body-lg-medium` `text.primary`, 8 from the top and 24 in; the panel is 24 in, 24 above and 16 below; the intro and the table, and the
 table and the footnote, are 16 apart. Intro `body-md-regular` `text.secondary`; footnote `body-sm-regular` `text.secondary` (Figma 05's
-grey, not Domain settings' lighter `text.tertiary`). The save bar sits under a `stroke.subtle` rule. On a narrow screen the table scrolls
+grey). The save bar sits under a `stroke.subtle` rule. On a narrow screen the table scrolls
 in its own box rather than squeezing. No new tokens.
 
 ## Accessibility

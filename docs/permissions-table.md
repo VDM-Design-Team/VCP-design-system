@@ -54,7 +54,7 @@ until Save Changes.
 
 ## Tokens
 
-Column headers `label-sm-semibold` `text.secondary`, 4 above and 8 below (Figma 05, lighter than the Page access table's); group titles
+Column headers `label-sm-semibold` `text.secondary`, 4 above and 8 below (Figma 05, as Figma draws the Page access tab's too); group titles
 `body-sm-semibold` `text.primary`, 20 above; rights `body-md-regular` `text.primary`; "Always" `body-sm-regular` `text.secondary` after
 the 16 `lock-simple` glyph. Rows divided by `stroke.subtle`, 48 tall. The role's column is 160 wide and the Admin column 240, as Figma
 draws them; each switch's pill lines up with its column's header. No new tokens.
