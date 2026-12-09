@@ -27,7 +27,7 @@ list drifts.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `ReactNode` | required | The page's one `h1` |
-| `subtitle` | `ReactNode` | — | A line beneath. The design draws it and hides it by default |
+| `subtitle` | `ReactNode` | — | A line beneath: 14 regular, `text.tertiary`, right under the title. The design draws it and hides it by default |
 | `backHref` | `string` | — | Renders a real link. **Preferred** |
 | `onBack` | `() => void` | — | Back as history. Renders a `button` |
 | `backLabel` | `string` | `'Back'` | Say where it goes — "Back to my Added Values" |
@@ -61,6 +61,10 @@ the title row.
 **The back control and the title are vertically centred on each other**, as Figma's
 `Back Nav` is (counter-axis centre). With a subtitle, the title and subtitle are
 centred as one block against the arrow.
+
+**The subtitle sits right under the title, in `text.tertiary`** (14 regular), as Figma's `Page_Title` draws its
+`SubTitle` layer: no gap between the two lines (decided 9 Dec 2026, in the review of #576; until then it was the darker
+`text.secondary`, 4 below). The token is the system's: `#475569` in code, a shade darker than Figma's own value.
 
 ## An Added Value's page is `size="sm"` (settled 20 November 2026)
 

@@ -26,7 +26,7 @@ import { Icon } from '../../atoms/icon';
 export interface PageTitleProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   /** The page's name. Rendered as the page's one `h1`. */
   title: React.ReactNode;
-  /** A line under the title. The design draws it and hides it by default. */
+  /** A line under the title, 14 regular in `text.tertiary`, right under it, as Figma's `Page_Title` draws it. The design draws it and hides it by default. */
   subtitle?: React.ReactNode;
   /** Where back goes. Renders the arrow as a real link. */
   backHref?: string;
@@ -106,7 +106,8 @@ export const PageTitle = React.forwardRef<HTMLElement, PageTitleProps>(
               `tabIndex={-1}`: a dialog that opened by itself on page load hands
               focus here when it closes (Modal), without joining the Tab order. */}
           <h1 tabIndex={-1} className={cn('w-fit min-w-0 max-w-full truncate rounded-sm', TITLE_TYPE[size], TITLE_FOCUS)}>{title}</h1>
-          {subtitle && <p className="mt-1 truncate text-body-sm-regular text-text-secondary">{subtitle}</p>}
+          {/* Right under the title, in `text.tertiary`, as Figma's `Page_Title` draws its `SubTitle` (decided 9 Dec 2026, in the review of #576; it was `text.secondary`, 4 below). */}
+          {subtitle && <p className="truncate text-body-sm-regular text-text-tertiary">{subtitle}</p>}
         </div>
         {beside}
       </div>
