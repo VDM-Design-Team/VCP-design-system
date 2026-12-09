@@ -33,7 +33,7 @@ list drifts.
 | `backLabel` | `string` | `'Back'` | Say where it goes — "Back to my Added Values" |
 | `beside` | `ReactNode` | — | Something beside the title, on its left: a view switch (the dashboard's Cycle / Quarter). With it set, the left group wraps, so the switch drops under the title in a narrow page instead of squeezing it, and the band has no column gap between its two sides (the actions already stand clear, and the room goes to them). In a band at least 68rem wide, the actions also stay on the title's line, 16 from it, and take the rest of it, so controls that can narrow (`DashboardFilters`' selects) narrow instead of the whole group dropping under the title. They never go below their content's minimum: when even that doesn't fit, the group wraps under the title |
 | `actions` | `ReactNode` | — | The page's actions, right-aligned, on the title's centre line (at the top when there is a `subtitle`). The slot wraps and is capped to the band's width, so a row of filters breaks onto a second line instead of overflowing |
-| `size` | `sm \| md` | `md` | The title's size. `md` is 18 semibold in `text.secondary`. **`sm` is an Added Value's page: 14 regular in `text.primary`**, Figma's `Viewing AV Page Title` (below) |
+| `size` | `sm \| md` | `md` | The title's size. `md` is 18 semibold in `text.primary`. **`sm` is an Added Value's page: 14 regular in `text.primary`**, Figma's `Viewing AV Page Title` (below) |
 
 ## Measurements
 
@@ -51,7 +51,8 @@ one-step difference `Button`'s `sm` carries against the design's 37.
 side, and 8 between it and the title. It is in the neutral palette —
 `neutral.outline.content` default, hover and pressed — not the action blue, which was
 only the ghost button's default and is not in Figma (Figma's arrow is a dark grey, the
-title `text/primary`). The title is `text.secondary` in both sizes. Because the arrow
+title `text/primary`). The title is `text.primary` in both sizes, as Figma draws it (decided 9 Dec 2026, in the review of
+#571; from 6 Oct the large title was the lighter `text.secondary`). Because the arrow
 is smaller than the 40 touch-target minimum, a `::after` stretches the pointer target
 to 40 × 40 (10 each way) without taking layout room, so nothing beside it moves. The band with a
 back arrow is therefore the same height as without (74): the arrow is shorter than

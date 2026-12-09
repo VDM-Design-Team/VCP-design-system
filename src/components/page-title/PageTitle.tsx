@@ -39,7 +39,7 @@ export interface PageTitleProps extends Omit<React.HTMLAttributes<HTMLElement>, 
   /** The page's actions, on the right. */
   actions?: React.ReactNode;
   /**
-   * The title's size. `md` (default) is 18 semibold in `text.secondary`. `sm` is Figma's
+   * The title's size. `md` (default) is 18 semibold in `text.primary`. `sm` is Figma's
    * `Viewing AV Page Title`: 14 regular in `text.primary`, for an Added Value's reference.
    */
   size?: 'sm' | 'md';
@@ -59,7 +59,8 @@ const BACK_CONTROL = cn(
 const TITLE_FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused';
 
 const TITLE_TYPE = {
-  md: 'text-body-lg-semibold text-text-secondary',
+  /* `text.primary`, as Figma's `Page_Title` draws it (review of #571, 9 Dec 2026; it was `text.secondary` from 6 Oct). */
+  md: 'text-body-lg-semibold text-text-primary',
   sm: 'text-body-sm-regular text-text-primary',
 } as const;
 
