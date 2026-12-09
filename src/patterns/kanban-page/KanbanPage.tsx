@@ -35,6 +35,11 @@ import { KanbanBoard, type KanbanBoardProps } from '../kanban-board';
  *   board…" is said once.
  * - **K9, `error`.** The filters go; a critical Banner, "We couldn't load the board", with Retry. Retry keeps focus on
  *   the board area, so when the board lands focus is there, not lost with the banner.
+ * - **K17, `cycles-off`.** Cycles is turned off for the domain, and the board needs it. The page is only "The Kanban
+ *   Board is off" (its `h1`, with no title or filters above it) and why. Nothing is lost: turning Cycles on brings the
+ *   board back as it was. An Admin or a User is told to ask a Super Admin. **K20:** a Super Admin, who can turn it
+ *   on, is told how and gets Open Domain settings (`onOpenDomainSettings`), which opens the domain's Domain settings
+ *   at Modules.
  *
  * **It is controlled and holds no data**, like `PlanningPage`: the page passes the filters, the state, and the board.
  *
@@ -42,7 +47,7 @@ import { KanbanBoard, type KanbanBoardProps } from '../kanban-board';
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class.
  */
-export type KanbanPageState = 'ready' | 'loading' | 'error' | 'no-cycle' | 'empty';
+export type KanbanPageState = 'ready' | 'loading' | 'error' | 'no-cycle' | 'empty' | 'cycles-off';
 
 export interface KanbanPageFilters {
   search?: string;
@@ -74,6 +79,13 @@ export interface KanbanPageProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   onRetry?: () => void;
   /** The empty cycle's Plan this cycle: opens Planning on this cycle. Only for people who can plan; leave it out otherwise. */
   onPlanCycle?: () => void;
+  /** The domain whose board this is, named when Cycles is off. */
+  domain?: string;
+  /**
+   * Cycles off's Open Domain settings: opens the domain's Domain settings at Modules, where Cycles is turned on. Only for
+   * a Super Admin (K20); leave it out for everyone else (K17), who is told to ask one.
+   */
+  onOpenDomainSettings?: () => void;
 }
 
 /* The loading board: six columns of a header and a few cards, as K8 draws them. */
@@ -153,9 +165,40 @@ export function KanbanPage({
   board,
   onRetry,
   onPlanCycle,
+  domain = 'Development',
+  onOpenDomainSettings,
   ...props
 }: KanbanPageProps) {
   const areaRef = React.useRef<HTMLDivElement>(null);
+
+  /* Cycles off (K17, K20): the whole page is the empty state, centred, so its title is the page's h1. */
+  if (state === 'cycles-off') {
+    return (
+      <div
+        className={cn('flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center p-6 font-sans', className)}
+        {...props}
+      >
+        <EmptyState
+          headingLevel={1}
+          icon={<Icon name="prohibit" size="lg" />}
+          title="The Kanban Board is off"
+          description={
+            onOpenDomainSettings
+              ? `Cycles is turned off for ${domain}, and the board needs it. Turn Cycles on in ${domain}'s Domain settings to bring the board back as it was.`
+              : `Cycles is turned off for ${domain}, and the board needs it. Your added values haven't changed. Ask a Super Admin if it should be on.`
+          }
+          action={
+            onOpenDomainSettings ? (
+              <Button variant="secondary" onClick={onOpenDomainSettings}>
+                Open Domain settings
+              </Button>
+            ) : undefined
+          }
+        />
+      </div>
+    );
+  }
+
   const { cycle, users, urgency, tags, ...bar } = filters;
   /* The fields start open, as K1 draws them; the loading row matches whatever the bar shows. */
   const filtersOpen = bar.filtersOpen ?? bar.defaultFiltersOpen ?? true;

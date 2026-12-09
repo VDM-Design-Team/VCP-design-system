@@ -109,15 +109,37 @@ back.
 - Columns are named groups and the cards are lists (see `KanbanColumn`).
 - Every colour is a semantic token, so dark works without a variant.
 
-## Still open
+## When the server refuses a move
 
-- **The refused-move wording** ("… can't move to Completed. It stays where it
-  was.") is not designed yet. It is in the flow's open questions.
+The board only offers the stages in `moveTo`, and a drop on any other stage
+is turned down on the spot: the stage was faded, and the live region says
+"… can't move to Completed. It stays where it was." No toast, since nothing
+was sent.
+
+A move the board sent can still be refused when it is saved (K19, K19b,
+decided 9 Dec 2026). The page puts the card where the server says it is (by
+changing `columns`) and raises **`addedValueNotMoved`**, one toast recipe for
+every reason, so the board never writes its own wording:
+
+| What happened | The card | `addedValueNotMoved(reference, …)` |
+|---|---|---|
+| The save failed | Back in the stage it came from | `{ reason: 'not-saved', stage, onRetry }`: **Retry** sends the same move again |
+| Someone else moved it first | Where it is now | `{ reason: 'moved-first', stage }` |
+| It was deleted | Gone from the board | `{ reason: 'deleted' }` |
+| This person can no longer move it | Back where it came from | `{ reason: 'not-allowed', stage }` |
+
+Access turned off (K18) and Cycles off (K17) are pages of their own, not this
+toast. Focus follows the card as it does after any move it did not make
+itself; if the card left the board, focus goes to the card that took its
+place, or to the stage. Story: `KanbanPage` → *Move not saved* and *Moved by
+someone else first*.
 
 ## Don't
 
 - **Don't work out the rules in the board.** Pass `moveTo`, `canEdit` and
   `canDelete` per card.
+- **Don't write a refused move's message in the page.** Use
+  `addedValueNotMoved`.
 - **Don't move the card before the page has decided.** Change `columns` in
   `onMove`, or return `false` and change them once the dialog is confirmed.
 - **Don't reorder within a stage.** A drop on the card's own stage puts it

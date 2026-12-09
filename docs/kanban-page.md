@@ -6,9 +6,9 @@ show. It goes in `AppShell`'s `page` slot; the shell draws the sidebar (the
 Kanban Board row is in the `admin-dev` and `user-dev` rails), the top bar and
 the footer.
 
-Read off the Kanban frames (VCP Pages - Flows → Kanban: K1, K6–K11), decided
-with design on 3 December 2026 for V2 AV 13 (VCP-14299): V2's page, drawn with
-our pieces.
+Read off the Kanban frames (VCP Pages - Flows → Kanban: K1, K6–K11, K17;
+K19, K19b and K20 decided 9 December 2026), decided with design on 3 December
+2026 for V2 AV 13 (VCP-14299): V2's page, drawn with our pieces.
 
 ## Composed of
 
@@ -39,10 +39,12 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `title` | `string` | "Kanban Board" | The page's `h1` |
 | `subtitle` | `string` | "Drag added values between stages to update their workflow status" | The line under it |
 | `filters` | `KanbanPageFilters` | — | See below |
-| `state` | `'ready' \| 'loading' \| 'error' \| 'no-cycle' \| 'empty'` | `'ready'` | What the board area shows |
+| `state` | `'ready' \| 'loading' \| 'error' \| 'no-cycle' \| 'empty' \| 'cycles-off'` | `'ready'` | What the board area shows. `cycles-off` is the whole page |
 | `board` | `KanbanBoardProps` | — | The board, shown when `ready` |
 | `onRetry` | `() => void` | — | The error's Retry |
 | `onPlanCycle` | `() => void` | — | The empty cycle's Plan this cycle (opens Planning on this cycle). Leave it out for people who cannot plan: then there is no button |
+| `domain` | `string` | "Development" | The domain whose board this is, named when Cycles is off |
+| `onOpenDomainSettings` | `() => void` | — | Cycles off's Open Domain settings: opens the domain's Domain settings at Modules. **A Super Admin's only** (K20); leave it out for everyone else (K17) |
 
 `KanbanPageFilters` is `FilterBar`'s, set out the board's way:
 
@@ -64,8 +66,23 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `no-cycle` | K10 | The filters (the cycle field reads "Select cycle" and is the way on, so there is no button), and "No cycle selected" / "Pick a cycle to see its added values on the board." |
 | `loading` | K8 | Skeletons for the filter row and six columns, so nothing jumps when the board lands |
 | `error` | K9 | No filters (as V2); a critical Banner, "We couldn't load the board" / "Check your connection, then try again.", with Retry |
+| `cycles-off` | K17, K20 | **The whole page**, with no title or filters: a Prohibit tile, "The Kanban Board is off" and why. An Admin or a User (K17): "Cycles is turned off for Development, and the board needs it. Your added values haven't changed. Ask a Super Admin if it should be on." and no button. A Super Admin (K20, with `onOpenDomainSettings`): "… Turn Cycles on in Development's Domain settings to bring the board back as it was." and Open Domain settings |
 
-The words are V2's.
+The words are V2's, apart from Cycles off's, which are ours (V2 shows "Module
+Disabled" there).
+
+**Cycles off is not Access Denied.** Someone who may not open the board gets
+`AccessDenied` (K14, K18). Cycles off is the domain's choice, and a Super
+Admin can undo it: nothing is lost. With Cycles off the rail has no Planning
+or Kanban Board row, so the page is reached only from a saved link or a tab
+left open; a Super Admin's rail never has the row.
+
+## A move the server refuses
+
+The board moves a card when it is dropped. If the save is then refused, put
+the card where the server says it is and raise `addedValueNotMoved` (K19,
+K19b): "Added Value not moved", with the reason in the message, and Retry only
+after a failed save. See `KanbanBoard` → *When the server refuses a move*.
 
 ## Accessibility
 
@@ -77,7 +94,10 @@ The words are V2's.
   group named "Board") before the banner goes, so focus is there through the
   loading and when the board lands.
 - The empty and no-cycle titles are `h2`s under the page's `h1`, like the
-  column names.
+  column names. Cycles off has no page title, so "The Kanban Board is off" is
+  the `h1`.
+- **A refused move's toast is critical**, so it is read out at once, and
+  focus stays on the card wherever it now is (see `KanbanBoard`).
 - Everything on the board itself is `KanbanBoard`'s (keyboard moves, the live
   region, focus after a move).
 
@@ -87,6 +107,11 @@ The words are V2's.
   is what the board shows; it stays in the top row.
 - **Don't show Plan this cycle to someone who cannot plan.** Leave
   `onPlanCycle` out.
+- **Don't give Open Domain settings to an Admin or a User.** Only a Super
+  Admin can turn Cycles on: leave `onOpenDomainSettings` out.
+- **Don't show Access Denied when Cycles is off**, or Cycles off when access
+  is refused. They say different things: one can be undone by a Super Admin,
+  the other is about this person.
 - **Don't show the empty panel for a search that finds nothing.** That is
   `ready` with `board.filtered`: the columns stay and each says "No matches"
   (K7).
