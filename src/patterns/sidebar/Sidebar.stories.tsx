@@ -112,6 +112,23 @@ export const SuperAdminDomainBudget: Story = {
   },
 };
 
+/** A super admin's Permissions page: what a Project Manager can do (Figma's Project Manager section, 05). It sits under Accounts, where the role is given. */
+export const SuperAdminPermissions: Story = {
+  args: { userType: 'super-admin', active: 'permissions' },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Permissions' })).toHaveAttribute('aria-current', 'page');
+    const rows = canvas.getAllByRole('button').map((b) => b.textContent?.trim());
+    await expect(rows.indexOf('Permissions')).toBe(rows.indexOf('Accounts') + 1);
+    await expect(rows.indexOf('Domains')).toBe(rows.indexOf('Permissions') + 1);
+  },
+};
+
 /**
  * All four user types. `Admin Dev` is the one the Claude Design export did
  * not have — it is the only rail with `Planning`.
