@@ -39,7 +39,7 @@ const MANUALS: ManualRow[] = [
 /** The admin's Admin Panel tab: Tag Management. The page owns the lists, so adding, renaming and deleting change them here. */
 const ADMIN_LISTS: TagManagementList[] = [
   { id: 'domains', title: 'Domains', kind: 'domain', items: ['Product', 'BESA Content', 'BESA Partner'].map((label) => ({ id: label, label })) },
-  { id: 'global-tags', title: 'Global Tags', items: ['Bug', 'New Feature', 'Improvement'].map((label) => ({ id: label, label })) },
+  { id: 'categories', title: 'Categories', noun: 'Category', items: ['Bug', 'Improvement', 'New Feature'].map((label) => ({ id: label, label })) },
   { id: 'domain-tags', title: 'Domain Tags', items: [{ id: 'General Design', label: 'General Design' }] },
 ];
 function AdminPanel() {
@@ -179,7 +179,7 @@ export const Admin: Story = {
     /* The Admin Panel is Tag Management: its lists, with their own Add New. */
     await userEvent.click(c.getByRole('tab', { name: 'Admin Panel' }));
     await expect(c.getByRole('heading', { name: 'Domains' })).toBeVisible();
-    await expect(c.getByRole('heading', { name: 'Global Tags' })).toBeVisible();
+    await expect(c.getByRole('heading', { name: 'Categories' })).toBeVisible();
     await expect(c.getAllByRole('button', { name: 'Add New' }).length).toBeGreaterThanOrEqual(3);
     /* Announcements: the overview and the list, with New Announcement and View Changelog. */
     await userEvent.click(c.getByRole('tab', { name: 'Announcements' }));
