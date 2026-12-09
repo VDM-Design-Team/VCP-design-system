@@ -1,7 +1,7 @@
 # AccountsTable *(pattern)*
 
-The Accounts page's list of users: a search box, who they are, which domains they are in, when they were added, an edit and a delete
-button on every row, and the pages beneath. Built to Figma's `Accounts_Page_Content` (`_Accounts_Table`, `Accounts_Table_Row` and `_Accounts_Row_*`).
+The Accounts page's list of users: a search box, who they are, which domains they are in, which projects they manage as a Project Manager,
+when they were added, an edit and a delete button on every row, and the pages beneath. Built to Figma's `Accounts_Page_Content` (`_Accounts_Table`, `Accounts_Table_Row` and `_Accounts_Row_*`).
 
 ## Composed of
 
@@ -35,12 +35,13 @@ The Accounts page is `PageTitle` (the page's one `h1`; Figma's frame says the pl
 
 ## The columns
 
-The **Domains** cell has 16 above and below its tags: one line is the row's usual 56, and when the tags wrap the row grows to fit rather than hugging them.
+The **Domains** and **Project Manager** cells have 16 above and below their tags: one line is the row's usual 56, and when the tags wrap the row grows to fit rather than hugging them.
 
 | Column | What it is |
 |---|---|
 | **Name** | The avatar, the name and, under it, the email (`UserLabel`). Sortable |
 | **Domains** | One neutral `Tag` per domain they are in. None reads empty |
+| **Project Manager** | One neutral `Tag` per project they manage as a Project Manager (`row.projects`; VCP v2, Figma 07, decided 9 Dec 2026). Empty for everyone else, and for a Project Manager whose last project was deleted. Who is one, and for which projects, is set in `UserAccountModal` |
 | **Date Added** | **Already formatted** — "7 days ago". This table does not do relative time. Sortable |
 | **Actions** | **Edit** and **delete**, each named for the person ("Edit John", "Delete John"). The plain `IconButton` (glyph only, no outline), as the Deliverable Link's pair is |
 
@@ -48,7 +49,7 @@ The **Domains** cell has 16 above and below its tags: one line is the row's usua
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `rows` | `AccountRow[]` | required | `id`, `name`, `email`, `avatarSrc?`, `domains`, `dateAdded` |
+| `rows` | `AccountRow[]` | required | `id`, `name`, `email`, `avatarSrc?`, `domains`, `projects?` (the projects they manage, as they should read), `dateAdded` |
 | `search` / `onSearchChange` | `string` / `(s) => void` | required | The box's text. **Filtering by it is the caller's job** |
 | `searchPlaceholder` | `string` | `Search by name, email, or domain...` | |
 | `sort` / `onSortChange` | `DataTableSort` / `(sort) => void` | — | Sorting is the caller's job, as in `DataTable` |

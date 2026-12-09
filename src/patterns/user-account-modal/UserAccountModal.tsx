@@ -6,9 +6,12 @@ import { Divider } from '../../atoms/divider';
 import { Input } from '../../atoms/input';
 import { Select, type SelectOption } from '../../atoms/select';
 import { Stepper } from '../../atoms/stepper';
-import { DomainAccessTable, type DomainAccessRow } from '../../components/domain-access-table';
+import { DomainAccessTable, domainRole, type DomainAccessRow } from '../../components/domain-access-table';
 import { Field } from '../../components/field';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
+import { ModuleRow } from '../../components/module-row';
+import { SearchSelect, type SearchSelectOption } from '../../components/search-select';
+import { focusFirstInvalid } from '../../lib/focus-first-invalid';
 
 /**
  * UserAccountModal — adds a user, or edits one, from the Accounts page. Built to Figma's `Accounts_Page_User_Modal`
@@ -46,6 +49,18 @@ import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
  * - **Status is one list everywhere**: pass `ACCOUNT_STATUS_OPTIONS` (Approved, Pending, Inactive) from `AccountStatusTag`, the owner
  *   of account statuses.
  *
+ * **A Project Manager** (VCP v2, Figma `Project Manager` section 2394:2471, called final 9 Dec 2026). Pass `projectOptions`, the
+ * Super Admin's Projects list, and a **Project Manager** switch shows under the domain table, in both modes. While it is on,
+ * **Projects they manage** shows under it: several picks, each a tag with ✕. A Project Manager has Admin rights on the AVs of those
+ * projects, in the domains they can open, as far as the Permissions page allows.
+ *
+ * - **The helper under the projects says where they count**, from the domain table as it is ticked now: the domains this person can
+ *   open as a User, and where they are already an Admin ("which already covers every AV there": Admin wins).
+ * - **On, with no project, Submit is blocked**: "Choose at least one project." under the field, focus on it, and `onInvalid('missing-projects')`,
+ *   where the page raises `toast(missingInput('project', 'select-any'))`. A Project Manager whose last project was deleted comes back
+ *   on with none, and is asked the same at the next Submit (decided 9 Dec 2026).
+ * - **Off keeps the picks while the dialog is open**, so turning it back on brings them back; Submit sends `projects: []` while it is off.
+ *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add the
  * token in `tokens/` first — never hardcode a hex, px value, or arbitrary Tailwind class. ds-lint-ignore
  */
@@ -63,6 +78,10 @@ export interface UserAccountDraft {
   roles?: string[];
   /** Remove was pressed and no new photo was chosen: the page deletes the photo when it saves. Left out otherwise. */
   avatarRemoved?: boolean;
+  /** The Project Manager switch, when the dialog has `projectOptions`. Left out otherwise. */
+  projectManager?: boolean;
+  /** The projects they manage (the options' values), when the dialog has `projectOptions`. Submit sends `[]` while the switch is off. */
+  projects?: string[];
 }
 
 export interface UserRoleOption {
@@ -70,7 +89,10 @@ export interface UserRoleOption {
   label: string;
 }
 
-export type UserAccountField = 'status' | 'name' | 'email' | 'proficiency';
+export type UserAccountField = 'status' | 'name' | 'email' | 'proficiency' | 'projects';
+
+/** Why Submit did not go through, for the page's toast: `missing-projects` is the Project Manager switch on with no project. */
+export type UserAccountInvalid = 'missing-projects';
 
 export interface UserAccountModalProps {
   open: boolean;
@@ -99,12 +121,48 @@ export interface UserAccountModalProps {
   errors?: Partial<Record<UserAccountField, string>>;
   /** The title. Defaults to the user's name (edit) or "User" (new). */
   title?: string;
+  /**
+   * The projects a Project Manager can manage: the Super Admin's Projects list. Pass it and the **Project Manager** switch shows
+   * under the domain table, with **Projects they manage** while it is on. Not with `roles`. Who is one, and for which projects, is
+   * `initial.projectManager` and `initial.projects`.
+   */
+  projectOptions?: ReadonlyArray<string | SearchSelectOption>;
+  /**
+   * Submit did not go through for a reason the page says with a toast. `'missing-projects'`: the switch is on and no project is
+   * chosen; raise `toast(missingInput('project', 'select-any'))`. The field says it too, and has focus.
+   */
+  onInvalid?: (reason: UserAccountInvalid) => void;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const blank = (initial: UserAccountModalProps['initial'], withRoles: boolean): Omit<UserAccountDraft, 'access'> => ({
+/* "Product", "Product and QA", "Product, QA and Partners". */
+const inWords = (names: readonly string[]) =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+/**
+ * Where a Project Manager's projects count, from the domain table as it is ticked now (Figma 03 and 09): the domains they can open
+ * as a User, and where they are already an Admin, which covers every AV there.
+ */
+function projectManagerHelp(name: string, access: readonly DomainAccessRow[]): string {
+  const who = name.trim() || 'this user';
+  const asUser = access.filter((row) => domainRole(row) === 'user').map((row) => row.domain);
+  const asAdmin = access.filter((row) => domainRole(row) === 'admin').map((row) => row.domain);
+  const permissions = 'What a Project Manager can do is set on the Permissions page.';
+  const admin = asAdmin.length ? `In ${inWords(asAdmin)} ${who} is an Admin, which already covers every AV there.` : '';
+  if (asUser.length && !asAdmin.length) return `In the domains ${who} can open: ${inWords(asUser)}. ${permissions}`;
+  if (asUser.length) return `In the domains ${who} can open as a User: ${inWords(asUser)}. ${admin} ${permissions}`;
+  if (asAdmin.length) return `${admin} The projects count only where ${who} is a User. ${permissions}`;
+  return `${who.charAt(0).toUpperCase()}${who.slice(1)} can’t open any domain yet. The projects count only in the domains ${who} can open. ${permissions}`;
+}
+
+const blank = (
+  initial: UserAccountModalProps['initial'],
+  withRoles: boolean,
+  withProjects: boolean,
+): Omit<UserAccountDraft, 'access'> => ({
   ...(withRoles ? { roles: initial?.roles ?? [] } : {}),
+  ...(withProjects ? { projectManager: initial?.projectManager ?? false, projects: [...(initial?.projects ?? [])] } : {}),
   status: initial?.status ?? '',
   name: initial?.name ?? '',
   email: initial?.email ?? '',
@@ -127,26 +185,41 @@ export function UserAccountModal({
   submitting,
   errors,
   title,
+  projectOptions,
+  onInvalid,
 }: UserAccountModalProps) {
-  const [draft, setDraft] = React.useState<UserAccountDraft>(() => ({ ...blank(initial, Boolean(roles)), access: [...domains] }));
+  /* The Project Manager switch belongs with the domain table: a Roles checklist (Settings) has neither. */
+  const withProjects = Boolean(projectOptions) && !roles;
+  const [draft, setDraft] = React.useState<UserAccountDraft>(() => ({
+    ...blank(initial, Boolean(roles), withProjects),
+    access: [...domains],
+  }));
   const [photo, setPhoto] = React.useState<string | undefined>(undefined);
   const [removed, setRemoved] = React.useState(false);
-  const [invalid, setInvalid] = React.useState<Partial<Record<'name' | 'email', string>>>({});
+  const [invalid, setInvalid] = React.useState<Partial<Record<'name' | 'email' | 'projects', string>>>({});
   const fileInput = React.useRef<HTMLInputElement>(null);
   const photoButton = React.useRef<HTMLButtonElement>(null);
   const nameInput = React.useRef<HTMLInputElement>(null);
   const emailInput = React.useRef<HTMLInputElement>(null);
+  const form = React.useRef<HTMLFormElement>(null);
+  /* Counts Submits blocked on the projects: each one moves focus to the field once its error has rendered. */
+  const [focusProjects, setFocusProjects] = React.useState(0);
   const helpId = React.useId();
 
   /* Each time it opens, start again from what it was given. */
   React.useEffect(() => {
     if (!open) return;
-    setDraft({ ...blank(initial, Boolean(roles)), access: [...domains] });
+    setDraft({ ...blank(initial, Boolean(roles), withProjects), access: [...domains] });
     setPhoto(undefined);
     setRemoved(false);
     setInvalid({});
     /* On open only: a new `initial` object on every render must not wipe what is being typed. */
   }, [open]); // eslint-disable-line
+
+  /* The projects' error is on the page now (`aria-invalid` on the field): focus it. */
+  React.useEffect(() => {
+    if (focusProjects) focusFirstInvalid(form.current);
+  }, [focusProjects]);
 
   /* A chosen photo is shown from a local URL; let go of it when it is replaced or the dialog goes. */
   React.useEffect(() => () => {
@@ -155,8 +228,9 @@ export function UserAccountModal({
 
   const set = <K extends keyof UserAccountDraft>(key: K, value: UserAccountDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
-    /* Fixing a field clears what was said about it. */
-    if (key === 'name' || key === 'email') setInvalid((i) => ({ ...i, [key]: undefined }));
+    /* Fixing a field clears what was said about it. Turning the switch off takes the projects' field, and its error, away. */
+    if (key === 'name' || key === 'email' || key === 'projects') setInvalid((i) => ({ ...i, [key]: undefined }));
+    if (key === 'projectManager' && !value) setInvalid((i) => ({ ...i, projects: undefined }));
   };
   const setAccess = (id: DomainAccessRow['id'], patch: Partial<DomainAccessRow>) =>
     setDraft((d) => ({ ...d, access: d.access.map((row) => (row.id === id ? { ...row, ...patch } : row)) }));
@@ -166,12 +240,23 @@ export function UserAccountModal({
     if (!draft.name.trim()) next.name = 'Enter a name.';
     if (!draft.email.trim()) next.email = 'Enter an email address.';
     else if (!EMAIL.test(draft.email.trim())) next.email = 'Enter a valid email address, like name@company.com.';
+    if (withProjects && draft.projectManager && !draft.projects?.length) next.projects = 'Choose at least one project.';
     setInvalid(next);
+    /* The page's toast says what is missing (`missingInput('project', 'select-any')`), beside the field's own error. */
+    if (next.projects) onInvalid?.('missing-projects');
     /* Not through: hand focus to the first field that needs fixing. */
     if (next.name) return nameInput.current?.focus();
     if (next.email) return emailInput.current?.focus();
-    /* A removed photo goes with the draft, so nothing is deleted unless this is saved. A newly chosen one is not a removal. */
-    onSubmit({ ...draft, name: draft.name.trim(), email: draft.email.trim(), ...(removed ? { avatarRemoved: true } : {}) });
+    if (next.projects) return setFocusProjects((n) => n + 1);
+    onSubmit({
+      ...draft,
+      name: draft.name.trim(),
+      email: draft.email.trim(),
+      /* Off sends no projects: the picks are only kept while the dialog is open, so turning it back on brings them back. */
+      ...(withProjects ? { projects: draft.projectManager ? draft.projects : [] } : {}),
+      /* A removed photo goes with the draft, so nothing is deleted unless this is saved. A newly chosen one is not a removal. */
+      ...(removed ? { avatarRemoved: true } : {}),
+    });
   };
 
   const setRole = (value: string, on: boolean) =>
@@ -181,7 +266,7 @@ export function UserAccountModal({
     });
 
   const shownPhoto = removed ? photo : (photo ?? initial?.avatarSrc);
-  const message = (field: UserAccountField) => errors?.[field] ?? invalid[field as 'name' | 'email'];
+  const message = (field: UserAccountField) => errors?.[field] ?? invalid[field as 'name' | 'email' | 'projects'];
   const locked = Boolean(submitting);
 
   return (
@@ -197,6 +282,7 @@ export function UserAccountModal({
       }
     >
       <form
+        ref={form}
         noValidate
         className="flex flex-col gap-5"
         onSubmit={(event) => {
@@ -363,6 +449,42 @@ export function UserAccountModal({
               onAdminChange={(id, admin) => setAccess(id, { admin })}
             />
           </section>
+        )}
+
+        {withProjects && (
+          <>
+            <Divider />
+            {/* The switch is named by the title and described by the line under it; the row draws the rule under itself. */}
+            <ModuleRow
+              className="py-0 pb-5"
+              title="Project Manager"
+              description="Admin rights on the Added Values of the projects they manage."
+              checked={Boolean(draft.projectManager)}
+              disabled={locked}
+              onChange={(on) => set('projectManager', on)}
+            />
+            {draft.projectManager && (
+              <>
+                {/* Figma 04 shows the error and the helper both: the error is the select's own (under it, and in its
+                    `aria-describedby`), so the helper stays under the error rather than being replaced by it. */}
+                <Field label="Projects they manage" helper={projectManagerHelp(draft.name, draft.access)}>
+                  <SearchSelect
+                    error={message('projects')}
+                    multiple
+                    display="tags"
+                    fullWidth
+                    emphasis="regular"
+                    placeholder="Choose projects"
+                    searchPlaceholder="Search projects"
+                    options={projectOptions}
+                    value={draft.projects ?? []}
+                    disabled={locked}
+                    onChange={(projects) => set('projects', projects)}
+                  />
+                </Field>
+              </>
+            )}
+          </>
         )}
       </form>
     </Modal>
