@@ -18,7 +18,14 @@ const own = (name: string) => (/s$/i.test(name) ? `${name}’` : `${name}’s`);
    only on Quality Assurance, and no Kanban module anywhere. Development's Kanban Board is a Cycles page, so its Cycles line
    names the board: "Cycles, the Planning List, the Kanban Board, the Gantt Chart and Cycle Settings." (Figma 04b). */
 const modulesFor = (name: string): DomainModule[] => [
-  { id: 'cycles', title: 'Cycles', description: 'Cycles, the Planning List, the Gantt Chart and Cycle Settings.' },
+  {
+    id: 'cycles',
+    title: 'Cycles',
+    description:
+      name === 'Development'
+        ? 'Cycles, the Planning List, the Kanban Board, the Gantt Chart and Cycle Settings.'
+        : 'Cycles, the Planning List, the Gantt Chart and Cycle Settings.',
+  },
   { id: 'dashboard', title: 'Dashboard', description: 'Capacity, cycle metrics and burndown charts.' },
   { id: 'holiday-registry', title: 'Holiday Registry', description: 'A holiday calendar that capacity planning counts.' },
   { id: 'multipart', title: 'Multipart', description: 'Split an accepted AV into parts, one per value set.' },
