@@ -156,5 +156,5 @@ export { checkHandoffFlowSteps, handoffFlowStepStages, HANDOFF_FLOW_STAGE, newHa
 export type { HandoffFlowStepsCheck, HandoffFlowRouteCheck } from './lib/handoff-flow-route';
 /* VCP's password score and its one hard rule, so a page uses the same ones as `ChangePasswordForm`. */
 export { MIN_PASSWORD_LENGTH, scorePassword } from './lib/password-strength';
-export { PROJECT_MANAGER_RIGHTS, PROJECT_MANAGER_DEFAULT_RIGHTS } from './lib/project-manager-rights';
+export { PROJECT_MANAGER_RIGHTS, PROJECT_MANAGER_DEFAULT_RIGHTS, PROJECT_MANAGER_BULK_RIGHTS } from './lib/project-manager-rights';
 export type { ProjectManagerRight, ProjectManagerRightGroup, ProjectManagerRights } from './lib/project-manager-rights';

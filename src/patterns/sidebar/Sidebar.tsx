@@ -189,6 +189,13 @@ export interface SidebarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
    */
   givenRows?: readonly string[];
   /**
+   * The person is a Project Manager here: a User's rail gets **Manage**, where the Admin rail has it (after My Values;
+   * after Kanban Board in Development), listing only their projects' AVs (decided 9 Dec 2026; Figma's Project Manager
+   * section, 10). For the `user` and `user-dev` rails; an Admin has Manage already, and Admin wins (Figma 09). Ignored with
+   * `items`; `hiddenRows` still takes it away.
+   */
+  projectManager?: boolean;
+  /**
    * The `key` of the current row — a top-level row (`'drafts'`) or a sub-row
    * (`'planning/gantt-chart'`). A sub-row's group starts open.
    */
@@ -230,6 +237,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
       items,
       hiddenRows,
       givenRows,
+      projectManager,
       active,
       defaultOpen,
       onNavigate,
@@ -248,7 +256,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
     const givenFrom = GIVEN_FROM[userType];
     /* A page that's off isn't given, so it brings nothing with it: with Cycles off, a given Planning List doesn't pull
        the User's Holiday Registry into a Planning group of one (decided 9 Dec 2026, #564's review). */
-    const given = givenRows?.filter((key) => !hiddenRows?.includes(key));
+    const given = [...(givenRows ?? []), ...(projectManager ? [MANAGE.key] : [])].filter((key) => !hiddenRows?.includes(key));
     const nav = withoutHidden(
       items ?? withGiven(NAV_BY_USER_TYPE[userType], given, givenFrom && NAV_BY_USER_TYPE[givenFrom]),
       hiddenRows,

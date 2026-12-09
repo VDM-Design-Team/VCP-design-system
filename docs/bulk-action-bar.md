@@ -62,6 +62,10 @@ Each is a `Menu` that **opens upward** (the bar sits at the bottom of the window
 
 A choice with a submenu shows the right caret (`Menu`'s own, the same everywhere) and is not itself a choice; only Accept / Reject are, and their keys say where they came from (`pending-review/accept`).
 
+**A Project Manager's bar holds only what their rights allow** (VCP v2, Figma's Project Manager section, screen 11): pass the whole bar to `AVListPage` with `projectManager`, and it
+takes the rest away, Delete included by default. Which right each choice needs is `PROJECT_MANAGER_BULK_RIGHTS`, read by the keys above (`status`, `urgency`, `type`, `cycle`;
+`pending-review`, `review`, `backlog`). See `docs/av-list-page.md`. The bar itself knows no roles.
+
 ## Tokens
 
 `surface.elevated`, a `stroke.strong` border, `radius.md`, `elevation-3`. The chip is a 28-high outlined pill (`label-sm-regular`). **The actions are in the neutral palette**: `Button`'s `neutral-tertiary` variant (`neutral.textual.content`, default, hover, pressed, disabled — the same tokens the date picker's carets use), so they read as controls, not calls to action (the ghost button's own colour is the brand blue). Delete is `Button`'s `critical-tertiary` variant (red text, no fill: `accent.critical.outline` content, with its hover and pressed). No colour is set on the bar.

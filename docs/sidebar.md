@@ -37,6 +37,7 @@ this list drifts, and fails a pattern composing fewer than two pieces.
 | `items` | `SidebarNavItem[]` | — | Override the nav set, for a rail the design hasn't drawn |
 | `hiddenRows` | `string[]` | — | Keys of the rows this person can't open here (Page access, or a module that's off). Each is left out; a group with no rows left goes too. See below |
 | `givenRows` | `string[]` | — | Keys of the Admin rows Page access gives a domain's Users (`'manage'`, `'planning/planning-list'`, `'planning/gantt-chart'`). Each comes in where the Admin rail has it. `user` and `user-dev` only; ignored with `items`. See below |
+| `projectManager` | `boolean` | `false` | The person is a Project Manager here: a User's rail gets **Manage**, where the Admin rail has it. `user` and `user-dev` only (Admin wins); ignored with `items`. See below |
 | `active` | `string` | — | The `key` of the current row — top-level (`'drafts'`) or a sub-row (`'planning/gantt-chart'`). A sub-row's group starts open in the expanded rail |
 | `defaultOpen` | `string[]` | — | Keys of rows with sub-items that start open — `'archive'`, `'planning'` |
 | `onNavigate` | `(key: string) => void` | — | A row press, for rows without an `href`: a top-level row's key, or a sub-row's (`'archive/completed'`) |
@@ -158,6 +159,19 @@ Domain settings 13e). A Development User's rail takes its places from Admin Dev'
 doesn't pull Holiday Registry into a Planning group of one (decided 9 Dec 2026, in #564's review). `givenRows` is for the
 `user` and `user-dev` rails; an `items` override is already the whole list, so it is ignored there.
 
+## A Project Manager's rail
+
+A Project Manager is a User with Admin rights on the AVs of the projects they manage (VCP v2; Figma's Project Manager section
+`2394:2471`, called final 9 Dec 2026). Their rail is **a User's, plus Manage** (screen 10, `2407:2314`), which lists only
+their projects' AVs. Pass `projectManager`, and Manage comes in the way a given row does: where the Admin rail has it, after
+My Values (after Kanban Board in Development). Everything else is the User's own, **Holiday Registry included**.
+
+- **An Admin who is also a Project Manager keeps the Admin rail** (screen 09: Admin wins where they are an Admin).
+  `projectManager` adds nothing there, so Manage is listed once.
+- `hiddenRows` still wins: a Manage the person can't open isn't there.
+- Figma's screen 10 draws the rail with the library's Admin variant as a stand-in, so it shows no Holiday Registry. Its own
+  note says "a User's plus Manage", and that is what this builds.
+
 ## Collapsed
 
 **The logo doesn't move or resize.** Collapsed, the diamond is 20 wide — the size it
@@ -229,6 +243,9 @@ The trigger is then named "Choose a domain. No domain chosen": the words it show
   in `hiddenRows`: the rail shows only what opens.
 - **Don't hand-build a User's rail through `items` to add a page they were
   given.** Pass it in `givenRows`, and it goes where the Admin rail has it.
+- **Don't give a Project Manager the Admin rail.** Pass `userType="user"` (or
+  `user-dev`) with `projectManager`: they get Manage, not Handoff Flows or
+  Planning.
 - **Don't wrap the whole rail in a `<nav>` yourself** — it already is one, and
   nesting landmarks makes both harder to navigate.
 - **Don't render it without `AppShell`** — the rail assumes a

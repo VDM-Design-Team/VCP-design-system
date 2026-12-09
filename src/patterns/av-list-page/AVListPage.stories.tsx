@@ -1,8 +1,10 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import { AVListPage, type AVListPageProps } from './AVListPage';
 import type { AVTableRow } from '../av-table';
+import type { BulkAction } from '../bulk-action-bar';
+import { PROJECT_MANAGER_DEFAULT_RIGHTS, type ProjectManagerRights } from '../../lib/project-manager-rights';
 
 const row = (n: number, status: AVTableRow['status'] = { custom: 'Ready for Deploy' }): AVTableRow => ({
   id: `av-${n}`,
@@ -305,6 +307,189 @@ export const Manage: Story = {
     await userEvent.click(c.getAllByRole('checkbox')[1]);
     await userEvent.click(c.getAllByRole('checkbox')[2]);
     await expect(c.getByText(/2 Selected/)).toBeVisible();
+  },
+};
+
+/* Figma's Project Manager section, screen 10 (2407:2314): Francis manages two projects, VCP and OfferPump, and Manage lists only their AVs. */
+const PM_ROWS: AVTableRow[] = (
+  [
+    [12345, 'VCP', 'Collapsible Sidebar for Improved Table Workspace in VCP'],
+    [12391, 'OfferPump', 'Faster offer import from partner feeds'],
+    [12402, 'VCP', 'Weekly digest email for assignees'],
+    [12417, 'OfferPump', 'Remove duplicate offers from the export'],
+    [12433, 'VCP', 'Saved filters on the Manage page'],
+    [12448, 'OfferPump', 'Partner payout report by month'],
+    [12460, 'VCP', 'Keyboard shortcuts for the Kanban board'],
+    [12475, 'OfferPump', 'Landing page A/B test for new offers'],
+    [12489, 'VCP', 'Clearer empty states in Archive'],
+  ] as const
+).map(([n, project, title]) => ({ ...row(n - 12340), ref: `VCP-${n}`, title: `[${project}] ${title}`, domain: project }));
+
+const MANAGE_FILTERS = (): NonNullable<AVListPageProps['filters']> =>
+  baseFilters({
+    users: [
+      { label: 'Assignee', options: PEOPLE, placeholder: 'Select User' },
+      { label: 'Initiator', options: PEOPLE, placeholder: 'Select User' },
+    ],
+  });
+
+/* The whole bar, as an Admin's Manage passes it: Figma 11's Status list (a submenu on Pending Review and on Review), Urgency and Type. Each choice only asks. */
+const review = (key: string, label: string) => ({ key, label, items: [{ key: `${key}/accept`, label: 'Accept' }, { key: `${key}/reject`, label: 'Reject' }] });
+const STATUS_ACTION: BulkAction = {
+  key: 'status',
+  label: 'Status',
+  heading: 'Move to Status',
+  items: [
+    { key: 'draft', label: 'Save as Draft' },
+    { key: 'submit', label: 'Submit' },
+    review('pending-review', 'Pending Review'),
+    { key: 'in-progress', label: 'In Progress' },
+    { key: 'handoff', label: 'Handoff' },
+    { key: 'for-review', label: 'For Review' },
+    review('review', 'Review'),
+    { key: 'backlog', label: 'Backlog' },
+  ],
+  onSelect: fn(),
+};
+const CYCLE_ACTION: BulkAction = {
+  key: 'cycle',
+  label: 'Cycle',
+  searchable: true,
+  items: CYCLES.map((c) => ({ key: c.value, label: c.code })),
+  onSelect: fn(),
+};
+
+/** A Project Manager's Manage, with the rows the app chose and the whole bar an Admin gets. `select` ticks that many rows first. */
+function ProjectManagerPage({
+  projects,
+  rights,
+  actions = [STATUS_ACTION, ...BULK_ACTIONS],
+  all = PM_ROWS,
+  select = 0,
+  ...args
+}: Omit<AVListPageProps, 'table' | 'projectManager'> & {
+  projects: readonly string[];
+  rights: ProjectManagerRights;
+  actions?: BulkAction[];
+  all?: AVTableRow[];
+  select?: number;
+}) {
+  const [selected, setSelected] = React.useState<string[]>(() => all.slice(1, 1 + select * 2).filter((_, i) => i % 2 === 0).map((r) => r.id));
+  return (
+    <Page
+      {...args}
+      page="manage"
+      all={all}
+      filters={MANAGE_FILTERS()}
+      projectManager={{ projects, rights }}
+      table={{ rows: [], selectable: true, selected, onSelectedChange: setSelected, ...(all.length ? pager(all.length) : {}) }}
+      bulk={{ count: selected.length, onClear: () => setSelected([]), onDelete: fn(), actions }}
+    />
+  );
+}
+
+const bar = (c: ReturnType<typeof within>) => within(c.getByRole('toolbar', { name: 'Bulk actions' }));
+
+/**
+ * **A Project Manager's Manage** (Figma's Project Manager section, 10 `2407:2314` and 11 `2407:6191`; decided 9 Dec 2026). The subtitle names the projects they manage, and the
+ * rows are only those projects' AVs (the app's choice). With the default rights the bar is an Admin's without **Delete**: Status, with Pending Review › Accept / Reject, Urgency
+ * and Type. No Cycle here: this domain doesn't use cycles.
+ */
+export const ProjectManager: Story = {
+  args: { page: 'manage' },
+  render: () => <ProjectManagerPage projects={['VCP', 'OfferPump']} rights={PROJECT_MANAGER_DEFAULT_RIGHTS} select={2} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { level: 1, name: 'Manage Added Values' })).toBeVisible();
+    await expect(c.getByText('Only the Added Values of the projects you manage: VCP and OfferPump.')).toBeVisible();
+    await expect(c.getByText(/2 Selected/)).toBeVisible();
+    const actions = bar(c);
+    for (const name of ['Status', 'Urgency', 'Type']) await expect(actions.getByRole('button', { name })).toBeVisible();
+    await expect(actions.queryByRole('button', { name: 'Delete' })).toBeNull();
+    await userEvent.click(actions.getByRole('button', { name: 'Status' }));
+    const menu = await screen.findByRole('menu', { name: 'Move to Status' });
+    await expect(within(menu).getAllByRole('menuitem')).toHaveLength(8);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Pending Review' }));
+    const sub = await screen.findByRole('menu', { name: 'Pending Review' });
+    await expect(within(sub).getByRole('menuitem', { name: 'Accept' })).toBeVisible();
+    await expect(within(sub).getByRole('menuitem', { name: 'Reject' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+/**
+ * **Fewer rights**: a Super Admin has switched off *Accept or reject pending AVs*, *Edit any of the project's AVs* and *Move AVs into a cycle*, and switched on *Delete AVs*. In
+ * Development, where the bar also has Cycle, it keeps only what is left: Status without Pending Review, and Delete. One project, so the subtitle says "the project".
+ */
+export const ProjectManagerFewerRights: Story = {
+  args: { page: 'manage' },
+  render: () => (
+    <ProjectManagerPage
+      projects={['OfferPump']}
+      rights={{ ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'accept-pending': false, 'edit-any': false, 'move-to-cycle': false, delete: true }}
+      actions={[STATUS_ACTION, ...BULK_ACTIONS, CYCLE_ACTION]}
+      all={PM_ROWS.filter((r) => r.domain === 'OfferPump')}
+      select={1}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText('Only the Added Values of the project you manage: OfferPump.')).toBeVisible();
+    const actions = bar(c);
+    await expect(actions.getByRole('button', { name: 'Status' })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Delete' })).toBeVisible();
+    for (const name of ['Urgency', 'Type', 'Cycle']) await expect(actions.queryByRole('button', { name })).toBeNull();
+    await userEvent.click(actions.getByRole('button', { name: 'Status' }));
+    const menu = await screen.findByRole('menu', { name: 'Move to Status' });
+    await expect(within(menu).queryByRole('menuitem', { name: 'Pending Review' })).toBeNull();
+    /* Review is a handoff's review: Accept or reject a handoff is still on. */
+    await expect(within(menu).getByRole('menuitem', { name: 'Review' })).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(within(menu).getAllByRole('menuitem')).toHaveLength(7);
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+/**
+ * **Nothing left on the bar**: every right that puts something on it is off (only *Assign and remove people* and the flow rights are on, and they aren't bulk actions). The
+ * page then has no bar and no checkbox column: there is nothing to select rows for.
+ */
+export const ProjectManagerNothingToDoInBulk: Story = {
+  args: { page: 'manage' },
+  render: () => (
+    <ProjectManagerPage
+      projects={['VCP', 'OfferPump']}
+      rights={{
+        ...PROJECT_MANAGER_DEFAULT_RIGHTS,
+        'accept-pending': false,
+        'move-backlog-pending': false,
+        'edit-any': false,
+        'move-stages': false,
+        'move-to-cycle': false,
+        'accept-handoff': false,
+      }}
+      select={1}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByLabelText('Select all rows')).toBeNull();
+    await expect(c.queryByRole('toolbar', { name: 'Bulk actions' })).toBeNull();
+    await expect(c.getByText('VCP-12345')).toBeVisible();
+  },
+};
+
+/**
+ * **No projects left**: the last project they managed was deleted from the Projects list. They stay a Project Manager, and Manage shows its empty state; the next Submit in Edit
+ * User asks for a project (decided 9 Dec 2026, FigJam Admin · 08, review answer 9).
+ */
+export const ProjectManagerNoProjects: Story = {
+  args: { page: 'manage' },
+  render: () => <ProjectManagerPage projects={[]} rights={PROJECT_MANAGER_DEFAULT_RIGHTS} all={[]} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText('You don’t manage any projects yet.')).toBeVisible();
+    await expect(c.getByText('No added values yet.')).toBeVisible();
   },
 };
 

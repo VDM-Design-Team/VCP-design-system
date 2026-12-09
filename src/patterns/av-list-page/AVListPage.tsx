@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { PROJECT_MANAGER_BULK_RIGHTS, type ProjectManagerRight, type ProjectManagerRights } from '../../lib/project-manager-rights';
 import { MyValuesStats, type MyValuesStatsProps } from '../../components/my-values-stats';
 import { PageTitle } from '../../components/page-title';
 import { TableEmpty } from '../../components/table-empty';
@@ -29,6 +30,10 @@ import { FilterBar, type FilterBarProps } from '../filter-bar';
  * **Bulk actions** (Drafts and Manage): pass `bulk` (`BulkActionBar`'s props) along with `table.selectable`, and the bar is stuck to the bottom of the table, centred over it, while rows
  * are selected. The table's own **Delete Selected** is left out (`table.onDeleteSelected`): the bar's **Delete** replaces it. When the selection empties and the bar goes, focus goes to the table's
  * select-all checkbox, so it is never dropped. Opening the confirmation and doing the change are the page's: the bar only asks.
+ *
+ * **A Project Manager's Manage** (Figma's Project Manager section, 10–11; decided 9 Dec 2026): pass `projectManager`, their projects and their rights. The subtitle names the
+ * projects ("Only the Added Values of the projects you manage: VCP and OfferPump."), and the bar holds only what the rights allow (`PROJECT_MANAGER_BULK_RIGHTS`): by default
+ * everything but **Delete**. The rows are the app's to choose: only those projects' AVs, in the domain the person is in.
  *
  * **An empty table says why**, through `TableEmpty` ("No added values yet.", or "No added values match “…”." with **Reset Filters** while a search is typed). Pass `table.empty` for other words.
  *
@@ -101,9 +106,58 @@ export interface AVListPageProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   table: Omit<AVTableProps, 'filters'>;
   /** The bar that appears over the table while rows are selected (Drafts, Manage). Pass it with `table.selectable`. `returnFocusRef` is the table's select-all checkbox unless you give another. */
   bulk?: BulkActionBarProps;
+  /**
+   * Manage, for a Project Manager: the projects they manage, which the subtitle names, and their rights, so the bar holds only what those allow. Pass the whole bar in `bulk`, as for
+   * an Admin; this takes away the rest, and with nothing left there is no bar and no checkbox column. Leave it out for an Admin (Admin wins). Ignored on the other presets.
+   */
+  projectManager?: { projects: readonly string[]; rights: ProjectManagerRights };
 }
 
-export function AVListPage({ className, page, title: titleProp, rowMenu, stats: statsProp, filters: filtersProp, table: tableProp, bulk: bulkProp, ...props }: AVListPageProps) {
+/* "VCP", "VCP and OfferPump", "VCP, OfferPump and WHU". */
+const listed = (names: readonly string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
+/** What a Project Manager's Manage lists, as Figma 10's subtitle says it. A Project Manager with no projects left still has the page, empty (decided 9 Dec 2026, FigJam Admin · 08). */
+const managedProjectsLine = (projects: readonly string[]) =>
+  projects.length === 0
+    ? 'You don’t manage any projects yet.'
+    : `Only the Added Values of the ${projects.length === 1 ? 'project' : 'projects'} you manage: ${listed(projects)}.`;
+
+type BulkChoice = BulkActionBarProps['actions'][number]['items'][number];
+
+/* Rules left at the ends of a menu, or two in a row, once choices are taken out. */
+const tidy = (items: readonly BulkChoice[]) => {
+  const out: BulkChoice[] = [];
+  for (const item of items) if (!item.divider || (out.length && !out[out.length - 1].divider)) out.push(item);
+  while (out.length && out[out.length - 1].divider) out.pop();
+  return out;
+};
+
+/* A Project Manager's bar: each choice only if its right is on (`PROJECT_MANAGER_BULK_RIGHTS`), a menu only while it has a choice left, Delete only with `delete`. A menu the
+   mapping doesn't name isn't allowed by any right, so it goes too. Nothing left: no bar. */
+function withRights(bulk: BulkActionBarProps, rights: ProjectManagerRights): BulkActionBarProps | undefined {
+  const { actions: byAction, statuses, otherStatuses } = PROJECT_MANAGER_BULK_RIGHTS;
+  const allowed = (right: ProjectManagerRight | undefined) => right !== undefined && rights[right];
+  const actions = bulk.actions.flatMap((action) => {
+    if (action.key !== 'status') return allowed(byAction[action.key]) ? [action] : [];
+    const items = tidy(action.items.filter((item) => item.divider || allowed((item.key !== undefined && statuses[item.key]) || otherStatuses)));
+    return items.some((item) => !item.divider) ? [{ ...action, items }] : [];
+  });
+  const onDelete = allowed(byAction.delete) ? bulk.onDelete : undefined;
+  return actions.length || onDelete ? { ...bulk, actions, onDelete } : undefined;
+}
+
+export function AVListPage({
+  className,
+  page,
+  title: titleProp,
+  rowMenu,
+  stats: statsProp,
+  filters: filtersProp,
+  table: tableProp,
+  bulk: bulkProp,
+  projectManager: projectManagerProp,
+  ...props
+}: AVListPageProps) {
   const preset = page ? AV_LIST_PAGES[page] : undefined;
   const title = titleProp ?? preset?.title ?? '';
   /* A preset keeps only what its page has. */
@@ -114,8 +168,10 @@ export function AVListPage({ className, page, title: titleProp, rowMenu, stats: 
         ) as FilterBarProps)
       : filtersProp;
   const stats = preset && !preset.stats ? undefined : statsProp;
-  const bulk = preset && !preset.bulk ? undefined : bulkProp;
-  const table: Omit<AVTableProps, 'filters'> = preset
+  const offered = preset && !preset.bulk ? undefined : bulkProp;
+  const projectManager = preset && page !== 'manage' ? undefined : projectManagerProp;
+  const bulk = offered && projectManager ? withRights(offered, projectManager.rights) : offered;
+  const presetTable: Omit<AVTableProps, 'filters'> = preset
     ? {
         ...tableProp,
         selectable: preset.bulk ? (tableProp.selectable ?? !!bulk) : undefined,
@@ -128,6 +184,14 @@ export function AVListPage({ className, page, title: titleProp, rowMenu, stats: 
               : undefined,
       }
     : tableProp;
+  /* A Project Manager whose rights leave nothing on the bar has no rows to select; without Delete AVs, the table's own Delete Selected goes too. */
+  const table: Omit<AVTableProps, 'filters'> = projectManager
+    ? {
+        ...presetTable,
+        ...(offered && !bulk ? { selectable: undefined, selected: undefined, onSelectedChange: undefined } : {}),
+        ...(projectManager.rights.delete ? {} : { onDeleteSelected: undefined }),
+      }
+    : presetTable;
   const root = React.useRef<HTMLDivElement>(null);
   /* When the selection empties the bar goes, and whatever had focus in it. Focus goes to the table's select-all checkbox, found in the page once it has drawn. */
   const selectAll = React.useRef<HTMLElement | null>(null);
@@ -141,7 +205,9 @@ export function AVListPage({ className, page, title: titleProp, rowMenu, stats: 
   const empty =
     table.empty ??
     (
+      /* `h2`: the page's next heading after its `h1`, not EmptyState's default `h3`, which skipped a level. */
       <TableEmpty
+        headingLevel={2}
         noun="added values"
         search={search}
         onReset={
@@ -155,7 +221,7 @@ export function AVListPage({ className, page, title: titleProp, rowMenu, stats: 
     );
   return (
     <div ref={root} className={cn('flex min-w-0 flex-col font-sans', className)} {...props}>
-      <PageTitle title={title} />
+      <PageTitle title={title} subtitle={projectManager && managedProjectsLine(projectManager.projects)} />
       <div className="flex min-w-0 flex-col gap-4 px-8 pb-8">
         {stats && <MyValuesStats {...stats} />}
         <div className="relative min-w-0">
