@@ -68,7 +68,8 @@ export interface AVListPagePreset {
 }
 
 const BASE: readonly FilterField[] = ['priority', 'tags', 'status', 'period'];
-const ARCHIVE: readonly FilterField[] = ['priority', 'tags', 'period'];
+/** A page whose rows all hold one status (Drafts, each Archive tab) has no Status filter: it could only ever offer that one. */
+const ONE_STATUS: readonly FilterField[] = ['priority', 'tags', 'period'];
 
 /**
  * Each list page's setup, as Figma's list pages draw them and as the stories show them. `cycle` is only drawn when the page passes it (the Development domain).
@@ -76,11 +77,11 @@ const ARCHIVE: readonly FilterField[] = ['priority', 'tags', 'period'];
 export const AV_LIST_PAGES: Readonly<Record<AVListPageKind, AVListPagePreset>> = {
   'my-values': { title: 'My Values', filters: BASE, bulk: false, stats: true, rowMenu: true },
   assigned: { title: 'Assigned Values', filters: [...BASE, 'cycle'], bulk: true, stats: false, rowMenu: false },
-  drafts: { title: 'Drafts', filters: BASE, bulk: true, stats: false, rowMenu: false },
+  drafts: { title: 'Drafts', filters: ONE_STATUS, bulk: true, stats: false, rowMenu: false },
   manage: { title: 'Manage Added Values', filters: [...BASE, 'users', 'cycle'], bulk: true, stats: false, rowMenu: false },
-  'archive-completed': { title: 'Archived Values: Completed', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
-  'archive-rejected': { title: 'Archived Values: Rejected', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
-  'archive-backlogged': { title: 'Archived Values: Backlogged', filters: ARCHIVE, bulk: false, stats: false, rowMenu: false },
+  'archive-completed': { title: 'Archived Values: Completed', filters: ONE_STATUS, bulk: false, stats: false, rowMenu: false },
+  'archive-rejected': { title: 'Archived Values: Rejected', filters: ONE_STATUS, bulk: false, stats: false, rowMenu: false },
+  'archive-backlogged': { title: 'Archived Values: Backlogged', filters: ONE_STATUS, bulk: false, stats: false, rowMenu: false },
 };
 
 const FIELDS: readonly FilterField[] = ['status', 'priority', 'tags', 'period', 'users', 'cycle'];

@@ -238,7 +238,10 @@ export const Assigned: Story = {
   },
 };
 
-/** Drafts: the leading checkbox column, and the bar over the table while rows are selected. Selecting is the page's; the bar only asks. */
+/**
+ * Drafts: the leading checkbox column, and the bar over the table while rows are selected. Selecting is the page's; the bar only asks. Every row is a draft, so
+ * there is no Status filter, even when one is passed; and the bar has no Status, since a draft leaves Draft only by Submit, on its own page.
+ */
 export const Drafts: Story = {
   args: { page: 'drafts' },
   render: function Render(args) {
@@ -267,6 +270,10 @@ export const Drafts: Story = {
     await userEvent.click(c.getByRole('button', { name: /Selected/ }));
     await expect(c.queryByText(/Selected/)).toBeNull();
     await expect(c.getByLabelText('Select all rows')).toHaveFocus();
+    /* The filter row: Priority, Tags and Date, and no Status, although the page passed one. */
+    await openFilters(c);
+    await expect(c.getByText('Select tags')).toBeVisible();
+    await expect(c.queryByText('Select status')).toBeNull();
   },
 };
 
