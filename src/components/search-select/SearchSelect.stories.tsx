@@ -31,6 +31,16 @@ const TAGS: SearchSelectOption[] = [
   { value: 'ops', label: 'Operations', group: 'Domain-Specific (In-Domain)' },
 ];
 
+/* The AV's Tags field (AV VCP-14316): the Super Admin's categories, then the domain's own tags. */
+const CATEGORY_AND_DOMAIN_TAGS: SearchSelectOption[] = [
+  { value: 'bug', label: 'Bug', group: 'Category · pick one' },
+  { value: 'improvement', label: 'Improvement', group: 'Category · pick one' },
+  { value: 'feature', label: 'New Feature', group: 'Category · pick one' },
+  { value: 'governance', label: 'Governance', group: 'Domain Tags · optional' },
+  { value: 'hr', label: 'HR', group: 'Domain Tags · optional' },
+  { value: 'finance', label: 'Finance', group: 'Domain Tags · optional' },
+];
+
 const TYPES: SearchSelectOption[] = [
   { value: 'bug', label: 'Bug', tone: 'critical' },
   { value: 'feature', label: 'New Feature', tone: 'success' },
@@ -58,9 +68,10 @@ const STATUSES = ['Pending', 'Accepted', 'In progress', 'Design Review', 'Review
    as args (it reads the union as `never`). The stories use this flat shape. */
 type StoryProps = Omit<
   SearchSelectSingleProps,
-  'multiple' | 'value' | 'onChange' | 'display' | 'selectAll' | 'confirm' | 'applyLabel' | 'clearLabel'
+  'multiple' | 'value' | 'onChange' | 'display' | 'onePerGroup' | 'selectAll' | 'confirm' | 'applyLabel' | 'clearLabel'
 > & {
   multiple?: boolean;
+  onePerGroup?: boolean;
   value?: string | readonly string[];
   onChange?: (value: never) => void;
   display?: SearchSelectDisplay;
@@ -570,6 +581,56 @@ export const Tags: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove Development' }));
     await expect(args.onChange).toHaveBeenLastCalledWith([]);
     await expect(canvas.queryByRole('button', { name: 'Remove Development' })).toBeNull();
+  },
+};
+
+/**
+ * `onePerGroup`: one pick in each group, as the AV's Tags field has it (AV VCP-14316, decided 8 Dec 2026). No checkboxes: each
+ * group's pick is the highlighted row. A pick replaces the one before it in its group and closes the panel, focus back on the
+ * field, so the field shows what was added; open it again (and search, if you like) for the next. The picks keep the rows' order.
+ */
+export const OnePerGroup: Story = {
+  args: {
+    options: CATEGORY_AND_DOMAIN_TAGS,
+    multiple: true,
+    onePerGroup: true,
+    display: 'tags',
+    placeholder: 'Select tags',
+    searchPlaceholder: 'Search tags',
+  },
+  render: (args) => <Controlled {...args} aria-label="Tags" />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const trigger = () => canvas.getByRole('button', { name: /^Tags/ });
+    const open = async () => {
+      await userEvent.click(trigger());
+      await expect(canvas.getByRole('listbox')).toBeVisible();
+    };
+    /* A domain tag first: the pick closes the panel, focus is back on the field, and the tag shows. */
+    await open();
+    await expect(canvas.getByRole('group', { name: 'Category · pick one' })).toBeVisible();
+    /* No checkboxes: the row is the pick. */
+    await expect(canvas.getByRole('option', { name: 'Bug' }).querySelector('[aria-hidden="true"]')).toBeNull();
+    await userEvent.click(canvas.getByRole('option', { name: 'Governance' }));
+    await expect(canvas.queryByRole('listbox')).toBeNull();
+    await expect(trigger()).toHaveFocus();
+    await expect(args.onChange).toHaveBeenLastCalledWith(['governance']);
+    /* Then a category: it takes its place before the domain tag, in the rows' order. */
+    await open();
+    await userEvent.click(canvas.getByRole('option', { name: 'Bug' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(['bug', 'governance']);
+    /* A second category replaces the first; the picked row is highlighted. */
+    await open();
+    await expect(canvas.getByRole('option', { name: 'Bug' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(canvas.getByRole('option', { name: 'Improvement' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(['improvement', 'governance']);
+    /* The highlighted row again changes nothing. */
+    await open();
+    await userEvent.click(canvas.getByRole('option', { name: 'Improvement' }));
+    await expect(args.onChange).toHaveBeenCalledTimes(3);
+    /* A pick goes by its tag's ✕. */
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove Improvement' }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(['governance']);
   },
 };
 
