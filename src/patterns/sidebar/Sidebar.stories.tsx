@@ -240,6 +240,64 @@ export const SubRowNavigation: Story = {
 };
 
 /**
+ * A page that's off for this person has no row (Figma 13a): Page access turns Task Log Trail off for Product's Users, so
+ * the rail goes from Drafts to Holiday Registry. The same for a page whose module is off (13b: the Dashboard).
+ */
+export const PageOff: Story = {
+  args: { userType: 'user', active: 'my-values', hiddenRows: ['task-log'] },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    const rail = within(canvasElement);
+    await expect(rail.queryByRole('button', { name: 'Task Log Trail' })).not.toBeInTheDocument();
+    await expect(rail.getByRole('button', { name: 'Drafts' })).toBeVisible();
+    await expect(rail.getByRole('button', { name: 'Holiday Registry' })).toBeVisible();
+  },
+};
+
+/**
+ * A sub-row that's off goes, and its group stays for the rows left (Figma 13c): Gantt Chart is off for Development's
+ * Admins, so Planning holds Planning List and Holiday Registry.
+ */
+export const SubRowOff: Story = {
+  args: { userType: 'admin-dev', active: 'planning/planning-list', hiddenRows: ['planning/gantt-chart'] },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    const rail = within(canvasElement);
+    await expect(rail.getByRole('button', { name: 'Planning' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(rail.getByRole('button', { name: 'Planning List' })).toHaveAttribute('aria-current', 'page');
+    await expect(rail.getByRole('button', { name: 'Holiday Registry' })).toBeVisible();
+    await expect(rail.queryByRole('button', { name: 'Gantt Chart' })).not.toBeInTheDocument();
+  },
+};
+
+/** A group with none of its rows left goes too: all three Planning pages off, so there is no Planning row at all. */
+export const GroupOff: Story = {
+  args: {
+    userType: 'admin-dev',
+    active: 'manage',
+    hiddenRows: ['planning/planning-list', 'planning/gantt-chart', 'planning/holiday-registry'],
+  },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    const rail = within(canvasElement);
+    await expect(rail.queryByRole('button', { name: 'Planning' })).not.toBeInTheDocument();
+    await expect(rail.getByRole('button', { name: 'Manage' })).toHaveAttribute('aria-current', 'page');
+  },
+};
+
+/**
  * The domain switcher. **Off by default**, matching the design, where it sits
  * in the rail as a hidden layer rather than as part of the default variant.
  */

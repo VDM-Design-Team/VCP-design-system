@@ -35,6 +35,7 @@ this list drifts, and fails a pattern composing fewer than two pieces.
 |---|---|---|---|
 | `userType` | `SidebarUserType` | `'user'` | Which rail the design draws. Ignored when `items` is given |
 | `items` | `SidebarNavItem[]` | — | Override the nav set, for a rail the design hasn't drawn |
+| `hiddenRows` | `string[]` | — | Keys of the rows this person can't open here (Page access, or a module that's off). Each is left out; a group with no rows left goes too. See below |
 | `active` | `string` | — | The `key` of the current row — top-level (`'drafts'`) or a sub-row (`'planning/gantt-chart'`). A sub-row's group starts open in the expanded rail |
 | `defaultOpen` | `string[]` | — | Keys of rows with sub-items that start open — `'archive'`, `'planning'` |
 | `onNavigate` | `(key: string) => void` | — | A row press, for rows without an `href`: a top-level row's key, or a sub-row's (`'archive/completed'`) |
@@ -118,6 +119,29 @@ roles; the design has four, and `Admin Dev` is the only rail with `Planning`.
 dropdown, and appears in no rail — confirmed 8 Sep 2026. It is deliberately
 absent here, so nobody re-derives it from the presets.
 
+## Rows that are off aren't there
+
+The rail shows only what the person can open (decided 9 Dec 2026; VCP Pages - Flows, Domain settings 13a–13c). Pass
+`hiddenRows` the keys of the rows that are off for them in this domain, and each is left out:
+
+- **A page Page access turns off** for their column (Admin or User): Task Log Trail off for Product's Users is
+  `hiddenRows={['task-log']}`.
+- **A page whose module is off** for the domain: the Dashboard off is `['dashboard']`; Cycles off takes its pages
+  (`'planning/planning-list'`, `'planning/gantt-chart'`) and the Kanban Board (`'kanban'`).
+- **A sub-row** goes on its own and its group stays for the rows left (Gantt Chart off: Planning keeps Planning List and
+  Holiday Registry). **A group with no rows left goes too**, so there is never an empty Planning.
+
+`hiddenRows` works on `items` as well. The app decides what is off; the rail only leaves it out. The rest of what was decided
+is the app's, not the rail's:
+
+- **A saved link or an open tab** to a page that's off still arrives. Page access refuses it with `AccessDenied` and
+  `noPageAccess()` (with Go Back); a page whose module is off says so with `PageOff`.
+- **With the Dashboard off**, signing in, switching to the domain and the logo open My Values, its first row.
+- **A change shows at the person's next request**: the rail isn't redrawn under them while they are on a page.
+
+A User given a page that only the Admins' rails draw (Manage, Planning's pages) gets its row too. Where it goes in the
+User rail isn't drawn yet, so for now it comes through `items`.
+
 ## Collapsed
 
 **The logo doesn't move or resize.** Collapsed, the diamond is 20 wide — the size it
@@ -185,6 +209,8 @@ The trigger is then named "Choose a domain. No domain chosen": the words it show
   one place. Use `items` only for a rail the design has not drawn.
 - **Don't add `Status`** — it is a preset with no rail, confirmed not a nav
   item.
+- **Don't grey out a row that's off, or leave it to refuse on press.** Pass it
+  in `hiddenRows`: the rail shows only what opens.
 - **Don't wrap the whole rail in a `<nav>` yourself** — it already is one, and
   nesting landmarks makes both harder to navigate.
 - **Don't render it without `AppShell`** — the rail assumes a
