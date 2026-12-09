@@ -452,9 +452,13 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
     });
 
     return (
+      /* `relative` makes the board the containing block of anything absolutely placed on it that has no positioned
+         parent of its own, such as a card's `sr-only` "3 points": the board's sideways scroll then clips it. Without
+         it, that text is placed against the page (`AppShell`'s scroll region), reaches past the last stage and lets the
+         whole page slide sideways, title and filters included (9 Dec 2026). */
       <div
         ref={setRefs}
-        className={cn('flex min-h-0 items-stretch gap-4 overflow-x-auto pb-2', className)}
+        className={cn('relative flex min-h-0 items-stretch gap-4 overflow-x-auto pb-2', className)}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => endPointer(e, true)}
         onPointerCancel={(e) => endPointer(e, false)}
