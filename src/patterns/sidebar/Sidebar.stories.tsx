@@ -419,6 +419,78 @@ export const GivenButOff: Story = {
 };
 
 /**
+ * **A Project Manager's rail** (Figma's Project Manager section, 10 `2407:2314`; decided 9 Dec 2026): a User's, plus **Manage**, where the
+ * Admin rail has it, after My Values. Everything else is the User's own, Holiday Registry included. Manage lists only their projects' AVs.
+ */
+export const ProjectManager: Story = {
+  args: { userType: 'user', active: 'manage', projectManager: true },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(rowNames(canvasElement)).toEqual([
+      'Dashboard',
+      'My Values',
+      'Manage',
+      'Assigned',
+      'Drafts',
+      'Task Log Trail',
+      'Holiday Registry',
+      'Archive',
+    ]);
+    await expect(within(canvasElement).getByRole('button', { name: 'Manage' })).toHaveAttribute('aria-current', 'page');
+  },
+};
+
+/**
+ * In Development, a Project Manager's Manage comes in after Kanban Board, where Admin Dev's rail has it. An Admin who is also a Project
+ * Manager keeps the Admin rail (Admin wins, Figma 09): `projectManager` adds nothing there, so Manage is listed once.
+ */
+export const ProjectManagerInDevelopmentAndAsAdmin: Story = {
+  args: { userType: 'user-dev', projectManager: true },
+  parameters: SIDE_BY_SIDE,
+  render: (args) => (
+    <div className="flex gap-6">
+      <Stage>
+        <Sidebar {...args} label="Project Manager, Development" />
+      </Stage>
+      <Stage>
+        <Sidebar userType="admin" projectManager label="Admin and Project Manager" />
+      </Stage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const names = (label: string) =>
+      within(within(canvasElement).getByRole('navigation', { name: label }))
+        .getAllByRole('button')
+        .map((row) => row.textContent?.trim());
+    await expect(names('Project Manager, Development')).toEqual([
+      'Dashboard',
+      'My Values',
+      'Kanban Board',
+      'Manage',
+      'Assigned',
+      'Drafts',
+      'Task Log Trail',
+      'Holiday Registry',
+      'Archive',
+    ]);
+    await expect(names('Admin and Project Manager')).toEqual([
+      'Dashboard',
+      'My Values',
+      'Manage',
+      'Assigned',
+      'Drafts',
+      'Task Log Trail',
+      'Handoff Flows',
+      'Archive',
+    ]);
+  },
+};
+
+/**
  * The domain switcher. **Off by default**, matching the design, where it sits
  * in the rail as a hidden layer rather than as part of the default variant.
  */

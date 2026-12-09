@@ -93,3 +93,22 @@ export const PROJECT_MANAGER_DEFAULT_RIGHTS: ProjectManagerRights = {
   'remove-from-flow': true,
   delete: false,
 };
+
+/**
+ * Which right each choice on a Project Manager's bulk bar needs, by the bar's own keys (`BulkActionBar`'s actions, and the items of
+ * its Status menu). The Manage page reads it: a choice whose right is off isn't on the bar, and a menu left with no choices goes
+ * (Figma's Project Manager section, 11: "only what the Permissions page allows"; each choice's right decided 9 Dec 2026, in the review of
+ * DS #576, and written into Figma's Note · 11).
+ */
+export const PROJECT_MANAGER_BULK_RIGHTS: {
+  /** The bar's menus, and `delete` for its Delete button. Status has no right of its own: it is there while one of its choices is. */
+  readonly actions: Readonly<Record<string, ProjectManagerRight>>;
+  /** The Status choices that need a right of their own. A submenu's key covers its Accept and Reject. */
+  readonly statuses: Readonly<Record<string, ProjectManagerRight>>;
+  /** Every other Status choice: moving the AVs to that stage. */
+  readonly otherStatuses: ProjectManagerRight;
+} = {
+  actions: { urgency: 'edit-any', type: 'edit-any', cycle: 'move-to-cycle', delete: 'delete' },
+  statuses: { 'pending-review': 'accept-pending', review: 'accept-handoff', backlog: 'move-backlog-pending' },
+  otherStatuses: 'move-stages',
+};
