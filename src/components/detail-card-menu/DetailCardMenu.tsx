@@ -113,7 +113,7 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
     /* A user's Edit, Delete and Draft move are the initiator's (decided 3 Dec 2026). Without them she has nothing here. */
     if (role !== 'admin' && !initiator) return null;
 
-    const handlers ={ backlog: onMoveToBacklog, draft: onMoveToDraft, pending: onMoveToPending };
+    const handlers = { backlog: onMoveToBacklog, draft: onMoveToDraft, pending: onMoveToPending };
     const labels = { backlog: 'Move to Backlog', draft: 'Move to Draft', pending: 'Move to Pending' };
     const moves = movesFor(role, status);
     /* An admin's, on a live flow; a Draft's flow is only chosen, so there is nothing to remove. */
