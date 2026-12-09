@@ -154,8 +154,9 @@ Domain settings 13e). A Development User's rail takes its places from Admin Dev'
   given Planning page, Holiday Registry keeps its own row.
 - A key the Admin rail doesn't have, or a row the User rail has already, changes nothing.
 
-`hiddenRows` still applies after it, so a page that is both given and off stays out. `givenRows` is for the `user` and
-`user-dev` rails; an `items` override is already the whole list, so it is ignored there.
+**A page that is both given and off isn't given**, and brings nothing with it: with Cycles off, a given Planning List
+doesn't pull Holiday Registry into a Planning group of one (decided 9 Dec 2026, in #564's review). `givenRows` is for the
+`user` and `user-dev` rails; an `items` override is already the whole list, so it is ignored there.
 
 ## Collapsed
 

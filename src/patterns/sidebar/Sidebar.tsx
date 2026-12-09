@@ -97,7 +97,7 @@ const PLANNING: SidebarNavItem = {
 
 /* V2's Kanban Board (AV VCP-14299): the Development domain's stages of a cycle. Right after My Values, for the
    domain's Admins and its Users, as the Kanban frames draw it (K1, K11; decided 3 December 2026). Only Development has
-   it, so it is in the two `-dev` rails; Page access can still turn it off for a domain's Users or Admins (`items`). */
+   it, so it is in the two `-dev` rails; Page access can still turn it off for a domain's Users or Admins (`hiddenRows`). */
 const KANBAN: SidebarNavItem = { key: 'kanban', label: 'Kanban Board', icon: 'kanban' };
 
 /* A user reads the Holiday Registry but has no Planning group, so for them it is a row of its own (decided
@@ -182,7 +182,7 @@ export interface SidebarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
    * (`'planning/planning-list'`, `'planning/gantt-chart'`). Each comes in where the Admin rail has it (Admin Dev's for
    * `user-dev`): Planning and Manage after Kanban Board. A given Planning page brings the Planning group with only what
    * was given, and the User's own Holiday Registry row moves into it (decided 9 Dec 2026; Figma 13e). For the `user` and
-   * `user-dev` rails only; ignored with `items`. `hiddenRows` still wins.
+   * `user-dev` rails only; ignored with `items`. A key that's also in `hiddenRows` isn't given, and brings nothing with it.
    */
   givenRows?: readonly string[];
   /**
@@ -243,8 +243,11 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
     ref,
   ) => {
     const givenFrom = GIVEN_FROM[userType];
+    /* A page that's off isn't given, so it brings nothing with it: with Cycles off, a given Planning List doesn't pull
+       the User's Holiday Registry into a Planning group of one (decided 9 Dec 2026, #564's review). */
+    const given = givenRows?.filter((key) => !hiddenRows?.includes(key));
     const nav = withoutHidden(
-      items ?? withGiven(NAV_BY_USER_TYPE[userType], givenRows, givenFrom && NAV_BY_USER_TYPE[givenFrom]),
+      items ?? withGiven(NAV_BY_USER_TYPE[userType], given, givenFrom && NAV_BY_USER_TYPE[givenFrom]),
       hiddenRows,
     );
 

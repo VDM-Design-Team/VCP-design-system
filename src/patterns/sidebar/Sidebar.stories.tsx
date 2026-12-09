@@ -370,6 +370,38 @@ export const GivenManageOnly: Story = {
 };
 
 /**
+ * A page that's off isn't given, and brings nothing with it. Development has Cycles off (Planning List, Gantt Chart and
+ * the Kanban Board are off) while Page access still gives its Users Planning List and Manage AVs: no Planning group, so
+ * Holiday Registry keeps its own row, and Manage comes in after My Values (decided 9 Dec 2026, #564's review).
+ */
+export const GivenButOff: Story = {
+  args: {
+    userType: 'user-dev',
+    active: 'my-values',
+    givenRows: ['manage', 'planning/planning-list'],
+    hiddenRows: ['planning/planning-list', 'planning/gantt-chart', 'kanban'],
+  },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(rowNames(canvasElement)).toEqual([
+      'Dashboard',
+      'My Values',
+      'Manage',
+      'Assigned',
+      'Drafts',
+      'Task Log Trail',
+      'Holiday Registry',
+      'Archive',
+    ]);
+    await expect(within(canvasElement).queryByRole('button', { name: 'Planning' })).not.toBeInTheDocument();
+  },
+};
+
+/**
  * The domain switcher. **Off by default**, matching the design, where it sits
  * in the rail as a hidden layer rather than as part of the default variant.
  */
