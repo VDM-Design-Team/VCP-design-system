@@ -41,7 +41,8 @@ this list drifts, and fails a pattern composing fewer than two pieces.
 | `collapsed` | `boolean` | `false` | The 76-wide rail |
 | `onToggleCollapse` | `() => void` | — | Omit to hide the floating toggle entirely |
 | `showDomainSelector` | `boolean` | `false` | **Off by default** — see below |
-| `domain` / `domains` / `onDomainChange` | — | — | The switcher's value and options |
+| `domain` / `domains` / `onDomainChange` | — | — | The switcher's value and options. No `domain`: the switcher shows `domainPlaceholder` |
+| `domainPlaceholder` | `string` | `Choose a domain` | What the switcher says while no domain is chosen |
 | `label` | `string` | `'Main'` | The `<nav>`'s accessible name |
 
 ## It owns the nav vocabulary, and that is deliberate
@@ -160,6 +161,11 @@ whose popup the platform draws and a design cannot style. The trigger is named
 "Domain: Product. Change domain" so the current value is announced. The open list marks
 the current domain too: each item passes `selected`, so it is a `menuitemradio`
 with `aria-checked` and a check icon, not only the trigger.
+
+**No domain chosen.** Leave `domain` out and the switcher says `domainPlaceholder`, "Choose a domain" by default, and
+nothing in the list is marked. It is for someone whose domain was switched off while they were in it: their next
+request shows `AccessDenied` (`inactiveDomainAccess()`), and they pick another here (decided 8 Dec 2026, Figma 12a).
+The trigger is then named "Choose a domain. No domain chosen": the words it shows come first.
 
 ## Accessibility
 
