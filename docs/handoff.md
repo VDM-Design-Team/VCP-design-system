@@ -61,6 +61,9 @@ PR merged. Three were majors, each with a `Migration:` note in
   (`value.projects` → `value.project`), and Tags is a Category plus a Domain
   Tag (Project and Tags, below).
 
+Two merged PRs wait for the next release: [#484](https://github.com/VDM-Design-Team/VCP-design-system/pull/484) (the dashboard's
+filter row) and [#548](https://github.com/VDM-Design-Team/VCP-design-system/pull/548) (Access Denied).
+
 **What the others carried, by feature:**
 
 - **Handoff Flows** (AV VCP-14289): 3.6.0 and 3.7.0 ([#493](https://github.com/VDM-Design-Team/VCP-design-system/pull/493), [#495](https://github.com/VDM-Design-Team/VCP-design-system/pull/495): a proposed and a stopped journey), 4.1.0
@@ -289,13 +292,14 @@ as "scenario".
 
 ## Waiting on a person
 
-**1. Three design-system PRs from the lead, opened 8 December: deactivating a
-domain.** [#548](https://github.com/VDM-Design-Team/VCP-design-system/pull/548) (the Access Denied page and "Choose a domain"), [#549](https://github.com/VDM-Design-Team/VCP-design-system/pull/549)
-(the look-only AV page for a Super Admin in an inactive domain, a draft) and
-[#550](https://github.com/VDM-Design-Team/VCP-design-system/pull/550) (an inactive domain stays listed, greyed, in Initiate to other
-Domains, a draft). They build Figma's 12a–12d and FigJam Admin · 06 row E,
-both approved on 8 December, and wait on review. Both dashboard PRs that were
-here, #470 and #484, have merged.
+**1. Two design-system drafts from the lead, opened 8 December: deactivating a
+domain.** [#549](https://github.com/VDM-Design-Team/VCP-design-system/pull/549) (the look-only AV page for a Super Admin in an
+inactive domain) and [#550](https://github.com/VDM-Design-Team/VCP-design-system/pull/550) (an inactive domain stays listed, greyed,
+in Initiate to other Domains) wait on review. Their sibling [#548](https://github.com/VDM-Design-Team/VCP-design-system/pull/548)
+(the Access Denied page and "Choose a domain") merged on 9 December and waits
+for the next release. All three build Figma's 12a–12d and FigJam Admin · 06
+row E, both approved on 8 December. Both dashboard PRs that were here, #470 and
+#484, have merged.
 
 **2. Nine prototype PRs from the design-system owner, opened 30 November to 3
 December,** all waiting on the lead:
@@ -466,8 +470,8 @@ Nothing is blocked on a missing piece. In order:
    Admin's Admin Panel with its Domain Tags (the prototype has none yet); what
    existing AVs get (one with no Project, or with an AV Category set); and
    capacity per Project, a Desired Outcome with no screen.
-3. **Domains: deactivating a domain** (AV VCP-14294): review #548–#550 (item 1
-   above), release, then the prototype. Handoff Flows' rejected and cancelled
+3. **Domains: deactivating a domain** (AV VCP-14294): review #549 and #550
+   (item 1 above), release them with #548, then the prototype. Handoff Flows' rejected and cancelled
    journeys are still not designed; the audit never ran them.
 4. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
    Added Value is one problem, one solution, one acceptance criterion and **one
