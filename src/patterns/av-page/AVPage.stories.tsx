@@ -15,9 +15,9 @@ const OPTIONS = {
     { value: 'c18', code: 'C18', start: '2025-09-20', end: '2026-10-02' },
     { value: 'c19', code: 'C19', start: '2026-10-03', end: '2026-10-16' },
   ],
-  projects: ['VCP', 'BESA', 'Planning'],
-  categories: ['Improvement', 'Bug', 'New Feature'],
-  tags: ['Development', 'Design', 'Operations'],
+  projects: ['VCP', 'OfferPump', 'WHU', 'NT', 'CAF'],
+  categories: ['Bug', 'Improvement', 'New Feature'],
+  tags: ['Governance', 'HR', 'Finance', 'Legal', 'PM'],
 };
 const VIEWING: DetailCardValue = {
   initiators: [{ name: 'Marvin R' }],
@@ -28,14 +28,14 @@ const VIEWING: DetailCardValue = {
   status: 'Accepted',
   urgency: 'Low',
   type: 'Type 1',
-  projects: ['VCP'],
-  category: 'Improvement',
-  tags: ['Development'],
+  project: 'VCP',
+  category: 'Bug',
+  tags: ['Governance'],
   capacityPoints: 10,
   dateInitiated: '2025-09-01',
   dateAccepted: '2025-09-12',
 };
-const EDITING: DetailCardValue = { initiators: [{ name: 'Marvin R' }], projects: ['VCP'], category: 'Improvement', tags: ['Development'], type: 'Type 1', urgency: 'Low' };
+const EDITING: DetailCardValue = { initiators: [{ name: 'Marvin R' }], project: 'VCP', category: 'Bug', tags: ['Governance'], type: 'Type 1', urgency: 'Low' };
 
 const read = (type: 'problem' | 'solution' | 'deliverable' | 'desired-outcome', text = 'Some Paragraph Here') => ({
   children: <DescriptionCard type={type} position={1}>{text}</DescriptionCard>,

@@ -1,6 +1,6 @@
 # DomainsPage *(pattern)*
 
-The main content of the Super Admin's Domains page: the title, then the lists the Super Admin keeps (Domains and Global Tags) as cards, with the dialogs behind them. It goes in `AppShell`'s `page` slot; the shell draws the sidebar, the top bar and the footer. Built to Figma's `Domain Page` in Pages & Flows (the page, Add New Tag, Add New Domain and Delete Domain). It is `DomainsPage`, plural, as its title and the sidebar say "Domains" and as `AccountsPage` and `ContactsPage` are named, so it is not taken for the page of one domain (decided 17 November 2026).
+The main content of the Super Admin's Domains page: the title, then the lists the Super Admin keeps (Domains, Projects and Categories) as cards, with the dialogs behind them. It goes in `AppShell`'s `page` slot; the shell draws the sidebar, the top bar and the footer. Built to Figma's `Domain Page` in Pages & Flows (the page, Add New Tag, Add New Domain and Delete Domain). It is `DomainsPage`, plural, as its title and the sidebar say "Domains" and as `AccountsPage` and `ContactsPage` are named, so it is not taken for the page of one domain (decided 17 November 2026).
 
 ## Composed of
 
@@ -24,7 +24,7 @@ The title (the page's one `h1`; Figma's frames say the placeholder "Page Title",
 
 ## It is controlled and holds no data
 
-The app owns the lists and changes them when `TagManagement` asks (`onAdd`, `onRename`, `onDelete`, `onReorder`). **Which lists show is the app's choice:** a Super Admin has Domains and Global Tags; a Product Admin has the other five, on the Admin Panel tab of Settings, not here.
+The app owns the lists and changes them when `TagManagement` asks (`onAdd`, `onRename`, `onDelete`, `onReorder`). **Which lists show is the app's choice:** a Super Admin has Domains, Projects and Categories; a Product Admin has the other four, on the Admin Panel tab of Settings, not here.
 
 ## Props
 
