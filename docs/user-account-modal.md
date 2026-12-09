@@ -98,7 +98,8 @@ Super Admin's Permissions page allows. Pass **`projectOptions`** and the dialog 
   | No domain yet | "John can’t open any domain yet. The projects count only in the domains John can open. …" |
 
   **Admin wins** (decided 9 Dec 2026): where they are an Admin they already have every right on every AV, so the projects add rights only where
-  they are a User. The last two rows are not drawn in Figma; they follow the drawn two.
+  they are a User. The last two rows are not drawn as screens: they follow the drawn two, and Figma 03's note carries
+  them (decided in the review of #561, 9 Dec 2026).
 - **On with no project, Submit is blocked** (Figma 04): "Choose at least one project." under the field, the helper still under it, focus on the
   field, and `onInvalid('missing-projects')`, where the page raises `toast(missingInput('project', 'select-any'))` ("Please select at least one
   project before submitting."). A Project Manager whose last project was deleted from the Projects list stays one with none, and is asked the

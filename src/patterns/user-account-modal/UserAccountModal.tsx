@@ -454,9 +454,9 @@ export function UserAccountModal({
         {withProjects && (
           <>
             <Divider />
-            {/* The switch is named by the title and described by the line under it; the row draws the rule under itself. */}
+            {/* The switch is named by the title and described by the line under it; the row draws the rule under itself. Its own 16
+                above and below is Figma 09's spacing (review of #561, 9 Dec 2026): don't squeeze it. */}
             <ModuleRow
-              className="py-0 pb-5"
               title="Project Manager"
               description="Admin rights on the Added Values of the projects they manage."
               checked={Boolean(draft.projectManager)}
