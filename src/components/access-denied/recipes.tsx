@@ -1,8 +1,10 @@
+import * as React from 'react';
 import type { AccessDeniedProps } from './AccessDenied';
 
 /**
  * The words `AccessDenied` says for each reason the design draws, written once. Spread the result into it:
- * `<AccessDenied {...inactiveDomainAccess({ domain: 'Product', otherDomains: true })} />`.
+ * `<AccessDenied {...inactiveDomainAccess({ domain: 'Product', otherDomains: true })} />`, or
+ * `<AccessDenied {...noPageAccess({ page: 'Task Log Trail', domain: 'Product' })} onBack={goBack} />`.
  */
 export type AccessDeniedCopy = Pick<AccessDeniedProps, 'subject' | 'reason' | 'steps'>;
 
@@ -28,3 +30,28 @@ export const inactiveDomainAccess = ({ domain, otherDomains }: InactiveDomainAcc
       : [kept, `${domain} is your only domain. Contact a SUPER ADMIN if you need it sooner.`],
   };
 };
+
+export interface NoPageAccessOptions {
+  /** The page that was refused, as the sidebar names it: "Task Log Trail", "Gantt Chart". */
+  page: string;
+  /** The domain it was refused in: "Product". */
+  domain: string;
+}
+
+/**
+ * Page access doesn't give the person this page, and they arrived anyway, by a saved link or a tab left open (Kanban
+ * K18; Domain settings 13a and 13c, decided 9 Dec 2026). The rest of the domain still opens, so pass `onBack` too: Go
+ * Back is drawn. The page, the domain and SUPER ADMIN are bold, as Figma draws them.
+ */
+export const noPageAccess = ({ page, domain }: NoPageAccessOptions): AccessDeniedCopy => ({
+  subject: `Page: ${page}`,
+  reason: 'You don’t have permission to view this page. To access it, you need:',
+  steps: [
+    <>
+      Access to the <strong>{page}</strong> page in the <strong>{domain} Domain</strong>.
+    </>,
+    <>
+      Please contact a <strong>SUPER ADMIN</strong> for page access.
+    </>,
+  ],
+});

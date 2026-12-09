@@ -43,7 +43,7 @@ setup here reaches every app with the release (decided by design, 2 December 202
 |---|---|---|---|---|---|
 | `my-values` | My Values | Priority, Tags, Status, Date | — | ✓ | ✓ (`rowMenu`) |
 | `assigned` | Assigned Values | Priority, Tags, Status, Date, and Cycle when passed | ✓ | — | — |
-| `drafts` | Drafts | Priority, Tags, Status, Date | ✓ | — | — |
+| `drafts` | Drafts | Priority, Tags, Date | ✓ | — | — |
 | `manage` | Manage Added Values | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
 | `archive-completed`, `archive-rejected`, `archive-backlogged` | Archived Values: Completed / Rejected / Backlogged | Priority, Tags, Date | — | — | — |
 
@@ -62,7 +62,7 @@ A `title` you pass wins over the preset's. Without `page`, nothing is preset and
 |---|---|
 | **My Values** | `stats` (the totals strip) and `table.actions` (the ⋯ column) |
 | **Assigned** | The title "Assigned Values", `table.selectable` and `bulk`, as Drafts. In the Development domain, also a `cycle` filter (below) |
-| **Drafts** | `table.selectable` (the checkbox column) and `bulk` (the bar over the table while rows are selected) |
+| **Drafts** | `table.selectable` (the checkbox column) and `bulk` (the bar over the table while rows are selected), and `filters` with **Priority, Tags and Date** only: every row is a draft, so no Status filter *(design lead, 9 December 2026)* |
 | **Manage Added Values** | `filters` with the Assignee and Initiator fields (`users`), and `table.selectable` with `bulk`. In the Development domain, also a `cycle` filter (below) |
 | **Archive** | The titles "Archived Values: Completed", "Archived Values: Rejected" and "Archived Values: Backlogged", and `filters` with **Priority, Tags and Date** only (each tab holds one status, so no Status filter). Only the status the rows carry changes |
 
@@ -113,6 +113,8 @@ The page owns the rows, the sort, the page, the search, the selection and whethe
 
 On **Drafts** and **Manage**, pass `bulk` (`BulkActionBar`'s props) along with `table.selectable`, `selected` and `onSelectedChange`. While rows are selected, the bar sits **stuck to the bottom of the table, centred over it** (Figma draws it over the
 last rows): "N Selected ✕", a menu for each thing you can change, and **Delete**. The table's own **Delete Selected** (`table.onDeleteSelected`) is left out, because the bar's Delete replaces it.
+
+**Drafts' bar has no Status**: a draft leaves Draft only by Submit, on its own page, so the page offers the rest (Urgency, Type, Cycle) and Delete *(design lead, 9 December 2026)*.
 
 The page owns the choices and what they do: the bar and its confirmation dialogs (`BulkActionConfirmModal`, `BulkActionFailedModal`, `ConfirmDeleteAVModal`) only ask. **Focus is never dropped**: when the selection empties and the bar goes, focus
 goes to the table's select-all checkbox, found by the pattern, so the page does not wire it. Pass your own `bulk.returnFocusRef` to send it elsewhere.

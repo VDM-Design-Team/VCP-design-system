@@ -19,6 +19,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | Use | For |
 |---|---|
 | `AccessDenied` | A whole page the person can't open: a domain that was switched off, a page their access doesn't cover |
+| `PageOff` | A page whose module is off for the domain (the Dashboard off, the Kanban Board with Cycles off). Nobody is refused |
 | `EmptyState` | A panel with nothing in it. Nothing was refused |
 | `Banner` | A page that opens, with something to say about it (an inactive domain the Super Admin can still look at) |
 | `Toast` | An action that failed. The page stays |
@@ -35,12 +36,16 @@ The words are written once, in `recipes.ts`. Spread one into the component:
 |---|---|---|
 | `inactiveDomainAccess({ domain, otherDomains: true })` | A domain was deactivated; the person's next request in it is refused, and they have other domains (12a) | "Product is inactive, so its pages can’t be opened right now." · Choose another of your domains in the domain menu. · Your AVs in Product are kept. They come back when a SUPER ADMIN activates it. |
 | `inactiveDomainAccess({ domain, otherDomains: false })` | The same, and it was their only domain (12b) | The same reason · Your AVs… are kept… · Product is your only domain. Contact a SUPER ADMIN if you need it sooner. |
+| `noPageAccess({ page, domain })` | Page access doesn't give the person this page, and they arrived by a saved link or an open tab (Kanban K18; 13a, 13c). Pass `onBack` too | Page: Task Log Trail · "You don’t have permission to view this page. To access it, you need:" · Access to the **Task Log Trail** page in the **Product Domain**. · Please contact a **SUPER ADMIN** for page access. |
 
 **No Go Back for an inactive domain.** Every page in it refuses, so the last page would too. The way out is the domain
 menu: pass the `Sidebar` no `domain`, and it says "Choose a domain". Someone with no other domain has no menu at all.
 
-The Kanban page's refusals (K14, K18) take `subject`, `reason` and `steps` directly for now, with `onBack`; they get a recipe
-when the Page access build comes.
+**Go Back for a page.** One page refused leaves the rest of the domain open, so `noPageAccess()` goes with `onBack`. The
+page has no row in the `Sidebar` either: pass its key in `hiddenRows` (decided 9 Dec 2026; Domain settings 13a–13c). A page
+whose *module* is off is not refused: it says so with `PageOff`.
+
+Kanban K14 still takes its words directly (`subject`, `reason`, `steps`), with `onBack`.
 
 ## Props
 

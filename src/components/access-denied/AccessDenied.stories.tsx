@@ -5,7 +5,7 @@ import { Sidebar } from '../../patterns/sidebar';
 import { TopBar } from '../../patterns/top-bar';
 import { AppShell } from '../../templates/app-shell';
 import { AccessDenied } from './AccessDenied';
-import { inactiveDomainAccess } from './recipes';
+import { inactiveDomainAccess, noPageAccess } from './recipes';
 
 const meta = {
   title: 'Components/Feedback/AccessDenied',
@@ -17,7 +17,7 @@ const meta = {
         component:
           'What a page shows in place of itself when it can’t be opened: a red lock, Access Denied, what was refused, and a box ' +
           'saying why and what to do. It goes in `AppShell`’s `page` slot. The words for a switched-off domain come from ' +
-          '`inactiveDomainAccess()`.',
+          '`inactiveDomainAccess()`, and for a page Page access doesn’t give from `noPageAccess()`.',
       },
     },
   },
@@ -50,24 +50,16 @@ export const OnlyDomain: Story = {
   },
 };
 
-/** One page refused, not the domain (Figma Kanban K18): Go Back is there, because the page before still opens. */
+/** One page refused, not the domain (Figma Kanban K18; Domain settings 13a): Go Back is there, because the page before still opens. */
 export const PageRefused: Story = {
-  args: {
-    subject: 'Page: Kanban Board',
-    reason: 'You don’t have permission to view this page. To access it, you need:',
-    /* K18 bolds the page, the domain and SUPER ADMIN. */
-    steps: [
-      <>
-        Access to the <strong>Kanban Board</strong> page in the <strong>Development Domain</strong>.
-      </>,
-      <>
-        Please contact a <strong>SUPER ADMIN</strong> for page access.
-      </>,
-    ],
-    onBack: fn(),
-  },
+  args: { ...noPageAccess({ page: 'Task Log Trail', domain: 'Product' }), onBack: fn() },
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Go Back' }));
+    const c = within(canvasElement);
+    await expect(c.getByText('Page: Task Log Trail')).toBeVisible();
+    const steps = within(c.getByRole('list')).getAllByRole('listitem');
+    await expect(steps[0]).toHaveTextContent('Access to the Task Log Trail page in the Product Domain.');
+    await expect(steps[1]).toHaveTextContent('Please contact a SUPER ADMIN for page access.');
+    await userEvent.click(c.getByRole('button', { name: 'Go Back' }));
     await expect(args.onBack).toHaveBeenCalledTimes(1);
   },
 };
@@ -101,6 +93,30 @@ export const InTheShell: Story = {
     const c = within(canvasElement);
     await expect(c.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     await expect(c.getByRole('button', { name: 'Choose a domain. No domain chosen' })).toBeVisible();
+  },
+};
+
+/**
+ * As Figma 13a draws it: Task Log Trail is off for Product's Users, so Dana's rail has no row for it, and her saved link
+ * shows this, with Go Back.
+ */
+export const PageRefusedInTheShell: Story = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { ...noPageAccess({ page: 'Task Log Trail', domain: 'Product' }), onBack: fn() },
+  render: (args) => (
+    <AppShell
+      sidebar={
+        <Sidebar userType="user" hiddenRows={['task-log']} showDomainSelector domain="Product" domains={['Product', 'Development']} />
+      }
+      topBar={<TopBar primaryAction={<Button size="sm">Create Added Value</Button>} notifications={0} user={{ name: 'Francis M.' }} />}
+      page={<AccessDenied {...args} />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.queryByRole('button', { name: 'Task Log Trail' })).not.toBeInTheDocument();
+    await expect(c.getByRole('heading', { level: 1, name: 'Access Denied' })).toBeVisible();
+    await expect(c.getByRole('button', { name: 'Go Back' })).toBeVisible();
   },
 };
 

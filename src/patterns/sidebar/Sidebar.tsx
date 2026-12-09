@@ -121,11 +121,30 @@ export const NAV_BY_USER_TYPE: Record<SidebarUserType, readonly SidebarNavItem[]
   ],
 };
 
+/* Leaves out the rows that are off for this person, and a group whose rows are all off. A sub-row with no key can't be
+   named, so it stays. */
+const withoutHidden = (nav: readonly SidebarNavItem[], hidden?: readonly string[]): readonly SidebarNavItem[] => {
+  if (!hidden?.length) return nav;
+  return nav.flatMap((item) => {
+    if (hidden.includes(item.key)) return [];
+    if (!item.items) return [item];
+    const kept = item.items.filter((sub) => sub.key === undefined || !hidden.includes(sub.key));
+    return kept.length ? [{ ...item, items: kept }] : [];
+  });
+};
+
 export interface SidebarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Which rail the design draws. Ignored when `items` is given. */
   userType?: SidebarUserType;
   /** Override the nav set — for a rail the design has not drawn yet. */
   items?: readonly SidebarNavItem[];
+  /**
+   * Keys of the rows this person can't open here: a page Page access turns off for them, or a page whose module is off
+   * for the domain. A top-level row (`'task-log'`) or a sub-row (`'planning/gantt-chart'`). Each is left out, and a group
+   * with none of its rows left goes too, so the rail shows only what opens (decided 9 Dec 2026; Figma 13a–13c). Applies
+   * to `items` as well.
+   */
+  hiddenRows?: readonly string[];
   /**
    * The `key` of the current row — a top-level row (`'drafts'`) or a sub-row
    * (`'planning/gantt-chart'`). A sub-row's group starts open.
@@ -166,6 +185,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
       className,
       userType = 'user',
       items,
+      hiddenRows,
       active,
       defaultOpen,
       onNavigate,
@@ -181,7 +201,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
     },
     ref,
   ) => {
-    const nav = items ?? NAV_BY_USER_TYPE[userType];
+    const nav = withoutHidden(items ?? NAV_BY_USER_TYPE[userType], hiddenRows);
 
     const renderItem = (item: SidebarNavItem) => {
       /* A keyed sub-row is a destination like a top-level row: the rail reports

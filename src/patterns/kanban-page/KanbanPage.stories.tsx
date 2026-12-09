@@ -238,7 +238,7 @@ export const CyclesOff: Story = {
     await expect(c.getByRole('heading', { level: 1, name: 'The Kanban Board is off' })).toBeVisible();
     await expect(
       c.getByText(
-        "Cycles is turned off for Development, and the board needs it. Your added values haven't changed. Ask a Super Admin if it should be on.",
+        'Cycles is turned off for Development, and the board needs it. Your added values haven’t changed. Ask a Super Admin if it should be on.',
       ),
     ).toBeVisible();
     /* Only this: no page title, no filters, no board. */
@@ -256,7 +256,7 @@ export const CyclesOffSuperAdmin: Story = {
     await expect(c.getByRole('heading', { level: 1, name: 'The Kanban Board is off' })).toBeVisible();
     await expect(
       c.getByText(
-        "Cycles is turned off for Development, and the board needs it. Turn Cycles on in Development's Domain settings to bring the board back as it was.",
+        'Cycles is turned off for Development, and the board needs it. Turn Cycles on in Development’s Domain settings to bring the board back as it was.',
       ),
     ).toBeVisible();
     await userEvent.click(c.getByRole('button', { name: 'Open Domain settings' }));
