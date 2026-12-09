@@ -273,6 +273,36 @@ export const WithDomainSelector: Story = {
   },
 };
 
+/**
+ * No domain chosen: the one the person was in was switched off (Figma 12a, 8 Dec 2026). The switcher says "Choose a
+ * domain" and lists the domains they still have; none is marked.
+ */
+export const NoDomainChosen: Story = {
+  args: {
+    showDomainSelector: true,
+    domain: undefined,
+    domains: ['Development', 'Quality Assurance'],
+  },
+  render: function Render(args) {
+    const [collapsed, toggle] = useCollapseToggle(args.collapsed);
+    return (
+      <Stage>
+        <Sidebar {...args} collapsed={collapsed} onToggleCollapse={toggle} />
+      </Stage>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const rail = within(canvasElement);
+    const trigger = rail.getByRole('button', { name: 'Choose a domain. No domain chosen' });
+    await expect(trigger).toHaveTextContent('Choose a domain');
+    await userEvent.click(trigger);
+    const menu = await rail.findByRole('menu');
+    for (const item of within(menu).getAllByRole('menuitemradio')) await expect(item).toHaveAttribute('aria-checked', 'false');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
 /* Controls are off in the side-by-side story, so each rail keeps its own
    collapsed state and the two toggle independently. */
 const ToggleableRail = () => {

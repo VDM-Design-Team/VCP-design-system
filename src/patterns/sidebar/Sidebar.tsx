@@ -147,9 +147,15 @@ export interface SidebarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
    * design, where it sits in the rail as a hidden layer.
    */
   showDomainSelector?: boolean;
+  /** The domain the person is in. Leave it out when they are in none, and the switcher says `domainPlaceholder`. */
   domain?: string;
   domains?: readonly string[];
   onDomainChange?: (domain: string) => void;
+  /**
+   * What the switcher says while no `domain` is chosen. Default "Choose a domain": the domain they were in was
+   * switched off, and they pick another (decided 8 Dec 2026; Figma 12a).
+   */
+  domainPlaceholder?: string;
   /** The accessible name of the `<nav>`. Say what it navigates. */
   label?: string;
 }
@@ -169,6 +175,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
       domain,
       domains,
       onDomainChange,
+      domainPlaceholder = 'Choose a domain',
       label = 'Main',
       ...props
     },
@@ -267,7 +274,8 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
                 <button
                   type="button"
                   disabled={!domains?.length}
-                  aria-label={`Domain: ${domain ?? 'none selected'}. Change domain`}
+                  /* The visible words lead the name, so a voice user can say what they see. */
+                  aria-label={domain ? `Domain: ${domain}. Change domain` : `${domainPlaceholder}. No domain chosen`}
                   className={cn(
                     /* h-10: the 40 minimum target; the 14/20 text centres in it. */
                     'group flex h-10 w-full items-center justify-between gap-2.5 rounded-md px-3',
@@ -283,7 +291,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused',
                   )}
                 >
-                  <span className="min-w-0 truncate">{domain}</span>
+                  <span className="min-w-0 truncate">{domain ?? domainPlaceholder}</span>
                   <Icon
                     name="caret-up-down"
                     size="md"
