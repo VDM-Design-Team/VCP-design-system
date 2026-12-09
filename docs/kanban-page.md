@@ -19,6 +19,7 @@ K19, K19b and K20 decided 9 December 2026), decided with design on 3 December
 | `Skeleton` | atom |
 | `Banner` | component |
 | `EmptyState` | component |
+| `PageOff` | component |
 | `PageTitle` | component |
 | `FilterBar` | pattern |
 | `KanbanBoard` | pattern |
@@ -66,7 +67,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `no-cycle` | K10 | The filters (the cycle field reads "Select cycle" and is the way on, so there is no button), and "No cycle selected" / "Pick a cycle to see its added values on the board." |
 | `loading` | K8 | Skeletons for the filter row and six columns, so nothing jumps when the board lands |
 | `error` | K9 | No filters (as V2); a critical Banner, "We couldn't load the board" / "Check your connection, then try again.", with Retry |
-| `cycles-off` | K17, K20 | **The whole page**, with no title or filters: a Prohibit tile, "The Kanban Board is off" and why. An Admin or a User (K17): "Cycles is turned off for Development, and the board needs it. Your added values haven't changed. Ask a Super Admin if it should be on." and no button. A Super Admin (K20, with `onOpenDomainSettings`): "… Turn Cycles on in Development's Domain settings to bring the board back as it was." and Open Domain settings |
+| `cycles-off` | K17, K20 | **The whole page** (`PageOff`), with no title or filters: a Prohibit tile, "The Kanban Board is off" and why. An Admin or a User (K17): "Cycles is turned off for Development, and the board needs it. Your added values haven’t changed. Ask a Super Admin if it should be on." and no button. A Super Admin (K20, with `onOpenDomainSettings`): "… Turn Cycles on in Development’s Domain settings to bring the board back as it was." and Open Domain settings |
 
 The words are V2's, apart from Cycles off's, which are ours (V2 shows "Module
 Disabled" there).

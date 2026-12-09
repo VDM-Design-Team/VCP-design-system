@@ -110,6 +110,7 @@ export * from './components/my-values-stats';
 export * from './components/modal';
 export * from './components/notification-bell';
 export * from './components/notification-item';
+export * from './components/page-off';
 export * from './components/page-title';
 export * from './components/popover';
 export * from './components/rejection-reason';

@@ -5,6 +5,7 @@ import { Icon } from '../../atoms/icon';
 import { Skeleton } from '../../atoms/skeleton';
 import { Banner } from '../../components/banner';
 import { EmptyState } from '../../components/empty-state';
+import { PageOff } from '../../components/page-off';
 import { PageTitle } from '../../components/page-title';
 import {
   FilterBar,
@@ -171,31 +172,18 @@ export function KanbanPage({
 }: KanbanPageProps) {
   const areaRef = React.useRef<HTMLDivElement>(null);
 
-  /* Cycles off (K17, K20): the whole page is the empty state, centred, so its title is the page's h1. */
+  /* Cycles off (K17, K20): the whole page says so, centred, and its title is the page's h1. */
   if (state === 'cycles-off') {
     return (
-      <div
-        className={cn('flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center p-6 font-sans', className)}
+      <PageOff
+        page="Kanban Board"
+        noun="board"
+        module="Cycles"
+        domain={domain}
+        onOpenDomainSettings={onOpenDomainSettings}
+        className={className}
         {...props}
-      >
-        <EmptyState
-          headingLevel={1}
-          icon={<Icon name="prohibit" size="lg" />}
-          title="The Kanban Board is off"
-          description={
-            onOpenDomainSettings
-              ? `Cycles is turned off for ${domain}, and the board needs it. Turn Cycles on in ${domain}'s Domain settings to bring the board back as it was.`
-              : `Cycles is turned off for ${domain}, and the board needs it. Your added values haven't changed. Ask a Super Admin if it should be on.`
-          }
-          action={
-            onOpenDomainSettings ? (
-              <Button variant="secondary" onClick={onOpenDomainSettings}>
-                Open Domain settings
-              </Button>
-            ) : undefined
-          }
-        />
-      </div>
+      />
     );
   }
 
