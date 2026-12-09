@@ -179,7 +179,7 @@ function App({ failSave, failDeactivate, ...args }: DomainSettingsPageProps & { 
   const [status, setStatus] = React.useState(args.domain.status);
   const [left, setLeft] = React.useState(false);
 
-  if (left) return <h1 className="px-8 pt-8 text-body-lg-semibold text-text-secondary">Domains</h1>;
+  if (left) return <h1 className="px-8 pt-8 text-body-lg-semibold text-text-primary">Domains</h1>;
   return (
     <DomainSettingsPage
       {...args}
