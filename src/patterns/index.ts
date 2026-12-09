@@ -75,6 +75,7 @@ export * from './av-list-page';
 export * from './av-page';
 export * from './domain-budget-edit-page';
 export * from './domain-settings-page';
+export * from './permissions-page';
 export * from './planning-page';
 export * from './kanban-page';
 export * from './accounts-page';

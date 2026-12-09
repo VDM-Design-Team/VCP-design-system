@@ -71,7 +71,7 @@ starts being used routinely, the vocabulary has moved and this should follow.
 | `user-dev` | + Kanban Board, after My Values |
 | `admin` | Dashboard, My Values, Manage, Assigned, Drafts, Task Log Trail, Handoff Flows, Archive▾ |
 | `admin-dev` | + Kanban Board, after My Values; + Planning▾ |
-| `super-admin` | Dashboard, Accounts, Domains, Domain Budget, Handoff Flows, Contact List |
+| `super-admin` | Dashboard, Accounts, Permissions, Domains, Domain Budget, Handoff Flows, Contact List |
 
 ▾ = has sub-items. `Archive` opens Completed / Rejected / Backlogs;
 `Planning` opens Planning List / Gantt Chart / Holiday Registry.

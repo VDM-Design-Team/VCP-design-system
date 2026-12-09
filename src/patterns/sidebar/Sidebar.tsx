@@ -113,6 +113,9 @@ export const NAV_BY_USER_TYPE: Record<SidebarUserType, readonly SidebarNavItem[]
   'super-admin': [
     DASHBOARD,
     { key: 'accounts', label: 'Accounts', icon: 'users-three' },
+    /* What a Project Manager can do, for all of them at once (VCP v2, Figma's Project Manager section, screen 05, 9 Dec 2026):
+       under Accounts, where the role is given. */
+    { key: 'permissions', label: 'Permissions', icon: 'shield-check' },
     { key: 'domains', label: 'Domains', icon: 'globe' },
     /* Where a super admin sets each domain's points for a quarter (Figma's Domain Budget Edit, 696:54963). */
     { key: 'domain-budget', label: 'Domain Budget', icon: 'wallet' },
