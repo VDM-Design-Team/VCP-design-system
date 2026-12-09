@@ -169,8 +169,9 @@ My Values (after Kanban Board in Development). Everything else is the User's own
 - **An Admin who is also a Project Manager keeps the Admin rail** (screen 09: Admin wins where they are an Admin).
   `projectManager` adds nothing there, so Manage is listed once.
 - `hiddenRows` still wins: a Manage the person can't open isn't there.
-- Figma's screen 10 draws the rail with the library's Admin variant as a stand-in, so it shows no Holiday Registry. Its own
-  note says "a User's plus Manage", and that is what this builds.
+- **Holiday Registry stays**: the rail is a User's (decided 9 Dec 2026, in the review of #576). Figma's screens 10 and 11
+  first drew the library's Admin variant as a stand-in; they now draw this rail, laid over the template's as screens 01–06
+  do for Permissions.
 
 ## Collapsed
 

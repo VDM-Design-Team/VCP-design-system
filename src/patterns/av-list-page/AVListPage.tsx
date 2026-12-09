@@ -116,7 +116,8 @@ export interface AVListPageProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 /* "VCP", "VCP and OfferPump", "VCP, OfferPump and WHU". */
 const listed = (names: readonly string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
-/** What a Project Manager's Manage lists, as Figma 10's subtitle says it. A Project Manager with no projects left still has the page, empty (decided 9 Dec 2026, FigJam Admin · 08). */
+/** What a Project Manager's Manage lists, as Figma 10's subtitle says it. A Project Manager with no projects left still has the page, empty (FigJam Admin · 08), and the
+    subtitle says so (decided 9 Dec 2026, in the review of #576; Figma's Note · 10). */
 const managedProjectsLine = (projects: readonly string[]) =>
   projects.length === 0
     ? 'You don’t manage any projects yet.'

@@ -128,10 +128,11 @@ with `projectManager={{ projects, rights }}`:
 
 - **The subtitle names the projects**: "Only the Added Values of the projects you manage: VCP and OfferPump." One project says "the
   project". A Project Manager whose last project was deleted keeps the page, empty (decided 9 Dec 2026, FigJam Admin · 08): the
-  subtitle says "You don't manage any projects yet." and the table shows its empty state.
+  subtitle says "You don't manage any projects yet." and the table shows its empty state (decided 9 Dec 2026, in the review of
+  #576; Figma's Note · 10).
 - **The rows are the app's**: only those projects' AVs, in the domain the person is in. The page doesn't filter them.
 - **Pass the whole bar, as for an Admin, and the page keeps only what the rights allow.** Which right each choice needs is one owned
-  list, `PROJECT_MANAGER_BULK_RIGHTS`:
+  list, `PROJECT_MANAGER_BULK_RIGHTS` (decided 9 Dec 2026, in the review of #576; Figma's Note · 11):
 
 | On the bar | Needs |
 |---|---|

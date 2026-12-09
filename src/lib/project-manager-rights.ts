@@ -97,7 +97,8 @@ export const PROJECT_MANAGER_DEFAULT_RIGHTS: ProjectManagerRights = {
 /**
  * Which right each choice on a Project Manager's bulk bar needs, by the bar's own keys (`BulkActionBar`'s actions, and the items of
  * its Status menu). The Manage page reads it: a choice whose right is off isn't on the bar, and a menu left with no choices goes
- * (Figma's Project Manager section, 11: "only what the Permissions page allows"; decided 9 Dec 2026).
+ * (Figma's Project Manager section, 11: "only what the Permissions page allows"; each choice's right decided 9 Dec 2026, in the review of
+ * DS #576, and written into Figma's Note · 11).
  */
 export const PROJECT_MANAGER_BULK_RIGHTS: {
   /** The bar's menus, and `delete` for its Delete button. Status has no right of its own: it is there while one of its choices is. */
