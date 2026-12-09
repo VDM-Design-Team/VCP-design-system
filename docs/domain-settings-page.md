@@ -106,6 +106,14 @@ the toasts.
 **The page knows two modules by id** (`DOMAIN_SETTINGS_MODULES`): `cycles` (the cycle length follows it) and `flows` (turning it off
 asks first). Every other module is plain data. A Page access group follows any module through its `module` id.
 
+**Development's Page access has a Kanban Board row** (Kanban K15, K16, decided 3 Dec 2026). It sits in the Cycles group, right
+after Planning List, as in V2. The row is the app's data: pass `{ id: 'kanban-board', title: 'Kanban Board' }` in Development's
+`cycles` group, and no other domain's. Both switches start On (K15): until a choice is saved, the app sends `'kanban-board': {
+admin: true, user: true }` in `settings.pageAccess`, because the table shows a page with no value as off. A saved choice is always
+kept. With Cycles off the row locks with the rest of the group and keeps its switches, so turning Cycles back on brings them back.
+Admin Off or User Off hides the board from that role, and a link to it shows `AccessDenied`; Super Admins always open it. Stories:
+*Page Access Development*, *Page Access Development Cycles Off* and *Page Access No Kanban Elsewhere*.
+
 ## Props
 
 | Prop | Type | Default | Notes |

@@ -73,10 +73,11 @@ The words are V2's, apart from Cycles off's, which are ours (V2 shows "Module
 Disabled" there).
 
 **Cycles off is not Access Denied.** Someone who may not open the board gets
-`AccessDenied` (K14, K18). Cycles off is the domain's choice, and a Super
-Admin can undo it: nothing is lost. With Cycles off the rail has no Planning
-or Kanban Board row, so the page is reached only from a saved link or a tab
-left open; a Super Admin's rail never has the row.
+`AccessDenied` (K14, K18). Who may open it is set on Development's Page
+access, in its Kanban Board row (`DomainSettingsPage`, K15). Cycles off is the
+domain's choice, and a Super Admin can undo it: nothing is lost. With Cycles
+off the rail has no Planning or Kanban Board row, so the page is reached only
+from a saved link or a tab left open; a Super Admin's rail never has the row.
 
 ## A move the server refuses
 
