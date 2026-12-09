@@ -48,6 +48,11 @@ import { Footer } from '../../atoms/footer';
  * geometry. Pass `className="h-auto overflow-visible"` to hand scrolling back
  * to the document — for a page embedded in something that already scrolls.
  *
+ * **The page draws no scrollbar**, as Figma draws none. A visible one (Windows,
+ * or a Mac with a mouse) takes 15–17 off the page's width, and the dashboard's
+ * filters need that room to stay beside its title at 1440 (8 Dec 2026). The
+ * page still scrolls by wheel, trackpad, touch and keyboard.
+ *
  * The export's fixed 390-wide detail column is left out on purpose: no page
  * in the pages file draws one. It can be added when one does.
  *
@@ -106,13 +111,16 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
             the containing block of anything absolutely placed inside the page
             that has no positioned parent of its own, such as `sr-only` text: without
             it, that text is placed against the document, lands below the window
-            and makes the whole page scroll, rail and bar included. */}
+            and makes the whole page scroll, rail and bar included. No scrollbar
+            is drawn, so the page is as wide on Windows as on a Mac with
+            overlay scrollbars; the focus above is what keeps it scrollable
+            without a wheel. */}
         <div
           role="group"
           aria-label="Page"
           tabIndex={0}
           className={cn(
-            'relative flex min-h-0 flex-1 flex-col overflow-y-auto',
+            'relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focused',
           )}
         >

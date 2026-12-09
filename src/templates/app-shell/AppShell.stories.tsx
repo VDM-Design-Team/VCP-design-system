@@ -575,7 +575,8 @@ export const CollapsedRail: Story = {
 
 /**
  * A page taller than the viewport. The rail and the bar stay where they are;
- * the title band, body and footer scroll together beneath them.
+ * the title band, body and footer scroll together beneath them. No scrollbar
+ * is drawn, so it takes none of the page's width on any system.
  */
 export const LongPage: Story = {
   args: {
@@ -583,6 +584,15 @@ export const LongPage: Story = {
     topBar: <Bar />,
     header: <PageTitle title="Task Log Trail" />,
     children: <LongBody />,
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement).getByRole('group', { name: 'Page' });
+    /* It scrolls… */
+    await expect(page.scrollHeight).toBeGreaterThan(page.clientHeight);
+    /* …with no scrollbar drawn. The test browser hides scrollbars itself, so measuring widths can't tell; the style
+       can, on any system. */
+    await expect(getComputedStyle(page).scrollbarWidth).toBe('none');
+    await expect(page.clientWidth).toBe(page.offsetWidth);
   },
 };
 
