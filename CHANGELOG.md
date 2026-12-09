@@ -1,5 +1,59 @@
 # Changelog
 
+## 6.1.0 — 2026-12-09
+
+### `InitiateToOtherDomain` — an inactive domain stays listed (December 2026)
+
+An option gains `status` (V2 Domains AV VCP-14294; decided 8 Dec 2026, Figma 12d). With `status: 'inactive'` the domain
+stays in "Initiate to other Domains", its box can't be ticked, and `DomainStatusTag`'s grey "Inactive" sits beside the
+sentence. The box is named "Initiate to Product assignment Inactive". Nothing is renamed or removed.
+
+### `AVPage` — a page-wide `notice`; `CommentSection` — `readOnly` (December 2026)
+
+A Super Admin can open an inactive domain's AVs but only look (V2 Domains AV VCP-14294; decided 8 Dec 2026, Figma 12c):
+
+- **`AVPage`'s `notice`**: a banner about the page, not the AV, under the header and across both columns. `banner` stays
+  the AV's own (rejected, backlogged), in the left column.
+- **`inactiveDomainBanner({ domain })`** writes it: an info banner, "Product is inactive", then "Activate it to work
+  here. Until then you can look at its pages and AVs, but nothing can be created, accepted, handed off or edited."
+- **`CommentSection`'s `readOnly`**: no box to write in, and no Reply, Edit, Delete or reactions, whatever handlers are
+  given. Copy Link and the sort stay.
+
+The page also passes `showStatusActions: false` and no `menu`, and the top bar's Create Added Value is a disabled
+`Button`: both already possible. Nothing is renamed or removed.
+
+### `AccessDenied` (new); `Sidebar` — "Choose a domain"; `Icon` — `lock` (December 2026)
+
+What someone sees when their domain is deactivated while they are in it (V2 Domains AV VCP-14294; decided 8 Dec 2026,
+Figma 12a and 12b):
+
+- **`AccessDenied`**, a new component: the page shown in place of one that can't be opened. A red lock, Access Denied,
+  what was refused ("Domain: Product"), and a red-edged box with why and what to do; Go Back only with `onBack`. It goes
+  in `AppShell`'s `page` slot. `autoFocus` moves focus to its title when a page that was open is refused.
+- **`inactiveDomainAccess({ domain, otherDomains })`** writes its words for a switched-off domain: "Product is inactive,
+  so its pages can’t be opened right now.", then where to go (another domain, or a Super Admin when it was the only one).
+- **`Sidebar`'s `domainPlaceholder`**: with no `domain`, the switcher says "Choose a domain" (it was empty) and is named
+  "Choose a domain. No domain chosen".
+- **`Icon`** gains Phosphor's `lock` and `lock-fill`.
+
+Nothing is renamed or removed.
+
+### `DashboardFilters` / `PageTitle` / `AppShell` — the dashboard's filters fit beside the title at 1440 in the app, values never cut (December 2026)
+
+The filter row was measured in Storybook, without the rail, so in the app (rail open, a 1120 title band at 1440) it
+dropped under the title. Now every select hugs its selected value: the cycle instead of a pinned 19.5rem, the plain
+selects instead of their longest option (picking a longer value widens one). Beside the title, in a band at least 68rem
+wide, the row stays on the title's line, 16 from the view switch, and no select is ever squeezed below its value, so a
+select never cuts its value. If the row doesn't fit (a long team picked), it wraps under the title. A narrower band wraps the row under the title as before.
+
+**`AppShell` draws no scrollbar.** A visible one (Windows, or a Mac with a mouse) took 15–17px off the page, so at 1440
+the band was narrower than on a Mac with overlay scrollbars and the row wrapped. The page now scrolls with no scrollbar
+drawn, as Figma draws none, so the band is 1184 at 1440 on every system and the row fits with about 10px to spare. It
+still scrolls by wheel, trackpad, touch and keyboard (the scroll region takes focus). `AppShell` / `LongPage` checks it.
+`PageTitle` changes only with `beside` (the dashboard). New stories: `DashboardPage` / `InTheApp` and `InTheAppLongTeam`,
+which check that every select's value shows in full; under `npm test` they size the window to 1460 (CI's browser
+lays the row out a little wider than a Mac does) so `InTheApp` checks the one line for real.
+
 ## 6.0.1 — 2026-12-09
 
 ### `TagManagement` — three lists in a row on a 1440 screen (December 2026)
