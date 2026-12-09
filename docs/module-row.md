@@ -28,9 +28,12 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | Part | Tokens |
 |---|---|
 | Title | `body-md-medium`, `text.primary` (`text.disabled` when disabled) |
-| Line | `body-sm-regular`, `text.tertiary` |
-| Note | `body-sm-regular`, `text.tertiary`, after the 16 `info` glyph |
+| Line | `body-sm-regular`, `text.secondary` |
+| Note | `body-sm-regular`, `text.secondary`, after the 16 `info` glyph |
 | Rule under the row | `stroke.subtle`; every row draws it, the last one too, as Figma does |
+
+The line and the note are `text.secondary`, as Figma's `_Module_Row` draws them (decided 9 Dec 2026, in the review of #561). Until
+then they were the lighter `text.tertiary`.
 
 The switch's pill sits flush with the row's right edge; its 40 target reaches out past it.
 

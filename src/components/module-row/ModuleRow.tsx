@@ -59,14 +59,14 @@ export const ModuleRow = React.forwardRef<HTMLDivElement, ModuleRowProps>(
             {title}
           </p>
           {hasDescription && (
-            <p id={descriptionId} className="text-body-sm-regular text-text-tertiary">
+            <p id={descriptionId} className="text-body-sm-regular text-text-secondary">
               {description}
             </p>
           )}
           {/* Always in the page, so a note that appears is announced: a region mounted with its first message is not. */}
           <div aria-live="polite" aria-atomic="true">
             {hasNote && (
-              <p id={noteId} className="mt-1 flex items-center gap-1.5 text-body-sm-regular text-text-tertiary">
+              <p id={noteId} className="mt-1 flex items-center gap-1.5 text-body-sm-regular text-text-secondary">
                 <Icon name="info" size={16} />
                 <span>{note}</span>
               </p>
