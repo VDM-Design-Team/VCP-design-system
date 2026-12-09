@@ -334,7 +334,7 @@ export const ReadingOnAFlow: Story = {
 const LOOK_ONLY: Partial<AVPageProps> = {
   header: { title: 'VCP-123', backLabel: 'Back to Domains', onBack: fn(), showStatusActions: false },
   notice: inactiveDomainBanner({ domain: 'Product' }),
-  details: { type: 'viewing', domain: 'design', value: { initiators: [{ name: 'Marvin R' }], status: 'Pending', urgency: 'Low', type: 'Type 1', projects: ['VCP'], category: 'Improvement', tags: ['Development'], dateInitiated: '2025-09-01' }, viewerCount: 3 },
+  details: { type: 'viewing', domain: 'design', value: { initiators: [{ name: 'Marvin R' }], status: 'Pending', urgency: 'Low', type: 'Type 1', project: 'VCP', category: 'Improvement', tags: ['Governance'], dateInitiated: '2025-09-01' }, viewerCount: 3 },
   deliverables: undefined,
   comments: {
     currentUser: { id: 'me', name: 'John Smith' },
