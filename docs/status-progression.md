@@ -136,7 +136,7 @@ Which right each status needs is one owned list, `PROJECT_MANAGER_AV_RIGHTS.prog
 | Status | Needs |
 |---|---|
 | Draft (Save as Draft, Submit on someone else's draft) | Edit any of the project's AVs, not only their own |
-| Pending, Backlog (Reject, Accept) | Accept or reject pending AVs |
+| Pending, Backlog (Reject, Accept) | Accept or reject pending AVs (Backlog too, decided in the review of #579: under the move right, parking a Pending AV and accepting it from the Backlog would get round this one) |
 | Accepted, In Progress, every chain step, Completed's Deploy | Move stages without being assigned, or skip one |
 | Review (Reject, Accept) | Accept or reject a handoff |
 

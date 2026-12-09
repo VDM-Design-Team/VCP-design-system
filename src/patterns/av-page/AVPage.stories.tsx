@@ -155,6 +155,7 @@ export const Reading: Story = {
 export const ReadingAsAProjectManager: Story = {
   args: {
     header: { ...VIEW.header, role: 'admin', status: 'Pending', projectManager: { rights: PROJECT_MANAGER_DEFAULT_RIGHTS } },
+    details: { ...VIEW.details!, value: { ...VIEWING, status: 'Pending' } },
   },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);

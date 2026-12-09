@@ -136,7 +136,8 @@ export const PROJECT_MANAGER_AV_RIGHTS: {
     /* Save as Draft and Submit on someone else's draft: editing it. */
     Draft: 'edit-any',
     Pending: 'accept-pending',
-    /* Accept or Reject straight from the Backlog decides an incoming AV, as on Pending. */
+    /* Accept or Reject straight from the Backlog decides an incoming AV, as on Pending (decided 9 Dec 2026 in the review of #579):
+       under the move right instead, parking a Pending AV and accepting it from the Backlog would get round this one. */
     Backlog: 'accept-pending',
     Accepted: 'move-stages',
     'In Progress': 'move-stages',
