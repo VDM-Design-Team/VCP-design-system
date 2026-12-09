@@ -5,9 +5,10 @@ up next. **Written in roles, not names** — who holds each seat is the
 "Current holders" table in [workflow.md](workflow.md), the one place a role
 maps to a person.
 
-Last updated **2 December 2026**. Start with "Where things stand on
-2 December". Everything from 3 November and earlier is under
-[History](#history) at the end, kept as it was written.
+Last updated **9 December 2026**. Start with "Where things stand on
+9 December"; "Where things stand on 2 December" under it is kept as it was
+written. Everything from 3 November and earlier is under
+[History](#history) at the end.
 
 ---
 
@@ -41,6 +42,74 @@ publishing.
 **`npm test`** runs every check CI runs; the "Automated checks" table in
 [workflow.md](workflow.md) lists them, and the `npm test` row of
 [CLAUDE.md](../CLAUDE.md) names them in one line.
+
+---
+
+## Where things stand on 9 December
+
+**6.0.1 is the current release.** Sixteen releases followed 3.4.0 between 2
+and 9 December, every one published by the Publish workflow when its release
+PR merged. Three were majors, each with a `Migration:` note in
+[CHANGELOG.md](../CHANGELOG.md):
+
+- **4.0.0 (2 December, [#498](https://github.com/VDM-Design-Team/VCP-design-system/pull/498)):** a handoff flow is assigned to a domain,
+  and its steps are a card.
+- **5.0.0 (8 December, [#545](https://github.com/VDM-Design-Team/VCP-design-system/pull/545)):** the Flows feature is renamed **Handoff
+  Flows**, code names included, and a Super Admin can give one flow to several
+  domains, a copy each.
+- **6.0.0 (9 December, [#551](https://github.com/VDM-Design-Team/VCP-design-system/pull/551)):** `DetailCard` has one **Project**
+  (`value.projects` → `value.project`), and Tags is a Category plus a Domain
+  Tag (Project and Tags, below).
+
+**What the others carried, by feature:**
+
+- **Handoff Flows** (AV VCP-14289): 3.6.0 and 3.7.0 ([#493](https://github.com/VDM-Design-Team/VCP-design-system/pull/493), [#495](https://github.com/VDM-Design-Team/VCP-design-system/pull/495): a proposed and a stopped journey), 4.1.0
+  ([#502](https://github.com/VDM-Design-Team/VCP-design-system/pull/502): steps move by a grip), 4.3.0 ([#517](https://github.com/VDM-Design-Team/VCP-design-system/pull/517): an AV's life on a flow),
+  4.4.0 ([#527](https://github.com/VDM-Design-Team/VCP-design-system/pull/527): flows that are off or inactive, and Remove from flow),
+  4.5.0 ([#533](https://github.com/VDM-Design-Team/VCP-design-system/pull/533): bulk Accept onto a flow), 4.6.0 ([#537](https://github.com/VDM-Design-Team/VCP-design-system/pull/537): bulk Handoff
+  warns about an inactive next domain).
+- **Domains** (AV VCP-14294): 4.2.0 ([#512](https://github.com/VDM-Design-Team/VCP-design-system/pull/512)): the Domains list with one ⋯ per
+  row, and a domain's own settings page.
+- **Kanban** (AV VCP-14299): 4.3.0 ([#517](https://github.com/VDM-Design-Team/VCP-design-system/pull/517)): the board, its card and column,
+  and its page.
+- **The rest:** 3.5.0 ([#490](https://github.com/VDM-Design-Team/VCP-design-system/pull/490)): `aboveModal`, a layer of the app's own
+  that stays usable above a dialog; 4.5.0 also replaced "Design (BESA)" and "Design" with the
+  Product domain, whose label became PD with a package in 4.5.1 ([#534](https://github.com/VDM-Design-Team/VCP-design-system/pull/534));
+  4.7.0 ([#539](https://github.com/VDM-Design-Team/VCP-design-system/pull/539)): Type and Urgency pickers with their glyphs; 4.8.0
+  ([#543](https://github.com/VDM-Design-Team/VCP-design-system/pull/543)): the user's Settings has a Manuals tab, and the rail and bar no
+  longer scroll away.
+
+**Project and Tags (AV VCP-14316), end to end on 8 and 9 December.** Today's
+Global Tags become a required **Project** (one per AV, the same list in every
+domain), and **Tags** keeps two groups: a required **Category** (Bug,
+Improvement, New Feature) and an optional **Domain Tag**, one pick in each.
+Super Admins keep both lists; a domain's Admin keeps only its Domain Tags.
+
+- **Figma:** VCP Pages - Flows, section
+  [`2357:23109`](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows?node-id=2357-23109),
+  screens 01–07. Approved by the lead on 8 December.
+- **FigJam:** VCP Flows - Scenarios, page
+  [AV · 13 Project and Tags](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=279-425).
+  Its seven screens were re-shot from the prototype on 9 December, C1 on
+  6.0.1. The stickies under them name what neither Figma nor the design
+  system shows yet (see "What to build next").
+- **Design system:** [#546](https://github.com/VDM-Design-Team/VCP-design-system/pull/546) (`DetailCard`, and `SearchSelect`'s new
+  `onePerGroup`: no checkboxes, each pick closes the list) and [#547](https://github.com/VDM-Design-Team/VCP-design-system/pull/547) (the
+  Super Admin's Domains page keeps Projects and Categories; a domain Admin's
+  has no Projects), released in 6.0.0. Then [#552](https://github.com/VDM-Design-Team/VCP-design-system/pull/552), released in 6.0.1
+  ([#553](https://github.com/VDM-Design-Team/VCP-design-system/pull/553)): `TagManagement` goes to three columns from 64rem, so a 1440
+  screen shows the three lists in one row, as Figma does; each card is then 365
+  wide, and the longest rows are cut with "…" (the lead's call: as built).
+- **Prototype:** [VCP-prototype#97](https://github.com/VDM-Design-Team/VCP-prototype/pull/97) (6.0.0, and the scenario AV · 13 with three cases:
+  choose, missing, lists) and [VCP-prototype#98](https://github.com/VDM-Design-Team/VCP-prototype/pull/98) (6.0.1), both merged and live.
+- **The live AV:** [VCP-14316](https://valuechainplus.com/tasks/14316) was
+  accepted in Product on 9 December and got four Deliverables links (Figma,
+  FigJam, Storybook `DetailCard`, the prototype's AV · 13). It was then handed
+  off: it is Initiated in Product, and its Development copy,
+  [VCP-14355](https://valuechainplus.com/tasks/14355), is Pending there. An
+  Initiated AV shows no Deliverables card, so the same four links are a
+  comment on VCP-14355. Accepting VCP-14355 is the Development domain's call:
+  accepting in Development creates a Jira ticket.
 
 ---
 
@@ -220,26 +289,23 @@ as "scenario".
 
 ## Waiting on a person
 
-**1. Two PRs from the design-system owner, both about the dashboard.**
-[#470](https://github.com/VDM-Design-Team/VCP-design-system/pull/470) (In Case
-You Missed It on the Quarter dashboard; the user's dashboard as Figma draws
-it), opened 1 December, waits on the lead's review and does not conflict with
-`main`. [#484](https://github.com/VDM-Design-Team/VCP-design-system/pull/484)
-(the dashboard's filter row fits beside the title at 1440 in the app, rail
-open) is a draft opened 2 December. Its body asks one question: may Year and
-Team give up spare width, down to 6rem each, so the row stays on the title's
-line? The owner's #469 merged after the lead's fix on the branch and went out
-in 3.2.1.
+**1. Three design-system PRs from the lead, opened 8 December: deactivating a
+domain.** [#548](https://github.com/VDM-Design-Team/VCP-design-system/pull/548) (the Access Denied page and "Choose a domain"), [#549](https://github.com/VDM-Design-Team/VCP-design-system/pull/549)
+(the look-only AV page for a Super Admin in an inactive domain, a draft) and
+[#550](https://github.com/VDM-Design-Team/VCP-design-system/pull/550) (an inactive domain stays listed, greyed, in Initiate to other
+Domains, a draft). They build Figma's 12a–12d and FigJam Admin · 06 row E,
+both approved on 8 December, and wait on review. Both dashboard PRs that were
+here, #470 and #484, have merged.
 
-**2. One prototype PR from the design-system owner.**
-[VCP-prototype#52](https://github.com/VDM-Design-Team/VCP-prototype/pull/52)
-(the dashboard on `DashboardPage`) waits on the lead's review and now
-conflicts with the prototype's `main`; DS #484 is the design-system half of
-it. [#49](https://github.com/VDM-Design-Team/VCP-prototype/pull/49) (tags,
-search and filters on the scenario list) merged on 2 December, and
-[#50](https://github.com/VDM-Design-Team/VCP-prototype/pull/50) (the design
-system's toast recipes) on 1 December; the lead's answers to #50's seven
-questions are on the PR, and two of them are work (see "What to build next").
+**2. Nine prototype PRs from the design-system owner, opened 30 November to 3
+December,** all waiting on the lead:
+[open PRs](https://github.com/VDM-Design-Team/VCP-prototype/pulls).
+[VCP-prototype#70](https://github.com/VDM-Design-Team/VCP-prototype/pull/70) (Settings on `SettingsPage` and `TagManagement`) and [VCP-prototype#72](https://github.com/VDM-Design-Team/VCP-prototype/pull/72) (bulk
+Handoff) have changes requested; their design-system halves have shipped since
+(the Manuals tab in 4.8.0, bulk Handoff's next step in 4.6.0), so both can move
+to 6.0.1. The others are [VCP-prototype#52](https://github.com/VDM-Design-Team/VCP-prototype/pull/52), [VCP-prototype#68](https://github.com/VDM-Design-Team/VCP-prototype/pull/68), [VCP-prototype#71](https://github.com/VDM-Design-Team/VCP-prototype/pull/71), [VCP-prototype#77](https://github.com/VDM-Design-Team/VCP-prototype/pull/77) and [VCP-prototype#80](https://github.com/VDM-Design-Team/VCP-prototype/pull/80), and
+the drafts [VCP-prototype#76](https://github.com/VDM-Design-Team/VCP-prototype/pull/76) and [VCP-prototype#82](https://github.com/VDM-Design-Team/VCP-prototype/pull/82). #70 also meets Project and Tags: Settings'
+tag lists changed in 6.0.0.
 
 **3. Chromatic's snapshot plan — decided 8 December: visual tests off.** The
 account reached its snapshot limit on 27 October, and again within days of
@@ -395,14 +461,14 @@ piece's doc says why.
 Nothing is blocked on a missing piece. In order:
 
 1. **Clear the review queue**: items 1 and 2 above.
-2. **Handoff Flows in the prototype.** Once #59 is in: the Handoff Flows page for an admin
-   and for the super admin, the choice in the AV form and the accept dialog,
-   and the journey on the AV page, each as a scenario with its cases.
-3. **The next V2 feature: Domains** (AV VCP-14294). Its per-domain settings
-   are also where Handoff Flows' last part goes: a switch for Handoff Flows in each domain, and
-   whether a domain's users may open the Handoff Flows page (admins on, users off by
-   default). Until then no user has a Handoff Flows row. Rejected and cancelled
-   journeys are not designed either; the audit never ran them.
+2. **Project and Tags' open ends** (AV VCP-14316), each Figma first: filtering
+   and sorting AV lists by Project and by Tags, which the AV asks for; a domain
+   Admin's Admin Panel with its Domain Tags (the prototype has none yet); what
+   existing AVs get (one with no Project, or with an AV Category set); and
+   capacity per Project, a Desired Outcome with no screen.
+3. **Domains: deactivating a domain** (AV VCP-14294): review #548–#550 (item 1
+   above), release, then the prototype. Handoff Flows' rejected and cancelled
+   journeys are still not designed; the audit never ran them.
 4. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
    Added Value is one problem, one solution, one acceptance criterion and **one
    Desired Outcome**: the AV page here first, then the prototype's form. And
