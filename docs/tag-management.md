@@ -1,6 +1,6 @@
 # TagManagement *(pattern)*
 
-The Admin Panel tab of Settings (and, for the Super Admin, the content of the Domains page: see `DomainsPage`): the lists an admin keeps (Domains, Global Tags, Domain Tags, Roles, Status, Assignee Types, Projects) as a grid of
+The Admin Panel tab of Settings (and, for the Super Admin, the content of the Domains page: see `DomainsPage`): the lists an admin keeps (Domains, Projects, Categories, Domain Tags, Roles, Status, Assignee Types) as a grid of
 cards, and the dialogs behind them. Built to Figma's `Tag_Management` (`921:126353`, Pages & Flows) and its three states: Add New Tag, Add New Domain
 and Delete Domain.
 
@@ -28,7 +28,8 @@ Generated from the real imports — `npm test` fails if this list drifts.
 <TagManagement
   lists={[
     { id: 'domains', title: 'Domains', kind: 'domain', items: domains },
-    { id: 'global-tags', title: 'Global Tags', items: globalTags },
+    { id: 'projects', title: 'Projects', noun: 'Project', items: projects },
+    { id: 'categories', title: 'Categories', noun: 'Category', items: categories },
   ]}
   onAdd={(list, name) => api.add(list.id, name)}
   onRename={(list, item, name) => api.rename(list.id, item.id, name)}
@@ -37,7 +38,9 @@ Generated from the real imports — `npm test` fails if this list drifts.
 />
 ```
 
-**Which lists a person sees is the page's choice.** Super Admin has Domains and Global Tags; Product Admin has the other five. Pass only those.
+**Which lists a person sees is the page's choice.** Super Admin has Domains, **Projects** and **Categories**: the lists every
+domain shares (AV VCP-14316, designed 8 Dec 2026: Projects are today's Global Tags, moved over; Categories are Bug, Improvement and New Feature). A
+domain's Admin (Product Admin) has the other four: Domain Tags, Roles, Status and Assignee Types, and can't change Projects or Categories. Pass only those.
 
 It is **controlled**: `lists` is the truth, and the four callbacks only ask. Leave a callback out and its control goes: no `onAdd`, no **Add New**; no `onRename`,
 no Rename; no `onDelete`, no Delete; with neither, no ⋯.
@@ -85,8 +88,10 @@ and Settings first on a domain's. A pencil and a bin on every row, and a gear on
 
 ## Layout
 
-Cards sit in a grid: one column on a phone, two from a card width of 48rem, three from 72rem, 12 apart (Figma: three 420 wide, 12 apart). Cards in a row are
-the same height. It responds to its own width, not the screen's, so it fits wherever the tab is placed.
+Cards sit in a grid: one column on a phone, two from a width of 48rem, three from 64rem, 12 apart (Figma: three 420 wide, 12 apart). Cards in a row are
+the same height. A 1440 window less the 256 sidebar and the page's 32 sides leaves 70rem, so the Domains page shows its three lists in one row there, as
+Figma's `2357:26455` does; a long address is cut with "…" in a narrower card (`DomainItem`). Three began at 72rem until 9 Dec 2026, which put Categories
+on a second row at 1440. It responds to its own width, not the screen's, so it fits wherever the tab is placed.
 
 ## Differences from Figma, on purpose
 

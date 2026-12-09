@@ -21,12 +21,12 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Use | For |
 |---|---|
-| `DomainCard` | An admin list: Domains, Global Tags, Domain Tags, Roles, Status, Assignee Types, Projects |
+| `DomainCard` | An admin list: Domains, Projects, Categories, Domain Tags, Roles, Status, Assignee Types |
 | `DataTable` | Many columns, sorting, filtering |
 | `TagManagementModal` | The add and delete dialogs the card's buttons open |
 
-The seven cards in the design are one component. Which a user sees (Super Admin:
-Domains and Global Tags; Product Admin: the rest) is the page's decision.
+The cards in the design are one component. Which a user sees (Super Admin:
+Domains, Projects and Categories; a domain's Admin: the rest) is the page's decision.
 
 ## Props
 

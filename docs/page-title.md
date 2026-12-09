@@ -31,7 +31,7 @@ list drifts.
 | `backHref` | `string` | — | Renders a real link. **Preferred** |
 | `onBack` | `() => void` | — | Back as history. Renders a `button` |
 | `backLabel` | `string` | `'Back'` | Say where it goes — "Back to my Added Values" |
-| `beside` | `ReactNode` | — | Something beside the title, on its left: a view switch (the dashboard's Cycle / Quarter). With it set, the left group wraps, so the switch drops under the title in a narrow page instead of squeezing it, and the band has no column gap between its two sides (the actions already stand clear, and the room goes to them) |
+| `beside` | `ReactNode` | — | Something beside the title, on its left: a view switch (the dashboard's Cycle / Quarter). With it set, the left group wraps, so the switch drops under the title in a narrow page instead of squeezing it, and the band has no column gap between its two sides (the actions already stand clear, and the room goes to them). In a band at least 68rem wide, the actions also stay on the title's line, 16 from it, and take the rest of it, so controls that can narrow (`DashboardFilters`' selects) narrow instead of the whole group dropping under the title. They never go below their content's minimum: when even that doesn't fit, the group wraps under the title |
 | `actions` | `ReactNode` | — | The page's actions, right-aligned, on the title's centre line (at the top when there is a `subtitle`). The slot wraps and is capped to the band's width, so a row of filters breaks onto a second line instead of overflowing |
 | `size` | `sm \| md` | `md` | The title's size. `md` is 18 semibold in `text.secondary`. **`sm` is an Added Value's page: 14 regular in `text.primary`**, Figma's `Viewing AV Page Title` (below) |
 

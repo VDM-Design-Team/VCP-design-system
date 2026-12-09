@@ -1,7 +1,12 @@
+/// <reference types="@vitest/browser-playwright" />
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { DashboardPage, type DashboardCycleSections, type DashboardPageProps, type DashboardQuarterSections, type DashboardView } from './DashboardPage';
+import { AppShell } from '../../templates/app-shell';
+import { Sidebar } from '../sidebar';
+import { TopBar } from '../top-bar';
+import { Button } from '../../atoms/button';
 
 const CYCLES = [
   { value: 'C36', label: 'C36 (Jul 06, 2026 - Jul 20, 2026)' },
@@ -154,6 +159,128 @@ export const DevelopmentAdmin: Story = {
     /* Back to Cycle: the filters come back. */
     await userEvent.click(c.getByRole('radio', { name: 'Cycle' }));
     await expect(c.getByRole('button', { name: /Export Cycle Report/ })).toBeVisible();
+  },
+};
+
+/* Every filter's value shows in full, and each select hugs it: each select is as wide as the browser makes a copy of it
+   holding only its selected option; the Cycle filter's label fits its own box. */
+const expectFullValues = async (filters: HTMLElement) => {
+  for (const select of Array.from(filters.querySelectorAll('select'))) {
+    const copy = select.cloneNode(false) as HTMLSelectElement;
+    copy.style.cssText = 'position:absolute;visibility:hidden;width:auto;min-width:0;max-width:none';
+    copy.append(new Option(select.selectedOptions[0].text));
+    select.parentElement!.append(copy);
+    const needed = copy.getBoundingClientRect().width;
+    copy.remove();
+    await expect(Math.ceil(select.getBoundingClientRect().width)).toBeGreaterThanOrEqual(Math.floor(needed));
+    /* And no wider: every select hugs its selected value, so "All Teams" carries no empty space after it. */
+    await expect(Math.floor(select.getBoundingClientRect().width)).toBeLessThanOrEqual(Math.ceil(needed) + 1);
+  }
+  for (const label of within(filters).getAllByText(/^C37 /).filter((el) => el.clientWidth > 0)) {
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+  }
+};
+
+const inTheApp = (team: string): Story => ({
+  parameters: { chromatic: { viewports: [1440] } },
+  args: {
+    filters: {
+      ...globalFilters(true),
+      filters: globalFilters(true).filters.map((f) =>
+        f.key === 'team' ? { ...f, value: team, options: ['All Teams', 'Team Platform Engineering', 'Team Growth'] } : f,
+      ),
+    },
+  },
+  render: (args) => (
+    <AppShell
+      sidebar={<Sidebar userType="admin" active="dashboard" onNavigate={() => {}} />}
+      topBar={<TopBar primaryAction={<Button>Create Added Value</Button>} notifications={3} user={{ name: 'Eve Kestrel' }} onUserMenu={() => {}} />}
+      page={<DashboardPage {...args} />}
+    />
+  ),
+});
+
+const parts = (canvasElement: HTMLElement) => {
+  const c = within(canvasElement);
+  const band = c.getByRole('heading', { level: 1, name: 'Dashboard' }).closest('header')!;
+  return {
+    band,
+    filters: c.getByRole('group', { name: 'Dashboard filters' }),
+    views: c.getByRole('radiogroup', { name: 'Dashboard view' }),
+    /* Wide enough for the one line: 1184, what a 1440 screen gives with the rail open. */
+    fits: parseFloat(getComputedStyle(band).width) >= ONE_LINE,
+  };
+};
+const top = (e: Element) => Math.round(e.getBoundingClientRect().top);
+
+/* The title band at 1440 with the rail open: 1440 − 256. `AppShell` draws no scrollbar, so it is this wide on every
+   system, and the row fits beside the title with about 10 to spare. */
+const ONE_LINE = 1184;
+/* Under `npm test` (Vitest's browser mode) the story's window is small, so the title band is never that wide and the
+   one line would never be tested. Size the window first: 1460, 20 more than a 1440 screen: CI's browser lays the row
+   out a little wider than a Mac does (at exactly 1440 it wrapped there, 8 Dec 2026), and at 1440 the row has only about
+   10 to spare. The test checks the layout, not the text's last few pixels. In the Storybook UI there is no Vitest and the window is yours to size, so these
+   stories check the one line only once the band is at least 1184. */
+const WIDE = { width: 1460, height: 900 };
+const wideWindow = async () => {
+  let page: typeof import('vitest/browser').page;
+  try {
+    ({ page } = await import('vitest/browser'));
+  } catch {
+    return null;
+  }
+  const before = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(WIDE.width, WIDE.height);
+  /* The selects measure their values in the page's face; wait for it, then let the band's container query and the
+     measuring settle at the new width. */
+  await document.fonts?.ready;
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return () => page.viewport(before.width, before.height);
+};
+
+/**
+ * In the app, as a 1440 screen shows it with the rail open: the title band is 1184 wide (`AppShell` draws no scrollbar,
+ * so on every system) and the filters stay on the title's line, 16 from the switch, with about 10 to spare. Every select
+ * hugs its selected value: "All Teams" is as tight as "2026", and shows whole. Snapshotted at 1440; under `npm test` the
+ * play sizes the window to 1460 (CI's browser lays the row out a little wider) and checks the one line.
+ */
+export const InTheApp: Story = {
+  ...inTheApp('All Teams'),
+  play: async ({ canvasElement }) => {
+    const restore = await wideWindow();
+    try {
+      const { band, filters, views, fits } = parts(canvasElement);
+      if (restore) await expect(parseFloat(getComputedStyle(band).width)).toBeGreaterThanOrEqual(ONE_LINE);
+      if (restore || fits) {
+        /* One line: the filters level with the switch, 16 clear of it, and nothing past the band's 32 padding. */
+        await expect(top(filters)).toBe(top(views));
+        await expect(Math.round(filters.getBoundingClientRect().left - views.getBoundingClientRect().right)).toBe(16);
+        await expect(Math.round(band.getBoundingClientRect().right - filters.getBoundingClientRect().right)).toBe(32);
+      }
+      await expectFullValues(filters);
+    } finally {
+      await restore?.();
+    }
+  },
+};
+
+/**
+ * A long team picked: with every select down to its selected value the row still doesn't fit beside the title, so it
+ * wraps under it rather than cutting a value. Snapshotted at 1440; under `npm test` checked in the same wide window as
+ * `InTheApp`, so the wrap is the long team's doing, not a narrow band's.
+ */
+export const InTheAppLongTeam: Story = {
+  ...inTheApp('Team Platform Engineering'),
+  play: async ({ canvasElement }) => {
+    const restore = await wideWindow();
+    try {
+      const { band, filters, views } = parts(canvasElement);
+      if (restore) await expect(parseFloat(getComputedStyle(band).width)).toBeGreaterThanOrEqual(ONE_LINE);
+      await expect(top(filters)).toBeGreaterThan(top(views));
+      await expectFullValues(filters);
+    } finally {
+      await restore?.();
+    }
   },
 };
 

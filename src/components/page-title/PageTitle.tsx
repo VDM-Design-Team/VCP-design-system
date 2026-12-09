@@ -74,6 +74,8 @@ export const PageTitle = React.forwardRef<HTMLElement, PageTitleProps>(
         subtitle ? 'items-start' : 'items-center',
         /* No column gap beside a view switch: the actions (a row of padded buttons and selects) already stand clear, and the room goes to the filters. */
         beside ? 'gap-x-0 gap-y-4' : 'gap-4',
+        /* The band is the actions' container: they fit themselves to its width, not the screen's (the rail takes some). */
+        beside && '@container',
         className,
       )}
       {...props}
@@ -107,7 +109,20 @@ export const PageTitle = React.forwardRef<HTMLElement, PageTitleProps>(
         </div>
         {beside}
       </div>
-      {actions && <div className="flex min-w-0 max-w-full shrink-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
+      {actions && (
+        <div
+          className={cn(
+            'flex min-w-0 max-w-full shrink-0 flex-wrap items-center justify-end gap-2',
+            /* Beside a view switch (the dashboard): when the band is at least 68rem wide (1440 with the rail open), the actions
+               take the rest of the line, 16 from the switch, instead of the whole group dropping under the title. They never
+               go below their content's minimum, so when even that doesn't fit, the
+               group wraps under the title, as it does in a narrower band. */
+            beside && '@min-[68rem]:ml-4 @min-[68rem]:min-w-auto @min-[68rem]:flex-1 @min-[68rem]:basis-0',
+          )}
+        >
+          {actions}
+        </div>
+      )}
     </header>
   ),
 );

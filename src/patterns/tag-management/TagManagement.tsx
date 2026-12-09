@@ -5,13 +5,13 @@ import { DomainCard, type DomainCardItem } from '../domain-card';
 import { TagManagementModal, type TagManagementModalProps } from '../tag-management-modal';
 
 /**
- * TagManagement — the Admin Panel tab of Settings: the lists an admin keeps (Domains, Global Tags, Domain Tags, Roles, Status, Assignee Types,
- * Projects) as a grid of `DomainCard`s, and the dialogs behind them. Built to Figma's `Tag_Management` (`921:126353`) and its three states
+ * TagManagement — the Admin Panel tab of Settings: the lists an admin keeps (Domains, Projects, Categories, Domain Tags, Roles, Status,
+ * Assignee Types) as a grid of `DomainCard`s, and the dialogs behind them. Built to Figma's `Tag_Management` (`921:126353`) and its three states
  * (Add New Tag, Add New Domain, Delete Domain).
  *
  * **The page passes the lists; this draws them and runs the dialogs.** A card's **Add New** opens "Add a new Tag" (or Domain), a row's pencil opens
- * the same form to rename it, and a row's bin asks before deleting. Which lists a person sees (Super Admin: Domains and Global Tags; Product Admin:
- * the rest) is the page's choice: pass only those.
+ * the same form to rename it, and a row's bin asks before deleting. Which lists a person sees (Super Admin: Domains, Projects and Categories, the lists
+ * every domain shares, AV VCP-14316; a domain's Admin: the rest) is the page's choice: pass only those.
  *
  * - **A list's `kind`** is `tag` (the default) or `domain`. It picks the delete question: a domain's is the system's
  *   "Are you sure you want to delete this domain?" (`TagManagementModal`); any other list's is the same `ConfirmDeleteModal`. Figma draws only
@@ -33,7 +33,7 @@ import { TagManagementModal, type TagManagementModalProps } from '../tag-managem
  */
 
 export interface TagManagementList {
-  /** Stable id, handed back with every callback: "domains", "global-tags"… */
+  /** Stable id, handed back with every callback: "domains", "projects"… */
   id: string;
   /** The card's heading. */
   title: string;
@@ -139,7 +139,7 @@ export function TagManagement({
 
   return (
     <div className={cn('@container font-sans', className)} {...props}>
-      <div className="grid grid-cols-1 items-stretch gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-3 @3xl:grid-cols-2 @5xl:grid-cols-3">
         {lists.map((l) => (
           <DomainCard
             key={l.id}
