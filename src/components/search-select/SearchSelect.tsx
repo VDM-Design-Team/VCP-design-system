@@ -48,6 +48,9 @@ interface PanelSpot {
  * - **`selectAll`** (multiple) leads the rows with "Select all": it ticks every
  *   option that can be picked, or clears them once all are, and its box is
  *   mixed while some are (decided 8 Dec 2026, for Handoff Flows' Assign to).
+ * - **`onePerGroup`** (multiple, grouped) is one pick in each group: no checkboxes, the picked row
+ *   highlighted, a pick replaces the group's last one and closes the panel (AV VCP-14316's Tags,
+ *   decided 8 Dec 2026).
  * - **`confirm`** (multiple) drafts the ticks behind a Clear all / Apply
  *   footer: `onChange` fires only on Apply, and Escape or a click away throws
  *   the draft out.
@@ -241,6 +244,7 @@ export interface SearchSelectSingleProps extends SearchSelectBase {
    */
   clearable?: boolean | string;
   display?: never;
+  onePerGroup?: never;
   selectAll?: never;
   confirm?: never;
   applyLabel?: never;
@@ -256,6 +260,14 @@ export interface SearchSelectMultipleProps extends SearchSelectBase {
   onChange?: (value: string[]) => void;
   /** How the field shows the picks. */
   display?: SearchSelectDisplay;
+  /**
+   * One pick in each `group`, as the AV's Tags field has it ("Category · pick one", "Domain Tags · optional"; AV VCP-14316,
+   * decided 8 Dec 2026). The rows carry no checkbox: each group's pick is the highlighted row. A pick replaces the one before
+   * it in its group and **closes the panel**, focus back on the field, so the field shows what was added; open it again for the
+   * next. Picking the highlighted row again changes nothing; a pick is removed by its tag's ✕ (`display="tags"`). The picks
+   * keep the rows' order. Not with `selectAll`, `confirm` or `collapsibleGroups`.
+   */
+  onePerGroup?: boolean;
   /**
    * A first row, "Select all" (or the text given), that ticks every option that can be picked, or clears them once all
    * are; its box is mixed while some are. Disabled options keep their state. Hidden while a search is typed (it is all
@@ -332,6 +344,7 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
       value,
       onChange,
       display = 'summary',
+      onePerGroup,
       selectAll,
       confirm,
       applyLabel = 'Apply',
@@ -497,6 +510,17 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
         setAnnounce(allPicked ? (next.length ? `${next.length} selected` : 'None selected') : `All ${next.length} selected`);
         if (confirm) setDraft(next);
         else commit(next);
+        return;
+      }
+      if (multiple && onePerGroup) {
+        /* One per group: the pick takes its group's place, in the rows' order, and the panel closes on it. */
+        if (!committed.includes(o.value)) {
+          const order = (v: string) => arranged.findIndex((x) => x.value === v);
+          const next = [...committed.filter((v) => optionOf(v)?.group !== o.group), o.value].sort((a, b) => order(a) - order(b));
+          setAnnounce(`Added ${labelOf(o.value)}`);
+          commit(next);
+        }
+        closePanel(true);
         return;
       }
       if (multiple) {
@@ -1210,10 +1234,14 @@ export const SearchSelect = React.forwardRef<HTMLDivElement, SearchSelectProps>(
                           pick(option);
                         }}
                         onMouseMove={() => !option.disabled && setActive(index)}
-                        className={rowClass(isActive, option.disabled)}
+                        className={cn(
+                          rowClass(isActive, option.disabled),
+                          /* One per group: no box, the group's pick is the highlighted row. */
+                          onePerGroup && isSelected && 'bg-surface-brand-faint text-text-brand-strong',
+                        )}
                       >
                         {/* Several picks: a checkbox says so before anyone clicks. The row is the control. */}
-                        {multiple && <CheckboxMark checked={isSelected} disabled={option.disabled} />}
+                        {multiple && !onePerGroup && <CheckboxMark checked={isSelected} disabled={option.disabled} />}
                         <span className="flex min-w-0 flex-1 items-center gap-1.5">
                           {renderOption
                             ? renderOption(option, { selected: isSelected, active: index === activeIndex })
