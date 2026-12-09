@@ -71,6 +71,23 @@ to. A Completed AV whose flow is under way reads Edit · Remove from flow · Del
 Move to Backlog, Move to Draft · Edit · Remove from flow · Delete. A user never gets it, and neither does a Draft (its flow
 is only chosen). The page asks first (`RemoveFromHandoffFlowModal`), then raises `toast(removedFromHandoffFlow())`.
 
+### A Project Manager
+
+VCP v2 (decided 9 Dec 2026, option A; Figma VCP Pages - Flows, Project Manager section `2394:2471`, Note · 12). On an AV of a
+project they manage, pass `role="admin"` with `projectManager={{ rights }}` (the Permissions page's) and `initiator` as for anyone.
+They get the Admin's items only where a right allows them, by one owned list, `PROJECT_MANAGER_AV_RIGHTS.menu`:
+
+| Item | Needs |
+|---|---|
+| Move to Backlog, Move to Pending, Move to Draft (and so reopening a Rejected AV) | Move to Backlog or Pending, reopen rejected AVs |
+| Edit | Edit any of the project's AVs, not only their own |
+| Remove from flow | Remove an AV from its flow |
+| Delete | Delete AVs (off until a Super Admin turns it on) |
+
+With the default rights a Pending AV on a proposed flow reads Move to Backlog, Move to Draft · Edit · Remove from flow: no Delete.
+**What an initiator has stays theirs whatever the rights**: on an AV they raised, Edit, Delete and a Draft's Move to Backlog. Left
+with nothing, there is **no ⋮**, as for a user who didn't raise the AV. On every other AV, pass `role="user"` as for any User.
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -82,6 +99,7 @@ is only chosen). The page asks first (`RemoveFromHandoffFlowModal`), then raises
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |
 | `flow` | `'proposed' \| 'under-way'` | — | The AV's flow is still live on it. Only on the flow's own domain's AV; an admin then gets Remove from flow |
 | `onRemoveFromFlow` | `() => void` | — | Remove from flow. It only reports; the page asks first (`RemoveFromHandoffFlowModal`) |
+| `projectManager` | `{ rights }` | — | With `role="admin"`: the viewer is a Project Manager on an AV of a project they manage. The Admin's items only where a right allows them; `initiator` then counts, as for a user. See *A Project Manager* |
 | `label` | `string` | `AV options` | The button's accessible name |
 | `trigger` | `'header' \| 'row'` | `header` | `header`: the ⋮ beside an AV page's status buttons. `row`: the grey ⋯ (`neutral-tertiary`) in a table row's Actions column (`AVListPage`'s My Values), as every table's row menu is |
 | `className`, `ref` | | | On the wrapper |

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Button } from '../../atoms/button';
+import { PROJECT_MANAGER_AV_RIGHTS, type ProjectManagerRight, type ProjectManagerRights } from '../../lib/project-manager-rights';
 import type { AVStatus } from '../status-tag';
 
 /**
@@ -33,6 +34,11 @@ import type { AVStatus } from '../status-tag';
  * workflow half is gone, because a workflow is now just a different `chain`,
  * so a new domain adds no sets at all. The role half stays:
  * the same status offers different moves depending on who is looking.
+ *
+ * **A Project Manager** (VCP v2, decided 9 Dec 2026) on an AV of a project they manage: `role="admin"` with
+ * `projectManager={{ rights, as }}`. They get the Admin's buttons where the right the status needs is on
+ * (`PROJECT_MANAGER_AV_RIGHTS.progression`), and otherwise only what their own role on the AV gives them (`as`: its
+ * initiator, its assignee, or both), as anyone with that role has.
  *
  * Button wording is still the design's own where the design has an opinion —
  * "Move to Handoff", the same for every role. Wording
@@ -113,6 +119,15 @@ const rejectSoft: AVTransition = { kind: 'reject', label: 'Reject', variant: 'se
 const handoff = (label: string): AVTransition => ({ kind: 'handoff', label, variant: 'primary' });
 const deploy: AVTransition = { kind: 'deploy', label: 'Deploy', variant: 'primary' };
 
+/**
+ * A Project Manager on an AV of a project they manage: the rights the Super Admin's Permissions page saved, and their own role
+ * on the AV, if they have one (its initiator, its assignee, or both).
+ */
+export interface AVProgressionProjectManager {
+  rights: ProjectManagerRights;
+  as?: Exclude<AVProgressionRole, 'admin'>;
+}
+
 /** Only these roles may start an AV moving; the design gives the rest no `Draft` set. */
 const CAN_START: readonly AVProgressionRole[] = ['initiator', 'assignee-initiator', 'admin'];
 
@@ -147,8 +162,21 @@ export function avTransitions(options: {
    * prop should stay that way rather than growing into one.
    */
   pendingDeploy?: boolean;
+  /**
+   * With `role: 'admin'`, a Project Manager's rights: the Admin's moves where the status's right is on
+   * (`PROJECT_MANAGER_AV_RIGHTS.progression`), otherwise only those of their own role on the AV (`as`), or none.
+   */
+  projectManager?: AVProgressionProjectManager;
 }): readonly AVTransition[] {
-  const { role, status, step, chain = [], pendingDeploy = false } = options;
+  const { role, status, step, chain = [], pendingDeploy = false, projectManager } = options;
+
+  if (role === 'admin' && projectManager) {
+    /* A status with no right in the list has no Admin moves either (Rejected, Completed without Deploy). */
+    const right = (PROJECT_MANAGER_AV_RIGHTS.progression as Partial<Record<string, ProjectManagerRight>>)[status ?? 'step'];
+    if (right && projectManager.rights[right]) return avTransitions({ role, status, step, chain, pendingDeploy });
+    /* The right is off: what their own role gives them stays, as it would for anyone with it. */
+    return projectManager.as ? avTransitions({ role: projectManager.as, status, step, chain, pendingDeploy }) : [];
+  }
 
   if (status) {
     /* The spine. Every domain shares these, so they stay here. */
@@ -212,6 +240,11 @@ type StatusProgressionBase = Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelec
   disabled?: boolean;
   /** Spins the forward button. The row keeps its width. */
   loading?: boolean;
+  /**
+   * With `role="admin"`: the viewer is a Project Manager on an AV of a project they manage. They get the Admin's buttons only
+   * where their rights allow, and their own role's (`as`) whatever the rights. See `avTransitions`.
+   */
+  projectManager?: AVProgressionProjectManager;
 };
 
 export type StatusProgressionProps = StatusProgressionBase &
@@ -236,8 +269,8 @@ export type StatusProgressionProps = StatusProgressionBase &
   );
 
 export const StatusProgression = React.forwardRef<HTMLDivElement, StatusProgressionProps>(
-  ({ className, role, status, step, chain, pendingDeploy, onTransition, disabled, loading, ...props }, ref) => {
-    const transitions = avTransitions({ role, status, step, chain, pendingDeploy });
+  ({ className, role, status, step, chain, pendingDeploy, projectManager, onTransition, disabled, loading, ...props }, ref) => {
+    const transitions = avTransitions({ role, status, step, chain, pendingDeploy, projectManager });
     /* A terminal status has no moves — the design draws an empty frame, and
        an empty toolbar is noise, so we draw nothing. */
     if (transitions.length === 0) return null;

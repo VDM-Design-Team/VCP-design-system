@@ -112,3 +112,55 @@ export const PROJECT_MANAGER_BULK_RIGHTS: {
   statuses: { 'pending-review': 'accept-pending', review: 'accept-handoff', backlog: 'move-backlog-pending' },
   otherStatuses: 'move-stages',
 };
+
+/**
+ * Which right each of the Admin AV page's controls needs, for a Project Manager on an AV of a project they manage (decided 9 Dec
+ * 2026, option A; written into Figma's Note · 12 beside screen 11). The AV page is the Admin's, with only what their rights allow;
+ * what they can do as its initiator or assignee stays theirs whatever the rights. Every other AV opens as for a User.
+ *
+ * `StatusProgression` and `DetailCardMenu` read it themselves when given `projectManager`. The page's other controls are the app's,
+ * so the app reads `page` for them.
+ */
+export const PROJECT_MANAGER_AV_RIGHTS: {
+  /**
+   * `StatusProgression`'s buttons, by the status they are on: a spine status, or `step` for every step of the domain's chain
+   * (back, on, and Move to Handoff).
+   */
+  readonly progression: Readonly<Record<'Draft' | 'Pending' | 'Backlog' | 'Accepted' | 'In Progress' | 'Review' | 'Completed' | 'step', ProjectManagerRight>>;
+  /** `DetailCardMenu`'s items, by their keys. */
+  readonly menu: Readonly<Record<'backlog' | 'pending' | 'draft' | 'edit' | 'remove-from-flow' | 'delete', ProjectManagerRight>>;
+  /** The page's other controls, which the app draws and checks. */
+  readonly page: Readonly<Record<'parts' | 'assignees' | 'cycle' | 'flow', ProjectManagerRight>>;
+} = {
+  progression: {
+    /* Save as Draft and Submit on someone else's draft: editing it. */
+    Draft: 'edit-any',
+    Pending: 'accept-pending',
+    /* Accept or Reject straight from the Backlog decides an incoming AV, as on Pending. */
+    Backlog: 'accept-pending',
+    Accepted: 'move-stages',
+    'In Progress': 'move-stages',
+    Review: 'accept-handoff',
+    /* Development's Deploy, after the handoff: the last move through the stages. */
+    Completed: 'move-stages',
+    step: 'move-stages',
+  },
+  menu: {
+    backlog: 'move-backlog-pending',
+    pending: 'move-backlog-pending',
+    draft: 'move-backlog-pending',
+    edit: 'edit-any',
+    'remove-from-flow': 'remove-from-flow',
+    delete: 'delete',
+  },
+  page: {
+    /* Add Part, and renaming a part (`MultipartSection`'s handlers). */
+    parts: 'edit-any',
+    /* Adding and removing assignees. */
+    assignees: 'assign',
+    /* The Cycle field. */
+    cycle: 'move-to-cycle',
+    /* The Handoff Flow choice when accepting (`AcceptPendingAVModal`'s `flow`), and changing it. */
+    flow: 'choose-flow',
+  },
+};

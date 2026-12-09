@@ -33,6 +33,10 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `onEditPartTitle` | `(part) => void` | — | A row's edit button (shown on hover or focus) was pressed. Renaming is the page's: open `ChildPartModal` in `edit` mode |
 | `onAddPart` | `() => void` | — | **Add Part** (editing). Leave it out to hide the button |
 
+**A Project Manager** (VCP v2, decided 9 Dec 2026): Add Part and renaming a part need *Edit any of the project's AVs, not only their
+own* (`PROJECT_MANAGER_AV_RIGHTS.page.parts`), unless they raised the AV. Where they have neither, leave out `onAddPart` and
+`onEditPartTitle`: the button and the rows' edit buttons go, as they do for anyone who can't edit.
+
 ## Progress is worked out here
 
 A part is done when `completed` is true, or its `status` is `Completed`. The percentage, "(1/3 parts completed)" and the bar all come from

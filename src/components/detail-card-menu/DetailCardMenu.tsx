@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { IconButton } from '../../atoms/icon-button';
+import { PROJECT_MANAGER_AV_RIGHTS, type ProjectManagerRights } from '../../lib/project-manager-rights';
 import { Menu, type MenuItem } from '../menu';
 
 /**
@@ -38,6 +39,11 @@ import { Menu, type MenuItem } from '../menu';
  * flow is still live on it (`flow`: proposed, or under way) and it isn't a Draft. It is how an Admin frees a flow so its steps can be
  * edited or it can be deleted. The page asks first (`RemoveFromHandoffFlowModal`).
  *
+ * **A Project Manager** (VCP v2, decided 9 Dec 2026) on an AV of a project they manage: `role="admin"` with
+ * `projectManager={{ rights }}`. They get the Admin's items only where their rights allow (`PROJECT_MANAGER_AV_RIGHTS.menu`:
+ * the moves need *Move to Backlog or Pending, reopen rejected AVs*, Edit *Edit any of the project's AVs*, Remove from flow its
+ * own right, Delete *Delete AVs*), and what an initiator has on an AV she raised whatever the rights. With nothing left, no ⋮.
+ *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class. ds-lint-ignore
@@ -66,6 +72,12 @@ export interface DetailCardMenuProps {
   flow?: 'proposed' | 'under-way';
   /** Remove from flow. It only reports; the page asks first (`RemoveFromHandoffFlowModal`). */
   onRemoveFromFlow?: () => void;
+  /**
+   * With `role="admin"`: the viewer is a Project Manager on an AV of a project they manage, with these rights (the Permissions
+   * page's). The Admin's items stay only where a right allows them; `initiator` then counts, as for a user: what she has on an AV
+   * she raised stays whatever the rights.
+   */
+  projectManager?: { rights: ProjectManagerRights };
   onDelete?: () => void;
   /** The button's accessible name. Default "AV options". */
   label?: string;
@@ -103,6 +115,7 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
       onEdit,
       flow,
       onRemoveFromFlow,
+      projectManager,
       onDelete,
       label = 'AV options',
       trigger = 'header',
@@ -113,19 +126,27 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
     /* A user's Edit, Delete and Draft move are the initiator's (decided 3 Dec 2026). Without them she has nothing here. */
     if (role !== 'admin' && !initiator) return null;
 
+    /* An Admin has every item; a Project Manager the ones a right allows, and an initiator's own whatever the rights. */
+    const pm = role === 'admin' ? projectManager : undefined;
+    const allows = (item: keyof typeof PROJECT_MANAGER_AV_RIGHTS.menu) => !pm || pm.rights[PROJECT_MANAGER_AV_RIGHTS.menu[item]];
     const handlers = { backlog: onMoveToBacklog, draft: onMoveToDraft, pending: onMoveToPending };
     const labels = { backlog: 'Move to Backlog', draft: 'Move to Draft', pending: 'Move to Pending' };
-    const moves = movesFor(role, status);
+    /* The three moves share one right, so they come or go together; without it an initiator keeps a user's own (a Draft's). */
+    const moves = allows('backlog') ? movesFor(role, status) : initiator ? movesFor('user', status) : [];
     /* An admin's, on a live flow; a Draft's flow is only chosen, so there is nothing to remove. */
-    const removable = role === 'admin' && !!flow && status !== 'Draft';
+    const removable = role === 'admin' && !!flow && status !== 'Draft' && allows('remove-from-flow');
+    const editable = allows('edit') || (!!pm && initiator);
+    const deletable = allows('delete') || (!!pm && initiator);
 
     const items: MenuItem[] = [
       ...moves.map((move) => ({ key: move, label: labels[move], onClick: handlers[move] })),
-      ...(moves.length > 0 ? [{ divider: true as const, key: 'divider' }] : []),
-      { key: 'edit', label: 'Edit', onClick: onEdit },
+      ...(moves.length > 0 && (editable || removable || deletable) ? [{ divider: true as const, key: 'divider' }] : []),
+      ...(editable ? [{ key: 'edit', label: 'Edit', onClick: onEdit }] : []),
       ...(removable ? [{ key: 'remove-from-flow', label: 'Remove from flow', onClick: onRemoveFromFlow }] : []),
-      { key: 'delete', label: 'Delete', tone: 'critical' as const, icon: false as const, onClick: onDelete },
+      ...(deletable ? [{ key: 'delete', label: 'Delete', tone: 'critical' as const, icon: false as const, onClick: onDelete }] : []),
     ];
+    /* A Project Manager left with nothing gets no ⋮, as a user who didn't raise the AV. */
+    if (items.length === 0) return null;
 
     return (
       <Menu

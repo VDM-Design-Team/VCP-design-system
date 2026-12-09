@@ -8,6 +8,7 @@ import {
   type AVProgressionRole,
 } from './StatusProgression';
 import type { AVStatus } from '../status-tag';
+import { PROJECT_MANAGER_DEFAULT_RIGHTS } from '../../lib/project-manager-rights';
 
 /* Two domains' chains, one for one with the Figma `Status_Tag_Design_Only`
    and `Status_Tag_Development_Only` sets, spelt as Figma spells them (For Review, Ready for Deploy, Confirmed Prod). `In Progress` is not in either —
@@ -243,4 +244,42 @@ export const EveryTransition: Story = {
       })}
     </div>
   ),
+};
+
+/**
+ * A Project Manager on AVs of a project they manage (VCP v2, decided 9 Dec 2026; Figma's Note · 12): `role="admin"` with
+ * `projectManager`. With the default rights they have the Admin's buttons. Each status follows one right
+ * (`PROJECT_MANAGER_AV_RIGHTS.progression`); with it off, they keep only what their own role on the AV gives them (`as`).
+ */
+export const ProjectManager: Story = {
+  render: () => {
+    const noStages = { ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'move-stages': false };
+    const noPending = { ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'accept-pending': false };
+    const row = (label: string, node: React.ReactNode) => (
+      <div className="flex items-center gap-4">
+        <span className="w-80 text-caption-md-regular text-text-tertiary">{label}</span>
+        {node ?? null}
+      </div>
+    );
+    return (
+      <div className="flex flex-col gap-3">
+        {row('Pending, default rights', <StatusProgression role="admin" status="Pending" projectManager={{ rights: PROJECT_MANAGER_DEFAULT_RIGHTS }} />)}
+        {row('Pending, Accept or reject pending AVs off', <StatusProgression role="admin" status="Pending" projectManager={{ rights: noPending }} data-testid="no-pending" />)}
+        {row('For QA, default rights', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: PROJECT_MANAGER_DEFAULT_RIGHTS }} />)}
+        {row('For QA, Move stages off, not assigned', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: noStages }} />)}
+        {row('For QA, Move stages off, its assignee', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: noStages, as: 'assignee' }} />)}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const groups = within(canvasElement).getAllByRole('group');
+    const labels = (g: HTMLElement) => within(g).getAllByRole('button').map((b) => b.textContent);
+    /* The two rows with no buttons draw nothing: three groups. */
+    await expect(groups).toHaveLength(3);
+    await expect(labels(groups[0])).toEqual(['Reject', 'Accept']);
+    await expect(labels(groups[1])).toEqual(['Return to For Review', 'Move to In QA']);
+    await expect(labels(groups[2])).toEqual(['Return to For Review', 'Move to In QA']);
+    await expect(avTransitions({ role: 'admin', status: 'Review', projectManager: { rights: { ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'accept-handoff': false }, as: 'initiator' } }).map((t) => t.label)).toEqual(['Reject', 'Accept']);
+    await expect(avTransitions({ role: 'admin', status: 'Review', projectManager: { rights: { ...PROJECT_MANAGER_DEFAULT_RIGHTS, 'accept-handoff': false } } })).toEqual([]);
+  },
 };
