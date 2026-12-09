@@ -67,7 +67,9 @@ export interface PageAccessTableProps extends Omit<React.TableHTMLAttributes<HTM
   adminsOnlyLabel?: string;
 }
 
-const head = 'py-3 text-left align-middle text-body-sm-semibold text-text-primary';
+/* Figma's Page access tab draws its header lighter and tighter than a group's title: label grey, 4 above, 8 below (review of #571,
+   9 Dec 2026). */
+const head = 'pt-1 pb-2 text-left align-middle text-label-sm-semibold text-text-secondary';
 const cell = 'py-1 align-middle';
 const CLOSED: PageAccess = { admin: false, user: false };
 
@@ -108,7 +110,7 @@ export const PageAccessTable = React.forwardRef<HTMLTableElement, PageAccessTabl
                   scope="rowgroup"
                   colSpan={3}
                   className={cn(
-                    'pt-5 pb-1 text-left align-middle text-body-sm-semibold',
+                    'pt-5 text-left align-middle text-body-sm-semibold',
                     group.disabled ? 'text-text-disabled' : 'text-text-primary',
                   )}
                 >

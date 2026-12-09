@@ -50,10 +50,14 @@ until Save Changes.
 
 ## Tokens
 
-Column and group headers `body-sm-semibold`, page names `body-md-regular`, both `text.primary`; a group's note `body-sm-regular`
+Column headers `label-sm-semibold` `text.secondary`, 4 above and 8 below; group titles `body-sm-semibold`, 20 above, and page names
+`body-md-regular`, both `text.primary`; a group's note `body-sm-regular`
 `text.secondary`; "Admins only" `body-sm-regular` `text.secondary` after the 16 `lock-simple` glyph. Rows divided by `stroke.subtle`.
 A group that is off greys its title and page names to `text.disabled`. The Admin column is 160 wide and the User column 240, as
 Figma draws them; each switch's pill lines up with its column's header. No new tokens.
+
+Until 9 Dec 2026 the column headers were the group titles' darker `body-sm-semibold` `text.primary`, 12 above and below, and each
+group's title had 4 below; the review of #571 (the Permissions page, built to the same Figma rows) found Figma draws them as above.
 
 ## Accessibility
 
