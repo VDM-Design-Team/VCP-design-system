@@ -1,8 +1,12 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { Button } from '../../atoms/button';
 import { ToastProvider, addedValueNotMoved, useToast } from '../../components/toast';
+import { AppShell } from '../../templates/app-shell';
 import type { KanbanBoardCard, KanbanBoardColumn } from '../kanban-board';
+import { Sidebar } from '../sidebar';
+import { TopBar } from '../top-bar';
 import { KanbanPage, type KanbanPageFilters, type KanbanPageProps, type KanbanPageState } from './KanbanPage';
 
 /* The Development stages, as the board frames draw them (K1): V2's nine. */
@@ -99,13 +103,17 @@ const meta = {
     },
   },
   decorators: [
-    (Story, { parameters }) => (
-      <div className={parameters.theme === 'dark' ? 'dark' : undefined}>
-        <div className="flex h-screen flex-col bg-surface-canvas">
-          <Story />
+    /* A story that lays itself out (in the app shell) says `frame: 'none'`. */
+    (Story, { parameters }) =>
+      parameters.frame === 'none' ? (
+        <Story />
+      ) : (
+        <div className={parameters.theme === 'dark' ? 'dark' : undefined}>
+          <div className="flex h-screen flex-col bg-surface-canvas">
+            <Story />
+          </div>
         </div>
-      </div>
-    ),
+      ),
   ],
   args: {
     className: 'flex-1',
@@ -396,6 +404,66 @@ export const MovedBySomeoneElseFirst: Story = {
     await expect(c.getByRole('heading', { name: 'For QA, 0 added values' })).toBeInTheDocument();
     await expect(c.getByRole('heading', { name: 'In QA, 0 added values' })).toBeInTheDocument();
     await expect(c.getByRole('heading', { name: 'Ready for Deploy (For Merging), 1 added value' })).toBeInTheDocument();
+  },
+};
+
+/* A card in every stage, to the last: a board well into its cycle. The far stages are where the page widened. */
+const EVERY_STAGE: KanbanBoardColumn[] = COLUMNS.map((column, i) =>
+  column.cards.length
+    ? column
+    : { ...column, cards: [{ ...card(14270 + i, 'Show who handed an added value off, and when'), moveTo: movesFrom(column.id) }] },
+);
+
+/* The window the prototype showed the bug in: 1920 wide, so with the rail open the page is 1664 and the board 1600, too
+   narrow for nine stages (2432). Under `npm test` (Vitest's browser mode) the play sizes the window to it; in the
+   Storybook UI there is no Vitest and the window is yours. */
+const APP_WINDOW = { width: 1920, height: 1080 };
+const appWindow = async () => {
+  let page: typeof import('vitest/browser').page;
+  try {
+    ({ page } = await import('vitest/browser'));
+  } catch {
+    return null;
+  }
+  const before = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(APP_WINDOW.width, APP_WINDOW.height);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return () => page.viewport(before.width, before.height);
+};
+
+/**
+ * In the app, as a page places it: in `AppShell`’s `page` slot, a card in every stage. The nine stages are wider than
+ * the board, so the board scrolls sideways inside itself; the page around it never does, and the title and the filters
+ * stay put. Each card’s points are also written out for a screen reader (“3 points”), in visually hidden text placed
+ * absolutely; the board is that text’s containing block, so the board’s own edge clips it. Before, it was placed against
+ * the page, reached past the last stage and let the whole page slide about 500 sideways (9 Dec 2026).
+ */
+export const InTheApp: Story = {
+  parameters: { frame: 'none', controls: { disable: true } },
+  args: { board: { columns: EVERY_STAGE, onMove: fn(), onAction: fn() } },
+  render: (args) => (
+    <AppShell
+      sidebar={<Sidebar userType="admin-dev" active="kanban" onNavigate={() => {}} />}
+      topBar={<TopBar primaryAction={<Button>Create Added Value</Button>} notifications={3} user={{ name: 'Amy Lee' }} onUserMenu={() => {}} />}
+      page={<KanbanPage {...args} />}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const restore = await appWindow();
+    try {
+      const page = within(canvasElement).getByRole('group', { name: 'Page' });
+      const board = canvasElement.querySelector<HTMLElement>('[data-kanban-column]')!.parentElement!;
+      /* The board scrolls sideways… */
+      await expect(board.scrollWidth).toBeGreaterThan(board.clientWidth);
+      /* …and the page does not: nothing on the board, seen or hidden, reaches past the board’s edge. */
+      await expect(page.scrollWidth).toBe(page.clientWidth);
+      /* Tab to the last stage’s card: the board scrolls to it, and the page stays where it is. */
+      canvasElement.querySelector<HTMLElement>('[data-kanban-column="completed"] [data-kanban-card] a')!.focus();
+      await waitFor(() => expect(board.scrollLeft).toBeGreaterThan(0));
+      await expect(page.scrollLeft).toBe(0);
+    } finally {
+      await restore?.();
+    }
   },
 };
 

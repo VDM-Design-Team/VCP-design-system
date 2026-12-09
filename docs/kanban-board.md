@@ -7,7 +7,9 @@ keyboard, or use the card's ⋯ → Move to….
 Read off the Kanban Board frames K1–K18 (VCP Pages - Flows → Kanban), decided
 with design on 3 December 2026 for V2 AV 13 (VCP-14299): V2's board, drawn
 with our pieces. 256 columns, 16 apart, as tall as the board; the row scrolls
-sideways when the stages do not fit.
+sideways when the stages do not fit. Only the row scrolls: nothing on it, the
+cards' visually hidden text included, reaches past its edge, so the page
+around it never slides sideways.
 
 ## Composed of
 
