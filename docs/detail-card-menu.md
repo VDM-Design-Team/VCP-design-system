@@ -74,7 +74,8 @@ is only chosen). The page asks first (`RemoveFromHandoffFlowModal`), then raises
 ### A Project Manager
 
 VCP v2 (decided 9 Dec 2026, option A; Figma VCP Pages - Flows, Project Manager section `2394:2471`, Note · 12). On an AV of a
-project they manage, pass `role="admin"` with `projectManager={{ rights }}` (the Permissions page's) and `initiator` as for anyone.
+project they manage, pass `role="admin"` with `projectManager={{ rights }}` (the Permissions page's) and `initiator` when they raised it
+(for them it defaults to `false`). On the AV page, `AVPage`'s `header.projectManager` passes it for you.
 They get the Admin's items only where a right allows them, by one owned list, `PROJECT_MANAGER_AV_RIGHTS.menu`:
 
 | Item | Needs |
@@ -93,7 +94,7 @@ with nothing, there is **no ⋮**, as for a user who didn't raise the AV. On eve
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `role` | `'user' \| 'admin'` | `user` | Admins can move an AV between Draft, Pending and Backlog, reopen a Rejected one and park one in progress |
-| `initiator` | `boolean` | `true` | The person looking raised this AV (its initiator, or one of them). `false` for a user who didn't: no ⋮ at all. An admin's menu doesn't depend on it |
+| `initiator` | `boolean` | `true` (`false` with `projectManager`) | The person looking raised this AV (its initiator, or one of them). `false` for a user who didn't: no ⋮ at all. An admin's menu doesn't depend on it. For a Project Manager it defaults to `false`, so a page that forgets it gives nothing past their rights |
 | `status` | `string` | — | A user gets a move only on a Draft; an admin on everything but Completed. Without a status there are no moves |
 | `onEdit`, `onDelete` | `() => void` | — | Edit and Delete. It only reports; the page opens the editor or the confirm dialog |
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |

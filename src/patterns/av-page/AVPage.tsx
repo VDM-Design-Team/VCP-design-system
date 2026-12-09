@@ -17,6 +17,7 @@ import {
   type AVProgressionRole,
   type AVTransition,
   type StatusProgressionProps,
+  type AVProgressionProjectManager,
 } from '../../components/status-progression';
 import type { AVStatus } from '../../components/status-tag';
 import { CommentSection, type CommentSectionProps } from '../comment-section';
@@ -104,6 +105,13 @@ export interface AVPageHeader {
   showStatusActions?: boolean;
   /** Who is looking: it picks the moves and the menu's contents. */
   role?: AVProgressionRole;
+  /**
+   * With `role="admin"`: the viewer is a Project Manager on an AV of a project they manage (VCP v2, decided 9 Dec 2026). The status
+   * buttons and the ⋮ keep the Admin's only where `rights` allow (`PROJECT_MANAGER_AV_RIGHTS`); `as` is their own role on the AV,
+   * which keeps its buttons whatever the rights, and the menu's `initiator` keeps an initiator's items. On every other AV, pass the
+   * role they have there, as for a User.
+   */
+  projectManager?: AVProgressionProjectManager;
   /** Where the AV is on the spine. Mutually exclusive with `step`. */
   status?: AVStatus;
   /** The `id` of the domain chain step the AV sits on. Needs `chain`. */
@@ -178,6 +186,7 @@ function AVPageHeaderBand({
   step,
   chain,
   onTransition,
+  projectManager,
   menu,
   actions,
 }: AVPageHeader) {
@@ -186,15 +195,20 @@ function AVPageHeaderBand({
   const moves =
     showStatusActions && status !== 'Draft' && role && (status || (step && chain)) ? (
       status ? (
-        <StatusProgression role={role} status={status} chain={chain} onTransition={onTransition} />
+        <StatusProgression role={role} status={status} chain={chain} projectManager={projectManager} onTransition={onTransition} />
       ) : (
-        <StatusProgression role={role} step={step!} chain={chain!} onTransition={onTransition} />
+        <StatusProgression role={role} step={step!} chain={chain!} projectManager={projectManager} onTransition={onTransition} />
       )
     ) : null;
   /* The menu is a person's own options on this AV: an admin's, or a user's. Its contents follow the role and the status; a domain step counts as work in progress. */
   const options =
     showStatusActions && menu ? (
-      <DetailCardMenu {...menu} role={role === 'admin' ? 'admin' : 'user'} status={status ?? 'In Progress'} />
+      <DetailCardMenu
+        {...menu}
+        role={role === 'admin' ? 'admin' : 'user'}
+        status={status ?? 'In Progress'}
+        projectManager={projectManager ? { rights: projectManager.rights } : menu.projectManager}
+      />
     ) : null;
   return (
     <PageTitle

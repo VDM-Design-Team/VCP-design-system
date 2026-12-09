@@ -56,6 +56,7 @@ export interface DetailCardMenuProps {
   /**
    * The person looking raised this AV: she is its initiator, or one of them. Default `true`, the menu as before. Pass `false`
    * for a user who didn't (an assignee, say): she gets nothing, so the ⋮ isn't drawn. An admin's menu doesn't depend on it.
+   * With `projectManager` the default is `false`: only a page that says so gives them an initiator's items past their rights.
    */
   initiator?: boolean;
   /** The AV's status. A user gets a move only on a Draft. An admin gets moves on everything but a Completed AV; a domain step (For QA, In QA…) counts as in progress. */
@@ -107,7 +108,7 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
   (
     {
       role = 'user',
-      initiator = true,
+      initiator: initiatorProp,
       status,
       onMoveToBacklog,
       onMoveToDraft,
@@ -123,6 +124,8 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
     },
     ref,
   ) => {
+    /* Fails closed for a Project Manager: their rights decide unless the page says they raised the AV. */
+    const initiator = initiatorProp ?? !(role === 'admin' && projectManager);
     /* A user's Edit, Delete and Draft move are the initiator's (decided 3 Dec 2026). Without them she has nothing here. */
     if (role !== 'admin' && !initiator) return null;
 

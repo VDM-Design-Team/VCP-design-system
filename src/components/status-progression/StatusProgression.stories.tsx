@@ -264,9 +264,9 @@ export const ProjectManager: Story = {
     return (
       <div className="flex flex-col gap-3">
         {row('Pending, default rights', <StatusProgression role="admin" status="Pending" projectManager={{ rights: PROJECT_MANAGER_DEFAULT_RIGHTS }} />)}
-        {row('Pending, Accept or reject pending AVs off', <StatusProgression role="admin" status="Pending" projectManager={{ rights: noPending }} data-testid="no-pending" />)}
+        {row('Pending, Accept or reject pending AVs off: no buttons', <StatusProgression role="admin" status="Pending" projectManager={{ rights: noPending }} data-testid="no-pending" />)}
         {row('For QA, default rights', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: PROJECT_MANAGER_DEFAULT_RIGHTS }} />)}
-        {row('For QA, Move stages off, not assigned', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: noStages }} />)}
+        {row('For QA, Move stages off, not assigned: no buttons', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: noStages }} />)}
         {row('For QA, Move stages off, its assignee', <StatusProgression role="admin" step="for-qa" chain={DEVELOPMENT} projectManager={{ rights: noStages, as: 'assignee' }} />)}
       </div>
     );

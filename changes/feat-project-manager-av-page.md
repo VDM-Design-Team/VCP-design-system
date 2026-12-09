@@ -13,6 +13,7 @@ the Cycle field, the Handoff Flow choice).
   right is on, otherwise only what their own role on the AV gives them (`as`), or none. `avTransitions` takes it too.
 - **`DetailCardMenu`** takes `projectManager={{ rights }}` with `role="admin"`: the moves, Edit, Remove from flow and Delete each
   follow their right; an initiator keeps their own items whatever the rights; with nothing left there is no ⋮. With the
-  default rights that is the Admin's menu without Delete.
+  default rights that is the Admin's menu without Delete. For a Project Manager `initiator` defaults to `false`.
+- **`AVPage`** takes `header.projectManager={{ rights, as? }}` and passes it to both, so a page sets it once.
 - **`MultipartSection`** needs nothing new: its doc says to leave out `onAddPart` and `onEditPartTitle` where
   `PROJECT_MANAGER_AV_RIGHTS.page.parts` is off.

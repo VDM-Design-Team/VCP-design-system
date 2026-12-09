@@ -226,10 +226,11 @@ export const RemoveFromFlowOnlyWhereLive: Story = {
 /**
  * A Project Manager on a Pending AV of a project they manage, with the default rights (VCP v2, decided 9 Dec 2026): the Admin's
  * menu without Delete, since Delete AVs is off until a Super Admin turns it on. Each item follows one right
- * (`PROJECT_MANAGER_AV_RIGHTS.menu`; Figma's Note · 12).
+ * (`PROJECT_MANAGER_AV_RIGHTS.menu`; Figma's Note · 12). No `initiator` here: for a Project Manager it defaults to `false`, so a page
+ * that forgets it gives nothing past their rights.
  */
 export const ProjectManager: Story = {
-  args: { role: 'admin', status: 'Pending', flow: 'proposed', initiator: false, projectManager: { rights: PROJECT_MANAGER_DEFAULT_RIGHTS } },
+  args: { role: 'admin', status: 'Pending', flow: 'proposed', projectManager: { rights: PROJECT_MANAGER_DEFAULT_RIGHTS } },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'AV options' }));
     await expect(names()).toEqual(['Move to Backlog', 'Move to Draft', 'Edit', 'Remove from flow']);
