@@ -402,6 +402,7 @@ export const PageAccessCyclesOff: Story = {
 /**
  * Development's Page access (Kanban K15): a Kanban Board row in Cycles, right after Planning List, with Admin and User both
  * On (nothing saved yet). Turning one off is an edit like any other: it counts, and nothing changes until Save Changes.
+ * Turning it back on clears the edit, so the story rests as K15.
  */
 export const PageAccessDevelopment: Story = {
   args: { ...DEV_ARGS, settings: DEV_SAVED },
@@ -420,6 +421,9 @@ export const PageAccessDevelopment: Story = {
     await userEvent.click(c.getByRole('switch', { name: 'Kanban Board User' }));
     await expect(c.getByRole('switch', { name: 'Kanban Board User' })).not.toBeChecked();
     await expect(c.getByText('1 unsaved change')).toBeVisible();
+    await userEvent.click(c.getByRole('switch', { name: 'Kanban Board User' }));
+    await expect(c.getByRole('switch', { name: 'Kanban Board User' })).toBeChecked();
+    await expect(c.getByText('No unsaved changes')).toBeVisible();
   },
 };
 
