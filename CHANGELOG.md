@@ -1,5 +1,35 @@
 # Changelog
 
+## 6.6.0 — 2026-12-09
+
+### `PageTitle` — the page's title is near-black, as Figma draws it (December 2026)
+
+Every page's `h1` (`size="md"`, the default) is `text.primary`, as Figma's `Page_Title` draws it; since 6 October it was the lighter
+`text.secondary`. Found in the review of #571 (the Permissions page). An Added Value's title (`size="sm"`) was already `text.primary`.
+
+### `PageAccessTable`, `DomainSettingsPage` — the header and the footnotes follow Figma (December 2026)
+
+Found in the review of #571 (the Permissions page, built to the same Figma rows): Figma draws the Page access tab differently from
+the code in two places.
+
+- **`PageAccessTable`'s column headers** are lighter and tighter: `label-sm-semibold` in `text.secondary`, 4 above and 8 below (were
+  `body-sm-semibold` `text.primary`, 12 above and below). A group's title no longer has 4 below it.
+- **`DomainSettingsPage`'s footnotes** (Page access, and the Announcements line in Settings) are `text.secondary`, Figma's grey (were the
+  lighter `text.tertiary`).
+
+### `PermissionsPage`, `PermissionsTable`, `Sidebar` — the Permissions page for Project Managers (December 2026)
+
+VCP v2's Project Manager role, part 2 (Figma's Project Manager section, screens 05 and 06, called final 9 Dec 2026):
+
+- **`PermissionsPage`** (new pattern): the Super Admin's page that sets what a Project Manager can do on the AVs of the projects they
+  manage, for all of them at once. A card with the rights, a footnote and one save bar; nothing changes until Save Changes, Cancel puts
+  the switches back, and leaving with changes asks the leave question (from `onDirtyChange`). The save and the toasts are the app's.
+- **`PermissionsTable`** (new component): a row per right, in groups, with the role's switch and a lock with "Always" for Admins.
+- **`PROJECT_MANAGER_RIGHTS`** and **`PROJECT_MANAGER_DEFAULT_RIGHTS`**: the ten rights in their five groups, in Figma's words, and the
+  default (everything but Delete AVs). One owned list for the page and, next, the Project Manager's own screens.
+- **`Sidebar`**: the Super Admin's rail has **Permissions** under Accounts.
+- **`Icon`**: `shield-check` and `shield-check-fill`.
+
 ## 6.5.0 — 2026-12-09
 
 ### `DomainSettingsPage` — the docs no longer give Development a Kanban module (December 2026)
