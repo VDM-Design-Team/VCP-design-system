@@ -132,6 +132,11 @@ export interface AVPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
    * another, 16 apart: an AV initiated to other domains says so for each copy that was rejected or backlogged there.
    */
   banner?: BannerProps | readonly BannerProps[];
+  /**
+   * A notice about the whole page, not the AV: under the header, across both columns. `inactiveDomainBanner()` writes the one the
+   * design draws, for a Super Admin looking at an AV in a domain that was deactivated (Figma 12c). A list draws one under another.
+   */
+  notice?: BannerProps | readonly BannerProps[];
   title?: AVPageTitle;
   description?: AVPageDescription;
   multipart?: MultipartSectionProps;
@@ -215,6 +220,7 @@ export function AVPage({
   mode = 'view',
   header,
   banner,
+  notice,
   title,
   description,
   multipart,
@@ -230,11 +236,20 @@ export function AVPage({
 }: AVPageProps) {
   const editing = mode === 'edit';
   const [discarding, setDiscarding] = React.useState(false);
+  const notices = Array.isArray(notice) ? notice : notice ? [notice as BannerProps] : [];
   return (
     <div className={cn('@container flex min-w-0 flex-col font-sans', className)} {...props}>
       {/* The status buttons are in the header to read, and in the bar at the bottom to edit. */}
       <AVPageHeaderBand {...header} showStatusActions={header.showStatusActions ?? !editing} />
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 px-8 pb-8 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        {/* The page's notice spans both columns, 16 above them, as Figma 12c places it. */}
+        {notices.length > 0 && (
+          <div className="flex min-w-0 flex-col gap-4 @4xl:col-span-2">
+            {notices.map((b, i) => (
+              <Banner key={i} {...b} />
+            ))}
+          </div>
+        )}
         <div className="flex min-w-0 flex-col gap-4">
           {(Array.isArray(banner) ? banner : banner ? [banner as BannerProps] : []).map((b, i) => (
             <Banner key={i} {...b} />

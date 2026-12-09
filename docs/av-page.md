@@ -88,6 +88,21 @@ Figma's `AV Was Rejected/Backlogged` page draws the page with a `Banner` the wid
 
 **Several at once:** pass a list, and they stack in its order, 16 apart, above the title. An AV initiated to other domains says so for each copy that was rejected or backlogged there ("…rejected in Development Domain", "…moved to the backlog in Content Domain").
 
+## A Super Admin in an inactive domain looks only
+
+When a domain is deactivated, a Super Admin can still open its pages and AVs, but nothing can be created, accepted, handed off or edited there until it is active again (decided 8 Dec 2026; Figma 12c). The page says so in its **`notice`**, a banner under the header across both columns:
+
+```tsx
+<AVPage
+  notice={inactiveDomainBanner({ domain: 'Product' })}   // "Product is inactive" + what that means
+  header={{ title: 'VCP-123', onBack, showStatusActions: false }}   // no status buttons, no ⋮ menu
+  comments={{ ...comments, readOnly: true }}             // no box, no Reply, Edit, Delete or reactions
+  …
+/>
+```
+
+And in the shell, the top bar's **Create Added Value** is a disabled `Button`. `notice` is for the page, not the AV; `banner` stays the AV's own (rejected, backlogged), at the top of the left column. Any other page in the domain shows the same banner under its title.
+
 ## It is controlled and holds no data
 
 It owns no state. The title, the cards, the comments and the status are the page's; this puts them in order.
@@ -99,6 +114,7 @@ It owns no state. The title, the cards, the comments and the status are the page
 | `mode` | `'view' \| 'edit'` | `view` | Reading or editing |
 | `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers: its contents come from `role` and `status`). The buttons and the menu show when reading, not when editing (`showStatusActions`). A Draft gets the menu without the buttons, by itself |
 | `banner` | `BannerProps \| BannerProps[]` | — | A notice above the title, the column's width: an AV that was rejected or backlogged says so, and why. `rejectedBanner()` and `backloggedBanner()` write the two the design draws. A list stacks them, in order |
+| `notice` | `BannerProps \| BannerProps[]` | — | A notice about the page, not the AV: under the header, across both columns. `inactiveDomainBanner()` writes the one for a Super Admin in an inactive domain. A list stacks them |
 | `title` | `{ reference?, value, onChange?, label?, placeholder?, error?, disabled?, parent? }` | — | `DescriptionCardTitle`'s states: editing with no `onChange` is read-only; `disabled` greys the field; `parent` marks a multipart child |
 | `description` | `{ problem?, solution?, deliverable?, 'desired-outcome'? }` | — | Each is `DescriptionSection`'s props without `type` |
 | `multipart` / `history` | `MultipartSectionProps` / `StatusHistoryProps` | — | `history` is for reading: an editing page never draws it, even if it is passed |
@@ -125,4 +141,5 @@ It owns no state. The title, the cards, the comments and the status are the page
 
 - Don't put role or status logic in the page: pass what applies, leave out what does not.
 - Don't draw the status buttons in both places.
+- Don't put a page's notice in `banner`. `banner` is about the AV and sits in the left column; `notice` is about the page and spans both.
 - Don't fetch inside the sections' props: pass data in, handle changes out.
