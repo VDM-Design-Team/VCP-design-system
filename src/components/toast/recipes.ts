@@ -72,6 +72,50 @@ export const changesNotSaved = (overrides: Partial<ToastOptions> = {}): ToastOpt
   ...overrides,
 });
 
+/**
+ * Why a move on the Kanban Board did not happen (Figma K19, K19b). The board moved the card when it was dropped;
+ * the server then refused, so the page puts the card back where the server says it is and raises the toast.
+ */
+export type NotMovedReason =
+  /** The save failed (the connection, the server). The card is back in `stage`. Retry sends the same move again. */
+  | { reason: 'not-saved'; stage: string; onRetry: () => void }
+  /** Someone else moved it first. The board shows it in `stage`, where it is now. No Retry: the move no longer fits. */
+  | { reason: 'moved-first'; stage: string }
+  /** It was deleted, so its card has left the board. */
+  | { reason: 'deleted' }
+  /** This person may no longer move it (taken off the Added Value, say). It stays in `stage`. */
+  | { reason: 'not-allowed'; stage: string };
+
+const NOT_MOVED = (reference: string, why: NotMovedReason): string => {
+  switch (why.reason) {
+    case 'not-saved':
+      return `${reference} stays in ${why.stage}. Check your connection, then try again.`;
+    case 'moved-first':
+      return `Someone else moved ${reference} to ${why.stage} first. The board now shows where it is.`;
+    case 'deleted':
+      return `${reference} was deleted, so its card has left the board.`;
+    case 'not-allowed':
+      return `You can no longer move ${reference}. It stays in ${why.stage}.`;
+  }
+};
+
+/**
+ * A move on the Kanban Board was refused: one title for every reason, and the message says why. Critical with no
+ * `duration`, so it is read out at once and stays until it is dismissed. Only a failed save has **Retry**; dragging
+ * the card again does the same. Access turned off and Cycles off are pages of their own, not this toast.
+ */
+export const addedValueNotMoved = (
+  reference: string,
+  why: NotMovedReason,
+  overrides: Partial<ToastOptions> = {},
+): ToastOptions => ({
+  tone: 'critical',
+  title: 'Added Value not moved',
+  description: NOT_MOVED(reference, why),
+  ...(why.reason === 'not-saved' ? { actionLabel: 'Retry', onAction: why.onRetry } : {}),
+  ...overrides,
+});
+
 /** Several Added Values were changed at once: "Status changed to Backlog for 2 Added Values." */
 export const bulkUpdated = (
   change: { property: string; value: string; count: number },

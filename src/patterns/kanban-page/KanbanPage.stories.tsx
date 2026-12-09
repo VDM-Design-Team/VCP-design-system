@@ -1,8 +1,9 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { ToastProvider, addedValueNotMoved, useToast } from '../../components/toast';
 import type { KanbanBoardCard, KanbanBoardColumn } from '../kanban-board';
-import { KanbanPage, type KanbanPageFilters, type KanbanPageState } from './KanbanPage';
+import { KanbanPage, type KanbanPageFilters, type KanbanPageProps, type KanbanPageState } from './KanbanPage';
 
 /* The Development stages, as the board frames draw them (K1): V2's nine. */
 const STAGES = [
@@ -91,8 +92,9 @@ const meta = {
       description: {
         component:
           'The Kanban Board page’s content: the title, the filter row with the cycle, and the board — or, while there ' +
-          'is nothing to show, an empty panel, the loading skeleton, or the error banner. It goes in `AppShell`’s ' +
-          '`page` slot. Kanban frames K1, K6–K11, decided 3 Dec 2026.',
+          'is nothing to show, an empty panel, the loading skeleton, or the error banner. With Cycles off the whole ' +
+          'page says so. It goes in `AppShell`’s `page` slot. Kanban frames K1, K6–K11 and K17 (decided 3 Dec 2026); ' +
+          'K19, K19b (a refused move) and K20 (Cycles off for a Super Admin), decided 9 Dec 2026.',
       },
     },
   },
@@ -113,7 +115,7 @@ const meta = {
     onPlanCycle: fn(),
   },
   argTypes: {
-    state: { control: 'radio', options: ['ready', 'loading', 'error', 'no-cycle', 'empty'] },
+    state: { control: 'radio', options: ['ready', 'loading', 'error', 'no-cycle', 'empty', 'cycles-off'] },
     filters: { control: false },
     board: { control: false },
   },
@@ -225,6 +227,175 @@ export const RetryKeepsFocus: Story = {
     await expect(area).toHaveFocus();
     await waitFor(() => expect(c.getByRole('heading', { name: 'To Do, 2 added values' })).toBeVisible());
     await expect(area).toHaveFocus();
+  },
+};
+
+/** Cycles is off for Development (K17), seen by an Admin or a User: the whole page says so, and there is no button. */
+export const CyclesOff: Story = {
+  args: { state: 'cycles-off' },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { level: 1, name: 'The Kanban Board is off' })).toBeVisible();
+    await expect(
+      c.getByText(
+        "Cycles is turned off for Development, and the board needs it. Your added values haven't changed. Ask a Super Admin if it should be on.",
+      ),
+    ).toBeVisible();
+    /* Only this: no page title, no filters, no board. */
+    await expect(c.getAllByRole('heading')).toHaveLength(1);
+    await expect(c.queryByRole('searchbox')).toBeNull();
+    await expect(c.queryByRole('button')).toBeNull();
+  },
+};
+
+/** The same for a Super Admin (K20), who can turn Cycles on: how, and Open Domain settings (Development › Modules). */
+export const CyclesOffSuperAdmin: Story = {
+  args: { state: 'cycles-off', onOpenDomainSettings: fn() },
+  play: async ({ args, canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('heading', { level: 1, name: 'The Kanban Board is off' })).toBeVisible();
+    await expect(
+      c.getByText(
+        "Cycles is turned off for Development, and the board needs it. Turn Cycles on in Development's Domain settings to bring the board back as it was.",
+      ),
+    ).toBeVisible();
+    await userEvent.click(c.getByRole('button', { name: 'Open Domain settings' }));
+    await expect(args.onOpenDomainSettings).toHaveBeenCalled();
+  },
+};
+
+/* Takes a card out of its stage and puts it last in `to`, with the moves it has from there. */
+const moveCard = (columns: readonly KanbanBoardColumn[], cardId: string, to: string): KanbanBoardColumn[] => {
+  const moving = columns.flatMap((c) => c.cards).find((c) => c.id === cardId);
+  if (!moving) return [...columns];
+  return columns.map((c) => {
+    const cards = c.cards.filter((x) => x.id !== cardId);
+    return { ...c, cards: c.id === to ? [...cards, { ...moving, moveTo: movesFrom(to) }] : cards };
+  });
+};
+const stageName = (id: string) => STAGES[ids.indexOf(id)];
+const READY_FOR_DEPLOY = ids[STAGES.indexOf('Ready for Deploy (For Merging)')];
+
+/* A page as the app writes it. The board moves the card when it is dropped; then the server answers, and here it
+   refuses the first time. `not-saved`: the save failed, the card goes back and Retry sends the move again (and it
+   saves). `moved-first`: someone else moved it to Ready for Deploy (For Merging) first, so the card goes there. */
+function RefusingPage({ refuse, ...args }: KanbanPageProps & { refuse: 'not-saved' | 'moved-first' }) {
+  const { toast } = useToast();
+  const [columns, setColumns] = React.useState<readonly KanbanBoardColumn[]>(COLUMNS);
+  const tries = React.useRef(0);
+
+  const save = (card: KanbanBoardCard, from: string, to: string) => {
+    window.setTimeout(() => {
+      tries.current += 1;
+      if (tries.current > 1) return;
+      if (refuse === 'moved-first') {
+        setColumns((cols) => moveCard(cols, card.id, READY_FOR_DEPLOY));
+        toast(addedValueNotMoved(card.reference, { reason: 'moved-first', stage: stageName(READY_FOR_DEPLOY) }));
+        return;
+      }
+      setColumns((cols) => moveCard(cols, card.id, from));
+      toast(
+        addedValueNotMoved(card.reference, {
+          reason: 'not-saved',
+          stage: stageName(from),
+          onRetry: () => {
+            setColumns((cols) => moveCard(cols, card.id, to));
+            save(card, from, to);
+            /* Retry's button goes with its toast: give focus to the card, where the move has put it. */
+            requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-kanban-card="${card.id}"]`)?.focus());
+          },
+        }),
+      );
+    }, 300);
+  };
+
+  return (
+    <KanbanPage
+      {...args}
+      board={{
+        ...args.board,
+        columns,
+        onMove: (cardId, to) => {
+          const from = columns.find((c) => c.cards.some((x) => x.id === cardId));
+          const card = from?.cards.find((x) => x.id === cardId);
+          if (!from || !card) return;
+          setColumns((cols) => moveCard(cols, cardId, to));
+          save(card, from.id, to);
+        },
+      }}
+    />
+  );
+}
+
+const withRefusals = (refuse: 'not-saved' | 'moved-first'): Story['render'] =>
+  function Render(args) {
+    return (
+      <ToastProvider>
+        <RefusingPage {...args} refuse={refuse} />
+      </ToastProvider>
+    );
+  };
+
+/* VCP-14262, in For QA, picked up with the keyboard and dropped on In QA. */
+const moveToInQa = async (canvasElement: HTMLElement) => {
+  const card = canvasElement.querySelector<HTMLElement>('[data-kanban-card="VCP-14262"]') as HTMLElement;
+  card.focus();
+  await userEvent.keyboard(' ');
+  await userEvent.keyboard('{ArrowRight}');
+  await userEvent.keyboard(' ');
+  await waitFor(() => expect(columnOf(document.activeElement)).toBe('in-qa'));
+};
+const columnOf = (el: Element | null) => el?.closest<HTMLElement>('[data-kanban-column]')?.dataset.kanbanColumn;
+const focusedCard = () => document.activeElement?.getAttribute('data-kanban-card');
+
+/**
+ * The save fails (K19): VCP-14262 goes back to For QA, focus with it, and a critical toast says so, with Retry. Retry
+ * sends the move again, and this time it saves.
+ */
+export const MoveNotSaved: Story = {
+  render: withRefusals('not-saved'),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const page = within(document.body);
+    await moveToInQa(canvasElement);
+    await waitFor(() => expect(page.getByText('Added Value not moved')).toBeVisible());
+    await expect(page.getByText('VCP-14262 stays in For QA. Check your connection, then try again.')).toBeVisible();
+    /* The card is back where it was, and still has focus. */
+    await waitFor(() => expect(columnOf(document.activeElement)).toBe('for-qa'));
+    await expect(focusedCard()).toBe('VCP-14262');
+    await expect(c.getByRole('heading', { name: 'For QA, 1 added value' })).toBeInTheDocument();
+    /* Retry: the move goes again, focus goes with the card, and it stays. */
+    await userEvent.click(page.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(columnOf(document.activeElement)).toBe('in-qa'));
+    await expect(focusedCard()).toBe('VCP-14262');
+    await waitFor(() => expect(page.queryByText('Added Value not moved')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await expect(c.getByRole('heading', { name: 'In QA, 1 added value' })).toBeInTheDocument();
+  },
+};
+
+/**
+ * Someone else moved it first (K19b): the board shows VCP-14262 where it is now, Ready for Deploy (For Merging), and
+ * both counts follow. The toast has no Retry: the move asked for no longer fits.
+ */
+export const MovedBySomeoneElseFirst: Story = {
+  render: withRefusals('moved-first'),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const page = within(document.body);
+    await moveToInQa(canvasElement);
+    await waitFor(() =>
+      expect(
+        page.getByText('Someone else moved VCP-14262 to Ready for Deploy (For Merging) first. The board now shows where it is.'),
+      ).toBeVisible(),
+    );
+    await expect(page.getByText('Added Value not moved')).toBeVisible();
+    await expect(page.queryByRole('button', { name: 'Retry' })).toBeNull();
+    await waitFor(() => expect(columnOf(document.activeElement)).toBe(READY_FOR_DEPLOY));
+    await expect(focusedCard()).toBe('VCP-14262');
+    await expect(c.getByRole('heading', { name: 'For QA, 0 added values' })).toBeInTheDocument();
+    await expect(c.getByRole('heading', { name: 'In QA, 0 added values' })).toBeInTheDocument();
+    await expect(c.getByRole('heading', { name: 'Ready for Deploy (For Merging), 1 added value' })).toBeInTheDocument();
   },
 };
 

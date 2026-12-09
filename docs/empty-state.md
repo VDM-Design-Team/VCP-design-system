@@ -34,7 +34,7 @@ whether that is really true.
 | `description` | `ReactNode` | — | Why, and what would fill it. Wraps at a 384 measure |
 | `icon` | `ReactNode` | — | Pass `<Icon name="…" size="lg" />`. The tile is `aria-hidden` — decorative |
 | `action` | `ReactNode` | — | The way forward — usually a `Button` (`secondary` reads right against the quiet text) |
-| `headingLevel` | `2 \| 3 \| 4` | `3` | The title's heading element. Same look at every level |
+| `headingLevel` | `1 \| 2 \| 3 \| 4` | `3` | The title's heading element. Same look at every level. `1` only when the empty state is the whole page, with no page title above it (the Kanban Board with Cycles off) |
 | `className` | `string` | — | Merged via `cn()` |
 | `ref` | `Ref<HTMLDivElement>` | — | The wrapping `<div>` |
 

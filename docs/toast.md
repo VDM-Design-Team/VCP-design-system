@@ -162,6 +162,7 @@ option (`toast(changesSaved({ duration: 10000 }))`).
 | `discarded(reference?)` | success | Draft discarded | "Added Value {reference} was discarded." (only when named) | A draft was thrown away on purpose | Default |
 | `undoDeletion(item, onUndo)` | info | "{Item} deleted" | — (an **Undo** action) | A deletion that can be brought back | `MIN_ACTION_TOAST_DURATION` (15s) |
 | `removedFromHandoffFlow()` | success | Removed from the flow | — | An AV was taken off its flow (`RemoveFromHandoffFlowModal`): a proposal cleared, or a flow under way ended | Default |
+| `addedValueNotMoved(reference, why)` | critical | Added Value not moved | `not-saved`: "{Reference} stays in {stage}. Check your connection, then try again." with **Retry** · `moved-first`: "Someone else moved {reference} to {stage} first. The board now shows where it is." · `deleted`: "{Reference} was deleted, so its card has left the board." · `not-allowed`: "You can no longer move {reference}. It stays in {stage}." | The server refused a move on the Kanban Board (Figma K19, K19b). The page has put the card where the server says it is | Stays until dismissed |
 
 **Tone follows what happened.** `critical` when something was stopped (a blocked
 Submit), `success` when something was done, `warning` when the user can carry on but

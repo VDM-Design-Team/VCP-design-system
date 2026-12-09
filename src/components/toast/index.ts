@@ -18,5 +18,6 @@ export {
   discarded,
   undoDeletion,
   removedFromHandoffFlow,
+  addedValueNotMoved,
 } from './recipes';
-export type { MissingInputKind } from './recipes';
+export type { MissingInputKind, NotMovedReason } from './recipes';

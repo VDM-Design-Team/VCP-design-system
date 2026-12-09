@@ -4,6 +4,7 @@ import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from 'story
 import { MIN_ACTION_TOAST_DURATION, Toast, type ToastTone } from './Toast';
 import { ToastProvider, ToastViewport, useToast } from './ToastProvider';
 import {
+  addedValueNotMoved,
   bulkUpdated,
   changesNotSaved,
   changesSaved,
@@ -882,6 +883,13 @@ function RecipeButtons() {
       <Button variant="secondary" size="sm" onClick={() => toast(removedFromHandoffFlow())}>
         Removed from flow
       </Button>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => toast(addedValueNotMoved('VCP-14262', { reason: 'not-saved', stage: 'For QA', onRetry: () => {} }))}
+      >
+        Not moved
+      </Button>
     </div>
   );
 }
@@ -921,6 +929,12 @@ export const Recipes: Story = {
     const missing = (await screen.findByText('Missing input', { selector: 'p' })).closest('[data-tone]');
     await expect(missing).toHaveAttribute('data-tone', 'critical');
     await expect(missing).toHaveAttribute('data-duration', '6000');
+    /* A refused move on the Kanban Board: critical, stays, and only a failed save offers Retry. */
+    await userEvent.click(canvas.getByRole('button', { name: 'Not moved' }));
+    const notMoved = (await screen.findByText('Added Value not moved', { selector: 'p' })).closest('[data-tone]');
+    await expect(notMoved).toHaveAttribute('data-tone', 'critical');
+    await expect(notMoved).not.toHaveAttribute('data-duration');
+    await expect(within(notMoved as HTMLElement).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   },
 };
 

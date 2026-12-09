@@ -14,7 +14,8 @@ import { cn } from '../../lib/cn';
  *
  * The heading is an `<h3>`. That is one level below a panel's own heading,
  * which is where this component sits in practice; if your outline differs,
- * `headingLevel` moves it without changing the look.
+ * `headingLevel` moves it without changing the look. `1` is for a page that is
+ * nothing but this (the Kanban Board with Cycles off): it is then the page's title.
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -33,8 +34,8 @@ export interface EmptyStateProps
   description?: React.ReactNode;
   /** The way forward — usually a `Button`. */
   action?: React.ReactNode;
-  /** Heading level of the title. Default `3` — one below a panel heading. */
-  headingLevel?: 2 | 3 | 4;
+  /** Heading level of the title. Default `3` — one below a panel heading. `1` when it is the whole page. */
+  headingLevel?: 1 | 2 | 3 | 4;
 }
 
 export const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
