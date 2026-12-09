@@ -131,8 +131,26 @@ every reason, so the board never writes its own wording:
 Access turned off (K18) and Cycles off (K17) are pages of their own, not this
 toast. Focus follows the card as it does after any move it did not make
 itself; if the card left the board, focus goes to the card that took its
-place, or to the stage. Story: `KanbanPage` → *Move not saved* and *Moved by
-someone else first*.
+place, or to the stage.
+
+**After Retry, the page moves focus.** Pressing Retry closes its toast, so
+the button that had focus is gone, and the board cannot tell (focus was
+outside it). In `onRetry`, change `columns` to send the card on again, then
+give it focus once it has landed. Each card is the focusable element with
+`data-kanban-card="<id>"`:
+
+```tsx
+onRetry: () => {
+  setColumns((cols) => moveCard(cols, card.id, to));
+  save(card, from, to);
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>(`[data-kanban-card="${card.id}"]`)?.focus(),
+  );
+},
+```
+
+Stories: `KanbanPage` → *Move Not Saved* (with Retry) and *Moved By Someone
+Else First*.
 
 ## Don't
 

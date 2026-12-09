@@ -97,7 +97,9 @@ after a failed save. See `KanbanBoard` → *When the server refuses a move*.
   column names. Cycles off has no page title, so "The Kanban Board is off" is
   the `h1`.
 - **A refused move's toast is critical**, so it is read out at once, and
-  focus stays on the card wherever it now is (see `KanbanBoard`).
+  focus stays on the card wherever it now is. After Retry the page gives the
+  card focus itself, since the toast's button has gone (see `KanbanBoard` →
+  *When the server refuses a move*).
 - Everything on the board itself is `KanbanBoard`'s (keyboard moves, the live
   region, focus after a move).
 
