@@ -15,7 +15,9 @@ async function chooseAction(scope: ReturnType<typeof within>, row: string, actio
 const rows = (...labels: string[]): DomainCardItem[] => labels.map((label) => ({ id: label, label }));
 
 const DOMAINS: TagManagementList = { id: 'domains', title: 'Domains', kind: 'domain', items: rows('Product', 'BESA Content', 'BESA Partner') };
-const GLOBAL: TagManagementList = { id: 'global-tags', title: 'Global Tags', items: rows('Bug', 'New Feature', 'Improvement') };
+/* The Super Admin's two lists every domain shares (AV VCP-14316, 8 Dec 2026): Projects (today's Global Tags, moved over) and Categories. */
+const PROJECTS: TagManagementList = { id: 'projects', title: 'Projects', noun: 'Project', items: rows('VCP', 'OfferPump', 'WHU', 'NT', 'CAF') };
+const CATEGORIES: TagManagementList = { id: 'categories', title: 'Categories', noun: 'Category', items: rows('Bug', 'Improvement', 'New Feature') };
 const DOMAIN_TAGS: TagManagementList = { id: 'domain-tags', title: 'Domain Tags', items: rows('General Design') };
 const ROLES: TagManagementList = { id: 'roles', title: 'Roles', noun: 'Role', items: rows('Product Designer', 'Senior Product Designer', 'Design Lead') };
 const STATUS: TagManagementList = {
@@ -31,11 +33,10 @@ const STATUS: TagManagementList = {
   ],
 };
 const ASSIGNEE_TYPES: TagManagementList = { id: 'assignee-types', title: 'Assignee Types', noun: 'Assignee Type', items: rows('Designer', 'Reviewer') };
-const PROJECTS: TagManagementList = { id: 'projects', title: 'Projects', noun: 'Project', items: rows('VCP', 'BESA', 'Design System') };
 
-/** Super Admin sees Domains and Global Tags; Product Admin the rest. Which lists show is the page's choice. */
-const SUPER_ADMIN = [DOMAINS, GLOBAL];
-const PRODUCT_ADMIN = [DOMAIN_TAGS, ROLES, STATUS, ASSIGNEE_TYPES, PROJECTS];
+/** Super Admin sees Domains, Projects and Categories; a domain's Admin (Product Admin here) the rest. Which lists show is the page's choice. */
+const SUPER_ADMIN = [DOMAINS, PROJECTS, CATEGORIES];
+const PRODUCT_ADMIN = [DOMAIN_TAGS, ROLES, STATUS, ASSIGNEE_TYPES];
 
 /** What a page does: it owns the lists and changes them when it is asked. */
 function Harness({ initial, request, ...props }: Omit<TagManagementProps, 'lists'> & { initial: readonly TagManagementList[]; request?: () => Promise<unknown> | void }) {
@@ -96,37 +97,38 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Super Admin: Domains and Global Tags. */
+/** Super Admin: Domains, Projects and Categories. */
 export const SuperAdmin: Story = {
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('heading', { name: 'Domains' })).toBeVisible();
-    await expect(c.getByRole('heading', { name: 'Global Tags' })).toBeVisible();
-    await expect(c.getAllByRole('button', { name: 'Add New' })).toHaveLength(2);
+    await expect(c.getByRole('heading', { name: 'Projects' })).toBeVisible();
+    await expect(c.getByRole('heading', { name: 'Categories' })).toBeVisible();
+    await expect(c.getAllByRole('button', { name: 'Add New' })).toHaveLength(3);
   },
 };
 
-/** Product Admin: the other five. The fourth and fifth wrap under the first three. */
+/** Product Admin: the other four, without Projects (only the Super Admin changes those). The fourth wraps under the first three. */
 export const ProductAdmin: Story = {
   args: { lists: PRODUCT_ADMIN },
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Domain Tags', 'Roles', 'Status', 'Assignee Types', 'Projects']);
+    await expect(c.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Domain Tags', 'Roles', 'Status', 'Assignee Types']);
   },
 };
 
-/** Add New opens "Add a new Tag"; the name is trimmed, the row appears, and focus is back on the button that opened it. */
-export const AddingATag: Story = {
+/** Add New opens "Add a new Category"; the name is trimmed, the row appears, and focus is back on the button that opened it. */
+export const AddingACategory: Story = {
   render: (args) => <Harness initial={args.lists} onAdd={fn()} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const card = within(c.getByRole('heading', { name: 'Global Tags' }).closest('section')!);
+    const card = within(c.getByRole('heading', { name: 'Categories' }).closest('section')!);
     const add = card.getByRole('button', { name: 'Add New' });
     await userEvent.click(add);
-    const dialog = await screen.findByRole('dialog', { name: 'Add a new Tag' });
-    await userEvent.type(within(dialog).getByLabelText('Tag Name'), '  Chore  ');
+    const dialog = await screen.findByRole('dialog', { name: 'Add a new Category' });
+    await userEvent.type(within(dialog).getByLabelText('Category Name'), '  Chore  ');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await expect(card.getByText('Chore')).toBeVisible();
@@ -176,13 +178,13 @@ export const AddingADomain: Story = {
 };
 
 /** Rename, in a row's ⋯ menu: the same form, starting as the current name. */
-export const RenamingATag: Story = {
+export const RenamingACategory: Story = {
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await chooseAction(c, 'Bug', 'Rename');
-    const dialog = await screen.findByRole('dialog', { name: 'Rename Tag' });
-    const name = within(dialog).getByLabelText('Tag Name');
+    const dialog = await screen.findByRole('dialog', { name: 'Rename Category' });
+    const name = within(dialog).getByLabelText('Category Name');
     await expect(name).toHaveValue('Bug');
     await userEvent.clear(name);
     await userEvent.type(name, 'Defect');
@@ -192,15 +194,15 @@ export const RenamingATag: Story = {
   },
 };
 
-/** A tag's delete asks first, with the system's confirmation. The row goes, and focus lands on the card's Add New, not nowhere. */
-export const DeletingATag: Story = {
+/** A category's delete asks first, with the system's confirmation. The row goes, and focus lands on the card's Add New, not nowhere. */
+export const DeletingACategory: Story = {
   render: (args) => <Harness initial={args.lists} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const card = within(c.getByRole('heading', { name: 'Global Tags' }).closest('section')!);
+    const card = within(c.getByRole('heading', { name: 'Categories' }).closest('section')!);
     await chooseAction(card, 'Bug', /Delete/);
-    const dialog = await screen.findByRole('alertdialog', { name: 'Are you sure you want to delete this tag?' });
-    await expect(within(dialog).getByRole('textbox', { name: 'Tag' })).toHaveValue('Bug');
+    const dialog = await screen.findByRole('alertdialog', { name: 'Are you sure you want to delete this category?' });
+    await expect(within(dialog).getByRole('textbox', { name: 'Category' })).toHaveValue('Bug');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(card.queryByText('Bug')).toBeNull());
     await waitFor(() => expect(card.getByRole('button', { name: 'Add New' })).toHaveFocus());
@@ -233,13 +235,13 @@ export const WhenTheRequestFails: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    const card = within(c.getByRole('heading', { name: 'Global Tags' }).closest('section')!);
+    const card = within(c.getByRole('heading', { name: 'Categories' }).closest('section')!);
     await userEvent.click(card.getByRole('button', { name: 'Add New' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add a new Tag' });
-    await userEvent.type(within(dialog).getByLabelText('Tag Name'), 'Chore');
+    const dialog = await screen.findByRole('dialog', { name: 'Add a new Category' });
+    await userEvent.type(within(dialog).getByLabelText('Category Name'), 'Chore');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Submit' })).toBeEnabled());
-    await expect(screen.getByRole('dialog', { name: 'Add a new Tag' })).toBeVisible();
+    await expect(screen.getByRole('dialog', { name: 'Add a new Category' })).toBeVisible();
     await expect(card.queryByText('Chore')).toBeNull();
   },
 };

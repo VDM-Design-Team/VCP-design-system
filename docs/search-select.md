@@ -142,6 +142,7 @@ nowhere. We kept the *name* and replaced the *design*: the old one is not coming
 | `clearable` | `boolean \| string` | — | One pick only: with a value, a ✕ before the caret empties the field (`onChange('')`) and gives focus back to it (Figma's Manage filters, `940:171256`). Named "Clear" and the field's `aria-label` ("Clear Assignee"), or the string you pass. A sibling of the trigger, never inside it |
 | `selectAll` | `boolean \| string` | — | `multiple` only: a first row, "Select all" (or the text given), that ticks every option that can be picked, or clears them once all are; mixed while some are. Disabled options keep their state. Hidden while a search is typed; not with `collapsibleGroups` |
 | `confirm` | `boolean` | — | `multiple` only: ticks are a draft behind a Clear all / Apply footer. `onChange` fires on Apply; Escape or a click away discards |
+| `onePerGroup` | `boolean` | — | `multiple` with grouped options: one pick in each group, no checkboxes, each pick closes the panel. See *One pick per group*. Not with `selectAll`, `confirm` or `collapsibleGroups` |
 | `applyLabel` / `clearLabel` | `string` | `Apply` / `Clear all` | — |
 | `placeholder` | `string` | `Select…` | Shown in the field while nothing is picked |
 | `emptyText` | `string` | `No matches` | What the panel says when there are no rows |
@@ -169,6 +170,21 @@ nowhere. We kept the *name* and replaced the *design*: the old one is not coming
 
 There is no built-in "clear" for a single pick. For "no one in particular" add an option that
 says so ("Anyone", "Unassigned") — it is then a choice the user can see.
+
+## One pick per group
+
+`onePerGroup`, for the AV's **Tags** field (AV VCP-14316, designed in Figma on 8 Dec 2026, `2357:23717`): one list in
+groups, one pick in each ("Category · pick one", "Domain Tags · optional").
+
+- **No checkboxes.** A box says "tick as many as you like"; here a group takes one. Each group's pick is the highlighted
+  row instead (`surface.brand-faint`, its words `text.brand-strong`, as Figma draws it), and it is still `aria-selected`.
+- **A pick closes the panel**, focus back on the field, and the field shows it as a tag. The next pick is a new opening
+  of the list, where search is still on (decided 8 Dec 2026: you see each tag land before choosing the next).
+- **A pick in a group replaces that group's pick.** The highlighted row again changes nothing; a pick goes by its tag's ✕.
+- **The picks keep the rows' order**, so a category picked after a domain tag still shows first.
+- The value is still a list (`multiple`): one entry per group that has a pick.
+
+Storybook: *Components/Forms/SearchSelect → One Per Group*; in use, *Patterns/DetailCard → New, choosing a Project and Tags*.
 
 ## Collapsible groups
 

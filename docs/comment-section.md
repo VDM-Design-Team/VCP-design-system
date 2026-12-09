@@ -77,6 +77,7 @@ toast, a message) in your own handler. The box only promises not to lose the tex
 | `onDelete` | `(id) => void` | — | Giving it shows Delete, on the user's own comments |
 | `onReact` | `(id, emoji) => void` | — | Giving it shows the reaction buttons. Fires for a pick and for a toggle; you decide what each means |
 | `getLink` | `(id) => string` | — | Giving it shows Copy Link |
+| `readOnly` | `boolean` | `false` | The comments can be read, not added to: no box, and no Reply, Edit, Delete or reactions, whatever handlers are given. Copy Link and the sort stay. For a Super Admin looking at an inactive domain (Figma 12c). Reactions already given are not shown, as without `onReact` |
 | `title` / `headingLevel` | `string` / `2 \| 3 \| 4` | `Comments` / `2` | The title is a real heading and names the section |
 | `sort` / `defaultSort` / `onSortChange` | `newest \| oldest` | uncontrolled, `newest` | Controlled if you give `sort` |
 | `defaultRepliesOpen` | `boolean` | `false` | Whether threads start open |

@@ -26,7 +26,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `filters` | `{ key, label, value, options, onChange, searchable?, searchPlaceholder?, className? }[]` | required | Each a quiet `Select` that hugs its longest option (`className` pins a width). With `searchable` it is a `SearchSelect` instead (a search box in its list, 19.5rem wide): the cycle's list is long. `label` names it for assistive tech ("Cycle", "Year", "Team") |
+| `filters` | `{ key, label, value, options, onChange, searchable?, searchPlaceholder?, className? }[]` | required | Each a quiet `Select` that hugs its selected value and never narrows past it (`className` pins a width). With `searchable` it is a `SearchSelect` instead (a search box in its list) that hugs its value the same way: the cycle's list is long, and every cycle label is the same length. `label` names it for assistive tech ("Cycle", "Year", "Team") |
 | `onReset` | `() => void` | — | Shows the reset button (tertiary) |
 | `resetLabel` | `string` | `Reset Filters` | |
 | `exportLabel` | `string` | — | Shows the export button (secondary, with a caret): "Export Cycle Report" |
@@ -55,7 +55,11 @@ It reports each choice (`onChange` per filter, `onReset`, `onExport`); the page 
 
 ## Layout
 
-A row, right-aligned, `space.8` apart, that wraps when the page is narrow instead of overflowing. **Every control is 36 high**, as Figma draws the row: the selects are `compact` (36), the buttons `sm` (36) and `DashboardTemplate`'s view switch beside the title `md` (36). A plain small select is 32, which is why the selects take the `compact` size. The selects are quiet (`emphasis="regular"`); **the selects hug their longest option** (capped at 20rem), so none carries empty space and the row stays short: at 1440 wide it fits beside the title and the view switch on one line. Pass a `className` width only to pin one.
+A row, right-aligned, `space.8` apart, that wraps when the page is narrow instead of overflowing. **Every control is 36 high**, as Figma draws the row: the selects are `compact` (36), the buttons `sm` (36) and `DashboardTemplate`'s view switch beside the title `md` (36). A plain small select is 32, which is why the selects take the `compact` size. The selects are quiet (`emphasis="regular"`); **every select hugs its selected value**, the plain ones (capped at 20rem) as the cycle does, so none carries empty space and the row stays short. Picking a longer value (a long team) widens its select; one rule for the whole row (8 Dec 2026). Pass a `className` width only to pin one.
+
+**Beside the title** (in `DashboardHeader`): when the title band is at least 68rem wide, which a 1440 screen gives with the rail open (1440 − 256 − 64 = 1120), the row stays on the title's line, 16 from the view switch. **A select never cuts its value**: each is exactly its selected value's width (measured by the browser, in its own font) and never squeezed below it. If the row doesn't fit (a long team picked), it **wraps under the title** rather than cutting anything. A narrower band wraps the row under the title, at full width, as before (decided 7 Dec 2026).
+
+**At 1440 it fits, on every system.** With the rail open the band is 1184 wide and the row fits on the title's line with about 10px to spare: the row at its smallest needs about 830px. That holds because `AppShell` draws no scrollbar (8 Dec 2026): a visible one (Windows, or a Mac with a mouse) took 15–17px, left about 825 beside the title, and wrapped the row even with "All Teams". The 68rem is the band's own width (a container query), not the screen's, so a collapsed rail counts. The `InTheApp` story shows it in `AppShell`, and `InTheAppLongTeam` the wrap; both check that every select's value shows in full. Under `npm test` both size the window to 1460 first (20 more than a 1440 screen: CI's browser lays the row out a little wider than a Mac does, and the row has only about 10 to spare at 1440): `InTheApp` then checks the one line, with no fallback, and `InTheAppLongTeam` that a long team still wraps. In the Storybook UI the one line is checked only once the band is at least 1184.
 
 ## Accessibility
 

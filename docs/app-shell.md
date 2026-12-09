@@ -140,6 +140,14 @@ parent (an `sr-only` label, most often) stays in it: placed against the
 document instead, it would sit below the window and make the whole page, rail
 and bar included, scroll.
 
+**The page draws no scrollbar**, as Figma draws none (8 Dec 2026). A visible
+one (Windows, or a Mac with a mouse) takes 15–17 off the page's width, which
+is the room the dashboard's filters need to stay beside its title at 1440; a
+Mac's overlay scrollbars take none, so without this the same page laid out
+differently on the two. The page still scrolls by wheel, trackpad, touch and
+keyboard. `LongPage` checks that the scroll region scrolls and that no
+scrollbar takes its width.
+
 The export's fixed 390-wide detail column is left out. No page in the pages
 file draws one. It can be added when one does, as a second slot.
 
@@ -168,7 +176,9 @@ file draws one. It can be added when one does, as a second slot.
   keys once it has focus; Tab into anything inside it and the browser scrolls
   that into view too. It is a group rather than a `region` landmark on
   purpose: a landmark there would nest `main` and the footer inside it and
-  demote both. (Found by the story tests, 10 Sep 2026.)
+  demote both. (Found by the story tests, 10 Sep 2026.) With no scrollbar
+  drawn, this focus is also what lets someone without a wheel or trackpad
+  scroll the page.
 - **Desktop only, as the design is.** There is no mobile frame in
   `Page_Template`. The narrow-width answer today is the collapsed rail; a
   drawer is a design call, not a default to invent.
