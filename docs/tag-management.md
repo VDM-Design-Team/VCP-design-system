@@ -88,8 +88,10 @@ and Settings first on a domain's. A pencil and a bin on every row, and a gear on
 
 ## Layout
 
-Cards sit in a grid: one column on a phone, two from a card width of 48rem, three from 72rem, 12 apart (Figma: three 420 wide, 12 apart). Cards in a row are
-the same height. It responds to its own width, not the screen's, so it fits wherever the tab is placed.
+Cards sit in a grid: one column on a phone, two from a width of 48rem, three from 64rem, 12 apart (Figma: three 420 wide, 12 apart). Cards in a row are
+the same height. A 1440 window less the 256 sidebar and the page's 32 sides leaves 70rem, so the Domains page shows its three lists in one row there, as
+Figma's `2357:26455` does; a long address is cut with "…" in a narrower card (`DomainItem`). Three began at 72rem until 9 Dec 2026, which put Categories
+on a second row at 1440. It responds to its own width, not the screen's, so it fits wherever the tab is placed.
 
 ## Differences from Figma, on purpose
 
