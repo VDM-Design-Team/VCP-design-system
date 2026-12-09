@@ -133,6 +133,38 @@ const withoutHidden = (nav: readonly SidebarNavItem[], hidden?: readonly string[
   });
 };
 
+/* The Admin rail a User's given rows take their place from: a Development User's is Admin Dev's. */
+const GIVEN_FROM: Partial<Record<SidebarUserType, SidebarUserType>> = { user: 'admin', 'user-dev': 'admin-dev' };
+
+/* Adds the rows Page access gives this person, each where the Admin rail has it: just after the nearest row above it
+   there that this rail has too. A given sub-row brings its group holding only what was given, and the group takes in
+   any row of this rail that is one of its own pages, so a User's Holiday Registry moves into Planning and no page is
+   listed twice. A key the Admin rail doesn't have, or a row this rail has already, changes nothing (decided
+   9 Dec 2026; Figma 13e). */
+const withGiven = (
+  nav: readonly SidebarNavItem[],
+  given: readonly string[] | undefined,
+  admin: readonly SidebarNavItem[] | undefined,
+): readonly SidebarNavItem[] => {
+  if (!given?.length || !admin) return nav;
+  let out = [...nav];
+  const has = (key: string) => out.some((row) => row.key === key);
+  admin.forEach((row, i) => {
+    if (has(row.key)) return;
+    let add: SidebarNavItem | undefined;
+    if (given.includes(row.key)) add = row;
+    else if (row.items && row.items.some((sub) => sub.key !== undefined && given.includes(sub.key))) {
+      add = { ...row, items: row.items.filter((sub) => sub.key !== undefined && (given.includes(sub.key) || has(sub.key))) };
+    }
+    if (!add) return;
+    const own = new Set(add.items?.map((sub) => sub.key));
+    out = out.filter((r) => !own.has(r.key));
+    const above = admin.slice(0, i).reverse().find((r) => has(r.key));
+    out.splice(above ? out.findIndex((r) => r.key === above.key) + 1 : 0, 0, add);
+  });
+  return out;
+};
+
 export interface SidebarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Which rail the design draws. Ignored when `items` is given. */
   userType?: SidebarUserType;
@@ -145,6 +177,14 @@ export interface SidebarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
    * to `items` as well.
    */
   hiddenRows?: readonly string[];
+  /**
+   * Keys of the Admin rows Page access gives this domain's Users: `'manage'` for Manage AVs, or a Planning page
+   * (`'planning/planning-list'`, `'planning/gantt-chart'`). Each comes in where the Admin rail has it (Admin Dev's for
+   * `user-dev`): Planning and Manage after Kanban Board. A given Planning page brings the Planning group with only what
+   * was given, and the User's own Holiday Registry row moves into it (decided 9 Dec 2026; Figma 13e). For the `user` and
+   * `user-dev` rails only; ignored with `items`. `hiddenRows` still wins.
+   */
+  givenRows?: readonly string[];
   /**
    * The `key` of the current row — a top-level row (`'drafts'`) or a sub-row
    * (`'planning/gantt-chart'`). A sub-row's group starts open.
@@ -186,6 +226,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
       userType = 'user',
       items,
       hiddenRows,
+      givenRows,
       active,
       defaultOpen,
       onNavigate,
@@ -201,7 +242,11 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
     },
     ref,
   ) => {
-    const nav = withoutHidden(items ?? NAV_BY_USER_TYPE[userType], hiddenRows);
+    const givenFrom = GIVEN_FROM[userType];
+    const nav = withoutHidden(
+      items ?? withGiven(NAV_BY_USER_TYPE[userType], givenRows, givenFrom && NAV_BY_USER_TYPE[givenFrom]),
+      hiddenRows,
+    );
 
     const renderItem = (item: SidebarNavItem) => {
       /* A keyed sub-row is a destination like a top-level row: the rail reports

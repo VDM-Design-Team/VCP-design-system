@@ -297,6 +297,78 @@ export const GroupOff: Story = {
   },
 };
 
+/* The rows of the main nav, top to bottom, as a reader meets them (a closed group's rows are hidden). */
+const rowNames = (canvasElement: HTMLElement) =>
+  within(within(canvasElement).getByRole('navigation', { name: 'Main' }))
+    .getAllByRole('button')
+    .map((row) => row.textContent?.trim());
+
+/**
+ * Page access gives Development's Users two Admin pages, Manage AVs and Planning List (Figma 13e). Each row comes in
+ * where the Admin Dev rail has it: Planning after Kanban Board, then Manage. Planning holds only what was given, plus
+ * Holiday Registry, which moves in from its own row so the page isn't listed twice. Gantt Chart wasn't given.
+ */
+export const GivenPages: Story = {
+  args: {
+    userType: 'user-dev',
+    active: 'planning/planning-list',
+    givenRows: ['manage', 'planning/planning-list'],
+    showDomainSelector: true,
+    domain: 'Development',
+    domains: ['Product', 'Development'],
+  },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    const rail = within(canvasElement);
+    await expect(rowNames(canvasElement)).toEqual([
+      'Dashboard',
+      'My Values',
+      'Kanban Board',
+      'Planning',
+      'Planning List',
+      'Holiday Registry',
+      'Manage',
+      'Assigned',
+      'Drafts',
+      'Task Log Trail',
+      'Archive',
+    ]);
+    await expect(rail.getByRole('button', { name: 'Planning List' })).toHaveAttribute('aria-current', 'page');
+    await expect(rail.getAllByRole('button', { name: 'Holiday Registry' })).toHaveLength(1);
+    await expect(rail.queryByRole('button', { name: 'Gantt Chart' })).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * Given Manage AVs alone, a User gets Manage where the Admin rail has it, after My Values. Without a Planning page their
+ * Holiday Registry keeps its own row.
+ */
+export const GivenManageOnly: Story = {
+  args: { userType: 'user', active: 'manage', givenRows: ['manage'] },
+  render: (args) => (
+    <Stage>
+      <Sidebar {...args} />
+    </Stage>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(rowNames(canvasElement)).toEqual([
+      'Dashboard',
+      'My Values',
+      'Manage',
+      'Assigned',
+      'Drafts',
+      'Task Log Trail',
+      'Holiday Registry',
+      'Archive',
+    ]);
+    await expect(within(canvasElement).getByRole('button', { name: 'Manage' })).toHaveAttribute('aria-current', 'page');
+  },
+};
+
 /**
  * The domain switcher. **Off by default**, matching the design, where it sits
  * in the rail as a hidden layer rather than as part of the default variant.

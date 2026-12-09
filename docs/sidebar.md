@@ -36,6 +36,7 @@ this list drifts, and fails a pattern composing fewer than two pieces.
 | `userType` | `SidebarUserType` | `'user'` | Which rail the design draws. Ignored when `items` is given |
 | `items` | `SidebarNavItem[]` | — | Override the nav set, for a rail the design hasn't drawn |
 | `hiddenRows` | `string[]` | — | Keys of the rows this person can't open here (Page access, or a module that's off). Each is left out; a group with no rows left goes too. See below |
+| `givenRows` | `string[]` | — | Keys of the Admin rows Page access gives a domain's Users (`'manage'`, `'planning/planning-list'`, `'planning/gantt-chart'`). Each comes in where the Admin rail has it. `user` and `user-dev` only; ignored with `items`. See below |
 | `active` | `string` | — | The `key` of the current row — top-level (`'drafts'`) or a sub-row (`'planning/gantt-chart'`). A sub-row's group starts open in the expanded rail |
 | `defaultOpen` | `string[]` | — | Keys of rows with sub-items that start open — `'archive'`, `'planning'` |
 | `onNavigate` | `(key: string) => void` | — | A row press, for rows without an `href`: a top-level row's key, or a sub-row's (`'archive/completed'`) |
@@ -139,8 +140,22 @@ is the app's, not the rail's:
 - **With the Dashboard off**, signing in, switching to the domain and the logo open My Values, its first row.
 - **A change shows at the person's next request**: the rail isn't redrawn under them while they are on a page.
 
-A User given a page that only the Admins' rails draw (Manage, Planning's pages) gets its row too. Where it goes in the
-User rail isn't drawn yet, so for now it comes through `items`.
+## Rows a User is given
+
+Page access can give a domain's Users a page that only the Admins' rails draw: Manage AVs, or a Planning page. Pass
+`givenRows` those keys, and each row comes in **where the Admin rail has it** (decided 9 Dec 2026; VCP Pages - Flows,
+Domain settings 13e). A Development User's rail takes its places from Admin Dev's, a User's from Admin's:
+
+- **Each row goes just after the nearest row above it in the Admin rail that the User rail has too.** Given Manage AVs and
+  Planning List in Development, Planning comes after Kanban Board, then Manage; the rest keeps its order.
+- **A Planning page brings the Planning group with only what was given.** Planning List given, Gantt Chart not: Planning
+  holds Planning List, and not Gantt Chart.
+- **The group takes in the User's own Holiday Registry row**, so the page is listed once, inside Planning. Without a
+  given Planning page, Holiday Registry keeps its own row.
+- A key the Admin rail doesn't have, or a row the User rail has already, changes nothing.
+
+`hiddenRows` still applies after it, so a page that is both given and off stays out. `givenRows` is for the `user` and
+`user-dev` rails; an `items` override is already the whole list, so it is ignored there.
 
 ## Collapsed
 
@@ -211,6 +226,8 @@ The trigger is then named "Choose a domain. No domain chosen": the words it show
   item.
 - **Don't grey out a row that's off, or leave it to refuse on press.** Pass it
   in `hiddenRows`: the rail shows only what opens.
+- **Don't hand-build a User's rail through `items` to add a page they were
+  given.** Pass it in `givenRows`, and it goes where the Admin rail has it.
 - **Don't wrap the whole rail in a `<nav>` yourself** — it already is one, and
   nesting landmarks makes both harder to navigate.
 - **Don't render it without `AppShell`** — the rail assumes a
