@@ -142,7 +142,7 @@ Figma's `Product_Passed_AV` (the BESA Passed seal until 10 Dec 2026; `besaPassed
 Two colour decisions (17 November 2026):
 
 - **Backlogged is grey, not Figma's green.** Figma draws the Backlogged glyph in the seal's green. Here it takes the grey of the Backlog status tag and of the header hints, so green in a row means Product Passed and nothing else. A recorded difference from Figma; Figma's `Backlogged_AV_Indicator` follows the code.
-- **The seal keeps Figma's green.** It is the green of the toast and banner glyphs (`accent.success.outline.border`), 2.2:1 on white in the light theme, under the 3:1 a glyph that stands alone should clear. Kept as a known exception: the tooltip and the control's name both say "BESA Passed". Dark is 4.5:1.
+- **The seal keeps Figma's green.** It is the green of the toast and banner glyphs (`accent.success.outline.border`), 2.2:1 on white in the light theme, under the 3:1 a glyph that stands alone should clear. Kept as a known exception: the tooltip and the control's name both say "Product Passed". Dark is 4.5:1.
  The table does not decide which AVs are rejected or backlogged, or where the reason comes from: pass what the AV carries.
 
 ### The flow tag
