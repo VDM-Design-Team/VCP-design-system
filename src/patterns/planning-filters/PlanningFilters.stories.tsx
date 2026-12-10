@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The row above the Planning list: search, status, priority, Reset and View Cycle. Only what that page needs — ' +
+          'The row above the Planning list: search, status, priority, Reset and View Cycles. Only what that page needs — ' +
           'the library’s larger filter bar (tags, period, users, a Filters toggle) is a separate piece. The bar holds no ' +
           'state: `value` in, `onChange` out.',
       },
@@ -105,7 +105,7 @@ export const UsingIt: Story = {
     await expect(args.onReset).toHaveBeenCalledTimes(1);
     await expect(canvas.getByRole('searchbox')).toHaveValue('');
 
-    await userEvent.click(canvas.getByRole('button', { name: 'View Cycle' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'View Cycles' }));
     await expect(args.onViewCycle).toHaveBeenCalledTimes(1);
   },
 };
