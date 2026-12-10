@@ -104,7 +104,7 @@ Not built here: **UI Changes** (the Modify / New UI / No UI section) is not want
 | `readOnly` | `DetailCardField[]` | — | Editing and new: fields shown but locked — the dropdowns and dates in the list can't be opened or changed. A multipart part's edit page locks Project, Tags, Type and Urgency, the fields it takes from its parent (Figma `1404:132644`). `'tags'` or `'category'` locks the whole Tags field |
 | `viewers` | `ViewersPickerProps` | — | The viewers pill on the read cards, with its hover list and its picker to add and remove people (see `docs/viewers-picker.md`) |
 | `viewerCount`, `onViewers` | `number`, `() => void` | — | Just the bare pill and a press, for a page with no list yet. `viewers` wins when both are given |
-| `lockAssignees` | `boolean` | when `initiatedTo` is set | Editing: the Assignee **+** is dimmed and explains why (see *Assignee availability*). Defaults on for an AV with `initiatedTo` |
+| `lockAssignees` | `boolean \| string` | when `initiatedTo` is set | Editing: the Assignee **+** is dimmed and explains why (see *Assignee availability*). Defaults on for an AV with `initiatedTo`, which locks only adding. A sentence instead locks the whole field for that reason: the **+** says it, and the chips have no pencil and no ✕ (`PROJECT_MANAGER_ASSIGNEES_LOCKED`) |
 | `dueSoonWithinDays` | `number` | `3` | Due dates this near or nearer read as due soon |
 | `className`, `ref`, rest | | | On the `<section>` |
 
@@ -166,7 +166,8 @@ Give a person in `options.people` an `availability` (`'available' | 'busy' | 'un
 | **A busy person picked** | Amber edge and "This assignee is busy during the selected dates, but can still be assigned." Add or Save stays on |
 | **An unavailable person picked** | Red edge and "This assignee is not available during the selected dates and cannot be assigned." Add or Save is off |
 | **Dates change after people were added** | Each chip that is now busy or unavailable takes the warning's colour on its **edge** (amber or red) and says so under it, **by name**: "Jane Doe is busy during the selected dates, but can still be assigned." The chip still hugs its content; only the note sits under it |
-| **An initiated AV** (it has `initiatedTo`) | The Assignee **+** is dimmed (`aria-disabled`, still focusable) with a tooltip: "Assignees can't be added to an initiated Added Value. Assign them on its domain copy instead." Set `lockAssignees` to force it either way |
+| **An initiated AV** (it has `initiatedTo`) | The Assignee **+** is dimmed (`aria-disabled`, still focusable) with a tooltip: "Assignees can't be added to an initiated Added Value. Assign them on its domain copy instead." Set `lockAssignees` to force it either way. Its chips can still be edited and removed |
+| **A Project Manager without *Assign and remove people*** (an AV they didn't raise; decided 9 Dec 2026, Figma Note · 12) | `lockAssignees={PROJECT_MANAGER_ASSIGNEES_LOCKED}`: the **+** is dimmed the same way, with "Project Managers can't add or remove assignees here. Ask an Admin.", and the chips show who is on it with no pencil and no ✕. A pencil can change the person, so it is locked too. The Initiator field is not part of the lock |
 
 Submitting with an unavailable assignee still on the card is the page's to refuse: show its "Unavailable Assignee" toast. The card marks the chip; it does not block `onChange`.
 
@@ -222,3 +223,4 @@ design locks them.
 - **Don't compute the due-soon colour on the page.** Pass the date; the card does it.
 - **Don't give an AV several projects, or a category of its own row.** One Project; the category is the Tags field's first group.
 - **Don't require a domain tag.** Only the Project and the Category stop a Submit.
+- **Don't write a lock's reason at the call site.** A Project Manager's comes from `PROJECT_MANAGER_ASSIGNEES_LOCKED`; an initiated AV's is the card's own.

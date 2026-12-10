@@ -71,7 +71,7 @@ It is **controlled for the saved rights and holds only the draft**. The app owns
 | **Saved** | Pass the new `rights`, and show `toast(changesSaved())`, "Changes saved". The draft now matches, so the count goes to none |
 | **The save fails** | Leave `rights` alone, so the edits stay, reject the promise, and show `toast(changesNotSaved())` |
 | The rail, with changes unsaved | From `onDirtyChange(true, n)`: ask `ConfirmModal` with `confirmations.leavePage()`. Confirm leaves (the edits go); Cancel stays |
-| What a Project Manager is offered | Follows the saved rights, by the same ids: their bulk bar (`PROJECT_MANAGER_BULK_RIGHTS`), their AV page (`PROJECT_MANAGER_AV_RIGHTS`; see `docs/status-progression.md` and `docs/detail-card-menu.md`) |
+| What a Project Manager is offered | Follows the saved rights, by the same ids: their bulk bar (`PROJECT_MANAGER_BULK_RIGHTS`), their AV page (`PROJECT_MANAGER_AV_RIGHTS`; see `docs/status-progression.md` and `docs/detail-card-menu.md`). Without *Assign and remove people*, the edit page's Assignee is locked with `PROJECT_MANAGER_ASSIGNEES_LOCKED` (see `docs/detail-card.md`) |
 
 ```tsx
 <AppShell
