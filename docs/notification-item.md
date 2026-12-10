@@ -85,6 +85,14 @@ themselves.**
 | `flow-arrived` | Initiator(s) | Yes | The step's own stages, before Handoff | A step that isn't the flow's last was handed off: its AV is Completed and the System copied it to the next domain, Pending (decided 2 Dec 2026). The actor is whoever handed it off |
 | `flow-stopped` | Initiator(s) | Yes | Pending | The next domain's Admin rejected its step, so the flow stopped there, on every AV on it; reopening resumes it. Nobody stops a flow on purpose (decided 3 Dec 2026) |
 
+A **Project Manager** (VCP v2; decided 9 and 10 Dec 2026, Figma's Project Manager section, Note · 14)
+gets an Admin's rows on the Added Values of the projects they manage, each only while the right
+behind it is on (`PROJECT_MANAGER_RIGHTS`): `pending`, and the `discarded` it turns into, with
+*Accept or reject pending AVs*; `handoff`, `completed` and `rejected` (from Review) with *Accept or
+reject a handoff*; `backlog` with *Move to Backlog or Pending, reopen rejected AVs*. The last three have
+no red dot, as for an Admin. On every other Added Value they are told only what a User is. What reaches
+them as an initiator, an assignee, a viewer or in comments is theirs whatever the rights.
+
 Both `rejected` rows use the same sentence for now. `updated` and `rejected-feedback` are not in that document.
 
 ## Props

@@ -53,7 +53,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 |---|---|
 | `search`, `onSearchChange` | The search field |
 | `cycle` (`options`, `value`, `onChange`) | The cycle in the **top row**, before Reset Filters, with its dates and a calendar: always shown |
-| `users` | Assignee and Team, first. An Admin's: **leave it out for a User** (K11), who gets Urgency and Tags only |
+| `users` | Assignee and Team, first. An Admin's, and a Project Manager's, whose board has their projects' cards (Figma Note · 13): **leave it out for a User** (K11), who gets Urgency and Tags only |
 | `urgency` | `FilterBar`'s priority field, labelled "Urgency" |
 | `tags` | Tags |
 | `onReset`, `filtersOpen`, `defaultFiltersOpen`, `onFiltersOpenChange` | As `FilterBar`'s. The fields start open, as K1 draws them |
