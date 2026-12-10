@@ -65,6 +65,16 @@ Do to Confirmed Prod) may go to any other stage of the chain. Handoff is
 reached from the AV's page, not the board. A Handoff card goes on only to
 Completed, through the review. A Completed card does not move.
 
+A **Project Manager** (VCP v2, decided 10 Dec 2026, Figma's Project Manager
+section, Note · 13) has an Admin's moves on the cards of the projects they
+manage, each only while its right is on: the right
+`PROJECT_MANAGER_AV_RIGHTS.progression` gives the AV page's buttons on the
+card's status (To Do, In Progress and the steps: *Move stages without being
+assigned, or skip one*; Handoff → Completed: *Accept or reject a handoff*).
+`canEdit` and `canDelete` follow its `menu.edit` and `menu.delete`. Without
+the right, a card they are assigned to moves as a User's; every other card
+is theirs as a User's.
+
 **It is controlled and holds no data.** `onMove` is a wish: the page moves
 the card by changing `columns`. When a move needs a step first (Handoff →
 Completed opens the review dialog, K3/K4), the page opens it and returns
