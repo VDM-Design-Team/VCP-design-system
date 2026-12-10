@@ -35,6 +35,8 @@ import { UrgencyTag, type AVUrgency } from '../../components/urgency-tag';
  * - **Some go onto a flow** (`accept-pending`, `proposedFlows`, decided 7 Dec 2026, Figma VCP Pages - Flows, 08): each Added Value whose initiator proposed a flow is accepted onto it, as accepting it alone
  *   would by default, and one line under the field says so: "2 go onto the flow their initiator chose. To change a flow, or keep one in Development, accept that Added Value on its own."
  *   The dialog changes nothing about it: the page accepts each one onto its own proposed flow.
+ *   **For a Project Manager without *Choose or change an AV's Handoff Flow*** (`proposedFlows.canChange: false`, decided 10 Dec 2026, Figma's Project Manager section, Note · 11),
+ *   the line says only where they go ("2 go onto the flow their initiator chose."): accepting one alone asks them nothing about its flow either.
  * - **The list is collapsed until asked for** (`defaultExpanded`); each line is the reference and the title, cut with "…". **A reference with an `href` is a blue link that opens the Added Value in a new tab**; without one it is plain grey text. Everything resets each time it opens.
  *
  * Every class below resolves to a design token from the VCP Figma variables. If you need a value that isn't here, add the
@@ -101,8 +103,11 @@ export type BulkActionConfirmModalProps = BaseProps &
         /**
          * How many of the selected Added Values have a flow their initiator proposed, and the name of the domain accepting them ("Development"). Each goes onto its proposed
          * flow, and a line under the field says so. Leave it out, or give 0, when none has one.
+         *
+         * `canChange: false` drops the line's second sentence, the way to change a flow: for a Project Manager without *Choose or change an AV's Handoff Flow*
+         * (`PROJECT_MANAGER_AV_RIGHTS.page.flow`), who can't change one by accepting it alone either. Default `true`.
          */
-        proposedFlows?: { count: number; domain: string };
+        proposedFlows?: { count: number; domain: string; canChange?: boolean };
         onConfirm: (choice: BulkChoice<boolean> | null) => void;
       }
     | {
@@ -121,11 +126,17 @@ const HELPER = 'This will be applied to all selected Added Values unless overrid
 
 const plural = (n: number) => `${n} Added Value${n === 1 ? '' : 's'}`;
 
-/** The line for the Added Values that go onto their initiator's proposed flow (Figma 08 draws the plural). */
-const flowLineFor = (count: number, domain: string): string =>
-  count === 1
-    ? `1 goes onto the flow its initiator chose. To change the flow, or keep it in ${domain}, accept that Added Value on its own.`
-    : `${count} go onto the flow their initiator chose. To change a flow, or keep one in ${domain}, accept that Added Value on its own.`;
+/**
+ * The line for the Added Values that go onto their initiator's proposed flow (Figma 08 draws the plural). Without `canChange`, where they go and nothing
+ * more: there is no way for them to change it (decided 10 Dec 2026).
+ */
+const flowLineFor = (count: number, domain: string, canChange = true): string => {
+  const where = count === 1 ? '1 goes onto the flow its initiator chose.' : `${count} go onto the flow their initiator chose.`;
+  if (!canChange) return where;
+  return count === 1
+    ? `${where} To change the flow, or keep it in ${domain}, accept that Added Value on its own.`
+    : `${where} To change a flow, or keep one in ${domain}, accept that Added Value on its own.`;
+};
 
 const titleFor = (props: BulkActionConfirmModalProps, n: number): string => {
   switch (props.action) {
@@ -318,7 +329,7 @@ export function BulkActionConfirmModal(props: BulkActionConfirmModalProps) {
   /* Accepting Pending ones: the line for those that go onto their initiator's proposed flow, 12 under the field, as Figma 08 draws it. */
   const flowLine =
     props.action === 'accept-pending' && props.proposedFlows && props.proposedFlows.count > 0 ? (
-      <p className="m-0 text-caption-md-regular text-text-tertiary">{flowLineFor(props.proposedFlows.count, props.proposedFlows.domain)}</p>
+      <p className="m-0 text-caption-md-regular text-text-tertiary">{flowLineFor(props.proposedFlows.count, props.proposedFlows.domain, props.proposedFlows.canChange)}</p>
     ) : null;
 
   const states = spec?.kind === 'check' ? effectiveAll() : [];

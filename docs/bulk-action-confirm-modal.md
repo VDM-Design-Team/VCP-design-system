@@ -68,10 +68,16 @@ helper's style, 12 below it:
 |---|---|
 | `{ count: 2, domain: 'Development' }` | "2 go onto the flow their initiator chose. To change a flow, or keep one in Development, accept that Added Value on its own." |
 | `{ count: 1, domain: 'Product' }` | "1 goes onto the flow its initiator chose. To change the flow, or keep it in Product, accept that Added Value on its own." |
+| `{ count: 2, domain: 'Development', canChange: false }` | "2 go onto the flow their initiator chose." |
 | left out, or `count: 0` | No line |
 
 Outside `development` there is no field, so the line is all the dialog says above the list. **The dialog changes nothing about the flows**: it only says what Confirm does. The page accepts
 each one onto its own proposed flow, and the toast says where they went.
+
+**A Project Manager without *Choose or change an AV's Handoff Flow*** (decided 10 December 2026, Figma's Project Manager section, Note · 11) gets
+`canChange: false`, from `PROJECT_MANAGER_AV_RIGHTS.page.flow`: the line says only where they go. Its second sentence would send them to accept one
+alone, and there they get no flow question either (`AcceptPendingAVModal` without `flow`), so they can't change it. With the right on, they get the
+Admin's line.
 
 ## Props
 
@@ -81,7 +87,7 @@ each one onto its own proposed flow, and the toast says where they went.
 | `action` | see above | required | Decides everything shown |
 | `items` | `{ ref, title }[]` | required | The selected Added Values |
 | `value` / `domain` / `reasons` | | by action | See the table |
-| `proposedFlows` | `{ count: number; domain: string }` | — | `accept-pending` only: how many have a flow their initiator proposed, and the name of the domain accepting them. Draws the line above |
+| `proposedFlows` | `{ count: number; domain: string; canChange?: boolean }` | — | `accept-pending` only: how many have a flow their initiator proposed, and the name of the domain accepting them. Draws the line above. `canChange: false` (a Project Manager without the flow right) keeps only its first sentence; default `true` |
 | `onConfirm` | by action | required | The page's cue to make the change, then close, and say so (a toast, or `BulkActionFailedModal`) |
 | `items[].href` | `string` | — | Makes that reference a blue link that opens the Added Value in a new tab; without it the reference is plain grey text |
 | `defaultExpanded` | `boolean` | `false` | Open the list at first. Each time the dialog opens, everything starts again |
@@ -106,3 +112,4 @@ Collapsed until asked for (a disclosure button, `aria-expanded`). Each line is t
 - **Don't build the fields yourself.** Pass the `action`.
 - **Don't make the change in `onClose`.**
 - **Don't offer a flow choice per Added Value.** A bulk Accept takes each one's proposed flow; to change one, or keep it in the domain, that Added Value is accepted on its own (`AcceptPendingAVModal`).
+- **Don't tell a Project Manager who can't choose flows how to change one.** Pass `canChange: false` when `PROJECT_MANAGER_AV_RIGHTS.page.flow` is off for them.
