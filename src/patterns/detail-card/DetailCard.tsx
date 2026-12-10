@@ -197,9 +197,13 @@ export interface DetailCardProps
   readOnly?: readonly DetailCardField[];
   /**
    * Editing: the assignees can't be added to. The + beside Assignee is disabled and says why on hover and focus. Left out, it follows the AV: one that was initiated to another domain
-   * (it has `initiatedTo`) is locked, because its assignees are set on its domain copy.
+   * (it has `initiatedTo`) is locked, because its assignees are set on its domain copy; its chips can still be edited and removed.
+   *
+   * A sentence instead of `true` locks the whole field for that reason: the + says it, and the chips have no pencil and no ✕ (a pencil can
+   * change the person, so it would be another way to assign). A Project Manager without *Assign and remove people* on an AV they didn't
+   * raise (`PROJECT_MANAGER_ASSIGNEES_LOCKED`, decided 9 Dec 2026, Figma Note · 12).
    */
-  lockAssignees?: boolean;
+  lockAssignees?: boolean | string;
   /**
    * The viewers pill with its list and its picker (`ViewersPicker`): hover for who is viewing, press to search and add people or remove viewers. Shown on the read cards, never
    * while editing.
@@ -280,7 +284,10 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
     const locked = (field: DetailCardField) => editing && !!readOnly?.includes(field);
     /* Availability is only known once the AV has dates (or a cycle, which has them). Before that the picker says so. */
     const availabilityKnown = Boolean((value.startDate && value.dueDate) || value.cycle);
-    const assigneesLocked = lockAssignees ?? (editing && (value.initiatedTo?.length ?? 0) > 0);
+    /* A sentence locks the whole field and is what the + says; otherwise the initiated AV's lock, on the + alone. */
+    const lockReason = typeof lockAssignees === 'string' && lockAssignees !== '' ? lockAssignees : undefined;
+    const assigneesLocked =
+      lockReason !== undefined || (typeof lockAssignees === 'boolean' ? lockAssignees : editing && (value.initiatedTo?.length ?? 0) > 0);
     const cycles = options?.cycles ?? [];
     const cycleOptions: SearchSelectOption[] = cycles.map((c) => ({
       value: c.value,
@@ -519,7 +526,8 @@ export const DetailCard = React.forwardRef<HTMLElement, DetailCardProps>(
                 roles={options?.roles ?? ['QA', 'Design', 'Assignee']}
                 withAvailability={!isInitiator && domain === 'development'}
                 availabilityKnown={availabilityKnown}
-                lockedReason={!isInitiator && assigneesLocked ? INITIATED_NOTE : undefined}
+                lockedReason={!isInitiator && assigneesLocked ? (lockReason ?? INITIATED_NOTE) : undefined}
+                chipsLocked={!isInitiator && lockReason !== undefined}
                 error={isInitiator ? errors?.initiators : errors?.assignees}
                 onChange={(list) => (isInitiator ? set({ initiators: list }) : set({ assignees: list }))}
                 aside={isInitiator && hasViewers ? viewersNode : undefined}
@@ -713,6 +721,7 @@ function PeopleField({
   withAvailability,
   availabilityKnown,
   lockedReason,
+  chipsLocked,
   error,
   onChange,
   aside,
@@ -727,6 +736,8 @@ function PeopleField({
   availabilityKnown?: boolean;
   /** The + is disabled, and this is why. */
   lockedReason?: string;
+  /** The chips can't be changed either: no pencil and no ✕, only who is on it. */
+  chipsLocked?: boolean;
   /** What is wrong with the list (an Initiator is required): under the chips, in the critical colour. Like every other field's error it is the group's description, not an alert: the page's toast already announces it once. */
   error?: string;
   onChange: (people: DetailCardPerson[]) => void;
@@ -863,12 +874,16 @@ function PeopleField({
               /* Named for the person, so a row of chips is not a row of identical "Edit" and "Remove". */
               editLabel={`Edit ${p.name}`}
               removeLabel={`Remove ${p.name}`}
-              onEdit={kind === 'assignee' ? () => setMode({ type: 'edit', index }) : undefined}
-              onRemove={() => {
-                /* The next chip's action (the one now at this place), or the + when it was the last. */
-                focusNext.current = { to: 'chip', index };
-                onChange(people.filter((_, i) => i !== index));
-              }}
+              onEdit={kind === 'assignee' && !chipsLocked ? () => setMode({ type: 'edit', index }) : undefined}
+              onRemove={
+                chipsLocked
+                  ? undefined
+                  : () => {
+                      /* The next chip's action (the one now at this place), or the + when it was the last. */
+                      focusNext.current = { to: 'chip', index };
+                      onChange(people.filter((_, i) => i !== index));
+                    }
+              }
             />
               {kind === 'assignee' && p.availability === 'busy' && (
                 <p className="text-caption-md-medium text-accent-warning-outline-content-default">{`${p.name} is busy during the selected dates, but can still be assigned.`}</p>

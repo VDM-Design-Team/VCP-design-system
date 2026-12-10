@@ -121,6 +121,13 @@ export const PROJECT_MANAGER_BULK_RIGHTS: {
  * `StatusProgression` and `DetailCardMenu` read it themselves when given `projectManager`. The page's other controls are the app's,
  * so the app reads `page` for them.
  */
+/**
+ * What the edit page's Assignee says to a Project Manager without *Assign and remove people*, on an AV they didn't raise: `DetailCard`'s
+ * `lockAssignees` takes it, so the + is dimmed with it and the chips can't be changed (decided 9 Dec 2026 in the review of
+ * VCP-prototype#108, Figma Note · 12).
+ */
+export const PROJECT_MANAGER_ASSIGNEES_LOCKED = "Project Managers can't add or remove assignees here. Ask an Admin.";
+
 export const PROJECT_MANAGER_AV_RIGHTS: {
   /**
    * `StatusProgression`'s buttons, by the status they are on: a spine status, or `step` for every step of the domain's chain

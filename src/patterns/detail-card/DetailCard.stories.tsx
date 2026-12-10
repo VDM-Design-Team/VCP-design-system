@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { DetailCard, type DetailCardPerson, type DetailCardValue } from './DetailCard';
 import { SIDE_BY_SIDE } from '../../lib/story-a11y';
 import { DateFormatProvider } from '../../lib/format-date';
+import { PROJECT_MANAGER_ASSIGNEES_LOCKED } from '../../lib/project-manager-rights';
 
 const PEOPLE = [{ name: 'Marvin R' }, { name: 'John Kestrel' }, { name: 'Jane Doe' }, { name: 'Amy Lee' }];
 
@@ -472,6 +473,43 @@ export const InitiatedAssigneesLocked: Story = {
     await userEvent.click(add);
     /* It does nothing: no form opened. */
     await expect(assignees.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    /* Only adding is locked: the chip can still be edited and removed. */
+    await expect(assignees.getByRole('button', { name: 'Remove John Kestrel' })).toBeInTheDocument();
+  },
+};
+
+/**
+ * A Project Manager without *Assign and remove people*, editing an AV they didn't raise (decided 9 Dec 2026, Figma Note · 12): `lockAssignees`
+ * given a sentence locks the whole field. The + is dimmed as on an initiated AV and says this instead, and the chips have no pencil and no ✕.
+ */
+export const AssigneesLockedForAProjectManager: Story = {
+  args: {
+    type: 'editing',
+    viewerCount: undefined,
+    options: AVAILABILITY_OPTIONS,
+    lockAssignees: PROJECT_MANAGER_ASSIGNEES_LOCKED,
+    value: {
+      ...AVAILABILITY_BASE,
+      ...AVAILABILITY_DATES,
+      assignees: [
+        { name: 'John Kestrel', description: 'Assignee', points: 3, availability: 'available' },
+        { name: 'Jane Doe', description: 'QA', points: 2, availability: 'available' },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const assignees = within(within(canvasElement).getByRole('group', { name: 'Assignee' }));
+    const add = assignees.getByRole('button', { name: 'Add assignee' });
+    await expect(add).toHaveAttribute('aria-disabled', 'true');
+    await expect(add).toHaveAccessibleDescription(PROJECT_MANAGER_ASSIGNEES_LOCKED);
+    await userEvent.click(add);
+    await expect(assignees.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    /* Who is on it shows; nothing on the chips changes it. */
+    await expect(assignees.getByText('John Kestrel')).toBeInTheDocument();
+    await expect(assignees.queryByRole('button', { name: /^(Edit|Remove) / })).toBeNull();
+    /* The Initiator field is not part of the lock. */
+    const initiators = within(within(canvasElement).getByRole('group', { name: 'Initiator' }));
+    await expect(initiators.getByRole('button', { name: 'Add initiator' })).not.toHaveAttribute('aria-disabled');
   },
 };
 
