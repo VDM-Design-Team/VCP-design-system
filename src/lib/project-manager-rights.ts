@@ -168,7 +168,8 @@ export const PROJECT_MANAGER_AV_RIGHTS: {
     assignees: 'assign',
     /* The Cycle field. */
     cycle: 'move-to-cycle',
-    /* The Handoff Flow choice when accepting (`AcceptPendingAVModal`'s `flow`), and changing it. */
+    /* The Handoff Flow choice when accepting (`AcceptPendingAVModal`'s `flow`), and changing it. Without it, a bulk Accept's line doesn't offer
+       a way to change one either (`BulkActionConfirmModal`'s `proposedFlows.canChange`, decided 10 Dec 2026). */
     flow: 'choose-flow',
   },
 };

@@ -183,6 +183,30 @@ export const AcceptPendingWithFlows: Story = {
   },
 };
 
+/**
+ * A Project Manager without *Choose or change an AV's Handoff Flow* (`canChange: false`, decided 10 Dec 2026, Figma's Project Manager section, Note · 11): the line says where they go,
+ * and nothing about changing a flow, as accepting one alone asks them nothing either.
+ */
+export const AcceptPendingWithFlowsForAProjectManager: Story = {
+  render: () => (
+    <BulkActionConfirmModal
+      open
+      onClose={fn()}
+      onConfirm={fn()}
+      action="accept-pending"
+      domain="development"
+      proposedFlows={{ count: 2, domain: 'Development', canChange: false }}
+      items={FLOW_ITEMS}
+      defaultExpanded
+    />
+  ),
+  play: async () => {
+    const d = await dialog('Accept 3 Pending Added Values');
+    await expect(d.getByText('2 go onto the flow their initiator chose.', { exact: true })).toBeVisible();
+    await expect(d.queryByText(/accept that Added Value on its own/)).toBeNull();
+  },
+};
+
 /** One with a flow, in Product (no field there): the line alone, in the singular. */
 export const AcceptPendingOneFlow: Story = {
   tags: ['!dev', '!autodocs'],
