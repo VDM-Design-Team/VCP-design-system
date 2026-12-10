@@ -42,7 +42,7 @@ The live app has its own calendar for this. **The design system's version is dra
 - **The arrows change the year**; picks in other years are kept. They stop at the first and last year that has a cycle. A month with no cycle says "No cycles".
 - **Refresh** (the arrows beside Clear, only with `onRefresh`) asks the page to reload the cycles shown. `refreshing` spins it while it does.
 - **Clear** empties the picks in the selector. Nothing on the page changes until **Apply**.
-- **Apply** hands the picked cycles' `value`s to `onApply`, in date order. **It works with nothing picked** (`[]`): the page then shows its "No cycle selected" state (not drawn yet; Kanban's K10 is the model). Closing afterwards is the page's.
+- **Apply** hands the picked cycles' `value`s to `onApply`, in date order. **It works with nothing picked** (`[]`): the page then shows its "No cycle selected" state (`PlanningPage`'s `noCycleSelected`). Closing afterwards is the page's.
 - **Cancel or ✕** closes without changing anything. It holds the picks while open and starts again each time it opens.
 
 ## Layout

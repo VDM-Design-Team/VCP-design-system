@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
+import { Icon } from '../../atoms/icon';
 import { Pagination, type PaginationProps } from '../../atoms/pagination';
 import { Banner, type BannerProps } from '../../components/banner';
+import { EmptyState } from '../../components/empty-state';
 import { PageTitle } from '../../components/page-title';
 import { PlanningFilters, type PlanningFiltersProps } from '../planning-filters';
 import { PlanningTable, type PlanningTableProps } from '../planning-table';
@@ -18,6 +20,8 @@ import { ViewCyclesModal, type ViewCyclesModalProps } from '../view-cycles-modal
  *   (VCP-design-system#572). The page-wide `pagination` under the last section is deprecated.
  * - **View Cycles** (`filters.onViewCycle`) opens the selector, passed as `viewCycles` (`ViewCyclesModal`'s props): the page draws it; the app
  *   owns whether it is open, the cycles it shows and what Apply does.
+ * - **No cycle selected** (`noCycleSelected`): View Cycles applied with nothing picked. A panel saying so takes the place of the Cycle sections and
+ *   the Backlog stays below it. It has no button: the View Cycles button above is the way on, as on Kanban (K10). Figma's `_Planning_No_Cycle_Selected`.
  * - **Everything the table does stays the table's**: editing a date or points in place, dragging a Backlog row onto a Cycle (or the Actions menu's **Move to Cycle** submenu), the sort, folding. The page only lays them out.
  *
  * **It is controlled and holds no data.** The page owns the sections and their rows, the filters, the sort, the page, and what moving a row does (in the design a Backlog row dropped on a Cycle opens *Add Required Details*,
@@ -45,16 +49,46 @@ export interface PlanningPageProps extends Omit<React.HTMLAttributes<HTMLDivElem
   pagination?: PaginationProps;
   /** The View Cycles selector the filter row's button opens (`ViewCyclesModal`'s props). Leave it out and there is none. */
   viewCycles?: ViewCyclesModalProps;
+  /**
+   * View Cycles was applied with nothing picked: a "No cycle selected" panel takes the place of the Cycle sections, above the Backlog.
+   * Pass only the Backlog in `table.sections` then. Default `false`.
+   */
+  noCycleSelected?: boolean;
 }
 
-export function PlanningPage({ className, title = 'Planning List', filters, banner, table, pagination, viewCycles, ...props }: PlanningPageProps) {
+export function PlanningPage({
+  className,
+  title = 'Planning List',
+  filters,
+  banner,
+  table,
+  pagination,
+  viewCycles,
+  noCycleSelected = false,
+  ...props
+}: PlanningPageProps) {
   return (
     <div className={cn('flex min-w-0 flex-col font-sans', className)} {...props}>
       <PageTitle title={title} />
       <div className="flex min-w-0 flex-col gap-4 px-8 pb-8">
         {filters && <PlanningFilters {...filters} />}
         {banner && <Banner {...banner} />}
-        <PlanningTable {...table} />
+        {noCycleSelected ? (
+          /* 20 between the panel and the Backlog, the same as between the table's own sections. */
+          <div className="flex min-w-0 flex-col gap-5">
+            <div className="rounded-md border border-stroke-default bg-surface-elevated">
+              <EmptyState
+                headingLevel={2}
+                icon={<Icon name="calendar-blank" size="lg" />}
+                title="No cycle selected"
+                description="Pick a cycle in View Cycles to see its added values on the list."
+              />
+            </div>
+            <PlanningTable {...table} />
+          </div>
+        ) : (
+          <PlanningTable {...table} />
+        )}
         {pagination && (
           <div className="flex justify-end">
             <Pagination {...pagination} />

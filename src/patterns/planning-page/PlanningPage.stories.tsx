@@ -135,6 +135,7 @@ function Page({ withFilters = true, withPagination = true, ...props }: Partial<P
           setViewing(false);
         },
       }}
+      noCycleSelected={cycles.length === 0}
       {...props}
     />
   );
@@ -169,7 +170,7 @@ export const PagingASection: Story = {
   },
 };
 
-/** View Cycles opens the selector; Apply shows the picked cycles. Applying with nothing picked leaves only the Backlog (the "No cycle selected" state is not drawn yet). */
+/** View Cycles opens the selector; Apply shows the picked cycles. Applying with nothing picked shows "No cycle selected" in place of the Cycle sections, and the Backlog stays. */
 export const ViewCycles: Story = {
   render: () => <Page />,
   play: async ({ canvasElement }) => {
@@ -181,6 +182,23 @@ export const ViewCycles: Story = {
     await userEvent.click(d.getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(c.queryByText('Cycle 27')).toBeNull());
     await waitFor(() => expect(c.getByRole('button', { name: 'View Cycles' })).toHaveFocus());
+    await expect(c.getByRole('heading', { level: 2, name: 'No cycle selected' })).toBeVisible();
+    await expect(c.getByRole('heading', { level: 2, name: /Backlog/ })).toBeVisible();
+  },
+};
+
+/** No cycle selected: the panel takes the place of the Cycle sections; the Backlog stays below it. No button: View Cycles above is the way on. */
+export const NoCycleSelected: Story = {
+  args: { noCycleSelected: true, table: { sections: [SECTIONS[1]!] } },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const heading = c.getByRole('heading', { level: 2, name: 'No cycle selected' });
+    await expect(heading).toBeVisible();
+    await expect(c.getByText('Pick a cycle in View Cycles to see its added values on the list.')).toBeVisible();
+    /* It comes before the Backlog. */
+    const backlog = c.getByRole('heading', { level: 2, name: /Backlog/ });
+    await expect(heading.compareDocumentPosition(backlog) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(c.queryByRole('button', { name: /cycle/i })).toBeNull();
   },
 };
 

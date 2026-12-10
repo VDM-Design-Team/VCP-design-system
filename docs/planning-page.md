@@ -8,8 +8,10 @@ Built to Figma's `Planning Page` in Pages & Flows (the `Planning List`, with its
 
 | Piece | Tier |
 |---|---|
+| `Icon` | atom |
 | `Pagination` | atom |
 | `Banner` | component |
+| `EmptyState` | component |
 | `PageTitle` | component |
 | `PlanningFilters` | pattern |
 | `PlanningTable` | pattern |
@@ -55,7 +57,7 @@ Everything the table does stays the table's: editing a date or points in place (
 
 The filter row's **View Cycles** button (`filters.onViewCycle`) opens the selector, passed as **`viewCycles`** (`ViewCyclesModal`'s props): a year of months, each listing its cycles beside their weeks; pick as many as you like, Refresh, Clear, Cancel and Apply. The page draws it; the app owns whether it is open, the cycles it shows (`cycles`), which are on show now (`selected`), and what Apply does (`onApply`: show those cycles' sections, then close it). See `docs/view-cycles-modal.md`.
 
-**Apply with nothing picked** is allowed: the page then shows a "No cycle selected" state in place of the Cycle sections. That state is **not drawn in Figma yet**, so it is not built here; it comes in its own PR once it is drawn and approved. Kanban's (K10) is the model: "No cycle selected" / "Pick a cycle to see its added values on the list."
+**Apply with nothing picked** is allowed: the app then passes **`noCycleSelected`** and only the Backlog in `table.sections`. A "No cycle selected" panel takes the place of the Cycle sections ("Pick a cycle in View Cycles to see its added values on the list."), and the Backlog stays below it. It has no button: the View Cycles button above is the way on, as on Kanban (K10). Figma's `_Planning_No_Cycle_Selected`.
 
 ## The animated cells
 
@@ -77,6 +79,7 @@ Never keep the flag in anything that survives a reload (a stored filter, the URL
 | `banner` | `BannerProps` | — | A notice between the filters and the sections, the column's width. See `docs/banner.md` |
 | `table` | `PlanningTableProps` | required | See `docs/planning-table.md` |
 | `viewCycles` | `ViewCyclesModalProps` | — | The View Cycles selector. See `docs/view-cycles-modal.md` |
+| `noCycleSelected` | `boolean` | `false` | View Cycles applied with nothing picked: the "No cycle selected" panel in place of the Cycle sections. Pass only the Backlog in `table.sections` |
 | `pagination` | `PaginationProps` | — | **Deprecated.** Give each section its own (`table.sections[].pagination`). Still drawn under the last section until the next major release |
 | `className`, rest | | | On the wrapping `div` |
 
@@ -89,4 +92,5 @@ Never keep the flag in anything that survives a reload (a stored filter, the URL
 
 - **Don't put the filters in a card.** They sit on the canvas above the sections, as Figma draws them.
 - **Don't lay the page out again in the app.** Pass the props; the spacing is here.
+- **Don't leave the page blank when nothing is picked in View Cycles.** Pass `noCycleSelected`, and only the Backlog.
 - **Don't open the move dialog from the page's layout.** The table reports the move; the page opens *Add Required Details*.
