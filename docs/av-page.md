@@ -20,6 +20,7 @@ Built to Figma's `AV Page: Viewing AVs` (`AV in Draft Status`, `AV in Accepted`�
 | `StatusProgression` | component |
 | `StatusTag` | component |
 | `PageTitle` | component |
+| `AvReferenceActions` (exported as `AVReferenceActions`) | component |
 | `DetailCardMenu` | component |
 | `CommentSection` | pattern |
 | `DeliverablesCard` | pattern |
@@ -112,7 +113,7 @@ It owns no state. The title, the cards, the comments and the status are the page
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `mode` | `'view' \| 'edit'` | `view` | Reading or editing |
-| `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers, and `initiator`: its contents come from `role`, `status` and whether this person raised the AV; a user who didn't gets no ⋮). The buttons and the menu show when reading, not when editing (`showStatusActions`). A Draft gets the menu without the buttons, by itself. `projectManager` (`{ rights, as? }`, with `role="admin"`): a Project Manager on an AV of a project they manage; the buttons and the ⋮ keep the Admin's only where the rights allow (`PROJECT_MANAGER_AV_RIGHTS`; see `docs/status-progression.md`, `docs/detail-card-menu.md`) |
+| `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers, and `initiator`: its contents come from `role`, `status` and whether this person raised the AV; a user who didn't gets no ⋮). The buttons and the menu show when reading, not when editing (`showStatusActions`). A Draft gets the menu without the buttons, by itself. `referenceActions` (`AVReferenceActions`' props, on `default` only): the Product Passed seal, Copy link to task, and View Jira issue counterpart beside the reference (the Jira link for Development AVs that have a Jira issue; see `docs/av-reference-actions.md`). `projectManager` (`{ rights, as? }`, with `role="admin"`): a Project Manager on an AV of a project they manage; the buttons and the ⋮ keep the Admin's only where the rights allow (`PROJECT_MANAGER_AV_RIGHTS`; see `docs/status-progression.md`, `docs/detail-card-menu.md`) |
 | `banner` | `BannerProps \| BannerProps[]` | — | A notice above the title, the column's width: an AV that was rejected or backlogged says so, and why. `rejectedBanner()` and `backloggedBanner()` write the two the design draws. A list stacks them, in order |
 | `notice` | `BannerProps \| BannerProps[]` | — | A notice about the page, not the AV: under the header, across both columns. `inactiveDomainBanner()` writes the one for a Super Admin in an inactive domain. A list stacks them |
 | `title` | `{ reference?, value, onChange?, label?, placeholder?, error?, disabled?, parent? }` | — | `DescriptionCardTitle`'s states: editing with no `onChange` is read-only; `disabled` greys the field; `parent` marks a multipart child |
