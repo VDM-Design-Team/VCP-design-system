@@ -1,8 +1,8 @@
 # AVReferenceActions *(component)*
 
-The glyphs beside an Added Value's reference on its page: the **Product Passed** seal, **Copy link to task** and **View Jira issue counterpart**, in that order, 8 apart. `AVPage` draws it in its header, through `header.referenceActions`.
+The glyphs beside an Added Value's reference on its page: the **Passed Product Domain** seal, **Copy link to task** and **View Jira issue counterpart**, in that order, 8 apart. `AVPage` draws it in its header, through `header.referenceActions`.
 
-Built to Figma's `Page_Title` (Viewing AV Page Title) with its `Product_Passed_AV`, `_AV_Copy_Link` and `_AV_Jira_Link`. Drawn from the live app and approved on VCP-design-system#567 (9 Dec 2026).
+Built to Figma's `Page_Title` (Viewing AV Page Title) with its `Passed_Product_Domain_AV`, `_AV_Copy_Link` and `_AV_Jira_Link`. Drawn from the live app and approved on VCP-design-system#567 (9 Dec 2026).
 
 ## Composed of
 
@@ -25,11 +25,11 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Glyph | Prop | Shows | Tooltip |
 |---|---|---|---|
-| Product Passed seal | `productPassed` | The AV has passed Product | "Product Passed" |
+| Passed Product Domain seal | `productPassed` | The AV has passed Product | "Passed Product Domain" |
 | Copy link to task | `link` | Every AV, every domain | "Copy link to task", then "Link copied" |
 | View Jira issue counterpart | `jiraHref` | **Development AVs only, once they have a Jira issue** (accepting in Development creates it) | "View Jira issue counterpart" |
 
-The seal was the **BESA Passed** seal until 10 December 2026. BESA is now Product, so it says "Product Passed" (decided on #567).
+The seal was the **BESA Passed** seal until 10 December 2026. BESA is now the Product domain, so it says "Passed Product Domain" (decided 10 Dec 2026).
 
 ## Props
 
@@ -53,5 +53,5 @@ The seal was the **BESA Passed** seal until 10 December 2026. BESA is now Produc
 ## Don't
 
 - **Don't pass `jiraHref` for an AV outside Development,** or before it has a Jira issue.
-- **Don't call it the BESA seal.** It is Product Passed.
+- **Don't call it the BESA seal.** It is the Passed Product Domain seal.
 - **Don't draw these glyphs by hand in a page header.** Pass `header.referenceActions` to `AVPage`.

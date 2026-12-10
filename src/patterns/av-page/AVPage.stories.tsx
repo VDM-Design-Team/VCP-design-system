@@ -149,7 +149,7 @@ export const Reading: Story = {
 
 /**
  * The glyphs beside the reference (`header.referenceActions`, VCP-design-system#567): a Development AV that has passed Product and has a Jira
- * issue gets the Product Passed seal, Copy link to task and View Jira issue counterpart, in Figma's order, right after the reference.
+ * issue gets the Passed Product Domain seal, Copy link to task and View Jira issue counterpart, in Figma's order, right after the reference.
  */
 export const WithReferenceActions: Story = {
   args: {
@@ -161,7 +161,7 @@ export const WithReferenceActions: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const title = c.getByRole('heading', { level: 1, name: 'VCP-123' });
-    const seal = c.getByRole('button', { name: 'Product Passed' });
+    const seal = c.getByRole('button', { name: 'Passed Product Domain' });
     const copy = c.getByRole('button', { name: 'Copy link to task' });
     const jira = c.getByRole('link', { name: 'View Jira issue counterpart (opens in a new tab)' });
     /* Right after the reference, in that order, on its line. */

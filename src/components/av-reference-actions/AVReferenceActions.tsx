@@ -4,11 +4,11 @@ import { Icon } from '../../atoms/icon';
 import { Tooltip } from '../../atoms/tooltip';
 
 /**
- * AVReferenceActions — the glyphs beside an Added Value's reference on its page: the **Product Passed** seal, **Copy link to task**
+ * AVReferenceActions — the glyphs beside an Added Value's reference on its page: the **Passed Product Domain** seal, **Copy link to task**
  * and **View Jira issue counterpart**, in that order, 8 apart. Built to Figma's `Page_Title` (Viewing AV Page Title), with its
- * `Product_Passed_AV`, `_AV_Copy_Link` and `_AV_Jira_Link` (approved on VCP-design-system#567, 9 Dec 2026). Each shows only when it applies:
+ * `Passed_Product_Domain_AV`, `_AV_Copy_Link` and `_AV_Jira_Link` (approved on VCP-design-system#567, 9 Dec 2026). Each shows only when it applies:
  *
- * - **Product Passed** (`productPassed`): a green seal, "Product Passed" in its tooltip. The AV has passed Product. It was the BESA Passed
+ * - **Passed Product Domain** (`productPassed`): a green seal, "Passed Product Domain" in its tooltip. The AV has passed Product. It was the BESA Passed
  *   seal until 10 December 2026; BESA is now Product.
  * - **Copy link to task** (`link`): every AV, every domain. A press copies the link; only once that has worked does the tooltip say "Link
  *   copied" (for `copiedDuration`), and a polite live region says it for everyone who can't see the bubble. If the clipboard refuses, the
@@ -68,8 +68,8 @@ export const AVReferenceActions = React.forwardRef<HTMLDivElement, AVReferenceAc
       <div ref={ref} className={cn('flex items-center gap-2', className)} {...props}>
         {productPassed && (
           /* The seal's green is the table's (`AVTable`): the green of the toast and banner glyphs, a known exception under 3:1 (17 Nov 2026). */
-          <Tooltip content="Product Passed" placement="top" describe={false}>
-            <button type="button" aria-label="Product Passed" className={cn(GLYPH, 'text-accent-success-outline-border-default')}>
+          <Tooltip content="Passed Product Domain" placement="top" describe={false}>
+            <button type="button" aria-label="Passed Product Domain" className={cn(GLYPH, 'text-accent-success-outline-border-default')}>
               <Icon name="seal-check" size="md" aria-hidden="true" />
             </button>
           </Tooltip>

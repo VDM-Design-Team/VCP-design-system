@@ -129,20 +129,20 @@ locale. Do not format it yourself (`due.label` is only for text that is not a da
 date maths and no relative time — see `docs/due-date-tag.md` for why the
 threshold is not a design-system decision.
 
-### The row's own state: Product Passed, Rejected, Backlogged
+### The row's own state: Passed Product Domain, Rejected, Backlogged
 
 | Field | Draws | Where | Tooltip |
 |---|---|---|---|
-| `productPassed: true` | a green seal (16, the same as the other flags) | right after the reference, before the rule | "Product Passed" |
+| `productPassed: true` | a green seal (16, the same as the other flags) | right after the reference, before the rule | "Passed Product Domain" |
 | `rejected: { reason }` | a red warning glyph (16) | the end of the details, after the counts | "Rejected: " and the reason |
 | `backlogged: { reason }` | an info glyph (16, grey: `text.tertiary`, as the header hints) | the end of the details, after the counts | "Backlogged: " and the reason |
 
-Figma's `Product_Passed_AV` (the BESA Passed seal until 10 Dec 2026; `besaPassed` still works, deprecated), `Rejected_AV_Indicator` and `Backlogged_AV_Indicator`. Each tooltip says what the glyph is first, then the reason (Figma's tooltip is the reason alone; the lead word is added so a glyph never has to be guessed). Each is a button named by that same sentence, so the keyboard reaches the tooltip (a tooltip needs a focusable trigger), and it is not read twice. They show on any row, multipart or not.
+Figma's `Passed_Product_Domain_AV` (the BESA Passed seal until 10 Dec 2026; `besaPassed` still works, deprecated), `Rejected_AV_Indicator` and `Backlogged_AV_Indicator`. Each tooltip says what the glyph is first, then the reason (Figma's tooltip is the reason alone; the lead word is added so a glyph never has to be guessed). Each is a button named by that same sentence, so the keyboard reaches the tooltip (a tooltip needs a focusable trigger), and it is not read twice. They show on any row, multipart or not.
 
 Two colour decisions (17 November 2026):
 
-- **Backlogged is grey, not Figma's green.** Figma draws the Backlogged glyph in the seal's green. Here it takes the grey of the Backlog status tag and of the header hints, so green in a row means Product Passed and nothing else. A recorded difference from Figma; Figma's `Backlogged_AV_Indicator` follows the code.
-- **The seal keeps Figma's green.** It is the green of the toast and banner glyphs (`accent.success.outline.border`), 2.2:1 on white in the light theme, under the 3:1 a glyph that stands alone should clear. Kept as a known exception: the tooltip and the control's name both say "Product Passed". Dark is 4.5:1.
+- **Backlogged is grey, not Figma's green.** Figma draws the Backlogged glyph in the seal's green. Here it takes the grey of the Backlog status tag and of the header hints, so green in a row means Passed Product Domain and nothing else. A recorded difference from Figma; Figma's `Backlogged_AV_Indicator` follows the code.
+- **The seal keeps Figma's green.** It is the green of the toast and banner glyphs (`accent.success.outline.border`), 2.2:1 on white in the light theme, under the 3:1 a glyph that stands alone should clear. Kept as a known exception: the tooltip and the control's name both say "Passed Product Domain". Dark is 4.5:1.
  The table does not decide which AVs are rejected or backlogged, or where the reason comes from: pass what the AV carries.
 
 ### The flow tag

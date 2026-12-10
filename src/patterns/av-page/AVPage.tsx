@@ -130,7 +130,7 @@ export interface AVPageHeader {
   /** Anything else for the right-hand side, before the status buttons. */
   actions?: React.ReactNode;
   /**
-   * The glyphs beside the reference (`AVReferenceActions`): the Product Passed seal, Copy link to task, and View Jira issue counterpart
+   * The glyphs beside the reference (`AVReferenceActions`): the Passed Product Domain seal, Copy link to task, and View Jira issue counterpart
    * (Development AVs that have a Jira issue). Figma's `Page_Title` (Viewing AV Page Title) and its Edit Added Value variant draw them; give
    * them on `default` only. Each shows only when its field is given.
    */

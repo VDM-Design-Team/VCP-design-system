@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The glyphs beside an Added Value’s reference on its page: the **Product Passed** seal, **Copy link to task** and **View Jira issue counterpart**. ' +
+          'The glyphs beside an Added Value’s reference on its page: the **Passed Product Domain** seal, **Copy link to task** and **View Jira issue counterpart**. ' +
           'Each shows only when it applies; the Jira link is for Development AVs that have a Jira issue.',
       },
     },
@@ -35,7 +35,7 @@ export const All: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const names = c.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    await expect(names).toEqual(['Product Passed', 'Copy link to task']);
+    await expect(names).toEqual(['Passed Product Domain', 'Copy link to task']);
     const jira = c.getByRole('link', { name: 'View Jira issue counterpart (opens in a new tab)' });
     await expect(jira).toHaveAttribute('href', JIRA);
     await expect(jira).toHaveAttribute('target', '_blank');
@@ -47,7 +47,7 @@ export const CopyLinkOnly: Story = {
   args: { productPassed: false, jiraHref: undefined },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.queryByRole('button', { name: 'Product Passed' })).toBeNull();
+    await expect(c.queryByRole('button', { name: 'Passed Product Domain' })).toBeNull();
     await expect(c.queryByRole('link')).toBeNull();
     await expect(c.getByRole('button', { name: 'Copy link to task' })).toBeVisible();
   },
