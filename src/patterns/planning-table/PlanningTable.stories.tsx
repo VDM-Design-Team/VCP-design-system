@@ -86,6 +86,30 @@ export const EmptySection: Story = {
 };
 
 /**
+ * **Each section pages on its own**, at the bottom right of its card, once it has more than 10 rows, 10 a page
+ * (Figma's Expanded variants; VCP-design-system#572). Each pagination is a navigation named for its section.
+ * Folded, it folds with the rows.
+ */
+export const PagedSections: Story = {
+  args: {
+    sections: [
+      { ...SECTIONS[0]!, rows: Array.from({ length: 10 }, (_, i) => row(11 + i)), pagination: { page: 2, pageCount: 3, onChange: fn(), itemCount: 23, pageSize: 10 } },
+      { ...SECTIONS[1]!, rows: Array.from({ length: 10 }, (_, i) => row(41 + i, { status: { status: 'Backlog' } })), pagination: { page: 1, pageCount: 2, onChange: fn(), itemCount: 14, pageSize: 10 } },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cycle = within(c.getByRole('region', { name: /Cycle 27/ }));
+    await expect(cycle.getByRole('navigation', { name: 'Cycle 27 pages' })).toBeVisible();
+    await expect(cycle.getByText('11-20 of 23')).toBeVisible();
+    await expect(c.getByRole('navigation', { name: 'Backlog pages' })).toBeVisible();
+    /* Folding the Backlog folds its pages with it. */
+    await userEvent.click(c.getByRole('button', { name: /Backlog/ }));
+    await expect(c.queryByRole('navigation', { name: 'Backlog pages' })).toBeNull();
+  },
+};
+
+/**
  * Every header glyph has the design's tooltip by default: Start Date, Points and Due Date the formula
  * copy under a ƒ in a ring; Urgency and Type Figma's own; Status a placeholder (Figma has none). Pass a
  * string to change a column's copy, or `''` to drop its glyph.

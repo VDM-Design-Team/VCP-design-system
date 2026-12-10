@@ -1,6 +1,6 @@
 # PlanningFilters
 
-The row above the Planning list: a search box, a status filter, a priority filter, Reset, and the View Cycle button.
+The row above the Planning list: a search box, a status filter, a priority filter, Reset, and the View Cycles button.
 Built to Figma's `_Planning_Filters` (`4617:56260`) and the Planning Page frame.
 
 It is **only what that page needs**. The library's Filters page draws a much larger bar (tags, a period, user filters, a
@@ -36,11 +36,11 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `onReset` | `() => void` | required | The page clears its filters |
 | `onViewCycle` | `() => void` | — | Omit it and the button is not drawn. What it opens is the page's |
 | `statusPlaceholder` / `priorityPlaceholder` / `searchPlaceholder` | `string` | "Select status" / "Select priority" / "Search by title or ID" | A picker says *Select*, a search box says *Search* |
-| `resetLabel` / `viewCycleLabel` | `string` | "Reset Filters" / "View Cycle" | |
+| `resetLabel` / `viewCycleLabel` | `string` | "Reset Filters" / "View Cycles" | |
 
 ## Layout
 
-Search on the left (up to 300 wide), then the status (160) and priority (176) selects, Reset (a ghost button) and View Cycle (primary,
+Search on the left (up to 300 wide), then the status (160) and priority (176) selects, Reset (a ghost button) and View Cycles (primary,
 with the calendar glyph) on the right. The row wraps on a narrow screen rather than overflowing.
 
 ## Accessibility

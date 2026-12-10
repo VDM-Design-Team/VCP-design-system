@@ -38,6 +38,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `pageSize` | `number` | — | Items per page — for the readout and the Items select |
 | `pageSizeOptions` | `number[]` | `[10, 25, 50, 100]` | The Items select's choices |
 | `onPageSizeChange` | `(pageSize: number) => void` | — | Shows the Items select. Reports the new size only — see below |
+| `label` | `string` | `Pagination` | The navigation's name. Give each its own when a page has more than one |
 | `className` | `string` | — | Merged via `cn()`; the root is a `<div>` holding the `<nav>`, the select and the readout |
 | `ref` | `Ref<HTMLDivElement>` | — | That root `<div>` |
 
@@ -83,7 +84,7 @@ from 1.4.3/1.4.11.
 
 ## Accessibility
 
-- `<nav aria-label="Pagination">`; the active page carries
+- `<nav aria-label="Pagination">` (`label` renames it: two on one page need two names); the active page carries
   `aria-current="page"`, and its fill is backed by that semantic — never
   colour alone.
 - Every control has a spoken name: "Page 3", "First page", "Previous page",

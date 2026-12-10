@@ -14,6 +14,7 @@ avatar. `DataTable` specialised, as `AVTable` is. Read off the Figma Planning Pa
 | `AssigneeStatus` | atom |
 | `CopyText` | atom |
 | `Avatar` | atom |
+| `Pagination` | atom |
 | `Icon` | sub-atomic |
 | `IconButton` | atom |
 | `Select` | atom |
@@ -41,7 +42,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `sections` | `PlanningSection[]` | required | `{ id, kind?, title, dates?, totalCapacity?, remainingCapacity?, acceptsRows?, rows }` — `kind` is `cycle` or `backlog`; `acceptsRows: false` takes no rows (a Cycle that has ended): no drop target, no menu choice |
+| `sections` | `PlanningSection[]` | required | `{ id, kind?, title, dates?, totalCapacity?, remainingCapacity?, acceptsRows?, rows }` — `kind` is `cycle` or `backlog`; `acceptsRows: false` takes no rows (a Cycle that has ended): no drop target, no menu choice. `pagination` gives the section its own pages (see "Pages, per section") |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `string[]` | — | Folded section ids. Controlled when `collapsed` is given |
 | `sort` / `onSortChange` | `DataTableSort` | — | The sortable key is `title`. **Sorting is a handler, not the table's job**: the header reports the key and direction and the caller (usually the server) returns the rows in that order. The table never reorders rows in the browser |
 | `onAnimationDismiss` | `(row, field: 'start' \| 'due') => void` | — | A date's animation is over (three loops, hover, or the table left) — clear its `animated` flag |
@@ -140,13 +141,22 @@ Capacity Remaining in points, in the design's blue — `action.tertiary.content`
 the heading, the caret only its hinge. It is a real button inside the heading (`aria-expanded`,
 `aria-controls`); a folded section shows only its header.
 
+## Pages, per section
+
+**Each Cycle and the Backlog pages on its own** (decided by Ali on VCP-design-system#572, 9 December 2026; Figma's Expanded `_Planning_Table` variants). There is no pagination for the page as a whole.
+
+- Give a section `pagination` (`Pagination`'s props) and its pages sit at the **bottom right of its card**, under its rows and a rule, 16 above and below and 24 in from the sides, like the header.
+- The design pages a section **once it has more than 10 rows, 10 a page**. Below that, leave `pagination` out. Which rows the page shows (`rows`) and the page itself are the caller's, as sorting is.
+- A folded section shows only its header, so its pagination folds with its rows.
+- Each pagination is its own navigation named "<title> pages" ("Cycle 27 pages"), so a screen reader can tell them apart. Pass `label` to change it.
+
 ## Filters: the one exception to `TableCard`
 
 Every other table draws one card with its filters above the table (`TableCard`, see `docs/table-card.md`). **`PlanningTable` is the exception, on purpose:** it is several tables, one card per section (Cycle, Backlog…), each with its own header, so there is no single card for the filters to sit in. The page's filter row goes **above all the sections**, outside every card, and filters what each of them shows. Don't copy the filters into each section, and don't wrap the sections in a `TableCard`: that would put a card inside a card.
 
 ## Accessibility
 
-- Each section is a `<section>` named by its heading; the table has a caption ("Cycle 27 Added Values").
+- Each section is a `<section>` named by its heading; the table has a caption ("Cycle 27 Added Values"); its pagination, if any, is a navigation named "Cycle 27 pages".
 - The caret toggles with Enter / Space; the focus ring is the system's.
 - Editable cells are `InlineEdit` / `InlineDateEdit`: named pens ("Edit points", "Change due date for VCP-1234"),
   Enter confirms, Escape cancels. Pens show on hover **and keyboard focus**.
@@ -214,4 +224,5 @@ title gives way first; below that the table scrolls sideways, one scroller per s
 - **Don't make dragging the only way to move a row.** Give `onMoveRow`, and the button is there.
 
 - **Don't re-map statuses, urgencies or availability** to colours here.
-- **Don't sort or page inside the table.** Sorting is a handler (`onSortChange`): the order of a thousand rows is the server's business.
+- **Don't sort or page inside the table.** Sorting is a handler (`onSortChange`): the order of a thousand rows is the server's business. Paging is too: the table draws a section's `pagination`, the caller decides its rows.
+- **Don't put one pagination under all the sections.** Each section pages on its own.

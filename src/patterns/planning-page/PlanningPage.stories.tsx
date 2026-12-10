@@ -36,6 +36,17 @@ const SECTIONS: PlanningSection[] = [
   { id: 'backlog', kind: 'backlog', title: 'Backlog', rows: [row(4, { status: { status: 'Backlog' } }), row(5, { status: { status: 'Backlog' } })] },
 ];
 
+/* The page as the app writes it pages each section: Cycle 27 has 23 rows, 10 a page. */
+const PAGE_SIZE = 10;
+const LONG_CYCLE: PlanningSection = { ...SECTIONS[0]!, rows: Array.from({ length: 23 }, (_, i) => row(101 + i)) };
+
+/* Two-week cycles from Monday 22 December 2025 (C22), so Cycle 27 runs 2–15 March 2026. */
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const CYCLES = Array.from({ length: 30 }, (_, i) => {
+  const start = new Date(2025, 11, 22 + i * 14);
+  return { value: `c${22 + i}`, code: `C${22 + i}`, start: iso(start), end: iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 13)) };
+});
+
 const STATUSES = ['Backlog', 'Accepted', 'In Progress', 'For QA', 'Completed'];
 const NONE: PlanningFiltersValue = { search: '', status: '', priority: '' };
 
@@ -47,7 +58,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The main content of the Planning page: the title, the filter row on the canvas, the Cycle and Backlog sections (each its own card) and the pages beneath. ' +
+          'The main content of the Planning page: the title, the filter row on the canvas, the Cycle and Backlog sections (each its own card, paging on its own) and the View Cycles selector. ' +
           'The table keeps editing in place, drag and move, and folding; the page owns the data and lays them out. It goes in `AppShell`’s `page` slot.',
       },
     },
@@ -65,28 +76,43 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/* A page as the app writes it: it owns the filters, narrows the rows by them, and edits a cell in place. */
+/* A page as the app writes it: it owns the filters, narrows the rows by them, pages each section, edits a cell in place, and opens View Cycles. */
 function Page({ withFilters = true, withPagination = true, ...props }: Partial<PlanningPageProps> & { withFilters?: boolean; withPagination?: boolean }) {
   const [filters, setFilters] = React.useState(NONE);
-  const [sections, setSections] = React.useState(SECTIONS);
-  const [page, setPage] = React.useState(1);
+  const [sections, setSections] = React.useState([LONG_CYCLE, SECTIONS[1]!]);
+  const [pages, setPages] = React.useState<Record<string, number>>({});
+  const [viewing, setViewing] = React.useState(false);
+  const [cycles, setCycles] = React.useState(['c27']);
   const q = filters.search.trim().toLowerCase();
-  const shown = sections.map((s) => ({
-    ...s,
-    rows: s.rows.filter(
-      (r) =>
-        (!q || `${r.ref} ${r.title}`.toLowerCase().includes(q)) &&
-        (!filters.status || (r.status?.custom ?? r.status?.status) === filters.status) &&
-        (!filters.priority || r.urgency === filters.priority),
-    ),
-  }));
+  const shown = sections
+    /* A Cycle shows only when it is picked in View Cycles. */
+    .filter((s) => s.kind !== 'cycle' || cycles.includes(`c${s.title.replace(/\D/g, '')}`))
+    .map((s) => {
+      const rows = s.rows.filter(
+        (r) =>
+          (!q || `${r.ref} ${r.title}`.toLowerCase().includes(q)) &&
+          (!filters.status || (r.status?.custom ?? r.status?.status) === filters.status) &&
+          (!filters.priority || r.urgency === filters.priority),
+      );
+      /* More than 10 rows: the section pages on its own, 10 a page. */
+      const pageCount = Math.ceil(rows.length / PAGE_SIZE);
+      const page = Math.min(pages[s.id] ?? 1, Math.max(pageCount, 1));
+      const paged = withPagination && rows.length > PAGE_SIZE;
+      return {
+        ...s,
+        rows: paged ? rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : rows,
+        pagination: paged
+          ? { page, pageCount, onChange: (n: number) => setPages((now) => ({ ...now, [s.id]: n })), itemCount: rows.length, pageSize: PAGE_SIZE }
+          : undefined,
+      };
+    });
   const patch = (id: string, change: Partial<PlanningRow>) =>
     setSections((now) => now.map((s) => ({ ...s, rows: s.rows.map((r) => (r.id === id ? { ...r, ...change } : r)) })));
   return (
     <PlanningPage
       filters={
         withFilters
-          ? { value: filters, onChange: setFilters, statusOptions: STATUSES, onReset: () => setFilters(NONE), onViewCycle: fn() }
+          ? { value: filters, onChange: setFilters, statusOptions: STATUSES, onReset: () => setFilters(NONE), onViewCycle: () => setViewing(true) }
           : undefined
       }
       table={{
@@ -97,22 +123,64 @@ function Page({ withFilters = true, withPagination = true, ...props }: Partial<P
         onDueChange: (r, iso) => patch(r.id, { due: { value: iso } }),
         empty: <p className="px-4 py-6 text-body-sm-medium text-text-secondary">No added values match.</p>,
       }}
-      pagination={withPagination ? { page, pageCount: 25, onChange: setPage, itemCount: 1250, pageSize: 50, pageSizeOptions: [25, 50, 100], onPageSizeChange: fn() } : undefined}
+      viewCycles={{
+        open: viewing,
+        onClose: () => setViewing(false),
+        cycles: CYCLES,
+        selected: cycles,
+        today: '2026-03-09',
+        onRefresh: fn(),
+        onApply: (picked) => {
+          setCycles(picked);
+          setViewing(false);
+        },
+      }}
       {...props}
     />
   );
 }
 
-/** The whole page: filters on the canvas, the sections as cards, the pages under them on the right. */
+/** The whole page: filters on the canvas, the sections as cards, each paging on its own at the bottom right. */
 export const Default: Story = {
   render: () => <Page />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('heading', { level: 1, name: 'Planning List' })).toBeVisible();
     await expect(c.getByRole('search', { name: 'Filter the planning list' })).toBeVisible();
-    await expect(c.getByRole('button', { name: /View Cycle/ })).toBeVisible();
+    await expect(c.getByRole('button', { name: 'View Cycles' })).toBeVisible();
     await expect(c.getByText('Cycle 27')).toBeVisible();
-    await expect(c.getByRole('navigation', { name: /pagination/i })).toBeVisible();
+    /* Cycle 27 has 23 rows: it pages on its own, at the bottom of its card. There is no pagination under the sections. */
+    const cycle = c.getByRole('region', { name: /Cycle 27/ });
+    await expect(within(cycle).getByRole('navigation', { name: 'Cycle 27 pages' })).toBeVisible();
+    await expect(c.getAllByRole('navigation')).toHaveLength(1);
+  },
+};
+
+/** Each section pages on its own: Cycle 27's second page shows rows 11 to 20. */
+export const PagingASection: Story = {
+  render: () => <Page />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const cycle = within(c.getByRole('region', { name: /Cycle 27/ }));
+    await expect(cycle.getByText('1-10 of 23')).toBeVisible();
+    await userEvent.click(cycle.getByRole('button', { name: 'Page 2' }));
+    await expect(cycle.getByText('11-20 of 23')).toBeVisible();
+    await expect(cycle.getByText('VCP-1341')).toBeVisible();
+  },
+};
+
+/** View Cycles opens the selector; Apply shows the picked cycles. Applying with nothing picked leaves only the Backlog (the "No cycle selected" state is not drawn yet). */
+export const ViewCycles: Story = {
+  render: () => <Page />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole('button', { name: 'View Cycles' }));
+    const d = within(await screen.findByRole('dialog', { name: 'View Cycles' }));
+    await expect(d.getByRole('button', { name: /^C27,.*current cycle/ })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(d.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(d.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(c.queryByText('Cycle 27')).toBeNull());
+    await waitFor(() => expect(c.getByRole('button', { name: 'View Cycles' })).toHaveFocus());
   },
 };
 
@@ -165,7 +233,7 @@ export const SectionsOnly: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.queryByRole('search')).toBeNull();
-    await expect(c.queryByRole('navigation', { name: /pagination/i })).toBeNull();
+    await expect(c.queryByRole('navigation')).toBeNull();
     await expect(c.getByText('Cycle 27')).toBeVisible();
   },
 };

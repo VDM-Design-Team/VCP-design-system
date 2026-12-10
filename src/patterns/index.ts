@@ -8,6 +8,7 @@
 export * from './accept-pending-av-modal';
 export * from './accounts-table';
 export * from './move-av-to-cycle-modal';
+export * from './view-cycles-modal';
 export * from './attachments-modal';
 export * from './move-to-backlog-modal';
 export * from './detail-card';

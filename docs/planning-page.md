@@ -13,6 +13,7 @@ Built to Figma's `Planning Page` in Pages & Flows (the `Planning List`, with its
 | `PageTitle` | component |
 | `PlanningFilters` | pattern |
 | `PlanningTable` | pattern |
+| `ViewCyclesModal` | pattern |
 
 Generated from the real imports — `npm test` fails if this list drifts.
 
@@ -31,16 +32,17 @@ A section shows only when it is passed (the same as `AVListPage` and `DashboardP
 | Section | Prop | Notes |
 |---|---|---|
 | Title | `title` | The `h1`. Defaults to "Planning List", Figma's |
-| Filters | `filters` | `PlanningFilters`' props: the search, status and priority, Reset and View Cycle. Leave it out and there are none |
+| Filters | `filters` | `PlanningFilters`' props: the search, status and priority, Reset and View Cycles. Leave it out and there are none |
 | Notice | `banner` | `Banner`'s props: something about the plan as a whole to act on, such as people over their capacity cap. Leave it out and there is none |
 | Sections | `table` (required) | `PlanningTable`'s props: the Cycle and Backlog sections |
-| Pages | `pagination` | `Pagination`'s props. Leave it out and there are none |
+| View Cycles | `viewCycles` | `ViewCyclesModal`'s props: the selector the filter row's button opens. Leave it out and there is none |
+| Pages | `table.sections[].pagination` | Each section's own pages, at the bottom right of its card. See `docs/planning-table.md`. (The page-wide `pagination` is deprecated) |
 
 ## Where things sit
 
 - **The filters are on the canvas above the sections**, not in a card, as Figma draws them: each Cycle and the Backlog is its own card, so there is no one card to put them in. (This differs from `AVListPage`, whose one table card holds its filters.)
 - **A notice sits between the filters and the sections**, the column's width. Figma draws none; it is for what the page knows about the plan as a whole (people booked past their capacity cap, say) and the person should act on. What it says, and when it shows, is the page's.
-- **The pagination is under the last section, on the right**, as Figma draws it.
+- **Each section pages on its own**, at the bottom right of its card, once it has more than 10 rows, 10 a page (Ali, VCP-design-system#572, 9 December 2026). There is no pagination under the sections any more: the page-wide `pagination` prop is **deprecated** and will go in the next major release.
 - The column is **16 apart and 32 in from the sides**.
 
 ## What the page does
@@ -49,9 +51,11 @@ It is **controlled and holds no data.** The page owns the sections and their row
 
 Everything the table does stays the table's: editing a date or points in place (and what that does to the other dates), the drag from the Backlog or the Actions menu's **Move to Cycle** submenu, the sort, folding the sections. In the design a Backlog row dropped on a Cycle opens *Add Required Details* (`MoveAVToCycleModal`); the move happens when that is confirmed, and is the page's. See `docs/planning-table.md`.
 
-## View Cycle
+## View Cycles
 
-The filter row's **View Cycle** button opens a calendar of the year's cycles in a dialog: the twelve months, each cycle's weeks as one row, a year stepper, Clear, Cancel and Apply. Figma draws the button but no frame for the dialog, and the design system has no piece for it yet, so the page reports the click through `filters.onViewCycle` and opening it is the app's.
+The filter row's **View Cycles** button (`filters.onViewCycle`) opens the selector, passed as **`viewCycles`** (`ViewCyclesModal`'s props): a year of months, each listing its cycles beside their weeks; pick as many as you like, Refresh, Clear, Cancel and Apply. The page draws it; the app owns whether it is open, the cycles it shows (`cycles`), which are on show now (`selected`), and what Apply does (`onApply`: show those cycles' sections, then close it). See `docs/view-cycles-modal.md`.
+
+**Apply with nothing picked** is allowed: the page then shows a "No cycle selected" state in place of the Cycle sections. That state is **not drawn in Figma yet**, so it is not built here; it comes in its own PR once it is drawn and approved. Kanban's (K10) is the model: "No cycle selected" / "Pick a cycle to see its added values on the list."
 
 ## The animated cells
 
@@ -72,12 +76,13 @@ Never keep the flag in anything that survives a reload (a stored filter, the URL
 | `filters` | `PlanningFiltersProps` | — | See `docs/planning-filters.md` |
 | `banner` | `BannerProps` | — | A notice between the filters and the sections, the column's width. See `docs/banner.md` |
 | `table` | `PlanningTableProps` | required | See `docs/planning-table.md` |
-| `pagination` | `PaginationProps` | — | `page`, `pageCount`, `onChange`, and `itemCount`, `pageSize`, `pageSizeOptions`, `onPageSizeChange` for the range and the Items select |
+| `viewCycles` | `ViewCyclesModalProps` | — | The View Cycles selector. See `docs/view-cycles-modal.md` |
+| `pagination` | `PaginationProps` | — | **Deprecated.** Give each section its own (`table.sections[].pagination`). Still drawn under the last section until the next major release |
 | `className`, rest | | | On the wrapping `div` |
 
 ## Accessibility
 
-- The title is the page's one `h1`. The filter row is a `search` landmark named "Filter the planning list"; the pagination is a named navigation.
+- The title is the page's one `h1`. The filter row is a `search` landmark named "Filter the planning list"; each section's pagination is a navigation named for it ("Cycle 27 pages").
 - Everything else is `PlanningFilters`', `PlanningTable`'s and `Pagination`'s own: named fields, the table's keyboard path for moving a row, and the one-shot date animation that respects reduced motion.
 
 ## Don't

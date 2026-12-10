@@ -89,7 +89,7 @@ Rules of thumb:
 | `aria-label` | `string` | — | The accessible name when there is no visible heading at all. One of the three |
 | `description` | `ReactNode` | — | Caption under the title (`caption-md-medium`, 500), wired to `aria-describedby`. **With a caption the header has 16 below it** (8 without), so content never sits close against it. Left out, `false` or blank, nothing renders for it |
 | `footer` | `ReactNode` | — | Right-aligned action row at the bottom of the sheet. Usually two `Button`s. Left out, `false` or blank, no footer renders |
-| `size` | `sm \| md \| lg \| xl` | `md` | Max width: 384 / 512 / 640 / 800 |
+| `size` | `sm \| md \| lg \| xl \| 2xl \| full` | `md` | Max width: 384 / 512 / 640 / 800 / 1360. `2xl` is only for a body that is a wide grid of its own, such as `ViewCyclesModal`'s year of months |
 | `actions` | `{ cancelLabel?, confirm: { label, onClick?, type?, form?, loading?, disabled? } }` | — | The standard action row: Cancel (calls `onClose`) and the one answer. `secondary` + `primary`, or `neutral` + `critical-primary` in the critical tone. Ignored when `footer` is set |
 | `tone` | `default \| critical` | `default` | `critical`: the answer destroys something. Swaps `actions` to grey Cancel + red answer, and defaults `role="alertdialog"`, `showClose={false}`, `dismissible={false}` (each overridable) |
 | `role` | `dialog \| alertdialog` | `dialog` | `alertdialog` for a destructive confirmation. Give it a `description` |
