@@ -337,14 +337,15 @@ Storybook lists them flat (`Patterns/<Piece>`); the groups here are by area.
 
 ## Still to build
 
-Nothing on this list is blocked by a missing piece. Two items wait on a
-decision; the rest are export pieces nobody has asked for since, so check the
-design wants them before starting.
+Nothing on this list is blocked by a missing piece. They are export pieces
+nobody has asked for since, so check the design wants them before starting.
+`EmailLayout` and `MarketingHero` are off the list: issue #404 decided (9 Dec
+2026) that the emails are a docs-only page here (`docs/email-templates.md`,
+the HTML lives with the mail sender) and the marketing site lives outside this
+repo, importing this package.
 
 | Piece | Tier | Status |
 |---|---|---|
-| `EmailLayout` | template | **Waits on [issue #404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)**: Figma has 14 email types, and it is undecided whether they live in this repo |
-| `MarketingHero` | pattern | **Waits on issue #404**, with the website header and footer |
 | `RoleBadge` | component | Not built. Roles show as plain text, for example in `UsersTable` |
 | `AvailabilityGrid` | pattern | Not built. Capacity is `TeamCapacity` and `UserCapacity`, and assignee availability is in `DetailCard` (#387). Check Figma for a day-by-day grid before building one |
 | `PeriodSelector` | component | Not built. Periods are picked with selects in `DashboardFilters`, `PlanningFilters` and `DomainBudgetSummary` |

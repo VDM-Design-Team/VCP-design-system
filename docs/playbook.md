@@ -78,7 +78,7 @@ VCP-design-system/
 │  └─ index.ts                the package's single export barrel
 ├─ docs/
 │  ├─ <name>.md               one usage page per piece (109 today: every piece has one)
-│  └─ color-tokens.md, type-tokens.md, workflow.md, handoff.md, inventory.md, playbook.md
+│  └─ color-tokens.md, type-tokens.md, email-templates.md, workflow.md, handoff.md, inventory.md, playbook.md
 ├─ changes/<branch>.md        one changelog fragment per PR
 ├─ CHANGELOG.md               written only by `npm run changelog`
 ├─ scripts/                   custom lints and release tools (.mjs)

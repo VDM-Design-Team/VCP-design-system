@@ -103,7 +103,7 @@ themes when it was added.
 | `AppShell` | Every signed-in page. Give it the rail, the bar and the title band, and put the page's body in `children` |
 | `AppShell` with `page` | A page that has a page pattern: put the pattern in `page`, with no `header` or `children` |
 | `Sidebar` / `TopBar` alone | Nothing, once the shell exists — both assume the parent it provides |
-| `EmailLayout` | Mail, when it is built. Different chrome entirely |
+| `docs/email-templates.md` | Mail. Different chrome entirely, and built outside this package (docs only, #404) |
 
 ## Props
 
