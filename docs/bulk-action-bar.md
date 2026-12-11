@@ -27,7 +27,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 |---|---|---|---|
 | `count` | `number` | required | How many rows are selected. **At 0 the bar is not drawn**; 1 looks the same as many ("1 Selected") |
 | `onClear` | `() => void` | required | The chip was pressed ("4 Selected ✕"): clear the selection |
-| `actions` | `BulkAction[]` | required | `{ key, label, heading?, items, onSelect }` — one menu each. **The page owns the choices**: statuses differ by domain, cycles by date |
+| `actions` | `BulkAction[]` | required | `{ key, label, heading?, items, emptyText?, searchable?, onSelect }` — one menu each. **The page owns the choices**: statuses differ by domain, cycles by date. `emptyText` is what the menu says when `items` is empty (below) |
 | `onDelete` | `() => void` | — | **Delete** (the red text button). Leave it out to hide it |
 | `returnFocusRef` | `RefObject<HTMLElement>` | — | Where focus goes when the selection empties and the bar goes with it: the table's **select-all checkbox**. Only moves focus that was lost |
 
@@ -66,6 +66,19 @@ A choice with a submenu shows the right caret (`Menu`'s own, the same everywhere
 takes the rest away, Delete included by default. Which right each choice needs is `PROJECT_MANAGER_BULK_RIGHTS`, read by the keys above (`status`, `urgency`, `type`, `cycle`;
 `pending-review`, `review`, `backlog`). See `docs/av-list-page.md`. The bar itself knows no roles.
 
+**When nothing applies, the button stays** (decided on VCP-prototype #96, 9 Dec 2026). The page passes only the choices that apply to the selection, so a menu can end up
+empty: every selected AV is Completed, or a User has picked only AVs they can't act on. The button doesn't disappear or go grey. Its menu opens with one line in place of the
+choices, Figma's "No Action" states (`Bulk_Actions_Dropdowns`, `Type=Status No Actions` and its siblings):
+
+| Menu | What it says |
+|---|---|
+| Status | No status change applies to every selected Added Value. |
+| Urgency | No urgency change applies to every selected Added Value. |
+| Type | No type change applies to every selected Added Value. |
+| Cycle | No cycle change applies to every selected Added Value. (Figma's Cycle state reads "type", a copy slip, and keeps its search box; there is nothing to search, so the code drops it) |
+
+That is the default, built from the action's `label`; pass `emptyText` to say something else.
+
 ## Tokens
 
 `surface.elevated`, a `stroke.strong` border, `radius.md`, `elevation-3`. The chip is a 28-high outlined pill (`label-sm-regular`). **The actions are in the neutral palette**: `Button`'s `neutral-tertiary` variant (`neutral.textual.content`, default, hover, pressed, disabled — the same tokens the date picker's carets use), so they read as controls, not calls to action (the ghost button's own colour is the brand blue). Delete is `Button`'s `critical-tertiary` variant (red text, no fill: `accent.critical.outline` content, with its hover and pressed). No colour is set on the bar.
@@ -74,10 +87,12 @@ takes the rest away, Delete included by default. Which right each choice needs i
 
 - A `toolbar` named "Bulk actions". The chip's name ends "…: clear the selection". Each action is a `Menu` button (arrow keys, Escape, focus returns).
 - Delete is a button named "Delete"; the page's confirmation says what will go.
+- **An empty menu says why.** Its line is a disabled menu item and has focus when the menu opens, so a screen reader reads it; nothing can be picked, and Escape returns to the button.
 - **Focus never drops.** At 0 the bar draws nothing, so a focused button in it goes too (after a confirmed Delete, a change that clears the selection, or the chip). Pass `returnFocusRef` (the select-all checkbox) and focus goes there.
 
 ## Don't
 
 - **Don't change anything from a choice.** Confirm first.
+- **Don't hide or disable an action whose menu would be empty.** Pass `items: []`; the menu says nothing applies.
 - **Don't draw it at 0 selected.** It draws nothing itself; just pass `count`.
 - **Don't leave focus to the page** when the selection empties: pass `returnFocusRef`.

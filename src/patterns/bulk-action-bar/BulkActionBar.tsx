@@ -33,6 +33,11 @@ export interface BulkAction {
   heading?: string;
   /** The choices. The page owns what they are (statuses differ by domain; cycles by date). */
   items: MenuItem[];
+  /**
+   * What the menu says when **no choice applies** to the selection (`items` is empty): the button stays and the menu opens with this line
+   * (decided on VCP-prototype#96, 9 Dec 2026, Figma's "No Action" states). Default: "No {label} change applies to every selected Added Value."
+   */
+  emptyText?: string;
   /** A search box over the choices (the Cycle menu has one: there are many cycles). */
   searchable?: boolean;
   /** A choice was made: the item's `key`. It only asks; the page confirms. */
@@ -103,6 +108,7 @@ export function BulkActionBar({ className, count, onClear, actions, onDelete, re
             heading={action.heading ?? action.label}
             searchable={action.searchable}
             items={action.items}
+            noItemsText={action.emptyText ?? `No ${action.label.toLowerCase()} change applies to every selected Added Value.`}
             onSelect={action.onSelect}
             trigger={
               /* `neutral-tertiary`: the neutral palette, as the date picker's carets use, not the ghost button's brand blue, which would make every action read as a call to action. */
