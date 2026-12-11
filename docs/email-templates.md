@@ -23,7 +23,7 @@ From the outside in:
    - **The sign-off**: "VCP Team", `body-sm-medium` in `text.primary`.
 3. **The footer**, under the card, centred, its two lines 8 apart, both `caption-md-medium` in `text.tertiary`:
    - "Don’t want these emails? Unsubscribe": "Unsubscribe" links to the person's email settings.
-   - "© [current year] Value Chain. All rights reserved."
+   - "© [current year] VCP. All rights reserved."
 
 Light mode only: email clients don't reliably honour a dark theme, so every email uses the light values below.
 
@@ -93,8 +93,8 @@ Development domain), both Google Docs. **No one gets an email about a change the
 | Pending (Awaiting Review) | Admins | Added Value Pending: “Added Value Name” |
 | Pending Accepted | Initiators | Added Value Accepted: “Added Value Name” |
 | Pending Rejected | Initiators | Added Value Rejected: “Added Value Name” |
-| Ready for Review | Initiators, Admins. Assignees get the in-app notification only | Design is Ready for Review: “Added Value Name” (Development: Ready for Review: …) |
-| Completed | Initiators, Assignees. An AV initiated from another domain goes to that domain's initiator | Design Completed: “Added Value Name” (Development: Completed: …) |
+| Ready for Review | Initiators, Admins. Assignees get the in-app notification only | Ready for Review: “Added Value Name” |
+| Completed | Initiators, Assignees. An AV initiated from another domain goes to that domain's initiator | Completed: “Added Value Name” |
 | Review Rejected | Initiators, Assignees | Added Value Rejected: “Added Value Name” |
 | Backlogged | Initiators; Assignees too once the AV has been Accepted. From Draft or Pending, the initiator only | Added Value Backlogged: “Added Value Name” |
 | Assigned | The person assigned | Added Value Assigned to you: “Added Value Name” |
@@ -120,7 +120,8 @@ Figma's first wording differed from the team's communication specs. Decided by t
   "View Added Value" button like every other.
 - **Reset Password** keeps Figma's wording; it isn't in either spec.
 
-Still to settle: the footer still says "© [year] Value Chain. All rights reserved." beside the "VCP Team" sign-off.
+- **The footer says "© [year] VCP. All rights reserved."** (it said "Value Chain").
+- **The Ready for Review and Completed subject lines** drop the Product spec's "Design…", so they read the same in every domain.
 
 ## Don't
 
