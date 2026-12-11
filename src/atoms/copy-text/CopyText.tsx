@@ -10,14 +10,15 @@ import { cn } from '../../lib/cn';
  * Read off Figma's `_AV_Table_ID` (`7247:39763`): Default, Hover (underlined)
  * and Tooltip (underlined, with the bubble) states; 14 regular in
  * `text.tertiary`, the bubble 12 regular in `text.primary` on a raised
- * surface with a shadow.
+ * surface with a shadow and Tooltip's `stroke.default` edge, so the two bubbles
+ * look alike.
  *
  * **It is a `<button>`, not a link and not a bare span.** Nothing navigates, so
  * it must not claim to; and a clickable span is unreachable by keyboard. The
  * accessible name is the visible text, so a screen-reader user hears "VCP-12345,
- * button", and "Copied" arrives in a polite live region — the bubble is for
- * sighted users, the live region is for everyone else, and they are the same
- * element so they cannot disagree.
+ * button", and "Copied" arrives in a polite live region. The bubble is for
+ * sighted users and the live region for everyone else: two elements, both set
+ * from the one `copied` state and the one `copiedLabel`, so they cannot disagree.
  *
  * **Why not `Tooltip`?** A tooltip opens on hover and focus and closes on
  * leave; this bubble opens on *click* and closes on a *timer*. Different
@@ -92,7 +93,7 @@ export const CopyText = React.forwardRef<HTMLButtonElement, CopyTextProps>(
             copied ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <span className="block whitespace-nowrap rounded-sm bg-surface-elevated p-2 font-sans text-caption-md-regular text-text-primary shadow-menu">
+          <span className="block whitespace-nowrap rounded-sm border border-stroke-default bg-surface-elevated p-2 font-sans text-caption-md-regular text-text-primary shadow-menu">
             {copiedLabel}
           </span>
         </span>
