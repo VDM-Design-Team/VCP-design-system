@@ -5,7 +5,8 @@ table layout, which no component in this package can render and which the token 
 the mail**. Build it from this page, and change this page first when the design changes (decided on VCP-design-system#404, 9 Dec 2026).
 
 Read off Figma's **VCP Design Library › Email Communication**: the layout `Email_Communication` (`7181:704`), its card `_Email_Content`
-(`7181:920`) and the 14 types in `BESA_Email_Communication` (`7181:1827`).
+(`7181:920`) and the 14 types in `Email_Communication_Types` (`7181:1827`, called `BESA_Email_Communication` until 11 Dec 2026). The
+wording decided on 11 Dec 2026 is drawn in the review copy `Email_Communication_Types_Review` (`9281:1710`) until it is merged into the set.
 
 ## The layout
 
@@ -19,7 +20,7 @@ From the outside in:
      - The greeting is "Hi [User's Name]," (the person's first name).
      - All of it is `body-sm-medium` in `text.primary`. A quoted reason or comment sits on its own line, after an empty line.
    - **The button**: the primary button, the card's full width (536), 40 high. Its words and link are the type's.
-   - **The sign-off**: "Value Chain Team", `body-sm-medium` in `text.primary`.
+   - **The sign-off**: "VCP Team", `body-sm-medium` in `text.primary`.
 3. **The footer**, under the card, centred, its two lines 8 apart, both `caption-md-medium` in `text.tertiary`:
    - "Don’t want these emails? Unsubscribe": "Unsubscribe" links to the person's email settings.
    - "© [current year] Value Chain. All rights reserved."
@@ -55,25 +56,29 @@ values are `tokens/` resolved for the light theme as of December 2026; when a to
 
 ## The 14 types
 
-`[User's Name]`, `“Added Value Name”`, `“User A”`, the reason and the comment preview are filled in per email. The wording is Figma's, word
-for word; see "Copy to settle" below before changing any of it.
+`[User's Name]`, `“Added Value Name”`, `“User Name”`, `“User A”`, the reason and the preview are filled in per email. The status word
+is bold (shown here in bold). The wording was decided on 11 Dec 2026; see "What changed" below.
 
 | Type | Text | Button |
 |---|---|---|
-| Pending (Awaiting Review) | The Added Value “Added Value Name” was submitted by “User Name” and is Pending. Please accept or reject it. | Review Added Value |
-| Pending Accepted | The pending Added Value “Added Value Name” has been Accepted. | View Added Value |
-| Pending Rejected, with a message | The pending Added Value “Added Value Name” was Rejected for the following reason: ⏎⏎ “Rejection reason here” | View Added Value |
-| Pending Rejected, no message | The pending Added Value “Added Value Name” was Rejected. | View Added Value |
-| Ready for Review | The Added Value “Added Value Name” has been moved to Ready for Review. This means the design is complete and ready for you to review and approve or reject | Review Added Value |
-| Completed | The Added Value “Added Value Name” has been moved to Completed. It will now be automatically moved to Dev’s VCP for review and implementation. You can find it under your profile in Dev’s VCP. | View Added Value |
-| Review Rejected, with a message | Your Added Value “Added Value name” was Rejected for the following reason: ⏎⏎ “Rejection reason here” | View Added Value |
-| Review Rejected, no message | Your Added Value “Added Value name” was Rejected. Find out why using the button below. | View Added Value |
-| Backlogged, with a message | Your Added Value “Added Value name” was Backlogged for the following reason: ⏎⏎ “Backlog reason here” | View Added Value |
-| Backlogged, no message | Your Added Value “Added Value name” was Backlogged. | View Added Value |
-| Assigned | The Added Value “Added Value Name” has been Assigned to you. Please prepare the required design for this Added Value and move it forward as needed. | View Added Value |
-| New Comment | You have a new comment on the Added Value “Added Value Name”. ⏎ “Comment preview here” | View Added Value |
-| Mention | “User A” just mentioned you in comments or description of the Added Value “Added Value name” ⏎ “Comment preview here” | View Added Value |
-| Reset Password | You have requested to reset your password. Please click the button below to reset your password | Reset Password |
+| Pending (Awaiting Review) | The Added Value “Added Value Name” was submitted by “User Name” and is **Pending**. Please accept or reject it. | Review Added Value |
+| Pending Accepted | The pending Added Value “Added Value Name” has been **Accepted**. | View Added Value |
+| Pending Rejected, with a message | The pending Added Value “Added Value Name” was **Rejected** for the following reason: ⏎⏎ “Rejection reason here” | View Added Value |
+| Pending Rejected, no message | The pending Added Value “Added Value Name” was **Rejected**. | View Added Value |
+| Ready for Review | The Added Value “Added Value Name” is **Ready for Review**. Please accept or reject it. | Review Added Value |
+| Completed | The Added Value “Added Value Name” has been accepted and moved to **Completed**. | View Added Value |
+| Review Rejected, with a message | Your Added Value “Added Value Name” was **Rejected** for the following reason: ⏎⏎ “Rejection reason here” | View Added Value |
+| Review Rejected, no message | Your Added Value “Added Value Name” was **Rejected**. Find out why using the button below. | View Added Value |
+| Backlogged, with a message | Your Added Value “Added Value Name” was **Backlogged** for the following reason: ⏎⏎ “Backlog reason here” | View Added Value |
+| Backlogged, no message | Your Added Value “Added Value Name” was **Backlogged**. | View Added Value |
+| Assigned, Product | The Added Value “Added Value Name” has been **Assigned** to you. Please prepare the required design for this Added Value and move it forward as needed. | View Added Value |
+| Assigned, Development | The Added Value “Added Value Name” has been **Assigned** to you. | View Added Value |
+| New Comment | You have a **new comment** from “User Name” on the Added Value “Added Value Name”. ⏎ “Comment preview here” | View Added Value |
+| Mention | “User A” just **mentioned** you in a comment or in the description of the Added Value “Added Value Name”. ⏎ “Comment preview or description snippet here” | View Added Value |
+| Reset Password | You have requested to reset your password. Please click the button below to reset your password. | Reset Password |
+
+Assigned is the only type whose wording depends on the domain (Figma's `Domain` property): Product's asks for a design, which doesn't fit
+Development. Every other type reads the same in every domain.
 
 ⏎ is a line break. Every button except Reset Password opens the Added Value's page; Reset Password opens the reset page. Reset Password's
 sign-off has a line above it: "If you did not make this request, please ignore this email."
@@ -102,32 +107,20 @@ The sender's name is **"VCP"** in every domain. The Product spec says "BESA VCP"
 **No email** for the moves to In Progress and Design Review (or a domain's own statuses in between), or for being added as a viewer: those
 notify in the app only (`docs/notification-item.md`).
 
-### Development's wording
+### What changed (11 Dec 2026)
 
-The specs give the Development domain its own wording for three types. Figma draws only the Product domain's:
+Figma's first wording differed from the team's communication specs. Decided by the design lead:
 
-| Type | Development's text |
-|---|---|
-| Ready for Review | The Added Value “Added Value Name” has been deployed by the developer and is Ready for Review. Please accept or reject it. |
-| Completed | The Added Value “Added Value Name” has been accepted and moved to Completed. |
-| Assigned | The Added Value “Added Value Name” has been Assigned to you. |
+- **The sign-off is "VCP Team"**, as the newer emails say (it was "Value Chain Team" in Figma, "BESA team" and "The Value Chain Team"
+  in the specs).
+- **Ready for Review** follows the handoff message the lead set on 1 Dec 2026 ("is ready for review", no "awaiting your decision").
+- **Completed** drops "It will now be automatically moved to Dev’s VCP…": with Handoff Flows an AV doesn't move to Development by itself.
+- **New Comment** names who commented; **Mention** says "in a comment or in the description" (the Product spec's words).
+- "Added Value Name" is capitalised everywhere, Mention and Reset Password end with a full stop, and Development's Mention email gets the
+  "View Added Value" button like every other.
+- **Reset Password** keeps Figma's wording; it isn't in either spec.
 
-### Copy to settle
-
-The wording above is Figma's. Some of it differs from the specs or doesn't match itself. These are listed here rather than fixed, because
-the wording is the product's call:
-
-- **Figma and the Product spec differ** on four types:
-  - **Ready for Review**: the spec says "The design is complete and awaiting your decision, please accept or reject it."
-  - **Completed**: the spec says "has been accepted and moved to Completed" and "Development’s VCP".
-  - **New Comment**: the spec says "a new comment from “User Name”".
-  - **Mention**: the spec says "in a comment or in the description" and ends with a full stop.
-- **The sign-off**: Figma says "Value Chain Team", the Product spec "BESA team", the Development spec "The Value Chain Team".
-- **Figma's set** is still called `BESA_Email_Communication`.
-- **"Added Value Name" and "Added Value name"** are both used for the same placeholder.
-- **Missing full stops**: Ready for Review, Mention and Reset Password end without one in Figma.
-- **The Development spec's Mention email has no button.** Probably an oversight.
-- **Reset Password** isn't in either spec.
+Still to settle: the footer still says "© [year] Value Chain. All rights reserved." beside the "VCP Team" sign-off.
 
 ## Don't
 
