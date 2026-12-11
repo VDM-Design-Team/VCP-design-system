@@ -106,8 +106,9 @@ The pen, calendar, check and cross are `IconButton`s, `tonal`, `xs` (24): `neutr
 pressed and disabled steps are new tokens (Figma's `colors/neutral/tonal/*`). Nothing else
 carries a colour of its own.
 
-The tonal buttons are **24 high, under the 40 touch minimum**: this is a pointer-dense table
-feature, and the pen is reachable by keyboard and focus. Don't use it on a touch-first screen.
+The tonal buttons **look 24 but press as 40 on a touchscreen** (`pointer-coarse`): an invisible area
+8 beyond each edge, the repo's `after:-inset-*` pattern, and the gap between cancel and confirm opens
+from 4 to 16 so their press areas don't overlap (and the gap before them from 6 to 8, clear of the control). With a mouse they stay 24, pointer-dense.
 
 ## Accessibility
 
@@ -116,6 +117,8 @@ feature, and the pen is reachable by keyboard and focus. Don't use it on a touch
   find it by hovering. Not on any focus: after a mouse click closes the editor, focus
   goes back to the pen, and a pen that stayed drawn would look like the cell was still
   hovered. The calendar button likewise stays drawn only while the picker is open. It is named "Edit owner", not "Edit".
+- **On a touchscreen the pen and the calendar are always drawn**, since there is no hover to
+  reveal them, and every button presses as 40 (see Tokens).
 - **Enter confirms** from a single-line field, and not from a `textarea` or a button,
   where Enter already means something. **Escape cancels** and does not reach the
   page.
@@ -134,8 +137,7 @@ feature, and the pen is reachable by keyboard and focus. Don't use it on a touch
 - **Don't save on blur.** Moving away from a field is not a decision; confirm and
   cancel are.
 - **Don't put a whole form in a cell.** Two or three fields is an edit page.
-- **Don't hide the pen from touch.** It is reachable by focus, but a design for touch
-  should show it permanently.
+- **Don't hide the pen from touch.** It is drawn permanently on a touchscreen; don't override that.
 - **Don't ask twice on a calendar.** `InlineDateEdit` commits on pick, as the design does.
-- **A popover in a table is clipped by the table's scroll container** — pass
-  `className="overflow-visible"` to the `DataTable` where it fits (see `docs/data-table.md`).
+- **Don't pass `strategy="absolute"` to a popover in a table.** The default, `fixed`, floats it over
+  the table's scroll container; `absolute` gets it clipped there again.

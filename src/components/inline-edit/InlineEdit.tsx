@@ -31,6 +31,9 @@ import { Tooltip } from '../../atoms/tooltip';
  * editing — another cell's pen, the page, anything — drops the draft, the same
  * as the cancel button. Nothing is saved by wandering off.
  *
+ * **On a touchscreen the pen is always drawn**, since there is no hover, and every
+ * button presses as 40 though it looks 24.
+ *
  * **The pen is drawn on hover and on *keyboard* focus only.** Not on any focus:
  * closing the editor returns focus to the pen, and a pen that stayed drawn
  * after a mouse click would look like the cell was still being hovered.
@@ -44,6 +47,12 @@ import { Tooltip } from '../../atoms/tooltip';
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class.
  */
+/**
+ * On a touchscreen (`pointer-coarse`) a 24 disc keeps its look but presses as 40, the minimum target: an invisible
+ * area 8 beyond each edge, the repo's pattern (`after:-inset-*`, as `InfoHint` and `PageTitle`'s back control).
+ */
+export const TOUCH = 'pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2';
+
 export interface InlineEditProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children' | 'onChange'> {
   /** The value as it reads. */
@@ -166,15 +175,16 @@ export const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(
         {...props}
       >
         {isEditing ? (
-          /* 6 between the control and the buttons; 4 between the two buttons. */
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          /* 6 between the control and the buttons; 4 between the two buttons. On touch 8, so cancel's press area stays off the control. */
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 pointer-coarse:gap-2">
             <div data-inline-editor="" className="min-w-0">
               {editor}
             </div>
             {/* Cancel on the left, confirm on the right. */}
-            <div className="flex shrink-0 items-center gap-1">
-              <IconButton icon="x" label={cancelLabel} variant="tonal" size="xs" onClick={cancel} />
-              <IconButton icon="check" label={confirmLabel} variant="tonal" size="xs" onClick={confirm} />
+            {/* On touch each 24 disc presses as 40 (TOUCH), and the gap opens to 16 so the two press areas don't overlap. */}
+            <div className="flex shrink-0 items-center gap-1 pointer-coarse:gap-4">
+              <IconButton icon="x" label={cancelLabel} variant="tonal" size="xs" onClick={cancel} className={TOUCH} />
+              <IconButton icon="check" label={confirmLabel} variant="tonal" size="xs" onClick={confirm} className={TOUCH} />
             </div>
           </div>
         ) : (
@@ -195,6 +205,9 @@ export const InlineEdit = React.forwardRef<HTMLDivElement, InlineEditProps>(
                   className={cn(
                     'opacity-0 transition-opacity',
                     'group-hover/inline-edit:opacity-100 focus-visible:opacity-100',
+                    /* A touchscreen has no hover: the pen is always drawn there, and presses as 40. */
+                    'pointer-coarse:opacity-100',
+                    TOUCH,
                     'motion-reduce:transition-none',
                   )}
                 />

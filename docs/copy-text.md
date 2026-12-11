@@ -38,12 +38,11 @@ without this section changing.
 
 Text `text.tertiary` 14 regular (`body-sm-regular`), underlined on hover, with the
 standard focus ring. The bubble is `surface.elevated` with `text.primary` at
-`caption-md-regular`, `radius.sm`, `space.8` padding and `shadow.menu`, `space.8`
-above the text. No new tokens.
+`caption-md-regular`, a `stroke.default` edge, `radius.sm`, `space.8` padding and `shadow.menu`,
+`space.8` above the text. No new tokens.
 
-The bubble is the Figma design's light one. `Tooltip` is an inverted (dark) bubble;
-the two differ because Figma draws them differently, and that difference is worth
-settling with design.
+The bubble matches `Tooltip`: both are light cards with the same `stroke.default` edge (since
+#157 made Tooltip light). They still differ in behaviour: this one opens on click and closes on a timer.
 
 ## Accessibility
 

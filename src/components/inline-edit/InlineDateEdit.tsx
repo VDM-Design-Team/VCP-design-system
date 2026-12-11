@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { IconButton } from '../../atoms/icon-button';
+import { TOUCH } from './InlineEdit';
 import { DatePicker, type DatePickerProps } from '../date-picker';
 import { Popover } from '../popover';
 import { useDateFormat } from '../../lib/format-date';
@@ -94,6 +95,9 @@ export const InlineDateEdit = React.forwardRef<HTMLDivElement, InlineDateEditPro
                      closing the picker returns focus here, and a button that
                      stayed drawn would look like the cell were still hovered. */
                   'group-hover/inline-edit:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100',
+                  /* A touchscreen has no hover: the calendar is always drawn there, and presses as 40. */
+                  'pointer-coarse:opacity-100',
+                  TOUCH,
                   'motion-reduce:transition-none',
                 )}
               />
