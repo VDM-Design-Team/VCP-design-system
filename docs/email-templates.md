@@ -78,20 +78,56 @@ for word; see "Copy to settle" below before changing any of it.
 ⏎ is a line break. Every button except Reset Password opens the Added Value's page; Reset Password opens the reset page. Reset Password's
 sign-off has a line above it: "If you did not make this request, please ignore this email."
 
-### Who gets which
+### Who gets which, and the subject line
 
-Figma doesn't say. The in-app notifications' rules are the closest, in `docs/notification-item.md` › Who gets it (no one is told of a
-change they made themselves). Two differences to note: the moves to In Progress and Design Review notify in the app but have no email, and
-Mention is its own email where the app folds it into `commented`.
+From the team's communication specs, "Updated BESA communication" (the Product domain) and "Dev VCP communication" (the
+Development domain), both Google Docs. **No one gets an email about a change they made themselves.**
+
+| Type | Sent to | Subject |
+|---|---|---|
+| Pending (Awaiting Review) | Admins | Added Value Pending: “Added Value Name” |
+| Pending Accepted | Initiators | Added Value Accepted: “Added Value Name” |
+| Pending Rejected | Initiators | Added Value Rejected: “Added Value Name” |
+| Ready for Review | Initiators, Admins. Assignees get the in-app notification only | Design is Ready for Review: “Added Value Name” (Development: Ready for Review: …) |
+| Completed | Initiators, Assignees. An AV initiated from another domain goes to that domain's initiator | Design Completed: “Added Value Name” (Development: Completed: …) |
+| Review Rejected | Initiators, Assignees | Added Value Rejected: “Added Value Name” |
+| Backlogged | Initiators; Assignees too once the AV has been Accepted. From Draft or Pending, the initiator only | Added Value Backlogged: “Added Value Name” |
+| Assigned | The person assigned | Added Value Assigned to you: “Added Value Name” |
+| New Comment | Initiators, Assignees | New Comment: “Added Value Name” |
+| Mention | Anyone mentioned | Mentioned by “User A”: “Added Value Name” |
+| Reset Password | The person who asked | Not in the specs |
+
+The sender's name is "BESA VCP" in the Product domain and "VCP" in Development.
+
+**No email** for the moves to In Progress and Design Review (or a domain's own statuses in between), or for being added as a viewer: those
+notify in the app only (`docs/notification-item.md`).
+
+### Development's wording
+
+The specs give the Development domain its own wording for three types. Figma draws only the Product domain's:
+
+| Type | Development's text |
+|---|---|
+| Ready for Review | The Added Value “Added Value Name” has been deployed by the developer and is Ready for Review. Please accept or reject it. |
+| Completed | The Added Value “Added Value Name” has been accepted and moved to Completed. |
+| Assigned | The Added Value “Added Value Name” has been Assigned to you. |
 
 ### Copy to settle
 
-Figma's wording has some loose ends. They are listed here, not fixed, because the words are the product's call:
+The wording above is Figma's. Some of it differs from the specs or doesn't match itself. These are listed here rather than fixed, because
+the wording is the product's call:
 
+- **Figma and the Product spec differ** on four types:
+  - **Ready for Review**: the spec says "The design is complete and awaiting your decision, please accept or reject it."
+  - **Completed**: the spec says "has been accepted and moved to Completed" and "Development’s VCP".
+  - **New Comment**: the spec says "a new comment from “User Name”".
+  - **Mention**: the spec says "in a comment or in the description" and ends with a full stop.
+- **The sign-off**: Figma says "Value Chain Team", the Product spec "BESA team", the Development spec "The Value Chain Team".
+- **BESA is now the Product domain**, but the sender's name ("BESA VCP") and Figma's set (`BESA_Email_Communication`) still say BESA.
 - **"Added Value Name" and "Added Value name"** are both used for the same placeholder.
-- **Missing full stops**: Ready for Review, Mention and Reset Password end without one.
-- **Completed** says "Dev’s VCP"; elsewhere this is the Development domain.
-- **The set's name**: `BESA_Email_Communication` still says BESA.
+- **Missing full stops**: Ready for Review, Mention and Reset Password end without one in Figma.
+- **The Development spec's Mention email has no button.** Probably an oversight.
+- **Reset Password** isn't in either spec.
 
 ## Don't
 
