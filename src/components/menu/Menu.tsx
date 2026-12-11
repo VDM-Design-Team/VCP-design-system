@@ -140,6 +140,12 @@ export interface MenuProps
   searchPlaceholder?: string;
   /** What the list says when nothing matches. */
   emptyText?: string;
+  /**
+   * What the menu says when it has **nothing to offer**: no items at all, not a search that found nothing. Give it and an empty menu
+   * still opens, with this line in place of the choices (Figma's `Bulk_Actions_Dropdowns` "No Action" states: "No status change applies to
+   * every selected Added Value."). It is a disabled menu item, so it is focused on open and read out; nothing can be picked. A `searchable` menu drops its search box then: there is nothing to search.
+   */
+  noItemsText?: string;
   /** Which side of the trigger the menu prefers: `bottom` (the default) or `top`. It still flips when there is no room. */
   placement?: 'top' | 'bottom';
   /** Which edge of the menu lines up with the trigger's. */
@@ -277,6 +283,7 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
     searchable,
     searchPlaceholder = 'Search...',
     emptyText = 'No results',
+    noItemsText,
     placement,
     align = 'right',
     strategy,
@@ -292,11 +299,14 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
   /* Searching narrows the list; every index below is into what is shown. */
   const [query, setQuery] = React.useState('');
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const noneRef = React.useRef<HTMLDivElement>(null);
   const needle = query.trim().toLowerCase();
   const items =
     searchable && needle
       ? allItems.filter((item) => isAction(item) && (typeof item.label !== 'string' || item.label.toLowerCase().includes(needle)))
       : allItems;
+  /* Nothing to offer at all (not a search that found nothing): the menu says so in place of the choices. */
+  const nothing = Boolean(noItemsText) && !allItems.some(isAction);
   React.useEffect(() => {
     if (!isOpen) setQuery('');
   }, [isOpen]);
@@ -360,9 +370,11 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
      focus in the list on open, and what moves it on every arrow key. */
   React.useEffect(() => {
     if (!isOpen) return;
-    if (activeIndex < 0 && searchable) searchRef.current?.focus();
+    /* An empty menu focuses its message, so a screen reader reads why there is nothing to pick, and Escape still closes it from inside. */
+    if (nothing) noneRef.current?.focus();
+    else if (activeIndex < 0 && searchable) searchRef.current?.focus();
     else itemRefs.current[activeIndex]?.focus();
-  }, [isOpen, activeIndex, searchable]);
+  }, [isOpen, activeIndex, searchable, nothing]);
 
   /* A menu always opens on its first item unless the key that opened it asked for
      the last one, so closing it forgets where the user was. Opening from anywhere
@@ -483,7 +495,8 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
       width="auto"
       panelRole="menu"
       /* z-60: a menu is above a tooltip (z-50) — a tooltip that opens while a menu is open must not sit on top of it. */
-      panelClassName={cn('z-60 min-w-48 p-1', panelClassName)}
+      /* An empty menu is Figma's "No Action" width, 220, so its message wraps instead of stretching the menu across the bar. */
+      panelClassName={cn('z-60 min-w-48 p-1', nothing && 'w-55', panelClassName)}
       label={heading}
       panelProps={{ onKeyDown: onPanelKeyDown }}
       content={[
@@ -492,7 +505,8 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
             {heading}
           </div>
         ),
-        searchable && (
+        /* No search over nothing: an empty menu shows only its message. */
+        searchable && !nothing && (
           <div key="search" className="px-1 pb-1">
             <Input
               ref={searchRef}
@@ -511,7 +525,19 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
             />
           </div>
         ),
-        searchable && needle && items.length === 0 && (
+        nothing && (
+          <div
+            key="none"
+            ref={noneRef}
+            role="menuitem"
+            aria-disabled="true"
+            tabIndex={-1}
+            className="rounded-sm px-3 py-2 text-body-sm-regular text-text-tertiary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focused"
+          >
+            {noItemsText}
+          </div>
+        ),
+        !nothing && searchable && needle && items.length === 0 && (
           <p key="empty" className="m-0 px-3 py-2 text-body-sm-regular text-text-tertiary">
             {emptyText}
           </p>
