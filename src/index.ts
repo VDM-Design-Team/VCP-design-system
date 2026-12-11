@@ -44,6 +44,7 @@ export * from './components/assignee-selection-dropdown';
 export * from './components/assignee-with-status';
 export * from './components/attachment-viewer';
 export * from './components/attachments';
+export * from './components/av-reference-actions';
 export * from './components/avatar-group';
 export * from './components/banner';
 export * from './components/breadcrumb';

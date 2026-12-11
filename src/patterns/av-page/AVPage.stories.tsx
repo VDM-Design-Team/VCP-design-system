@@ -148,6 +148,34 @@ export const Reading: Story = {
 };
 
 /**
+ * The glyphs beside the reference (`header.referenceActions`, VCP-design-system#567): a Development AV that has passed Product and has a Jira
+ * issue gets the Passed Product Domain seal, Copy link to task and View Jira issue counterpart, in Figma's order, right after the reference.
+ */
+export const WithReferenceActions: Story = {
+  args: {
+    header: {
+      ...VIEW.header,
+      referenceActions: { productPassed: true, link: 'https://vcp.example/av/VCP-123', jiraHref: 'https://jira.example/browse/DEV-321' },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const title = c.getByRole('heading', { level: 1, name: 'VCP-123' });
+    const seal = c.getByRole('button', { name: 'Passed Product Domain' });
+    const copy = c.getByRole('button', { name: 'Copy link to task' });
+    const jira = c.getByRole('link', { name: 'View Jira issue counterpart (opens in a new tab)' });
+    /* Right after the reference, in that order, on its line. */
+    await expect(seal.getBoundingClientRect().left).toBeGreaterThan(title.getBoundingClientRect().right);
+    await expect(copy.getBoundingClientRect().left).toBeGreaterThan(seal.getBoundingClientRect().right);
+    await expect(jira.getBoundingClientRect().left).toBeGreaterThan(copy.getBoundingClientRect().right);
+    const mid = (el: Element) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+    await expect(Math.abs(mid(title) - mid(copy))).toBeLessThan(2);
+    /* The status buttons stay on the right of the band. */
+    await expect(c.getByRole('button', { name: 'Move to In Progress' }).getBoundingClientRect().left).toBeGreaterThan(jira.getBoundingClientRect().right);
+  },
+};
+
+/**
  * A Project Manager reading a Pending AV of a project they manage, with the default rights (VCP v2, decided 9 Dec 2026; Figma's
  * Note · 12): `role="admin"` and `projectManager` on the header. The Admin's Reject and Accept, and the Admin's ⋮ without Delete
  * (Delete AVs is off until a Super Admin turns it on). The same prop reaches both, so each follows its own right.
