@@ -68,7 +68,7 @@ takes the rest away, Delete included by default. Which right each choice needs i
 
 **When nothing applies, the button stays** (decided on VCP-prototype #96, 9 Dec 2026). The page passes only the choices that apply to the selection, so a menu can end up
 empty: every selected AV is Completed, or a User has picked only AVs they can't act on. The button doesn't disappear or go grey. Its menu opens with one line in place of the
-choices, Figma's "No Action" states (`Bulk_Actions_Dropdowns`, `Type=Status No Actions` and its siblings):
+choices, at Figma's 220 width so it wraps, as Figma's "No Action" states draw it (`Bulk_Actions_Dropdowns`, `Type=Status No Actions` and its siblings):
 
 | Menu | What it says |
 |---|---|

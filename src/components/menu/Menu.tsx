@@ -495,7 +495,8 @@ export const Menu = React.forwardRef<HTMLDivElement, MenuProps>(function Menu(
       width="auto"
       panelRole="menu"
       /* z-60: a menu is above a tooltip (z-50) — a tooltip that opens while a menu is open must not sit on top of it. */
-      panelClassName={cn('z-60 min-w-48 p-1', panelClassName)}
+      /* An empty menu is Figma's "No Action" width, 220, so its message wraps instead of stretching the menu across the bar. */
+      panelClassName={cn('z-60 min-w-48 p-1', nothing && 'w-55', panelClassName)}
       label={heading}
       panelProps={{ onKeyDown: onPanelKeyDown }}
       content={[

@@ -174,6 +174,8 @@ export const NothingApplies: Story = {
     const menu = await screen.findByRole('menu', { name: 'Move to Status' });
     const line = within(menu).getByRole('menuitem', { name: 'No status change applies to every selected Added Value.' });
     await expect(line).toHaveAttribute('aria-disabled', 'true');
+    /* Figma's 220: the line wraps rather than stretching the menu. */
+    await expect(Math.round(menu.getBoundingClientRect().width)).toBe(220);
     await waitFor(() => expect(line).toHaveFocus());
     choose.mockClear();
     await userEvent.click(line);
