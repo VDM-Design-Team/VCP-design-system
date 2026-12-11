@@ -884,6 +884,10 @@
         "$value": "{color.slate.400}",
         "$description": "A control's boundary, dark: 5.71:1 on base and elevated, 6.96:1 on canvas"
       },
+      "track": {
+        "$value": "{color.slate.400}",
+        "$description": "Meter/progress track's outline, dark: the track (surface.track) is 1.41:1 on a card, so this ring draws its full length, 5.71:1 on elevated (#288, 11 Dec 2026). Inset, so the fills keep their contrast against the track"
+      },
       "stronger": {
         "$value": "{color.slate.300}"
       },

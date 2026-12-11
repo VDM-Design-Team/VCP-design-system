@@ -57,8 +57,11 @@ const track = cva(
      Light keeps every filled tone ≥3.8:1 against it. Dark is one step above
      surface.elevated so the track shows on a card; critical, info and pending
      fall under 3:1 against it there, and keep 3.84:1 against the card around
-     the bar. The track whispers, the fill carries the boundary. */
-  'w-full overflow-hidden rounded-full bg-surface-track',
+     the bar. The track whispers, the fill carries the boundary.
+     stroke.track rings it, inset: nothing in light, where the track shows on white; in dark, where the track is 1.41:1 on a card and
+     "60 of 120" read as a short line (#288), a 5.71:1 outline draws its full length. Inset, so the fill covers the ring and keeps its
+     contrast against the track. */
+  'w-full overflow-hidden rounded-full bg-surface-track ring-1 ring-inset ring-stroke-track',
   {
     variants: {
       /* 4 for dense table rows, 8 as the default the export shipped at. */
