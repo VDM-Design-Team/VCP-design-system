@@ -93,11 +93,11 @@ Development domain), both Google Docs. **No one gets an email about a change the
 | Review Rejected | Initiators, Assignees | Added Value Rejected: “Added Value Name” |
 | Backlogged | Initiators; Assignees too once the AV has been Accepted. From Draft or Pending, the initiator only | Added Value Backlogged: “Added Value Name” |
 | Assigned | The person assigned | Added Value Assigned to you: “Added Value Name” |
-| New Comment | Initiators, Assignees | New Comment: “Added Value Name” |
+| New Comment | Initiators, Assignees, and anyone who commented on it before (an addition to the specs: the in-app rule from 9 Nov 2026, kept for the email on 11 Dec 2026). Someone @mentioned in the comment gets the Mention email instead, not both | New Comment: “Added Value Name” |
 | Mention | Anyone mentioned | Mentioned by “User A”: “Added Value Name” |
 | Reset Password | The person who asked | Not in the specs |
 
-The sender's name is "BESA VCP" in the Product domain and "VCP" in Development.
+The sender's name is **"VCP"** in every domain. The Product spec says "BESA VCP"; BESA is now the Product domain, and VCP is enough (decided 11 Dec 2026).
 
 **No email** for the moves to In Progress and Design Review (or a domain's own statuses in between), or for being added as a viewer: those
 notify in the app only (`docs/notification-item.md`).
@@ -123,7 +123,7 @@ the wording is the product's call:
   - **New Comment**: the spec says "a new comment from “User Name”".
   - **Mention**: the spec says "in a comment or in the description" and ends with a full stop.
 - **The sign-off**: Figma says "Value Chain Team", the Product spec "BESA team", the Development spec "The Value Chain Team".
-- **BESA is now the Product domain**, but the sender's name ("BESA VCP") and Figma's set (`BESA_Email_Communication`) still say BESA.
+- **Figma's set** is still called `BESA_Email_Communication`.
 - **"Added Value Name" and "Added Value name"** are both used for the same placeholder.
 - **Missing full stops**: Ready for Review, Mention and Reset Password end without one in Figma.
 - **The Development spec's Mention email has no button.** Probably an oversight.
