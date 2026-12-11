@@ -323,8 +323,10 @@ Review is by eye from the branch Storybook. The required checks are still
 
 **4. Where do the email templates and the website header and footer live?**
 [Issue #404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)
-asks the lead. Figma has both, this repo has neither, and inventory.md's
-`EmailLayout` and `MarketingHero` wait on the answer.
+is decided (9 Dec 2026): the emails are a docs-only page here,
+[email-templates.md](email-templates.md), with the HTML living with the mail
+sender; the marketing site lives outside this repo and imports this package.
+No `EmailLayout` or `MarketingHero` is built here.
 
 **5. Five Accept-modal field molecules are still assembled into nothing.**
 `_Accept_Modal_Fields` (Due Date, Worked out thoroughly, Pre-consultation of
@@ -478,8 +480,8 @@ Nothing is blocked on a missing piece. In order:
    Desired Outcome**: the AV page here first, then the prototype's form. And
    rejecting a handed-off AV at Review **sends it back to Pending** to be
    reworked: a prototype scenario PR.
-5. **Answer issue #404**, which decides whether `EmailLayout` and the
-   website header and footer are built here at all.
+5. **Issue #404 is decided**: the emails are `docs/email-templates.md`
+   (docs only); the website is built outside this repo.
 6. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
    in #170), then the behaviour tests in #94.
 7. **Sync Figma to 3.4.0**, Handoff Flows included.
