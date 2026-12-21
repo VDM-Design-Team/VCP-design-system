@@ -23,12 +23,12 @@ const STAGES = [
 ];
 const ids = STAGES.map((s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, ''));
 
-/* V2's moves, as K2 and K3 draw them (and the board's stories have them): a card in the chain may go to any other
-   stage of the chain; a Handoff card only on to Completed; a Completed card does not move. Handoff is reached from the
-   AV's page (the handoff form), not by dragging. */
+/* The moves, as K2 and K3 draw them (and the board's stories have them): a card in the chain may go to any other
+   stage of the chain, or to Handoff (the drop opens the handoff form; decided 21 Dec 2026, replacing #513); a Handoff
+   card only on to Completed; a Completed card does not move. */
 const CHAIN = ids.filter((id) => id !== 'handoff' && id !== 'completed');
 const movesFrom = (from: string): string[] =>
-  from === 'handoff' ? ['completed'] : from === 'completed' ? [] : CHAIN.filter((id) => id !== from);
+  from === 'handoff' ? ['completed'] : from === 'completed' ? [] : [...CHAIN.filter((id) => id !== from), 'handoff'];
 
 const card = (n: number, title: string, extra: Partial<KanbanBoardCard> = {}): KanbanBoardCard => ({
   id: `VCP-${n}`,
