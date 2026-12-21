@@ -96,10 +96,10 @@ export const InvalidLink: Story = {
 };
 
 /**
- * A handoff needs something to review: with a date but neither a demo link nor a file, Handoff waits, and the form says what is needed under Demo Links. A link on one and a file already on the other
- * are both enough; removing that file takes it away again.
+ * Demo links and attachments are optional (21 Dec 2026, as the PRD says): two dated Added Values with neither a link nor a file are ready to hand off, and removing a file
+ * already on one doesn't make it wait.
  */
-export const NeedsALinkOrAFile: Story = {
+export const LinksAndFilesOptional: Story = {
   args: {
     items: [
       { ref: 'VCP-12346', title: 'Collapsible Sidebar for Improved Table Workspace in VCP Admin Dashboard', defaultDate: '2026-03-02' },
@@ -109,15 +109,11 @@ export const NeedsALinkOrAFile: Story = {
   play: async () => {
     const d = within(await within(document.body).findByRole('dialog', { name: 'Handoff 2 Added Values' }));
     const handoff = d.getByRole('button', { name: 'Handoff' });
-    await expect(d.getAllByText('A handoff needs at least one demo link or one attachment.')[0]).toBeVisible();
-    await expect(handoff).toBeDisabled();
-    await expect(handoff).toHaveAccessibleDescription('1 of 2 Added Values still need their handoff details.');
-    await userEvent.type(d.getByRole('textbox', { name: 'Demo link 1' }), 'https://example.com/demo');
+    await expect(d.queryByText('A handoff needs at least one demo link or one attachment.')).toBeNull();
     await expect(handoff).toBeEnabled();
-    /* The second one's file is its evidence: remove it and Handoff waits again. */
     await userEvent.click(d.getByRole('button', { name: 'Next Added Value' }));
     await userEvent.click(d.getByRole('button', { name: /Remove recording\.pdf/ }));
-    await expect(handoff).toBeDisabled();
+    await expect(handoff).toBeEnabled();
   },
 };
 

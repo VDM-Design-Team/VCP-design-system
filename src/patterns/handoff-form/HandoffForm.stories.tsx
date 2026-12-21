@@ -113,7 +113,7 @@ export const WithErrors: Story = {
   },
 };
 
-/** The one rule for "can this be handed off" (hidden, tested): a date; when late, a reason; every link typed valid; and something to review, a link or a file. Notes are optional. */
+/** The one rule for "can this be handed off" (hidden, tested): a date; when late, a reason; every link typed valid. Links, files and notes are optional (21 Dec 2026). */
 export const CompleteRule: Story = {
   tags: ['!dev', '!autodocs'],
   parameters: { chromatic: { disableSnapshot: true } },
@@ -129,14 +129,13 @@ export const CompleteRule: Story = {
     await expect(isHandoffComplete(false, entry({ links: ['', 'https://a.example'] }))).toBe(true);
     /* Notes are optional. */
     await expect(isHandoffComplete(false, entry({ notes: '' }))).toBe(true);
-    /* Something to review: a link, a file just picked, or a file already on the value that was not removed. */
+    /* Links and files are optional: no link and no file is still complete. `handoffHasEvidence` still says whether there is one. */
     const file = new File(['x'], 'recording.pdf', { type: 'application/pdf' });
-    await expect(isHandoffComplete(false, entry({ links: [''] }))).toBe(false);
+    await expect(isHandoffComplete(false, entry({ links: [''] }))).toBe(true);
+    await expect(isHandoffComplete(false, entry({ links: [''], removed: ['recording.pdf'] }), 1)).toBe(true);
     await expect(handoffHasEvidence(entry({ links: [''] }))).toBe(false);
-    await expect(isHandoffComplete(false, entry({ links: [''], files: [file] }))).toBe(true);
-    await expect(isHandoffComplete(false, entry({ links: [''] }), 1)).toBe(true);
-    await expect(isHandoffComplete(false, entry({ links: [''], removed: ['recording.pdf'] }), 1)).toBe(false);
-    await expect(isHandoffComplete(false, entry({ links: [''], removed: ['recording.pdf'], files: [file] }), 1)).toBe(true);
+    await expect(handoffHasEvidence(entry({ links: [''], files: [file] }))).toBe(true);
+    await expect(handoffHasEvidence(entry({ links: [''], removed: ['recording.pdf'] }), 1)).toBe(false);
   },
 };
 
