@@ -288,6 +288,26 @@ user's lists (My Values, Assigned, Drafts…) and which of the super admin's
 pages should show only the picked domain? The prototype's
 `scenarios/admin-01-budgets.md` asks the same.
 
+**10. Do the repos stay in this organization, and on which GitHub plan?**
+Raised in December, not decided. Today the organization is on the Free plan
+and its five repos are public. A private repo needs a paid plan to keep `main`
+protected, and upgrading this organization to GitHub Team does that without
+moving anything. GitHub Pro is a plan for a personal account, so choosing it
+means moving the repos there, and that has a cost:
+
+- **The packages do not follow.** `gdl`, `vcp-design-system` and `caf` belong
+  to the account in their scope, `@vdm-design-team`, and
+  [stay with it when a repo is transferred](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages#about-repository-transfers).
+  The workflows lose their access, so the Publish workflow stops and the
+  prototype cannot install the private package until access is granted again.
+  Publishing from the new account means a new scope: a major here, and every
+  import and `.npmrc` changed.
+- **One owner.** Everyone else is a collaborator, who can push, merge and set
+  repo secrets but not change rules, install apps or add people, and
+  [read-only access does not exist](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository).
+
+PRs, issues, history and repo secrets do move, and old links redirect.
+
 ---
 
 ## Loose ends in the code
