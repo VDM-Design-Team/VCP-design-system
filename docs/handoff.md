@@ -334,6 +334,16 @@ the 5 November reviews) has 2 of 14 boxes left, and #589 takes one of them.
 [#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170) (from
 the 14 October DataTable review). All three wait on review (item 1 above).
 
+**"Viewer", never "Watcher" is written but was never opened as a PR.** VCP's
+word for people who follow an Added Value is **Viewer**, but the `FilterBar`,
+`SearchSelect`, `EmptyState` and `DetailRow` stories and
+[search-select.md](search-select.md) still say Watchers. The change, with its
+`changes/` entry and the removal of the export's unused `WatchersList`, has sat
+uncommitted since 1 December in the lead's main checkout, on the local branch
+`docs/viewer-not-watcher`; nothing of it is pushed. Carry it to a fresh branch
+from `main` and open the PR, or throw it away on purpose. It also answers the
+`WatchersList` question above.
+
 **Behaviour tests:** [issue #94](https://github.com/VDM-Design-Team/VCP-design-system/issues/94)
 (`play` stories for every piece with behaviour; its title still says "Handoff Flows")
 has 30 boxes left and 7 done.
