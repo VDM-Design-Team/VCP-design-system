@@ -90,7 +90,8 @@ into a distinct page section.** `TopBar` (Logo + Menu + Avatar + bell),
 `FilterBar`, `CommentSection`, the planning tables built on `DataTable`.
 
 **`src/templates/` — templates.** Page-level layouts that arrange patterns
-into whole screens: `AppShell`, `EmailLayout`.
+into whole screens: `AppShell`. (The emails are a docs-only spec, not a
+template: see `docs/email-templates.md`.)
 
 Rules that follow from the split:
 
