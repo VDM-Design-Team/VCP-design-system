@@ -255,11 +255,11 @@ export const DateIsRequired: Story = {
 };
 
 /**
- * A handoff needs something to review: with neither a demo link nor a file it is refused under Demo Links, with focus in the first link box. A link (or a file) clears it and lets the handoff through.
+ * Demo links and attachments are optional (21 Dec 2026, as the PRD says): with a date and neither a link nor a file, the handoff goes through, and nothing under Demo Links asks for one.
  */
-export const NeedsALinkOrAFile: Story = {
+export const LinksAndFilesOptional: Story = {
   args: { open: false },
-  render: function NeedsALinkOrAFileStory(args) {
+  render: function LinksAndFilesOptionalStory(args) {
     const [open, setOpen] = React.useState(false);
     const [sent, setSent] = React.useState('nothing yet');
     return (
@@ -276,17 +276,11 @@ export const NeedsALinkOrAFile: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Handoff AV' }));
     const dialog = within(await screen.findByRole('dialog'));
-    /* The rule is said before it is broken. */
-    await expect(dialog.getByText('A handoff needs at least one demo link or one attachment.')).toBeVisible();
-    await userEvent.click(dialog.getByRole('button', { name: 'Handoff' }));
-    await expect(await dialog.findByText('Add a demo link or attach a file.')).toBeVisible();
-    await waitFor(() => expect(dialog.getByRole('textbox', { name: 'Demo link 1' })).toHaveFocus());
-    await expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await userEvent.keyboard('https://a.example');
-    await waitFor(() => expect(dialog.queryByText('Add a demo link or attach a file.')).toBeNull());
+    /* Nothing asks for a link or a file. */
+    await expect(dialog.queryByText('A handoff needs at least one demo link or one attachment.')).toBeNull();
     await userEvent.click(dialog.getByRole('button', { name: 'Handoff' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await expect(canvas.getByText('Sent: 1 link(s)')).toBeInTheDocument();
+    await expect(canvas.getByText('Sent: 0 link(s)')).toBeInTheDocument();
   },
 };
 
