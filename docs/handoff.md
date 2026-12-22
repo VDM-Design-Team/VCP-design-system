@@ -79,6 +79,21 @@ design-system owner (see "Waiting on a person").
   [VCP-prototype#102](https://github.com/VDM-Design-Team/VCP-prototype/pull/102). The live AV was accepted in Product on 9 December with its four
   Deliverables links and then handed off; its Development copy was Pending on
   10 December.
+
+  **When [#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596) merges, undo what was redrawn on 9 December**, when
+  Planning · 04 was made to say the board can't hand off:
+  - FigJam: remove the sticky that says so ([`184:816`](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=184-816)), add Handoff to
+    the key line on Move to… ([`181:518`](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=181-518)), and draw again the handoff-form
+    step and the exit to AV · 07, both deleted that day.
+  - Prototype: `movesFor` and the comment above it in `src/data/kanban.ts`;
+    the step in `src/scenarios/planning-04-kanban.ts` that says Handoff fades
+    while a card is dragged; and two decided lines in
+    `scenarios/planning-04-kanban.md` (7 December, and "Handoff by drop"). The
+    same doc still says FigJam waits for its re-shoot, which was done on
+    9 December.
+  - The live AV needs no edit: its text already says a drop on Handoff opens
+    the handoff form. The V2 package below, made before #596, calls that text
+    out of date.
 - **Project Manager**, a new user type: Admin rights on the AVs of the
   projects they manage. 6.4.0: a Super Admin gives the role in the user
   dialog, and Accounts has a column for it ([#561](https://github.com/VDM-Design-Team/VCP-design-system/pull/561), with [#563](https://github.com/VDM-Design-Team/VCP-design-system/pull/563)). 6.6.0
