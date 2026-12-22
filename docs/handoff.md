@@ -447,11 +447,15 @@ Nothing is blocked on a missing piece. In order:
    capacity per Project, a Desired Outcome with no screen.
 5. **Handoff Flows' rejected and cancelled journeys** are still not designed;
    the audit never ran them.
-6. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
-   Added Value is one problem, one solution, one acceptance criterion and **one
-   Desired Outcome**: the AV page here first, then the prototype's form. And
-   rejecting a handed-off AV at Review **sends it back to Pending** to be
-   reworked: a prototype scenario PR.
+6. **Two prototype follow-ups from the lead's answers on VCP-prototype#50.** A
+   set on an Added Value is one problem, one solution, one acceptance criterion
+   and **one Desired Outcome**. Nothing is left to build here: Desired outcome
+   has had a card per set since 3.0.0
+   ([description-section.md](description-section.md), "A problem is a set"). The
+   prototype still keeps one outcome per AV (`desiredOutcome` in its
+   `src/data/added-values.ts`), in the form and on the AV page. And rejecting a
+   handed-off AV at Review **sends it back to Pending** to be reworked; the
+   prototype's AV · 07 still sends it to the domain's last step.
 7. **Bring inventory.md up to date** (the sixteen missing pieces, under "Loose
    ends"), and settle its "Still to build": build or drop each of the five
    export pieces.
