@@ -348,6 +348,25 @@ export const WithAHeading: Story = {
 };
 
 /**
+ * **Nothing to offer**: give `noItemsText` and a menu with no items still opens, with that line in place of the choices. It is a disabled item, focused on open so it is
+ * read out. Without `noItemsText` an empty menu shows only its heading.
+ */
+export const WithNothingToOffer: Story = {
+  args: { heading: 'Urgency', items: [], noItemsText: 'No urgency change applies to every selected Added Value.' },
+  render: (args) => <Menu {...args} trigger={<Button variant="secondary">Urgency</Button>} />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Urgency' });
+    await userEvent.click(trigger);
+    const menu = await screen.findByRole('menu', { name: 'Urgency' });
+    const line = within(menu).getByRole('menuitem', { name: 'No urgency change applies to every selected Added Value.' });
+    await expect(line).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(line).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+/**
  * A submenu: an item with `items` shows a right caret and opens its choices beside it — on hover, on click or with ArrowRight. The parent keeps the highlight (brand blue, bold)
  * while it is open, and the submenu has its own heading. Only the submenu's items are choices. ArrowLeft or Escape closes just the submenu and returns focus to its parent.
  */

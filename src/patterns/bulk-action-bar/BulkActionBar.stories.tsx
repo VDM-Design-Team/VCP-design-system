@@ -153,6 +153,41 @@ export const StatusMenuProduct: Story = {
   },
 };
 
+/**
+ * **Nothing applies** (decided on #96, 9 Dec 2026): when no choice applies to every selected AV, the button stays and its menu says why, as Figma's "No Action" states
+ * draw it ("No status change applies to every selected Added Value."). The line is focused when the menu opens, so it is read out; nothing can be picked, and Escape
+ * returns to the button.
+ */
+export const NothingApplies: Story = {
+  args: {
+    actions: [
+      { key: 'status', label: 'Status', heading: 'Move to Status', items: [], onSelect: choose },
+      { key: 'urgency', label: 'Urgency', items: [], onSelect: choose },
+      { key: 'type', label: 'Type', items: [], onSelect: choose },
+      { key: 'cycle', label: 'Cycle', searchable: true, items: [], onSelect: choose },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const trigger = c.getByRole('button', { name: 'Status' });
+    await userEvent.click(trigger);
+    const menu = await screen.findByRole('menu', { name: 'Move to Status' });
+    const line = within(menu).getByRole('menuitem', { name: 'No status change applies to every selected Added Value.' });
+    await expect(line).toHaveAttribute('aria-disabled', 'true');
+    /* Figma's 220: the line wraps rather than stretching the menu. */
+    await expect(Math.round(menu.getBoundingClientRect().width)).toBe(220);
+    await waitFor(() => expect(line).toHaveFocus());
+    choose.mockClear();
+    await userEvent.click(line);
+    await expect(choose).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.click(c.getByRole('button', { name: 'Cycle' }));
+    const cycle = await screen.findByRole('menu', { name: 'Cycle' });
+    await expect(within(cycle).getByText('No cycle change applies to every selected Added Value.')).toBeVisible();
+  },
+};
+
 /** On a narrow screen the bar keeps its size: nothing wraps or shrinks, and it scrolls sideways inside itself. Its menus still open (they are fixed to the screen). */
 export const Narrow: Story = {
   decorators: [
