@@ -108,10 +108,10 @@ Three rules keep it customisable without it becoming a bag of options: the table
 sorts or fetches (rows arrive in order), it never knows a domain (a pattern owns that),
 and an interactive cell is a real control inside the cell, never a whole-row click.
 
-**An actions menu is clipped by the table's scroll container.** A `Menu` is a child of its
-trigger with no portal, and the table scrolls horizontally, so a menu opened near the
-bottom is cut off. Pass `className="overflow-visible"` where the table fits its space.
-A portal for `Popover`/`Menu` is the real fix and is not built yet.
+**A menu or popover in a cell floats over the table.** `Menu` and `Popover` default to
+`strategy="fixed"` (November 2026), so the table's horizontal scroll no longer clips one opened
+near its edge, and the table keeps its scroll: don't pass `className="overflow-visible"` for it.
+Only `strategy="absolute"` is clipped again; keep it for a trigger under a CSS `transform`.
 
 ## Two deliberate API changes from the export
 
