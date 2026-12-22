@@ -452,14 +452,14 @@ export const MembersHeaderSaysWhoTheyAre: Story = {
 };
 
 /**
- * What the row's own state adds: a green seal after the reference when the AV has **passed BESA**, and at the end of the details a red warning when it was
- * **rejected** and a grey info glyph when it was **sent back to the backlog**, each with the reason in its tooltip (Figma's `BESA_Passed_AV`, `Rejected_AV_Indicator` and
- * `Backlogged_AV_Indicator`). Each tooltip says what the glyph is first ("BESA Passed", "Rejected: the reason", "Backlogged: the reason"). They are buttons so the keyboard reaches the tooltip.
+ * What the row's own state adds: a green seal after the reference when the AV has **passed Product**, and at the end of the details a red warning when it was
+ * **rejected** and a grey info glyph when it was **sent back to the backlog**, each with the reason in its tooltip (Figma's `Passed_Product_Domain_AV`, `Rejected_AV_Indicator` and
+ * `Backlogged_AV_Indicator`). Each tooltip says what the glyph is first ("Passed Product Domain", "Rejected: the reason", "Backlogged: the reason"). They are buttons so the keyboard reaches the tooltip.
  */
 export const Flags: Story = {
   args: {
     rows: [
-      { ...ROWS[0], id: 'f-1', ref: 'VCP-12511', besaPassed: true },
+      { ...ROWS[0], id: 'f-1', ref: 'VCP-12511', productPassed: true },
       { ...ROWS[1], id: 'f-2', ref: 'VCP-12408', rejected: { reason: 'Out of scope for this cycle; resubmit with a narrower brief.' } },
       { ...ROWS[2], id: 'f-3', ref: 'VCP-12519', backlogged: { reason: 'Waiting on the new design tokens.' } },
     ],
@@ -477,11 +477,11 @@ export const Flags: Story = {
     await waitFor(() => expect(reason).toBeVisible());
     await userEvent.unhover(canvas.getByRole('button', { name: /^Rejected/ }));
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'BESA Passed' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Passed Product Domain' })).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: /^Backlogged/ })).toBeInTheDocument();
     /* The seal comes straight after its own reference, in the same cell. */
     const reference = canvas.getByRole('button', { name: 'VCP-12511' });
-    const seal = canvas.getByRole('button', { name: 'BESA Passed' });
+    const seal = canvas.getByRole('button', { name: 'Passed Product Domain' });
     await expect(reference.closest('td')).toBe(seal.closest('td'));
     await expect(Boolean(reference.compareDocumentPosition(seal) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   },
