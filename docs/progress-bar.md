@@ -41,7 +41,7 @@ showing its value, and the accessible name only needs the former.
 
 Fills: `surface.brand.strong`, then the `accent.{success,warning,critical}.filled`
 surfaces — the same strong family `Banner` uses. Track: **`surface.track`, a
-token added for this component** (slate-200 light / slate-700 dark). No
+token added for this component** (slate-200 light / slate-700 dark), outlined by **`stroke.track`** in dark. No
 pre-existing token worked: the closest, `surface.neutral.medium`, dropped the
 critical fill to 1.25:1 in dark.
 
@@ -68,6 +68,12 @@ against the track: `critical`, `info` and `pending`. Each still clears **3.84:1
 against the card around the bar**, so the fill's extent reads, and the announced
 value never depends on colour. A meter in one of those tones on a dark card
 should print its value beside it.
+
+**The dark track has an outline** (`stroke.track`, an inset 1 ring, added 11 Dec 2026 for #288). Shown, the track was still too faint
+on a dark card: in `BudgetTable`, 60 of 120 read as a short line. A lighter track would have cost the fills more (a 3:1 track leaves
+`critical` at 1.25:1), so the track keeps its colour and gets a slate-400 ring, 5.71:1 on `surface.elevated`. It is inset, so the fill
+covers it and the fill-against-track figures above don't change. In light the token is transparent: the track already shows on white,
+and a ring there made the bar read like a field.
 
 ## Accessibility
 

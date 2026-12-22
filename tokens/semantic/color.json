@@ -885,6 +885,10 @@
       "$value": "{color.slate.500}",
       "$description": "A control's boundary (form fields, the unchecked checkbox ring): 4.76:1 on base and elevated, 4.55:1 on canvas"
     },
+    "track": {
+      "$value": "{color.monochrome.transparent}",
+      "$description": "Meter/progress track's outline. Light: none, the track already shows on white. Dark: see color.dark.json"
+    },
     "stronger": {
       "$value": "{color.slate.600}"
     },
