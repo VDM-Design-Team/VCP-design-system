@@ -810,7 +810,7 @@
       "tonal": {
         "surface": {
           "default": {
-            "$value": "{color.slate.700}"
+            "$value": "{color.slate.600}"
           },
           "disabled": {
             "$value": "{color.slate.800}"
@@ -824,7 +824,7 @@
         },
         "content": {
           "default": {
-            "$value": "{color.slate.200}"
+            "$value": "{color.slate.300}"
           },
           "disabled": {
             "$value": "{color.slate.600}"
