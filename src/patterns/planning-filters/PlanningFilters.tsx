@@ -7,7 +7,7 @@ import { SearchSelect, type SearchSelectOption } from '../../components/search-s
 
 /**
  * PlanningFilters — the row above the Planning list: a search box, a status filter, a priority filter, Reset, and
- * the View Cycle button. Built to Figma's `_Planning_Filters` (`4617:56260`) and the Planning Page frame.
+ * the View Cycles button. Built to Figma's `_Planning_Filters` (`4617:56260`) and the Planning Page frame.
  *
  * It is only what that page needs. The Filters page of the library draws a much bigger bar — tags, a period, user
  * filters, a Filters toggle, a mobile layout — and that is a separate piece (`FilterBar`); nothing of it is here.
@@ -20,7 +20,8 @@ import { SearchSelect, type SearchSelectOption } from '../../components/search-s
  *   *Select*; only a search box says *Search*).
  * - **Reset Filters** — a ghost button that hands the page `onReset`; the page clears its filters. The bar holds no
  *   state of its own: `value` in, `onChange` out.
- * - **View Cycle** — the filled button with the calendar glyph, `onViewCycle`. What it opens is the page's.
+ * - **View Cycles** — the filled button with the calendar glyph, `onViewCycle`. It opens `ViewCyclesModal`; opening it is the page's.
+ *   It said "View Cycle" until December 2026; the live app and Figma say "View Cycles".
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -70,7 +71,7 @@ export const PlanningFilters = React.forwardRef<HTMLDivElement, PlanningFiltersP
       priorityPlaceholder = 'Select priority',
       searchPlaceholder = 'Search by title or ID',
       resetLabel = 'Reset Filters',
-      viewCycleLabel = 'View Cycle',
+      viewCycleLabel = 'View Cycles',
       ...props
     },
     ref,

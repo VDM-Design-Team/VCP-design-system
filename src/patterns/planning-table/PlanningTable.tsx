@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Avatar } from '../../atoms/avatar';
+import { Pagination, type PaginationProps } from '../../atoms/pagination';
 import { Icon } from '../../atoms/icon';
 import { IconButton } from '../../atoms/icon-button';
 import { CopyText } from '../../atoms/copy-text';
@@ -46,6 +47,10 @@ import { UrgencyTag, URGENCY_COLUMN_HINT, type AVUrgency } from '../../component
  *   "(est.)" after it. The tooltip says what that means.
  * - **It does not sort, fetch or paginate.** `sections` render in the order
  *   given; `sort` is the caller's, as in `DataTable`, and paging is the page's.
+ * - **Each section pages on its own** (Ali, VCP-design-system#572): give a section `pagination` and
+ *   its pages sit at the bottom right of its card, under its rows, 16 above and below and 24 in from
+ *   the sides like the header. The design pages a section once it has more than 10 rows, 10 a page; which
+ *   rows a page shows is the caller's. Folded, the pagination folds with the rows.
  *
  * Not here, by design: the filter row above the table, which is tracked separately.
  *
@@ -101,7 +106,13 @@ export interface PlanningSection {
   remainingCapacity?: number;
   /** `false`: rows can't be moved here — not a drop target, not in a row's Move menu (a Cycle that has ended). */
   acceptsRows?: boolean;
+  /** The rows on show: the current page's, when the section is paged. */
   rows: readonly PlanningRow[];
+  /**
+   * This section's pages (`Pagination`'s props), at the bottom right of its card. The design pages a section with more
+   * than 10 rows, 10 a page. Its navigation is named "<title> pages" unless you give `label`. Leave it out and there is none.
+   */
+  pagination?: PaginationProps;
 }
 
 /**
@@ -772,6 +783,12 @@ export function PlanningTable({
                 caption={`${section.title} Added Values`}
                 empty={empty}
               />
+              {section.pagination && (
+                /* Figma's Pagination row in the Expanded variants: bottom right, inside the card, under a rule. */
+                <div className="flex justify-end border-t border-stroke-default px-6 py-4">
+                  <Pagination label={`${section.title} pages`} {...section.pagination} />
+                </div>
+              )}
             </div>
           </section>
         );

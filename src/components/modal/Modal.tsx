@@ -61,12 +61,14 @@ const panel = cva(
   ],
   {
     variants: {
-      /* Widths on Tailwind's numeric spacing scale: 384 / 512 / 640 / 800. */
+      /* Widths on Tailwind's numeric spacing scale: 384 / 512 / 640 / 800 / 1360. */
       size: {
         sm: 'max-w-96',
         md: 'max-w-128',
         lg: 'max-w-160',
         xl: 'max-w-200',
+        /* Figma's widest dialog, `View_Cycles_Modal` (1360): a year laid out as a grid of months. Only for a body that is itself a wide grid. */
+        '2xl': 'max-w-340',
         /* The whole viewport: a viewer that is the page while it is open. No corners, no shadow. */
         full: 'h-full max-w-none rounded-none shadow-none',
       },
