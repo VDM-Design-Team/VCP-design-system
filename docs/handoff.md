@@ -47,12 +47,14 @@ publishing.
 
 ## Where things stand on 22 December
 
-**6.10.0 is the current release, and nothing has merged since 10 December.**
+**6.10.0 is the current release. Since 10 December only updates to this file
+have merged.**
 Ten minor releases followed 6.0.1 on 9 and 10 December, each published by the
 Publish workflow when its release PR merged, and `changes/` is empty. Since
-then the work is open, all of it waiting on the lead: ten design-system PRs
-and one issue from the design-system owner, opened 10 to 21 December, and six
-prototype PRs (see "Waiting on a person").
+then the work is open: ten design-system PRs and one issue from the
+design-system owner, opened 10 to 21 December, and six prototype PRs. Eight of
+the ten wait on the lead's review; the other two are back with the
+design-system owner (see "Waiting on a person").
 
 **What 6.1.0 to 6.10.0 carried, by feature:**
 
@@ -222,19 +224,27 @@ Each passes `verify` and the `chromatic` job. Chromatic's own "UI Tests" and
 "UI Review" statuses stay pending on every PR because visual tests are off
 (decided 8 December); they are not required.
 
-**2. Two drafts that need the lead's decision before review**, opened 21
-December. Both reverse an earlier decision:
+**2. Two drafts with the design-system owner**, opened 21 December. Each
+reverses an earlier decision, and the lead answered both on 22 December:
 
 - [#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596) lets a card on the Kanban board go to **Handoff**, by drag,
-  keyboard or Move to…, and opens the handoff form over the board. Issue
-  [#594](https://github.com/VDM-Design-Team/VCP-design-system/issues/594) asks why the board can't today: [#513](https://github.com/VDM-Design-Team/VCP-design-system/pull/513) decided on 7 December
-  that the board moves between work stages only and Handoff is reached from
-  the AV page, and Figma's K11 note says so. The design-system owner points
-  out that the PRD, the AV page, bulk Handoff and the live app all allow it.
+  keyboard or Move to…, and opens the handoff form over the board. **The
+  answer is yes**, for an Admin from any work stage. It replaces [#513](https://github.com/VDM-Design-Team/VCP-design-system/pull/513)
+  (7 December: Handoff only from the AV page) and answers issue [#594](https://github.com/VDM-Design-Team/VCP-design-system/issues/594).
+  The review left [four findings](https://github.com/VDM-Design-Team/VCP-design-system/pull/596#issuecomment-7950699737) for the design-system owner
+  to solve: from which stage a User can hand off, focus lost after a mouse
+  drop and Cancel, a form that does not name its AV, and the docs and Figma
+  that still tell the old rule. Next: the PR is updated and marked ready, then
+  the lead reviews what changed. Once it merges, the prototype's board
+  (`movesFor` in `src/data/kanban.ts`) and FigJam's Planning · 04 follow, and
+  so does Admin · 08, the Project Manager's board, in Figma, FigJam and the
+  prototype.
 - [#595](https://github.com/VDM-Design-Team/VCP-design-system/pull/595) makes a handoff's demo link and attachment optional (only the date,
   and a reason when it is late), citing the PRD and VCP-14298 and VCP-14299.
-  On 13 November the lead decided the opposite: a handoff needs at least one
-  demo link or one attachment, so there is something to review.
+  **The lead leaves this one to the design-system owner**; that answer is not
+  on the PR yet. Until it merges, the rule of 13 November stands: a handoff
+  needs at least one demo link or one attachment, so there is something to
+  review.
 
 **3. Six prototype PRs from the design-system owner**, opened 30 November to
 3 December ([open PRs](https://github.com/VDM-Design-Team/VCP-prototype/pulls)). **Three point at branches that merged on 9
@@ -425,10 +435,9 @@ Nothing is blocked on a missing piece. In order:
 
 1. **Clear the review queue**: the eight design-system PRs in item 1 above,
    then the prototype's six (item 3), retargeted to `main` first.
-2. **Decide the two drafts** (item 2): Handoff from the Kanban board
-   ([#594](https://github.com/VDM-Design-Team/VCP-design-system/issues/594), [#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596)) and an optional demo link ([#595](https://github.com/VDM-Design-Team/VCP-design-system/pull/595)). Each reverses a
-   decision, so the lead's answer goes on the PR before anyone reviews the
-   code.
+2. **Finish the two drafts** (item 2): the design-system owner solves the
+   findings on Handoff from the Kanban board ([#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596)), and decides whether
+   a handoff's demo link is optional ([#595](https://github.com/VDM-Design-Team/VCP-design-system/pull/595)).
 3. **The prototype's cycle filter**: Assigned and Manage in Development open
    on the current cycle, as [av-list-page.md](av-list-page.md) says.
 4. **Project and Tags' open ends** (AV VCP-14316), each Figma first: filtering
