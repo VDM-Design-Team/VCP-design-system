@@ -19,6 +19,7 @@ page, audit batch 5, 11 September 2026.
 | `Button` | atom |
 | `Divider` | atom |
 | `Icon` | sub-atomic |
+| `Skeleton` | atom |
 | `Tag` | atom |
 | `Tooltip` | atom |
 | `TypeTag` | atom |
@@ -96,6 +97,11 @@ The reference ("VCP-12345") is a `CopyText`: it underlines on hover, **copies th
 | `itemCount` / `pageSize` / `pageSizeOptions` / `onPageSizeChange` | — | — | Passed to `Pagination`: the "1-50 of 1,250" range (`itemCount` and `pageSize`) and the Items select (`onPageSizeChange`), as Figma's Manage table draws them. The rows stay yours to slice |
 | `hints` | `AVTableHints` | Urgency, Type, Status: the product's copy | The info tooltips — see below |
 | `empty` | `ReactNode` | `DataTable`'s | An `<EmptyState>` fits |
+| `dueDate` | `boolean` | `true` | `false` leaves out the Due Date column (Deleted Values) |
+| `rows[].viewOnly` | `boolean` | — | The person can only view this AV: its checkbox is disabled, with “You can only view this Added Value.” (`AV_VIEW_ONLY_REASON`) in a tooltip, keyboard included, and select-all skips it (`DataTable`'s `unselectableReason`). Deleted Values, a Project Manager's AVs from projects they don't manage |
+| `selectAllLabel` | `string` | — | `DataTable`'s: “Select all on this page”, as select-all's name and tooltip |
+| `loading` | `boolean` | — | The first load: the headers stay, the rows are placeholders, no pagination. The page announces it (`AVListPage`'s `status` does) |
+| `message` | `ReactNode` | — | Stands in for the whole table, headers and pagination included, under the filters: the list couldn't load, or has nothing in it. `empty` keeps the headers |
 | `caption` | `string` | `'Added Values'` | Visually hidden `<caption>` |
 
 ### `AVTableRow`

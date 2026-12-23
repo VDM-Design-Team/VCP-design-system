@@ -14,6 +14,7 @@ import { Menu, type MenuItem } from '../../components/menu';
  *   can have **its own submenu** (Status: Pending Review › Accept, Reject; shown with a right caret). Picking one
  *   only *asks*: `onSelect(key)` — the page then opens a confirmation (`BulkActionConfirmModal`) before anything changes.
  * - **The actions are `Button`'s `neutral-tertiary`** (`neutral.textual.content`, with its hover and pressed), the same palette the date picker's carets use; **Delete** is its `critical-tertiary` (red text, no fill); it only asks too (`onDelete`).
+ * - **In Deleted Values** (AV VCP-14510) the bar is `actions={[]}` with **Restore** (`onRestore`) and a red **Delete permanently** (`onDelete` with `deleteLabel`).
  * - **It shows only while something is selected** (`count > 0`), and one selected looks the same as many ("1 Selected").
  *
  * **On a narrow screen it keeps its size**: nothing wraps or shrinks, and the bar scrolls sideways inside itself (it is `max-w-full`), **clipped to its rounded corners** so the scrollbar never pokes out of them. Its menus float over the bar's scrolling (`Menu`'s default `fixed` strategy), so it never clips them.
@@ -49,9 +50,14 @@ export interface BulkActionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   count: number;
   /** The chip was pressed: the page clears the selection. */
   onClear: () => void;
+  /** One menu each. `[]` for a bar with none, as in Deleted Values. */
   actions: readonly BulkAction[];
+  /** **Restore** was pressed: Deleted Values. A plain button, after the menus and before Delete. Leave it out to hide it. */
+  onRestore?: () => void;
   /** **Delete** was pressed. Leave it out to hide the button. */
   onDelete?: () => void;
+  /** Delete's words, when it does something else: "Delete permanently" in Deleted Values. Default "Delete". */
+  deleteLabel?: string;
   /**
    * Where focus goes when the selection empties and the bar goes with it (after a confirmed Delete, a bulk change that clears the selection, or the chip): the table's select-all checkbox. Without it focus falls to the page.
    * It only moves focus that has been lost: if the person has put it somewhere, it stays.
@@ -59,7 +65,7 @@ export interface BulkActionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
-export function BulkActionBar({ className, count, onClear, actions, onDelete, returnFocusRef, ...props }: BulkActionBarProps) {
+export function BulkActionBar({ className, count, onClear, actions, onRestore, onDelete, deleteLabel = 'Delete', returnFocusRef, ...props }: BulkActionBarProps) {
   /* The bar draws nothing at 0, so whatever had focus in it goes with it: after a confirmed Delete (its dialog gives focus back to a button that is gone) or the "N Selected ✕" chip.
      When the selection empties and focus has fallen to the page, it goes where the caller said. */
   const before = React.useRef(count);
@@ -118,9 +124,14 @@ export function BulkActionBar({ className, count, onClear, actions, onDelete, re
             }
           />
         ))}
+        {onRestore && (
+          <Button variant="neutral-tertiary" size="sm" className="shrink-0" onClick={onRestore}>
+            Restore
+          </Button>
+        )}
         {onDelete && (
           <Button variant="critical-tertiary" size="sm" className="shrink-0" onClick={onDelete}>
-            Delete
+            {deleteLabel}
           </Button>
         )}
       </div>

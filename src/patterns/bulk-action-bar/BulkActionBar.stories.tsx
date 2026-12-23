@@ -505,3 +505,15 @@ export const SomeFailed: Story = {
 
 /** Tokens only, so dark comes for free. */
 export const DarkTheme: Story = { globals: { theme: 'dark' } };
+
+/** **Deleted Values**: no menus, just Restore and a red Delete permanently. */
+export const DeletedValues: Story = {
+  args: { count: 2, actions: [], onRestore: fn(), deleteLabel: 'Delete permanently' },
+  play: async ({ canvasElement, args }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole('button', { name: 'Restore' }));
+    await expect(args.onRestore).toHaveBeenCalledTimes(1);
+    await userEvent.click(c.getByRole('button', { name: 'Delete permanently' }));
+    await expect(args.onDelete).toHaveBeenCalled();
+  },
+};

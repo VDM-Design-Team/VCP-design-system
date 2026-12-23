@@ -9,7 +9,7 @@ import { Button } from '../../atoms/button';
 import { AppShell } from '../../templates/app-shell';
 import { Sidebar } from '../sidebar';
 import { TopBar } from '../top-bar';
-import { backloggedBanner, inactiveDomainBanner, rejectedBanner } from './avBanners';
+import { backloggedBanner, deletedBanner, inactiveDomainBanner, rejectedBanner } from './avBanners';
 import { PROJECT_MANAGER_DEFAULT_RIGHTS } from '../../lib/project-manager-rights';
 
 const PEOPLE = [{ name: 'Marvin R' }, { name: 'John Kestrel' }, { name: 'Jane Doe' }, { name: 'Amy Lee' }];
@@ -245,6 +245,49 @@ export const SeveralBanners: Story = {
     /* In the order given, both above the title. */
     await expect(rejected.compareDocumentPosition(backlogged) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await expect(backlogged.compareDocumentPosition(c.getByRole('heading', { name: 'Some Title Here' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+};
+
+/**
+ * A deleted AV, opened by an Admin from Deleted Values (AV VCP-14510, 23 Dec 2026): the notice with **Restore**, above the banner the AV already had. No status buttons, and the ⋮ has
+ * only **Delete permanently**.
+ */
+export const Deleted: Story = {
+  name: 'Deleted · Admin',
+  args: {
+    banner: [deletedBanner({ onRestore: fn() }), rejectedBanner({ message: 'Out of scope for this cycle; resubmit with a narrower brief.' })],
+    header: { ...VIEW.header, role: 'admin', status: 'Rejected', deleted: true, menu: { onDeletePermanently: fn() } },
+    details: { ...VIEW.details!, value: { ...VIEWING, status: 'Rejected' } },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const notice = c.getByText('This Added Value was deleted');
+    await expect(notice.compareDocumentPosition(c.getByText('This Added Value was rejected')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(c.getByRole('button', { name: 'Restore' })).toBeVisible();
+    await userEvent.click(c.getByRole('button', { name: 'AV options' }));
+    const items = within(document.body).getAllByRole('menuitem');
+    await expect(items).toHaveLength(1);
+    await expect(items[0]).toHaveTextContent('Delete permanently');
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+/**
+ * A User opens a deleted AV they initiated (AV VCP-14510; Figma VCP Pages - Flows `2574:6076`). They can't restore it, so the notice says how to get it
+ * back, with no button, and there is no ⋮. The same for a Project Manager without the Delete right.
+ */
+export const DeletedUser: Story = {
+  name: 'Deleted · User',
+  args: {
+    banner: [deletedBanner(), rejectedBanner({ message: 'Out of scope for this cycle; resubmit with a narrower brief.' })],
+    header: { ...VIEW.header, role: 'initiator', status: 'Rejected', deleted: true },
+    details: { ...VIEW.details!, value: { ...VIEWING, status: 'Rejected' } },
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByText('To have it restored, send its link to your domain admin.')).toBeVisible();
+    await expect(c.queryByRole('button', { name: 'Restore' })).toBeNull();
+    await expect(c.queryByRole('button', { name: 'AV options' })).toBeNull();
   },
 };
 

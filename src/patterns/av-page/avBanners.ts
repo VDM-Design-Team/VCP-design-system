@@ -52,3 +52,23 @@ export const inactiveDomainBanner = ({ domain }: InactiveDomainBannerOptions): B
   children: 'Activate it to work here. Until then you can look at its pages and AVs, but nothing can be created, accepted, handed off or edited.',
   live: 'off',
 });
+
+export interface DeletedBannerOptions {
+  /** **Restore** was pressed. Pass it for whoever can restore (an Admin, or a Project Manager with the Delete right); without it the banner has
+   * no button and says how to get the AV back. */
+  onRestore?: () => void;
+}
+
+/**
+ * The Added Value was deleted (AV VCP-14510, decided 23 Dec 2026): a warning banner with **Restore** in it for whoever can restore. Pass it to `AVPage`'s `banner`,
+ * **first in the list**, above the rejected or backlogged one the AV may also have; and set the header's `deleted`, so the page can't be changed.
+ * In the left column, not `notice`: across the page, the open ⋮ menu (Delete permanently) would cover part of Restore.
+ */
+export const deletedBanner = ({ onRestore }: DeletedBannerOptions = {}): BannerProps => ({
+  tone: 'warning',
+  title: 'This Added Value was deleted',
+  live: 'off',
+  ...(onRestore
+    ? { children: 'Restore it to make changes.', actionLabel: 'Restore', onAction: onRestore }
+    : { children: 'To have it restored, send its link to your domain admin.' }),
+});

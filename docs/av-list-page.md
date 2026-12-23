@@ -3,13 +3,16 @@
 The main content of a page that lists Added Values: the title, an optional strip of totals, and the table with its filters. It goes in `AppShell`'s `page` slot; the shell draws the
 sidebar, the top bar and the footer.
 
-Built to Figma's list pages in Pages & Flows: **My Values**, **Assigned**, **Drafts**, **Manage Added Values** and the **Archive** tabs (Completed, Rejected, Backlogged).
+Built to Figma's list pages in Pages & Flows: **My Values**, **Assigned**, **Drafts**, **Manage Added Values**, the **Archive** tabs (Completed, Rejected, Backlogged), and **Deleted Values**.
 
 ## Composed of
 
 | Piece | Tier |
 |---|---|
+| `Button` | atom |
+| `Icon` | atom |
 | `DetailCardMenu` | component |
+| `EmptyState` | component |
 | `MyValuesStats` | component |
 | `PageTitle` | component |
 | `TableEmpty` | component |
@@ -46,6 +49,7 @@ setup here reaches every app with the release (decided by design, 2 December 202
 | `drafts` | Drafts | Priority, Tags, Date | ✓ | — | — |
 | `manage` | Manage Added Values | Priority, Tags, Status, Date, Assignee and Initiator, and Cycle when passed | ✓ | — | — |
 | `archive-completed`, `archive-rejected`, `archive-backlogged` | Archived Values: Completed / Rejected / Backlogged | Priority, Tags, Date | — | — | — |
+| `archive-deleted` | Deleted Values | Priority, Tags, Status, Date | ✓ (none with `viewOnly`) | — | ✓ (`rowMenu`, a deleted AV's) |
 
 **The ⋯ column on My Values is the pattern's**: pass `rowMenu`, each row's `DetailCardMenu` props (role, status, `initiator` and the handlers), and the pattern draws the ⋯
 (`DetailCardMenu`'s `row` trigger, "Actions for VCP-1234") and its menu. The menu's contents are `DetailCardMenu`'s, as on the AV page: a row a user didn't raise has no ⋯.
@@ -82,7 +86,7 @@ the same. Pass them as `filters` (a `FilterBar`'s props); leave it out and the t
 ## An empty table says why
 
 With no rows the table is `TableEmpty`: "No added values yet." or, while a search is typed, "No added values match “…”." with a **Reset Filters**. That Reset puts the filters back and then goes away,
-so focus is handed to the search box, which stays. Pass `table.empty` for other words.
+so focus is handed to the search box, which stays. Pass `table.empty` for other words. On **Deleted Values** it stands in for the table, headers included, as Figma draws it.
 
 ## It is controlled and holds no data
 
@@ -103,12 +107,45 @@ The page owns the rows, the sort, the page, the search, the selection and whethe
 |---|---|---|---|
 | `page` | `AVListPageKind` | — | The page's preset (`AV_LIST_PAGES`): its setup, above |
 | `title` | `string` | the preset's | The page's `h1`. Required without `page` |
-| `rowMenu` | `(row) => DetailCardMenuProps` | — | With `page="my-values"`: each row's ⋯ menu, drawn by the pattern |
+| `rowMenu` | `(row) => DetailCardMenuProps` | — | With `page="my-values"` or `"archive-deleted"`: each row's ⋯ menu, drawn by the pattern |
+| `status` | `'ready' \| 'loading' \| 'error'` | `'ready'` | The first load, or it failed (below) |
+| `onRetry` | `() => void` | — | **Retry**, with `status="error"`. Left out: no button |
+| `filtered` | `boolean` | — | A filter other than the search is on, so an empty list says nothing matches |
 | `stats` | `MyValuesStatsProps` | — | The totals strip. Only My Values has one |
 | `filters` | `FilterBarProps` | — | In the table's card. Leave out: no filters |
 | `table` | `Omit<AVTableProps, 'filters'>` | required | The rows and everything `AVTable` takes |
 | `bulk` | `BulkActionBarProps` | — | The bar over the table while rows are selected. Pass it with `table.selectable`. `returnFocusRef` defaults to the table's select-all checkbox |
-| `projectManager` | `{ projects, rights }` | — | Manage, for a Project Manager: the subtitle names `projects`, and the bar keeps only what `rights` (`ProjectManagerRights`) allow. Ignored on the other presets. See below |
+| `projectManager` | `{ projects, rights }` | — | Manage, for a Project Manager: the subtitle names `projects`, and the bar keeps only what `rights` (`ProjectManagerRights`) allow. On Deleted Values, the bar and the line under the title with the Delete right, neither without it. Ignored on the other presets. See below |
+| `viewOnly` | `boolean` | — | Deleted Values, for someone who can only view (a User): no checkbox column, no bulk bar. Ignored on the other presets |
+
+## Deleted Values
+
+`page="archive-deleted"` (Figma VCP Pages - Flows `2574:5835`; AV VCP-14510, approved 23 Dec 2026). The sidebar's **Deleted**, under Archive in every rail that has
+Archive. Everyone can open it; who sees what, and who can restore, is decided 23 Dec 2026. The app chooses the rows; the pattern draws the rest from who is looking:
+
+| Who | Sees | Can | Pass |
+|---|---|---|---|
+| Admin | Every deleted AV in the domain | Restore and delete permanently | `bulk`, and `rowMenu` with `role: 'admin'` |
+| Project Manager with the Delete right | Their projects' deleted AVs, and the ones they initiated in other projects, read-only | Restore and delete permanently their projects' AVs | `projectManager` (its `projects` are named under the title: "Added Values from the projects you manage (VCP and OfferPump), and the ones you initiated."), `bulk`, `rowMenu` with `role: 'admin'` and `projectManager` for their projects' rows and `role: 'user'` for the rest, and `viewOnly` on those rows (`AVTableRow`) |
+| User, or a Project Manager without the Delete right | The deleted AVs they initiated | View only | `viewOnly` (a Project Manager without the right gets it from `projectManager` too), and `rowMenu` with `role: 'user'` |
+
+- **Read-only rows** (`AVTableRow.viewOnly`): the checkbox is disabled, with "You can only view this Added Value." in a tooltip a keyboard reaches too, and select-all skips the row, so the
+  header is fully ticked once every row that can be selected is (Figma `2592:13339`). The ⋯ is View details alone.
+- **A User's page** (`viewOnly`, Figma `2592:13319`) has no checkbox column and no bulk bar; each ⋯ is View details alone.
+
+- **Each AV keeps the status it had**, so the page can be filtered by Status, unlike the other Archive tabs. There is no Due Date column.
+- **A row's ⋯** is a deleted AV's (`DetailCardMenu`'s `deleted`, set by the preset): View details and Restore.
+- **The bar**: pass `bulk` with `actions={[]}`, `onRestore`, `onDelete` and `deleteLabel="Delete permanently"`. A Project Manager's bar is the same: both need the Delete right.
+- **Select-all is only this page's rows**, and says so: "Select all on this page". The page clears the selection whenever the search, a filter, the sort, the page or its size changes, and raises
+  `toast(selectionCleared())`, so nothing out of sight is ever deleted.
+- **What the page does**: confirm with `ConfirmDeleteAVModal` and `permanentDeletion()`; say it worked with `restored()` or `deletedPermanently()`; for what failed, `BulkActionFailedModal`
+  with `action`, and `admin` for an Admin only (a Project Manager gets "Contact your domain admin."), and keep those rows selected.
+- **Focus** goes to select-all when a restored row takes its ⋯ away, and to the search box when the last row goes.
+
+## Loading, and when it couldn't load
+
+`status="loading"` keeps the headers and draws placeholder rows; `status="error"` puts "{Title} couldn’t load" and **Retry** (`onRetry`) in place of the table. Both work on every list page, are
+announced once, keep the filters, and leave the bulk bar out. Retry hands focus to the search box.
 
 ## Bulk actions
 

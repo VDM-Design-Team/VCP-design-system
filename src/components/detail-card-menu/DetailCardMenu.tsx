@@ -44,6 +44,11 @@ import { Menu, type MenuItem } from '../menu';
  * the moves need *Move to Backlog or Pending, reopen rejected AVs*, Edit *Edit any of the project's AVs*, Remove from flow its
  * own right, Delete *Delete AVs*), and what an initiator has on an AV she raised whatever the rights. With nothing left, no ⋮.
  *
+ * **A deleted AV** (`deleted`; AV VCP-14510, decided 23 Dec 2026) has its own two menus. Whoever can restore it (an Admin, or a Project
+ * Manager with the Delete right on an AV of a project they manage) gets **View details · Restore** in its row of Deleted Values, and
+ * **Delete permanently** alone on its page, where Restore is in the notice (`deletedBanner()`). The action that can't be undone is never next
+ * to the one that can. Everyone else reads it only: **View details** alone in its row, and no ⋮ on its page.
+ *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
  * never hardcode a hex, px value, or arbitrary Tailwind class. ds-lint-ignore
@@ -80,6 +85,18 @@ export interface DetailCardMenuProps {
    */
   projectManager?: { rights: ProjectManagerRights };
   onDelete?: () => void;
+  /**
+   * The AV was deleted and is in Deleted Values. Its menu follows `trigger`: **View details · Restore** in a row, **Delete permanently** on
+   * the AV's page, for whoever can restore (`role="admin"`, and with `projectManager` only when its Delete right is on). For anyone else,
+   * **View details** alone in a row, and no ⋮ on the page. `status`, `flow` and `initiator` no longer matter: nothing else can be done until it is restored.
+   */
+  deleted?: boolean;
+  /** View details, in a deleted AV's row: open its page. */
+  onViewDetails?: () => void;
+  /** Restore, in a deleted AV's row, for whoever can restore. */
+  onRestore?: () => void;
+  /** Delete permanently, on a deleted AV's page. It only asks: the page opens `ConfirmDeleteAVModal` with `permanentDeletion()`. */
+  onDeletePermanently?: () => void;
   /** The button's accessible name. Default "AV options". */
   label?: string;
   /**
@@ -118,6 +135,10 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
       onRemoveFromFlow,
       projectManager,
       onDelete,
+      deleted,
+      onViewDetails,
+      onRestore,
+      onDeletePermanently,
       label = 'AV options',
       trigger = 'header',
       className,
@@ -126,8 +147,13 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
   ) => {
     /* Fails closed for a Project Manager: their rights decide unless the page says they raised the AV. */
     const initiator = initiatorProp ?? !(role === 'admin' && projectManager);
+    /* Who restores a deleted AV and deletes it permanently (decided 23 Dec 2026): an Admin, and a Project Manager with the Delete right on
+       their own projects' AVs. Everyone else reads it only: View details in a row, and no ⋮ on its page. Until an AV is restored there is
+       nothing else to do with it. */
+    const restores = role === 'admin' && (!projectManager || projectManager.rights.delete);
+    if (deleted && !restores && trigger !== 'row') return null;
     /* A user's Edit, Delete and Draft move are the initiator's (decided 3 Dec 2026). Without them she has nothing here. */
-    if (role !== 'admin' && !initiator) return null;
+    if (!deleted && role !== 'admin' && !initiator) return null;
 
     /* An Admin has every item; a Project Manager the ones a right allows, and an initiator's own whatever the rights. */
     const pm = role === 'admin' ? projectManager : undefined;
@@ -141,13 +167,21 @@ export const DetailCardMenu = React.forwardRef<HTMLDivElement, DetailCardMenuPro
     const editable = allows('edit') || (!!pm && initiator);
     const deletable = allows('delete') || (!!pm && initiator);
 
-    const items: MenuItem[] = [
+    const deletedValues: MenuItem[] =
+      trigger === 'row'
+        ? [
+            { key: 'view-details', label: 'View details', onClick: onViewDetails },
+            ...(restores ? [{ key: 'restore', label: 'Restore', onClick: onRestore }] : []),
+          ]
+        : [{ key: 'delete-permanently', label: 'Delete permanently', tone: 'critical' as const, icon: false as const, onClick: onDeletePermanently }];
+    const liveItems: MenuItem[] = [
       ...moves.map((move) => ({ key: move, label: labels[move], onClick: handlers[move] })),
       ...(moves.length > 0 && (editable || removable || deletable) ? [{ divider: true as const, key: 'divider' }] : []),
       ...(editable ? [{ key: 'edit', label: 'Edit', onClick: onEdit }] : []),
       ...(removable ? [{ key: 'remove-from-flow', label: 'Remove from flow', onClick: onRemoveFromFlow }] : []),
       ...(deletable ? [{ key: 'delete', label: 'Delete', tone: 'critical' as const, icon: false as const, onClick: onDelete }] : []),
     ];
+    const items = deleted ? deletedValues : liveItems;
     /* A Project Manager left with nothing gets no ⋮, as a user who didn't raise the AV. */
     if (items.length === 0) return null;
 

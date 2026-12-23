@@ -19,6 +19,7 @@ import { Tooltip } from '../../atoms/tooltip';
 import { Button } from '../../atoms/button';
 import { Divider } from '../../atoms/divider';
 import { Icon } from '../../atoms/icon';
+import { Skeleton } from '../../atoms/skeleton';
 import { MultipartParentChip } from '../../components/multipart-parent-chip';
 import { MultipartTableTag } from '../../components/multipart-table-tag';
 import { TableCard } from '../../components/table-card';
@@ -138,7 +139,15 @@ export interface AVTableRow {
   members?: readonly AvatarGroupEntry[];
   /** "7 days ago". Already formatted — this table does not do relative time. */
   lastUpdated?: string;
+  /**
+   * `true`: the person can only view this AV, so with `selectable` its checkbox is disabled, with "You can only view this Added Value." in a
+   * tooltip (keyboard included). Select-all skips it. Deleted Values, for a Project Manager's AVs from projects they don't manage (AV VCP-14510).
+   */
+  viewOnly?: boolean;
 }
+
+/** The tooltip on a `viewOnly` row's checkbox. */
+export const AV_VIEW_ONLY_REASON = 'You can only view this Added Value.';
 
 /**
  * The four columns the design puts an info glyph on. All four default to the product's copy: Urgency, Type
@@ -213,6 +222,17 @@ export interface AVTableProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   hints?: AVTableHints;
   empty?: React.ReactNode;
   caption?: string;
+  /** `false` leaves out the Due Date column: Deleted Values, where nothing is due. Default `true`. */
+  dueDate?: boolean;
+  /** What select-all selects, as its name and its tooltip: "Select all on this page". See `DataTable`. */
+  selectAllLabel?: string;
+  /** The first load: the headers stay, the rows are placeholders, and there is no pagination. "Loading …" is the page's to announce. */
+  loading?: boolean;
+  /**
+   * Stands in for the whole table, its headers and its pagination: the list couldn't load, or has nothing in it. The filters stay. An `EmptyState` or a `TableEmpty`.
+   * (`empty` keeps the headers and says it under them.)
+   */
+  message?: React.ReactNode;
 }
 
 /**
@@ -275,6 +295,23 @@ function TitleButton({ row, onOpen }: { row: AVTableRow; onOpen: (row: AVTableRo
   );
 }
 
+/* The first load: the same columns, a placeholder in each cell, at a row's own height. */
+const LOADING_CELL: Record<string, React.ReactNode> = {
+  title: (
+    <div className="flex h-20 items-center">
+      <Skeleton width="80%" textStyle="body-md" />
+    </div>
+  ),
+  due: <Skeleton width={80} textStyle="body-md" />,
+  urgency: <Skeleton width={72} textStyle="body-md" />,
+  type: <Skeleton width={72} textStyle="body-md" />,
+  status: <Skeleton width={72} textStyle="body-md" />,
+  members: <Skeleton circle width={32} />,
+  lastUpdated: <Skeleton width={88} textStyle="body-md" />,
+  actions: <Skeleton width={20} textStyle="body-md" />,
+};
+const PLACEHOLDERS: AVTableRow[] = Array.from({ length: 4 }, (_, i) => ({ id: `loading-${i}`, ref: '', title: '' }));
+
 export function AVTable({
   className,
   rows,
@@ -300,6 +337,10 @@ export function AVTable({
   empty,
   caption = 'Added Values',
   filters,
+  dueDate = true,
+  selectAllLabel,
+  loading,
+  message,
   ...props
 }: AVTableProps) {
   const hints = { ...DEFAULT_HINTS, ...hintOverrides };
@@ -321,7 +362,7 @@ export function AVTable({
     reviewing.current = null;
     target?.focus();
   });
-  const columns: Array<DataTableColumn<AVTableRow>> = [
+  const allColumns: Array<DataTableColumn<AVTableRow>> = [
     {
       key: 'title',
       label: 'Task Title',
@@ -480,6 +521,7 @@ export function AVTable({
     },
   ];
 
+  const columns = dueDate ? allColumns : allColumns.filter((column) => column.key !== 'due');
   if (actions) {
     columns.push({
       key: 'actions',
@@ -489,12 +531,14 @@ export function AVTable({
     });
   }
 
-  const paginated = page !== undefined && pageCount !== undefined && onPageChange !== undefined;
+  const paginated = !loading && !message && page !== undefined && pageCount !== undefined && onPageChange !== undefined;
 
-  const table = (
+  const table = message ?? (
     <DataTable
-      columns={columns}
-      rows={rows}
+      columns={loading ? columns.map((column) => ({ ...column, cellProps: undefined, render: () => LOADING_CELL[column.key] })) : columns}
+      rows={loading ? PLACEHOLDERS : rows}
+      loading={loading}
+      selectAllLabel={selectAllLabel}
       sort={sort}
       onSortChange={onSortChange}
       selectable={selectable}
@@ -502,6 +546,7 @@ export function AVTable({
       onSelectedChange={(ids) => onSelectedChange?.(ids as string[])}
       /* Every checkbox says which AV it selects, not "row 3". */
       selectLabel={(row) => `Select ${row.ref}: ${row.title}`}
+      unselectableReason={(row) => (row.viewOnly ? AV_VIEW_ONLY_REASON : undefined)}
       rowEdge={(row) => row.multipart?.kind === 'parent'}
       /* With no title button, the row itself is where focus returns after a review (see `reviewing`). */
       rowProps={
@@ -524,7 +569,7 @@ export function AVTable({
       {/* Destructive, so it appears only when it has something to act on
           and says how many — a bare "Delete Selected" is an unanswerable
           question. */}
-      {onDeleteSelected && selected.length > 0 && (
+      {onDeleteSelected && !loading && !message && selected.length > 0 && (
         <Button variant="critical-primary" size="sm" onClick={() => onDeleteSelected(selected)}>
           {deleteSelectedLabel(selected.length)}
         </Button>

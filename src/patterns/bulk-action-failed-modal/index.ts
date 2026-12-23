@@ -1,2 +1,2 @@
 export { BulkActionFailedModal } from './BulkActionFailedModal';
-export type { BulkActionFailedModalProps, BulkActionFailure } from './BulkActionFailedModal';
+export type { BulkActionFailedModalProps, BulkActionFailure, BulkDeletedValuesAction } from './BulkActionFailedModal';

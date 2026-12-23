@@ -162,3 +162,47 @@ export const removedFromHandoffFlow = (overrides: Partial<ToastOptions> = {}): T
   title: 'Removed from the flow',
   ...overrides,
 });
+
+/* One AV is named; several are counted. */
+type Which = string | number;
+const several = (which: Which): which is number => typeof which === 'number' && which !== 1;
+const subject = (which: Which) => (typeof which === 'string' ? which : `${which} Added ${which === 1 ? 'Value' : 'Values'}`);
+
+/** Restored from Deleted Values (AV VCP-14510): one by its reference, `restored('VCP-14102')`, or several by their number, `restored(3)`. */
+export const restored = (which: Which, overrides: Partial<ToastOptions> = {}): ToastOptions => ({
+  tone: 'success',
+  title: several(which) ? 'Added Values restored' : 'Added Value restored',
+  description: `${subject(which)} ${several(which) ? 'are' : 'is'} no longer in Deleted Values.`,
+  ...overrides,
+});
+
+/** Deleted for good, after `ConfirmDeleteAVModal`: one by its reference, or several by their number. There is no Undo. */
+export const deletedPermanently = (which: Which, overrides: Partial<ToastOptions> = {}): ToastOptions => ({
+  tone: 'success',
+  title: 'Deleted permanently',
+  description: `${subject(which)} ${several(which) ? 'were' : 'was'} deleted permanently.`,
+  ...overrides,
+});
+
+/**
+ * One AV couldn't be restored or deleted permanently. Critical with no `duration`, so it stays until it is dismissed. Several at once are
+ * `BulkActionFailedModal`'s, which says which ones and why.
+ */
+export const stillDeleted = (
+  reference: string,
+  tried: 'restore' | 'delete-permanently',
+  overrides: Partial<ToastOptions> = {},
+): ToastOptions => ({
+  tone: 'critical',
+  title: `${reference} wasn’t ${tried === 'restore' ? 'restored' : 'deleted'}`,
+  description: 'It’s still in Deleted Values. Try again.',
+  ...overrides,
+});
+
+/** The search, a filter, the sort, the page or its size changed while rows were selected, so the page cleared the selection. */
+export const selectionCleared = (overrides: Partial<ToastOptions> = {}): ToastOptions => ({
+  tone: 'info',
+  title: 'Selection cleared',
+  description: 'The list changed, so nothing is selected.',
+  ...overrides,
+});

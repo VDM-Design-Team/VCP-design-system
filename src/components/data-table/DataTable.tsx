@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '../../lib/cn';
 import { Icon, type IconName } from '../../atoms/icon';
+import { Skeleton } from '../../atoms/skeleton';
 import { Checkbox } from '../../atoms/checkbox';
 import { Tooltip } from '../../atoms/tooltip';
 import { TableEmpty } from '../table-empty';
@@ -124,6 +125,19 @@ export interface DataTableProps<Row extends { id?: string | number }>
    * "Select AV-2041" — or every checkbox announces alike.
    */
   selectLabel?: (row: Row) => string;
+  /**
+   * Why a row can't be selected, for a row that can't; `undefined` for one that can. Its checkbox is then disabled, with the reason in a
+   * tooltip that a keyboard reaches too (the box stays in the tab order, `aria-disabled`). Select-all skips these rows, and the header is
+   * fully ticked once every row that can be selected is.
+   */
+  unselectableReason?: (row: Row) => string | undefined;
+  /**
+   * What the header checkbox selects, when that needs saying: "Select all on this page". It is then the checkbox's name **and** a tooltip on it. Left out, it is named "Select all rows"
+   * and has no tooltip.
+   */
+  selectAllLabel?: string;
+  /** The rows are placeholders: select-all can't be used and each row's checkbox is a skeleton. The cells' own skeletons are the caller's. */
+  loading?: boolean;
   /** Shown when `rows` is empty. Defaults to a generic `TableEmpty`; pass the table's own (`<TableEmpty noun="accounts" icon="users" />`) so it names what is missing. */
   empty?: React.ReactNode;
   /** 44 rows instead of 56 — audit-style density. */
@@ -215,6 +229,9 @@ export function DataTable<Row extends { id?: string | number }>({
   selected = [],
   onSelectedChange,
   selectLabel,
+  unselectableReason,
+  selectAllLabel,
+  loading,
   empty,
   dense,
   caption,
@@ -246,7 +263,8 @@ export function DataTable<Row extends { id?: string | number }>({
   const rowId = (row: Row, index: number) => row.id ?? index;
   /* The header speaks for the rows on screen, by which of them are selected, not by a count: `selected` may also
      hold rows another page or filter is hiding, and those are never changed from here. */
-  const shownIds = rows.map((r, i) => rowId(r, i));
+  /* A row that can't be selected is left out of what select-all changes and of what the header counts. */
+  const shownIds = rows.flatMap((r, i) => (unselectableReason?.(r) ? [] : [rowId(r, i)]));
   const shownOn = shownIds.filter((id) => selected.includes(id)).length;
   const allOn = shownIds.length > 0 && shownOn === shownIds.length;
   const someOn = shownOn > 0 && !allOn;
@@ -267,6 +285,16 @@ export function DataTable<Row extends { id?: string | number }>({
       key,
       direction: sort?.key === key && sort.direction === 'asc' ? 'desc' : 'asc',
     });
+
+  const selectAll = (
+    <Checkbox
+      aria-label={selectAllLabel ?? 'Select all rows'}
+      checked={allOn}
+      indeterminate={someOn}
+      disabled={loading || shownIds.length === 0}
+      onChange={toggleAll}
+    />
+  );
 
   return (
     <div
@@ -297,12 +325,14 @@ export function DataTable<Row extends { id?: string | number }>({
           <tr className="border-b border-stroke-subtle">
             {selectable && (
               <th scope="col" className={headerCell}>
-                <Checkbox
-                  aria-label="Select all rows"
-                  checked={allOn}
-                  indeterminate={someOn}
-                  onChange={toggleAll}
-                />
+                {selectAllLabel ? (
+                  /* The tooltip is the checkbox's own name, so it is not described again. */
+                  <Tooltip content={selectAllLabel} describe={false} disabled={loading}>
+                    {selectAll}
+                  </Tooltip>
+                ) : (
+                  selectAll
+                )}
               </th>
             )}
             {columns.map((c) => {
@@ -384,6 +414,7 @@ export function DataTable<Row extends { id?: string | number }>({
               const id = rowId(row, i);
               const extra = rowProps?.(row);
               const edged = rowEdge?.(row) ?? false;
+              const reason = selectable ? unselectableReason?.(row) : undefined;
               return (
                 <tr
                   key={id}
@@ -397,11 +428,20 @@ export function DataTable<Row extends { id?: string | number }>({
                 >
                   {selectable && (
                     <td className={cn(cell(dense), edged && ROW_EDGE)}>
-                      <Checkbox
-                        aria-label={selectLabel?.(row) ?? `Select row ${id}`}
-                        checked={selected.includes(id)}
-                        onChange={() => toggleOne(id)}
-                      />
+                      {loading ? (
+                        /* 12 in, where a checkbox draws its box inside its 40 target. */
+                        <Skeleton width={16} height={16} className="ml-3" />
+                      ) : reason ? (
+                        <Tooltip content={reason}>
+                          <Checkbox aria-label={selectLabel?.(row) ?? `Select row ${id}`} aria-disabled checked={false} readOnly />
+                        </Tooltip>
+                      ) : (
+                        <Checkbox
+                          aria-label={selectLabel?.(row) ?? `Select row ${id}`}
+                          checked={selected.includes(id)}
+                          onChange={() => toggleOne(id)}
+                        />
+                      )}
                     </td>
                   )}
                   {columns.map((c, columnIndex) => (

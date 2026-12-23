@@ -104,7 +104,7 @@ slash, so it routes like a top-level row:
 
 | Group | Sub-row keys |
 |---|---|
-| `archive` | `archive/completed`, `archive/rejected`, `archive/backlogs` |
+| `archive` | `archive/completed`, `archive/rejected`, `archive/backlogs`, and `archive/deleted` (**Deleted**, the Deleted Values page) in every rail that has Archive (AV VCP-14510, 23 Dec 2026) |
 | `planning` | `planning/planning-list`, `planning/gantt-chart`, `planning/holiday-registry` |
 
 Pressing one calls `onNavigate` with its key; passing it as `active` marks it

@@ -40,6 +40,10 @@ decides it again.
 | admin | Rejected | Move to Backlog, Move to Pending, Move to Draft · Edit · Delete |
 | admin | Completed | Edit · Delete |
 | admin | any other (Accepted, a domain step, Review) | Move to Backlog, Move to Draft · Edit · Delete |
+| admin, or a Project Manager with the Delete right | a deleted AV (`deleted`), on its page | Delete permanently |
+| admin, or a Project Manager with the Delete right | a deleted AV, in its row of Deleted Values (`trigger="row"`) | View details · Restore |
+| anyone else (a user, a Project Manager without the Delete right or off their own projects) | a deleted AV, in its row | View details |
+| anyone else | a deleted AV, on its page | no ⋮ at all |
 
 The moves sit above a divider, then Edit, then Delete in the critical colour. Figma draws the
 first five menus. The last three rows were decided on 13 Nov 2026 from what the live product
@@ -62,6 +66,17 @@ gets Edit and Delete only on an AV she raised**: she is its initiator, or one of
 no Move to Backlog on a Draft either (a draft is its initiator's). That leaves nothing, so **there is no ⋮**, on the AV page or
 in a My Values row: not an empty menu, not a greyed-out button. Pass `initiator={false}` for her; the default, `true`, is the
 menu as before. An admin's menu doesn't depend on it.
+
+### A deleted AV
+
+AV VCP-14510, decided 23 Dec 2026. Pass `deleted` and the AV's status, flow and initiator no longer matter: what counts is who can restore it. An
+Admin can, and so can a Project Manager with the Delete right on an AV of a project they manage (`projectManager` with `rights.delete`). For them,
+on the AV's page the ⋮ holds **Delete permanently** alone, because Restore is in the notice (`deletedBanner()`); in a row it holds **View details** and **Restore**. The two are never in one menu, so nobody
+deletes for good while reaching for Restore. Delete permanently only asks: the page opens `ConfirmDeleteAVModal` with `permanentDeletion()`.
+
+Everyone else reads a deleted AV only: a user, a Project Manager without the Delete right, and a Project Manager on an AV they initiated in a
+project they don't manage (`role="user"`). In a row they get **View details** alone; on the AV's page, no ⋮ (Figma VCP Pages - Flows `2592:13319`,
+`2574:6076`).
 
 ### Remove from flow
 
@@ -100,6 +115,9 @@ with nothing, there is **no ⋮**, as for a user who didn't raise the AV. On eve
 | `onMoveToBacklog`, `onMoveToDraft`, `onMoveToPending` | `() => void` | — | The moves |
 | `flow` | `'proposed' \| 'under-way'` | — | The AV's flow is still live on it. Only on the flow's own domain's AV; an admin then gets Remove from flow |
 | `onRemoveFromFlow` | `() => void` | — | Remove from flow. It only reports; the page asks first (`RemoveFromHandoffFlowModal`) |
+| `deleted` | `boolean` | — | The AV is in Deleted Values: its own two menus for whoever can restore (an Admin; a Project Manager with the Delete right), View details alone for everyone else (above) |
+| `onViewDetails`, `onRestore` | `() => void` | — | A deleted AV's row |
+| `onDeletePermanently` | `() => void` | — | A deleted AV's page. It only reports; the page asks first |
 | `projectManager` | `{ rights }` | — | With `role="admin"`: the viewer is a Project Manager on an AV of a project they manage. The Admin's items only where a right allows them; `initiator` then counts, as for a user. See *A Project Manager* |
 | `label` | `string` | `AV options` | The button's accessible name |
 | `trigger` | `'header' \| 'row'` | `header` | `header`: the ⋮ beside an AV page's status buttons. `row`: the grey ⋯ (`neutral-tertiary`) in a table row's Actions column (`AVListPage`'s My Values), as every table's row menu is |

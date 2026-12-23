@@ -9,6 +9,7 @@ empty slot. A real `<table>`, not a div grid.
 |---|---|
 | `Checkbox` | atom |
 | `Icon` | atom |
+| `Skeleton` | atom |
 | `Tooltip` | atom |
 | `TableEmpty` | component |
 
@@ -39,6 +40,9 @@ vocabulary, it is halfway to being a pattern already; finish the thought.
 | `selectable` | `boolean` | — | Leading checkbox column + select-all header (indeterminate when partial) |
 | `selected` / `onSelectedChange` | ids / `(ids) => void` | — | Ids are `row.id`, falling back to the row index — give rows real ids. May hold rows not in `rows` (another page); select-all leaves those alone |
 | `selectLabel` | `(row) => string` | `Select row ${id}` | The per-row checkbox's accessible name — give it the row's real name |
+| `unselectableReason` | `(row) => string \| undefined` | — | Why a row can't be selected; `undefined` for one that can. Its checkbox is disabled (`aria-disabled`, so it keeps focus) with the reason in a tooltip that a keyboard reaches too. Select-all skips these rows, and the header is fully ticked once every row that can be selected is; with none left, it is disabled |
+| `selectAllLabel` | `string` | — | What select-all selects, when that needs saying (“Select all on this page”): the header checkbox's name **and** a tooltip on it. Left out, its name is “Select all rows” and it has no tooltip |
+| `loading` | `boolean` | — | The rows are placeholders: select-all is disabled and each row's checkbox is a skeleton. The cells' own skeletons are the caller's |
 | `empty` | `ReactNode` | `<TableEmpty />` (“Nothing here yet.”) | What no rows say. Pass the table's own `<TableEmpty noun="…" icon="…" />` so it names what is missing; see `docs/table-empty.md` |
 | `dense` | `boolean` | — | 44 rows instead of 56 |
 | `caption` | `string` | — | Visually hidden `<caption>` naming the table. Strongly encouraged |

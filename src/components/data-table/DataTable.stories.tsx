@@ -138,6 +138,43 @@ export const Selectable: Story = {
 };
 
 /**
+ * **A row that can't be selected** (`unselectableReason`): its checkbox is disabled, with the reason in a tooltip that a keyboard reaches
+ * too. Select-all skips it, so the header is fully ticked once every other row is. Deleted Values uses it for the AVs a Project Manager can
+ * only view.
+ */
+export const RowsThatCantBeSelected: Story = {
+  render: (args) => {
+    const [selected, setSelected] = React.useState<Array<string | number>>([]);
+    return (
+      <DataTable
+        {...args}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        selectLabel={(r) => `Select ${(r as Claim).id}`}
+        unselectableReason={(r) => ((r as Claim).status === 'closed' ? 'You can only view this Added Value.' : undefined)}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const locked = c.getByRole('checkbox', { name: 'Select AV-2028' });
+    await expect(locked).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(c.getByRole('checkbox', { name: 'Select all rows' }));
+    await expect(c.getByRole('checkbox', { name: 'Select all rows' })).toBeChecked();
+    await expect(c.getByRole('checkbox', { name: 'Select all rows' })).not.toBePartiallyChecked();
+    await expect(locked).not.toBeChecked();
+    /* The keyboard reaches it, and its tooltip says why. */
+    locked.focus();
+    await expect(locked).toHaveAccessibleDescription('You can only view this Added Value.');
+    await userEvent.keyboard(' ');
+    await expect(locked).not.toBeChecked();
+    await userEvent.click(c.getByRole('checkbox', { name: 'Select all rows' }));
+    await expect(c.getByRole('checkbox', { name: 'Select all rows' })).not.toBeChecked();
+  },
+};
+
+/**
  * Selection across pages: `selected` keeps rows that another page (or a filter) is hiding. The header checkbox
  * speaks only for the rows shown, and select-all adds or removes only those, so a selection made on page 1
  * survives page 2.

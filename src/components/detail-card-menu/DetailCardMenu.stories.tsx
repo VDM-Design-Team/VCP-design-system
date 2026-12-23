@@ -268,3 +268,73 @@ export const ProjectManagerFewerRights: Story = {
     await expect(canvas.queryByRole('button', { name: 'Nothing left' })).toBeNull();
   },
 };
+
+/**
+ * A deleted AV (AV VCP-14510): on its page the ⋮ has only **Delete permanently**, since Restore is in the notice. In its row of Deleted Values it has **View details** and
+ * **Restore**. For whoever can restore: an Admin, and a Project Manager with the Delete right.
+ */
+export const Deleted: Story = {
+  args: { role: 'admin', deleted: true, status: 'Pending', flow: 'under-way', onDeletePermanently: fn(), onRestore: fn(), onViewDetails: fn() },
+  render: (args) => (
+    <div className="flex gap-4">
+      <DetailCardMenu {...args} />
+      <DetailCardMenu {...args} trigger="row" label="Actions for VCP-14102" />
+      <DetailCardMenu
+        {...args}
+        trigger="row"
+        projectManager={{ rights: { ...PROJECT_MANAGER_DEFAULT_RIGHTS, delete: true } }}
+        label="Project Manager's actions"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions for VCP-14102' }));
+    await expect(names()).toEqual(['View details', 'Restore']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Restore' }));
+    await expect(args.onRestore).toHaveBeenCalledTimes(1);
+    await userEvent.click(canvas.getByRole('button', { name: "Project Manager's actions" }));
+    await expect(names()).toEqual(['View details', 'Restore']);
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(canvas.getByRole('button', { name: 'AV options' }));
+    await expect(names()).toEqual(['Delete permanently']);
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Delete permanently/ }));
+    await expect(args.onDeletePermanently).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * A deleted AV, for someone who can only read it (AV VCP-14510; Figma `2592:13319`, `2574:6076`): a user, a Project Manager without the Delete
+ * right, or one on an AV they initiated in a project they don't manage. In its row, **View details** alone; on its page, no ⋮.
+ */
+export const DeletedReadOnly: Story = {
+  args: { role: 'user', deleted: true, status: 'Pending', onViewDetails: fn(), onRestore: fn() },
+  render: (args) => (
+    <div className="flex gap-4">
+      <DetailCardMenu {...args} trigger="row" label="User's actions" />
+      <DetailCardMenu
+        {...args}
+        role="admin"
+        trigger="row"
+        projectManager={{ rights: PROJECT_MANAGER_DEFAULT_RIGHTS }}
+        label="Project Manager's actions"
+      />
+      <span data-testid="no-menu">
+        <DetailCardMenu {...args} label="User" />
+        <DetailCardMenu {...args} role="admin" projectManager={{ rights: PROJECT_MANAGER_DEFAULT_RIGHTS }} label="Project Manager" />
+      </span>
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: "User's actions" }));
+    await expect(names()).toEqual(['View details']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'View details' }));
+    await expect(args.onViewDetails).toHaveBeenCalledTimes(1);
+    await userEvent.click(canvas.getByRole('button', { name: "Project Manager's actions" }));
+    await expect(names()).toEqual(['View details']);
+    await userEvent.keyboard('{Escape}');
+    await expect(canvas.getByTestId('no-menu')).toBeEmptyDOMElement();
+    await expect(args.onRestore).not.toHaveBeenCalled();
+  },
+};

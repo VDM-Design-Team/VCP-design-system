@@ -11,6 +11,7 @@ Read off the Figma `Confirm_Delete_AV_Popup` (`7829:105404`, audit batch 4,
 |---|---|---|
 | `Modal` | component | The dialog itself — portal, focus trap, Escape, inert background |
 | `Field` | component | Labels the read-only AV title |
+| `Banner` | component | Something changed while the dialog was open (`notice`) |
 | `Input` | atom | Shows the AV title, read-only |
 | `Textarea` | atom | Shows several AV titles, one per line, read-only (`avTitles`) |
 | `Icon` | atom | The warning glyph above the question |
@@ -40,6 +41,21 @@ list drifts, and fails a pattern composing fewer than two pieces.
 | `confirmLabel` | `string` | `'Delete'` | See the deviation below |
 | `cancelLabel` | `string` | `'Cancel'` | |
 | `loading` | `boolean` | `false` | Spins the destructive button while the delete is in flight |
+| `notice` | `BannerProps` | — | Between the consequence and the list, read out when it appears: an AV dropped out of the list |
+
+## Deleting permanently
+
+From Deleted Values, for one AV or several, it is this dialog with other words (AV VCP-14510, approved 23 Dec 2026). `permanentDeletion()` writes them:
+
+```tsx
+<ConfirmDeleteAVModal {...permanentDeletion({ avs, dropped })} open={open} onClose={close} onConfirm={remove} loading={busy} />
+```
+
+| Option | What it does |
+|---|---|
+| `avs` | What will go, one line each. One: “Delete permanently?” Several: “Delete 3 Added Values permanently?” |
+| `dropped` | References that left the list while the dialog was open. Take them out of `avs`; the notice says “1 Added Value was taken off this list … Nothing has been deleted yet.” |
+| `removes` | A sentence on what goes with the AV (comments, files, history). **Not known yet: Development has to confirm it.** Until then leave it out; the dialog says “This can’t be undone.” |
 
 ## It does not use `Modal`'s header
 

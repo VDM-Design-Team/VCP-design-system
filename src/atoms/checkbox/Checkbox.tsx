@@ -22,6 +22,9 @@ const checkboxRoot = cva(
     'font-sans text-body-sm-regular',
     'cursor-pointer select-none',
     'has-disabled:cursor-not-allowed',
+    /* `aria-disabled`: looks disabled and can't be ticked, but stays in the tab order, for a box whose reason is in a tooltip. The
+       pointer passes through to the tooltip's trigger around it, as `Button`'s does. */
+    'has-aria-disabled:pointer-events-none',
   ],
   {
     variants: {
@@ -57,6 +60,7 @@ const checkboxBox = cva(
     'peer-disabled:border-stroke-subtle peer-disabled:bg-surface-neutral-faint',
     'peer-disabled:peer-checked:border-action-primary-surface-disabled peer-disabled:peer-checked:bg-action-primary-surface-disabled',
     'peer-disabled:peer-indeterminate:border-action-primary-surface-disabled peer-disabled:peer-indeterminate:bg-action-primary-surface-disabled',
+    'peer-aria-disabled:border-stroke-subtle peer-aria-disabled:bg-surface-neutral-faint',
   ],
   {
     variants: {
@@ -73,7 +77,7 @@ const checkboxBox = cva(
   },
 );
 
-const checkboxLabel = cva(['text-text-secondary', 'peer-disabled:text-text-disabled']);
+const checkboxLabel = cva(['text-text-secondary', 'peer-disabled:text-text-disabled', 'peer-aria-disabled:text-text-disabled']);
 
 export interface CheckboxProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'type' | 'size'>,
@@ -94,7 +98,9 @@ const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? React.useLayoutEffect : React.useEffect;
 
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ className, label, indeterminate = false, fullWidth, size = 'sm', onChange, ...props }, ref) => {
+  ({ className, label, indeterminate = false, fullWidth, size = 'sm', onChange, onClick, ...props }, ref) => {
+    /* Looks and acts disabled but keeps focus, so a tooltip can say why (`aria-disabled`; `disabled` takes it out of the tab order). */
+    const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, []);
 
@@ -112,6 +118,11 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           aria-checked={indeterminate ? 'mixed' : undefined}
           onChange={(event) => onChange?.(event.target.checked)}
           {...props}
+          onClick={(event) => {
+            /* A click or Space on an `aria-disabled` box changes nothing. */
+            if (ariaDisabled) event.preventDefault();
+            onClick?.(event);
+          }}
         />
         <span aria-hidden="true" className={checkboxBox({ size, hasLabel: label != null })}>
           {indeterminate ? <MixedGlyph size={size ?? 'sm'} /> : <CheckGlyph size={size ?? 'sm'} />}
