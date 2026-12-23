@@ -10,7 +10,11 @@ import {
   changesSaved,
   discarded,
   missingInput,
+  deletedPermanently,
   removedFromHandoffFlow,
+  restored,
+  selectionCleared,
+  stillDeleted,
   undoDeletion,
   unavailableAssignee,
 } from './recipes';
@@ -889,6 +893,18 @@ function RecipeButtons() {
         onClick={() => toast(addedValueNotMoved('VCP-14262', { reason: 'not-saved', stage: 'For QA', onRetry: () => {} }))}
       >
         Not moved
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => toast(restored('VCP-14102'))}>
+        Restored
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => toast(deletedPermanently(3))}>
+        Deleted permanently
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => toast(stillDeleted('VCP-14102', 'restore'))}>
+        Not restored
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => toast(selectionCleared())}>
+        Selection cleared
       </Button>
     </div>
   );

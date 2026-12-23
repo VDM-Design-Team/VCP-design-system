@@ -583,3 +583,25 @@ export const LightAndDark: Story = {
     </div>
   ),
 };
+
+/** **Deleted** is the last page under Archive, in every rail that has Archive (AV VCP-14510): an Admin's and a User's alike. The page is
+ * called **Deleted Values**; what each person sees there is the page's to say. */
+export const Deleted: Story = {
+  args: { userType: 'admin', active: 'archive/deleted' },
+  parameters: SIDE_BY_SIDE,
+  render: (args) => (
+    <div className="flex gap-6">
+      <Stage>
+        <Sidebar {...args} label="Admin" />
+      </Stage>
+      <Stage>
+        <Sidebar userType="user" active="archive/deleted" label="User" />
+      </Stage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rail = (name: string) => within(within(canvasElement).getByRole('navigation', { name }));
+    await expect(rail('Admin').getByRole('button', { name: 'Deleted' })).toHaveAttribute('aria-current', 'page');
+    await expect(rail('User').getByRole('button', { name: 'Deleted' })).toHaveAttribute('aria-current', 'page');
+  },
+};

@@ -26,9 +26,22 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `open` / `onClose` | `boolean` / `() => void` | required | **Got it** and ✕ both ask to close |
 | `total` | `number` | required | How many were in the change |
 | `property` / `value` | `string` | required | "Urgency" / "High" |
-| `failures` | `{ ref, title, reason }[]` | required | **Which AVs and why** (Figma's note). `reason` is the server's words |
+| `action` | `'restore' \| 'delete-permanently'` | — | **In place of `property` and `value`**, for Deleted Values: “Some Added Values weren’t restored”, “2 of 5 weren’t restored. They stay selected.” |
+| `admin` | `boolean` | `false` | The person looking is an Admin of the domain: what a failure without a reason says (below). Not for a Project Manager |
+| `failures` | `{ ref, title, reason? }[]` | required | **Which AVs and why** (Figma's note). `reason` is the server's words |
 
 It lists only the ones that failed; a toast already said how many worked.
+
+## When the system gives no reason
+
+The line is never empty (Ali and Eve, 23 Dec 2026):
+
+| Who | What it says |
+|---|---|
+| Anyone, a Project Manager included | Something went wrong. Contact your domain admin. |
+| An Admin (`admin`), who can't contact themselves | Something went wrong. Try again, or report a problem. |
+
+On Deleted Values an Admin gets the second and a Project Manager the first: they have a domain admin to contact (decided 23 Dec 2026). A reason from the system always wins.
 
 ## Tokens
 

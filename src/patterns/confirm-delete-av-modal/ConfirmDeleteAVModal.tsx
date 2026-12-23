@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Modal, ModalCancel, ModalConfirm } from '../../components/modal';
+import { Banner, type BannerProps } from '../../components/banner';
 import { Field } from '../../components/field';
 import { Icon } from '../../atoms/icon';
 import { Input } from '../../atoms/input';
@@ -19,6 +20,9 @@ import { Textarea } from '../../atoms/textarea';
  * Not dismissible by a backdrop click — a stray click must not delete anything —
  * and `role="alertdialog"`, so the consequence is part of the announcement.
  * Escape still closes it, as it does on every dialog.
+ *
+ * **Deleting for good**, from Deleted Values (AV VCP-14510), is this same dialog with other words: spread `permanentDeletion()` into it. One
+ * dialog for one AV or several, so they can't drift.
  *
  * Every class below resolves to a design token from the VCP Figma variables.
  * If you need a value that isn't here, add the token in `tokens/` first —
@@ -50,6 +54,11 @@ export interface ConfirmDeleteAVModalProps {
    * The default is the word the action actually performs.
    */
   confirmLabel?: string;
+  /**
+   * Something changed while the dialog was open: an AV dropped out of the list, say. A `Banner` between the consequence and the list, read out
+   * when it appears. `permanentDeletion({ dropped })` writes it.
+   */
+  notice?: BannerProps;
   cancelLabel?: string;
   /** Spins the destructive button while the delete is in flight. */
   loading?: boolean;
@@ -64,6 +73,7 @@ export function ConfirmDeleteAVModal({
   title = 'Are you sure you want to delete?',
   description = 'This action cannot be undone. The item will be permanently removed.',
   confirmLabel = 'Delete',
+  notice,
   cancelLabel = 'Cancel',
   loading,
 }: ConfirmDeleteAVModalProps) {
@@ -107,12 +117,25 @@ export function ConfirmDeleteAVModal({
           </p>
         </div>
 
+        {/* Always here, so the notice is announced when it arrives: a live region added together with its words is not read out. Hidden without a
+            layout box while it is empty, or it would add a gap. */}
+        <div aria-live="polite" className={notice ? undefined : 'sr-only'}>
+          {notice && <Banner {...notice} live="off" />}
+        </div>
+
         {/* Read-only: this names what is about to go, it does not collect
             anything. It stays a real field so the title can be selected and
             copied out before the AV disappears. */}
         <Field label="Added Value">
           {avTitles ? (
-            <Textarea readOnly rows={Math.min(Math.max(avTitles.length, 1), 8)} value={avTitles.join('\n')} />
+            /* As tall as its lines, a wrapped title included, as Figma draws it, up to about eight lines before it scrolls. `rows` is the floor
+               where a browser can't size a field to its content. */
+            <Textarea
+              readOnly
+              rows={Math.min(Math.max(avTitles.length, 1), 8)}
+              className="field-sizing-content max-h-56"
+              value={avTitles.join('\n')}
+            />
           ) : (
             <Input readOnly fullWidth value={avTitle ?? ''} />
           )}

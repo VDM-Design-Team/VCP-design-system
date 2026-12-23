@@ -29,12 +29,19 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `onClear` | `() => void` | required | The chip was pressed ("4 Selected ✕"): clear the selection |
 | `actions` | `BulkAction[]` | required | `{ key, label, heading?, items, emptyText?, searchable?, onSelect }` — one menu each. **The page owns the choices**: statuses differ by domain, cycles by date. `emptyText` is what the menu says when `items` is empty (below) |
 | `onDelete` | `() => void` | — | **Delete** (the red text button). Leave it out to hide it |
+| `deleteLabel` | `string` | `'Delete'` | Delete's words when it does something else: “Delete permanently” in Deleted Values |
+| `onRestore` | `() => void` | — | **Restore**, a plain button before Delete: Deleted Values. Leave it out to hide it |
 | `returnFocusRef` | `RefObject<HTMLElement>` | — | Where focus goes when the selection empties and the bar goes with it: the table's **select-all checkbox**. Only moves focus that was lost |
 
 ## Every choice only asks
 
 `onSelect(key)` and `onDelete` do not change anything. The page opens `BulkActionConfirmModal` (or a delete confirmation), and only its **Confirm** makes the change; then a toast says
 so (`toast(bulkUpdated(…))`, "Added Values updated"), or, if some failed, `BulkActionFailedModal` names them. The `OnTheTable` story shows the whole flow on a real `AVTable`.
+
+## In Deleted Values
+
+The bar has no menus: `actions={[]}`, `onRestore`, and `onDelete` with `deleteLabel="Delete permanently"` (AV VCP-14510). Restore acts at once, since it can be undone by deleting again;
+Delete permanently asks first (`ConfirmDeleteAVModal` with `permanentDeletion()`).
 
 ## Narrow screens
 

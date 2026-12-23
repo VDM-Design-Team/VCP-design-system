@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
+import { Tooltip } from '../tooltip';
 import { Checkbox, CheckboxMark } from './Checkbox';
 
 const meta = {
@@ -73,6 +74,27 @@ export const Disabled: Story = {
       <Checkbox {...args} label="Disabled, mixed" disabled indeterminate />
     </div>
   ),
+};
+
+/**
+ * `aria-disabled` inside a `Tooltip`: it looks disabled and can't be ticked, but stays in the tab order, so a keyboard user reaches the
+ * reason too. `disabled` would skip it. A row of Deleted Values the person can only view uses it (`DataTable`).
+ */
+export const DisabledWithReason: Story = {
+  args: { label: undefined },
+  render: (args) => (
+    <Tooltip content="You can only view this Added Value.">
+      <Checkbox {...args} aria-label="Select VCP-13901" aria-disabled />
+    </Tooltip>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByRole('checkbox', { name: 'Select VCP-13901' });
+    await userEvent.tab();
+    await expect(box).toHaveFocus();
+    await expect(box).toHaveAccessibleDescription('You can only view this Added Value.');
+    await userEvent.keyboard(' ');
+    await expect(box).not.toBeChecked();
+  },
 };
 
 /**

@@ -19,5 +19,9 @@ export {
   undoDeletion,
   removedFromHandoffFlow,
   addedValueNotMoved,
+  restored,
+  deletedPermanently,
+  stillDeleted,
+  selectionCleared,
 } from './recipes';
 export type { MissingInputKind, NotMovedReason } from './recipes';

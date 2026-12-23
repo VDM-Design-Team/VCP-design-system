@@ -163,6 +163,10 @@ option (`toast(changesSaved({ duration: 10000 }))`).
 | `undoDeletion(item, onUndo)` | info | "{Item} deleted" | — (an **Undo** action) | A deletion that can be brought back | `MIN_ACTION_TOAST_DURATION` (15s) |
 | `removedFromHandoffFlow()` | success | Removed from the flow | — | An AV was taken off its flow (`RemoveFromHandoffFlowModal`): a proposal cleared, or a flow under way ended | Default |
 | `addedValueNotMoved(reference, why)` | critical | Added Value not moved | `not-saved`: "{Reference} stays in {stage}. Check your connection, then try again." with **Retry** · `moved-first`: "Someone else moved {reference} to {stage} first. The board now shows where it is." · `deleted`: "{Reference} was deleted, so its card has left the board." · `not-allowed`: "You can no longer move {reference}. It stays in {stage}." | The server refused a move on the Kanban Board (Figma K19, K19b). The page has put the card where the server says it is | Stays until dismissed |
+| `restored(which)` | success | Added Value restored / Added Values restored | "VCP-14102 is no longer in Deleted Values." · "3 Added Values are no longer in Deleted Values." | AVs were restored: one by its reference, several by their number | Default |
+| `deletedPermanently(which)` | success | Deleted permanently | "VCP-14102 was deleted permanently." · "3 Added Values were deleted permanently." | AVs were deleted for good, after `ConfirmDeleteAVModal`. No Undo | Default |
+| `stillDeleted(reference, tried)` | critical | VCP-14102 wasn’t restored / wasn’t deleted | "It’s still in Deleted Values. Try again." | One AV couldn't be restored or deleted. Several are `BulkActionFailedModal`'s | Until dismissed |
+| `selectionCleared()` | info | Selection cleared | "The list changed, so nothing is selected." | The search, a filter, the sort, the page or its size changed while rows were selected | Default |
 
 **Tone follows what happened.** `critical` when something was stopped (a blocked
 Submit), `success` when something was done, `warning` when the user can carry on but

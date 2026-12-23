@@ -83,11 +83,21 @@ Figma's `AV Was Rejected/Backlogged` page draws the page with a `Banner` the wid
 ```tsx
 <AVPage banner={rejectedBanner({ message: reason })} … />
 <AVPage banner={backloggedBanner({ message: remarks, domain: 'Development' })} … />
+<AVPage banner={deletedBanner({ onRestore })} header={{ …, deleted: true, menu: { onDeletePermanently } }} … />
 ```
 
 `rejectedBanner()` and `backloggedBanner()` carry the headline copy and the tone (and `live: 'off'`, since a banner on a page is read in document order); the page passes the reason or feedback, which is whatever the person who turned it down wrote (for a backlog, the feedback `MoveToBacklogModal` collects). Which AVs get one, and where the text comes from, is the page's: the pattern holds no data. Any other `Banner` can go in the same slot.
 
 **Several at once:** pass a list, and they stack in its order, 16 apart, above the title. An AV initiated to other domains says so for each copy that was rejected or backlogged there ("…rejected in Development Domain", "…moved to the backlog in Content Domain").
+
+## A deleted AV
+
+Opened from Deleted Values (AV VCP-14510, decided 23 Dec 2026). `deletedBanner({ onRestore })` is a warning banner, "This Added Value was deleted" and "Restore it to make changes.", with
+**Restore** in it. Pass `onRestore` for whoever can restore it (an Admin, or a Project Manager with the Delete right on their own projects' AVs); without it there is no
+button and it says "To have it restored, send its link to your domain admin." (Figma VCP Pages - Flows `2574:6076`). It goes **first** in `banner`, above the
+rejected or backlogged one the AV may already have. Set `header.deleted` with it, and give the page read-only comments: nothing can be changed until the AV is restored.
+
+It is in the left column with the other two, not in `notice`: across the page, the open ⋮ menu (Delete permanently) would cover part of Restore.
 
 ## A Super Admin in an inactive domain looks only
 
@@ -114,6 +124,7 @@ It owns no state. The title, the cards, the comments and the status are the page
 |---|---|---|---|
 | `mode` | `'view' \| 'edit'` | `view` | Reading or editing |
 | `header` | `AVPageHeader` | required | `title`, `type` (`default` or `new`), the back control, `role` + `status` (or `step` + `chain`) for the status buttons, `onTransition`, and `menu` (the ⋮ menu's handlers, and `initiator`: its contents come from `role`, `status` and whether this person raised the AV; a user who didn't gets no ⋮). The buttons and the menu show when reading, not when editing (`showStatusActions`). A Draft gets the menu without the buttons, by itself. `referenceActions` (`AVReferenceActions`' props, on `default` only): the Passed Product Domain seal, Copy link to task, and View Jira issue counterpart beside the reference (the Jira link for Development AVs that have a Jira issue; see `docs/av-reference-actions.md`). `projectManager` (`{ rights, as? }`, with `role="admin"`): a Project Manager on an AV of a project they manage; the buttons and the ⋮ keep the Admin's only where the rights allow (`PROJECT_MANAGER_AV_RIGHTS`; see `docs/status-progression.md`, `docs/detail-card-menu.md`) |
+| `header.deleted` | `boolean` | — | The AV is in Deleted Values: no status buttons, and the ⋮ has only Delete permanently, for whoever can restore (an Admin; a Project Manager with the Delete right), and none for anyone else. Goes with `deletedBanner()` |
 | `banner` | `BannerProps \| BannerProps[]` | — | A notice above the title, the column's width: an AV that was rejected or backlogged says so, and why. `rejectedBanner()` and `backloggedBanner()` write the two the design draws. A list stacks them, in order |
 | `notice` | `BannerProps \| BannerProps[]` | — | A notice about the page, not the AV: under the header, across both columns. `inactiveDomainBanner()` writes the one for a Super Admin in an inactive domain. A list stacks them |
 | `title` | `{ reference?, value, onChange?, label?, placeholder?, error?, disabled?, parent? }` | — | `DescriptionCardTitle`'s states: editing with no `onChange` is read-only; `disabled` greys the field; `parent` marks a multipart child |

@@ -82,6 +82,9 @@ const ARCHIVE: SidebarNavItem = {
     { key: 'archive/completed', label: 'Completed' },
     { key: 'archive/rejected', label: 'Rejected' },
     { key: 'archive/backlogs', label: 'Backlogs' },
+    /* Deleted Values (AV VCP-14510): in every rail with Archive. Everyone can open it; what each person sees there, and
+       whether they can restore, is the page's to say (decided 23 December 2026). */
+    { key: 'archive/deleted', label: 'Deleted' },
   ],
 };
 const PLANNING: SidebarNavItem = {

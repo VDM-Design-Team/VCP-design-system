@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OVERLAY_DOCS_STORY } from '../../lib/story-docs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { ConfirmDeleteAVModal } from './ConfirmDeleteAVModal';
+import { permanentDeletion } from './permanentDeletion';
 import { Button } from '../../atoms/button';
 
 const meta = {
@@ -143,3 +144,26 @@ export const ManyAtOnce: Story = {
   },
 };
 
+
+/** **Delete permanently**, from Deleted Values or a deleted AV's page: the same dialog, its words from `permanentDeletion()`. One AV. */
+export const DeletePermanently: Story = {
+  args: { avTitle: undefined, ...permanentDeletion({ avs: ['VCP-14102 [VCP] Export the Task Log Trail as a CSV file'] }) },
+  play: async () => {
+    const dialog = within(await screen.findByRole('alertdialog', { name: 'Delete permanently?' }));
+    await expect(dialog.getByText('This can’t be undone.')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Delete permanently' })).toBeVisible();
+  },
+};
+
+/** Several, and one left the list while the dialog was open (someone restored it): a notice says so before anything is deleted, and the list is what will go. */
+export const DeletePermanentlyListChanged: Story = {
+  args: {
+    avTitle: undefined,
+    ...permanentDeletion({ avs: ['VCP-14102 [VCP] Export the Task Log Trail as a CSV file', 'VCP-13987 [VCP] Dark theme for the notification inbox'], dropped: ['VCP-13954'] }),
+  },
+  play: async () => {
+    const dialog = within(await screen.findByRole('alertdialog', { name: 'Delete 2 Added Values permanently?' }));
+    await expect(dialog.getByText('1 Added Value was taken off this list')).toBeVisible();
+    await expect(dialog.getByText('VCP-13954 is no longer in Deleted Values. Nothing has been deleted yet.')).toBeVisible();
+  },
+};

@@ -126,7 +126,13 @@ export interface AVPageHeader {
    * reading; **what is in it comes from `role`, `status` and `initiator`** (`DetailCardMenu` owns the mapping), so the page passes no list. A user who didn't raise the AV gets
    * no menu. Leave it out and there is no menu.
    */
-  menu?: Omit<DetailCardMenuProps, 'role' | 'status'>;
+  menu?: Omit<DetailCardMenuProps, 'role' | 'status' | 'deleted'>;
+  /**
+   * The AV was deleted (it is in Deleted Values): no status buttons, and the ⋮ has only **Delete permanently**, for whoever can restore
+   * (`menu.onDeletePermanently`); for anyone else, no ⋮.
+   * Pass `deletedBanner()` in `banner` with it.
+   */
+  deleted?: boolean;
   /** Anything else for the right-hand side, before the status buttons. */
   actions?: React.ReactNode;
   /**
@@ -195,13 +201,14 @@ function AVPageHeaderBand({
   onTransition,
   projectManager,
   menu,
+  deleted,
   actions,
   referenceActions,
 }: AVPageHeader) {
   /* A Draft's page has no status buttons, only its ⋮ menu (Edit, Delete): a Draft is submitted from its edit page (Figma's
      `AV in Draft Status`, 1331:26533). The pattern owns the rule, so no page has to remember it. */
   const moves =
-    showStatusActions && status !== 'Draft' && role && (status || (step && chain)) ? (
+    showStatusActions && !deleted && status !== 'Draft' && role && (status || (step && chain)) ? (
       status ? (
         <StatusProgression role={role} status={status} chain={chain} projectManager={projectManager} onTransition={onTransition} />
       ) : (
@@ -213,6 +220,7 @@ function AVPageHeaderBand({
     showStatusActions && menu ? (
       <DetailCardMenu
         {...menu}
+        deleted={deleted}
         role={role === 'admin' ? 'admin' : 'user'}
         status={status ?? 'In Progress'}
         projectManager={projectManager ? { rights: projectManager.rights } : menu.projectManager}

@@ -39,6 +39,7 @@ owns those. For a form, use `Checkbox`.
 | `defaultChecked` | `boolean` | `false` | Uncontrolled starting value |
 | `indeterminate` | `boolean` | `false` | Mixed state. Set as a DOM property and as `aria-checked="mixed"` |
 | `disabled` | `boolean` | `false` | |
+| `aria-disabled` | `boolean` | — | Looks disabled and can't be ticked, but **stays in the tab order**: for a box whose reason is in a `Tooltip` around it, which then opens on focus too. The pointer passes through to the tooltip's trigger. `DataTable`'s rows that can't be selected use it |
 | `size` | `sm \| md` | `sm` | The box: 16 (`sm`) or 20 (`md`). Both keep a 40 target |
 | `fullWidth` | `boolean` | `false` | Makes the whole row a target — list and settings rows |
 | `onChange` | `(checked: boolean) => void` | — | Gets the new value, not the event |
@@ -60,14 +61,14 @@ a React warning — that is rarely what you want, so pass both.
 | Box fill | checked / mixed | `action.primary.surface.default` |
 | Box fill | checked / mixed, hover | `action.primary.surface.hover` |
 | Box fill | checked / mixed, pressed | `action.primary.surface.pressed` |
-| Box fill | disabled, unchecked | `surface.neutral.faint` |
+| Box fill | disabled (or `aria-disabled`), unchecked | `surface.neutral.faint` |
 | Box fill | disabled, checked / mixed | `action.primary.surface.disabled` |
 | Box border | unchecked | `stroke.strong` |
 | Box border | unchecked, hover | `stroke.brand.strong` |
-| Box border | disabled, unchecked | `stroke.subtle` |
+| Box border | disabled (or `aria-disabled`), unchecked | `stroke.subtle` |
 | Glyph | checked / mixed | `action.primary.content.default` |
 | Label | default | `text.secondary` |
-| Label | disabled | `text.disabled` |
+| Label | disabled (or `aria-disabled`) | `text.disabled` |
 | Focus ring | focus-visible | `stroke.focused`, 2px outline at 2px offset |
 | Radius | — | `radius.xs` |
 | Type | label | `body-md` |
@@ -98,6 +99,9 @@ Dark theme comes free — the component only uses semantic tokens, and
   `stroke.strong` do not. The label is `text.secondary` (10.3:1), well past 4.5:1.
   Disabled text uses `text.disabled` and relies on the WCAG 1.4.3 exemption for
   inactive controls, so never let colour be the only signal that a row is off.
+- **`disabled` or `aria-disabled`:** `disabled` takes the box out of the tab order, so a keyboard user can't reach a
+  tooltip that says why. When there is a reason to give, use `aria-disabled` inside a `Tooltip`: the box keeps focus,
+  is announced as unavailable, and a click or <kbd>Space</kbd> changes nothing.
 - Group related checkboxes in a `<fieldset>` with a `<legend>`.
 
 ## Don't
