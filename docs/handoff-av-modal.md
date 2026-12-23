@@ -85,6 +85,7 @@ was pressed.
 | `onClose` | `() => void` | required | Escape, Cancel, or a backdrop click |
 | `onHandoff` | `(draft, { publish }) => void` | required | The draft, once |
 | `domain` | `design-governance \| development` | `design-governance` | Which footer |
+| `avName` | `string` | — | The AV, in the title: "Handoff Added Value: VCP-14241 …", as the review dialog (K4) names its AV. Pass it wherever the form opens away from the AV's page, as from the Kanban board |
 | `overdueDays` | `number` | — | Switches to the overdue variant |
 | `nextStep` | `HandoffNextStep` (`{ domain, reason? }`) | — | On a flow: the next step's domain, and `unavailableDomains[domain]`. `inactive` shows the warning banner; `flows-off` or none shows nothing. Leave it out off a flow or at its last step |
 | `attachments` | `{ id?, name, kind?, thumb?, src? }[]` | `[]` | Files already on the value: cards that preview on click and can be removed (staged: the ids come back in `removedAttachments`) |

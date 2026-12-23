@@ -102,6 +102,12 @@ export interface HandoffAVModalProps {
   /** Which footer to draw. */
   domain?: HandoffDomain;
   /**
+   * The Added Value being handed off, "VCP-14241 [VCP] Export the Task Log Trail": it goes in the title, "Handoff Added Value: …", as the
+   * review dialog names its AV (K4). Pass it wherever the form opens away from the AV's own page, as from the Kanban board. Left out, the
+   * title is "Handoff Added Value".
+   */
+  avName?: string;
+  /**
    * How many days late the value is. Pass it to get the design's overdue
    * variant — the banner, the required reason, and the notes field.
    */
@@ -124,6 +130,7 @@ export function HandoffAVModal({
   onClose,
   onHandoff,
   domain = 'design-governance',
+  avName,
   overdueDays,
   attachments = [],
   nextStep,
@@ -211,7 +218,7 @@ export function HandoffAVModal({
       open={open}
       onClose={onClose}
       busy={loading}
-      title="Handoff Added Value"
+      title={avName ? `Handoff Added Value: ${avName}` : 'Handoff Added Value'}
       size="md"
       showClose={false}
       footer={

@@ -41,6 +41,14 @@ type Story = StoryObj<typeof meta>;
 /** On time, Product or Governance: date, links, attachments, two buttons. */
 export const Default: Story = {};
 
+/** **Named** (`avName`): opened away from the AV's own page, as from the Kanban board, the title says which AV it is, as the review dialog (K4) does. */
+export const Named: Story = {
+  args: { avName: 'VCP-14241 [VCP] Export the Task Log Trail as a CSV file' },
+  play: async () => {
+    await expect(await screen.findByRole('dialog', { name: 'Handoff Added Value: VCP-14241 [VCP] Export the Task Log Trail as a CSV file' })).toBeVisible();
+  },
+};
+
 /** With files already on the value, shown as cards above the picker: each previews on click and can be removed. */
 export const WithAttachments: Story = {
   args: {

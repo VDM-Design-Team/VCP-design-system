@@ -64,10 +64,17 @@ stages are To Do, In Progress, For Review, For QA, In QA, Ready for Deploy
 Do to Confirmed Prod) may go to any other stage of the chain, or to Handoff:
 the drop opens the handoff form (`HandoffAVModal`) over the board, and the card
 stays where it was until the form is sent (decided 21 Dec 2026, replacing
-#513's "Handoff is reached from the AV's page"). Who may hand off follows the
-bulk Handoff rules (VCP-prototype#96): a User only an AV they are assigned to,
-an Admin any. A Handoff card goes on only to Completed, through the review. A
-Completed card does not move.
+#513's "Handoff is reached from the AV's page"). The form says which AV it is
+for (`avName`), as the review dialog does (K4). A Handoff card goes on only to
+Completed, through the review. A Completed card does not move.
+
+**Who may hand off from the board** (decided 22 and 23 Dec 2026):
+
+| Who | Which cards | From which stage |
+|---|---|---|
+| Admin | Any | Any work stage |
+| Project Manager | The cards of the projects they manage, while *Move stages without being assigned, or skip one* is on; otherwise as a User | Any work stage, with the right |
+| User | Only an AV they are assigned to (VCP-prototype#96) | Only the last work stage, Confirmed Prod: a User moves one stage at a time (K12) |
 
 A **Project Manager** (VCP v2, decided 10 Dec 2026, Figma's Project Manager
 section, Note · 13) has an Admin's moves on the cards of the projects they
