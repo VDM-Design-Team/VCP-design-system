@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, fireEvent, screen, userEvent, waitFor, within } from 'storybook/test';
+import { HandoffAVModal } from '../handoff-av-modal';
 import { KanbanBoard, type KanbanBoardCard, type KanbanBoardColumn } from './KanbanBoard';
 
 /* The Development stages, as the board frames draw them (K1). */
@@ -17,13 +18,14 @@ const STAGES = [
 ] as const;
 type Stage = (typeof STAGES)[number][0];
 
-/* The chain: the stages a card moves along on the board. Handoff is reached from the AV's page (the handoff form). */
+/* The chain: the work stages a card moves along on the board. */
 const CHAIN: Stage[] = STAGES.map(([id]) => id).filter((id) => id !== 'handoff' && id !== 'completed');
 
-/* V2's moves, as K2 and K3 draw them: a card in the chain may go to any other stage of the chain; a Handoff card only
-   on to Completed (through the review, for the initiator or a Development Admin); a Completed card does not move. */
+/* The moves (K2, K3; Handoff from the board decided 21 Dec 2026, replacing #513): a card in the chain may go to any
+   other stage of the chain, or to Handoff (the drop opens the handoff form); a Handoff card only on to Completed
+   (through the review, for the initiator or a Development Admin); a Completed card does not move. */
 const adminMoves = (from: Stage): Stage[] =>
-  from === 'handoff' ? ['completed'] : from === 'completed' ? [] : CHAIN.filter((id) => id !== from);
+  from === 'handoff' ? ['completed'] : from === 'completed' ? [] : [...CHAIN.filter((id) => id !== from), 'handoff'];
 
 const av = (n: number, title: string, from: Stage, extra: Partial<KanbanBoardCard> = {}): KanbanBoardCard => ({
   id: `VCP-${n}`,
@@ -193,8 +195,8 @@ export const KeyboardCancel: Story = {
 };
 
 /**
- * A stage the card may not go to fades, is said to be off limits, and refuses the drop (K5). From the chain, Handoff
- * and Completed are off limits: Handoff is reached from the AV's page.
+ * A stage the card may not go to fades, is said to be off limits, and refuses the drop (K5). From the chain, Completed
+ * is off limits: a card is completed through the review, from Handoff.
  */
 export const CannotGoThere: Story = {
   render: (args) => <Live onMove={args.onMove} onAction={args.onAction} />,
@@ -202,23 +204,20 @@ export const CannotGoThere: Story = {
     const card = cardEl(canvasElement, 'VCP-14241');
     card.focus();
     await userEvent.keyboard(' ');
-    for (const id of ['handoff', 'completed']) {
-      const column = canvasElement.querySelector(`[data-kanban-column="${id}"]`) as HTMLElement;
-      await expect(column).toHaveAttribute('data-drop-state', 'cannot-drop');
-      await expect(column).toHaveAttribute('aria-disabled', 'true');
-    }
-    await userEvent.keyboard('{ArrowRight}');
-    await waitFor(() => expect(live(canvasElement)).toHaveTextContent('is over Confirmed Prod.'));
-    await userEvent.keyboard('{ArrowRight}');
-    await waitFor(() => expect(live(canvasElement)).toHaveTextContent("is over Handoff. It can't go there."));
+    const completed = canvasElement.querySelector('[data-kanban-column="completed"]') as HTMLElement;
+    await expect(completed).toHaveAttribute('data-drop-state', 'cannot-drop');
+    await expect(completed).toHaveAttribute('aria-disabled', 'true');
+    await expect(canvasElement.querySelector('[data-kanban-column="handoff"]')).toHaveAttribute('data-drop-state', 'can-drop');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent("is over Completed. It can't go there."));
     await userEvent.keyboard(' ');
-    await waitFor(() => expect(live(canvasElement)).toHaveTextContent("can't move to Handoff. It stays where it was."));
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent("can't move to Completed. It stays where it was."));
     await expect(args.onMove).not.toHaveBeenCalled();
   },
 };
 
 /**
- * ⋯ → Move to… lists only the stages this card may go to (K2): the rest of the chain, not Handoff or Completed. The
+ * ⋯ → Move to… lists only the stages this card may go to (K2): the rest of the chain and Handoff, not Completed. The
  * menu is one list, with no rule above Delete.
  */
 export const MoveToFromTheMenu: Story = {
@@ -229,7 +228,7 @@ export const MoveToFromTheMenu: Story = {
     await expect(screen.queryByRole('separator')).toBeNull();
     await userEvent.click(screen.getByRole('menuitem', { name: /Move to/ }));
     await expect(await screen.findByRole('menuitem', { name: 'Confirmed Prod' })).toBeVisible();
-    await expect(screen.queryByRole('menuitem', { name: 'Handoff' })).toBeNull();
+    await expect(screen.getByRole('menuitem', { name: 'Handoff' })).toBeVisible();
     await expect(screen.queryByRole('menuitem', { name: 'Completed' })).toBeNull();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Confirmed Prod' }));
     await expect(args.onMove).toHaveBeenCalledWith('VCP-14241', 'confirmed', 0);
@@ -246,6 +245,153 @@ export const HandoffMenu: Story = {
     await expect(await screen.findByRole('menuitem', { name: 'Completed' })).toBeVisible();
     await expect(screen.queryByRole('menuitem', { name: 'To Do' })).toBeNull();
     await userEvent.keyboard('{Escape}{Escape}');
+  },
+};
+
+/** The page's half of a Handoff drop: it opens the handoff form and moves the card only once the form is sent. */
+function LiveWithHandoff({ initial = BOARD, ...props }: Partial<React.ComponentProps<typeof KanbanBoard>> & { initial?: typeof BOARD }) {
+  const [board, setBoard] = React.useState(initial);
+  const [handingOff, setHandingOff] = React.useState<{ id: string; index: number } | null>(null);
+  const handingOffCard = handingOff ? Object.values(board).flat().find((c) => c.id === handingOff.id) : undefined;
+  const move = (cardId: string, to: Stage, index: number) =>
+    setBoard((current) => {
+      const next = { ...current } as Record<Stage, KanbanBoardCard[]>;
+      let moving: KanbanBoardCard | undefined;
+      for (const [id] of STAGES) {
+        const at = next[id].findIndex((c) => c.id === cardId);
+        if (at >= 0) {
+          moving = next[id][at];
+          next[id] = next[id].filter((c) => c.id !== cardId);
+        }
+      }
+      if (!moving) return current;
+      const target = [...next[to]];
+      target.splice(index, 0, { ...moving, moveTo: adminMoves(to) });
+      next[to] = target;
+      return next;
+    });
+  return (
+    <>
+      <KanbanBoard
+        {...props}
+        columns={columnsOf(board)}
+        onMove={(cardId, to, index) => {
+          props.onMove?.(cardId, to, index);
+          /* A Handoff needs its form first: open it, and tell the board the card has not moved yet. */
+          if (to === 'handoff') {
+            setHandingOff({ id: cardId, index });
+            return false;
+          }
+          move(cardId, to as Stage, index);
+        }}
+      />
+      <HandoffAVModal
+        open={handingOff != null}
+        /* The form opens over the board, away from the AV's page, so it says which AV it is for. */
+        avName={handingOffCard && `${handingOffCard.reference} ${handingOffCard.title}`}
+        domain="development"
+        defaultDate="2026-12-09"
+        onClose={() => setHandingOff(null)}
+        onHandoff={() => {
+          if (handingOff) move(handingOff.id, 'handoff', handingOff.index);
+          setHandingOff(null);
+        }}
+      />
+    </>
+  );
+}
+
+/**
+ * A card dropped on Handoff (decided 21 Dec 2026, replacing #513): the page opens the handoff form over the board and
+ * returns `false`, so the card stays where it was. Cancel leaves it there; sending the form moves it to Handoff. Who
+ * may hand off is the page's to pass in, as for every move: a User only an AV they are assigned to (VCP-prototype#96).
+ */
+export const DropOnHandoff: Story = {
+  render: (args) => <LiveWithHandoff onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    const card = cardEl(canvasElement, 'VCP-14241');
+    card.focus();
+    await userEvent.keyboard(' {ArrowRight}{ArrowRight}');
+    await waitFor(() => expect(live(canvasElement)).toHaveTextContent('is over Handoff.'));
+    await userEvent.keyboard(' ');
+    await expect(args.onMove).toHaveBeenCalledWith('VCP-14241', 'handoff', 1);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Handoff Added Value: VCP-14241 Email templates: the domain logo in the header' }));
+    await expect(columnOf(cardEl(canvasElement, 'VCP-14241'))).toBe('deploy');
+    /* Cancel: the card stays where it was. */
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await expect(columnOf(cardEl(canvasElement, 'VCP-14241'))).toBe('deploy');
+    /* Again, and send it: now it moves. */
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'More actions for VCP-14241' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Move to/ }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Handoff' }));
+    const again = within(await screen.findByRole('dialog'));
+    await userEvent.type(again.getByRole('textbox', { name: 'Demo link 1' }), 'https://example.com/demo');
+    await userEvent.click(again.getByRole('button', { name: 'Handoff' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(columnOf(cardEl(canvasElement, 'VCP-14241'))).toBe('handoff'));
+  },
+};
+
+/**
+ * Dropped on Handoff with the mouse, then Cancel: focus goes back to the card, which stays where it was. Nothing had focus during the drag, so
+ * the board gives the card focus before the form opens, and the form returns it there.
+ */
+export const DropOnHandoffWithTheMouse: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => <LiveWithHandoff onMove={args.onMove} onAction={args.onAction} />,
+  play: async ({ args, canvasElement }) => {
+    const card = cardEl(canvasElement, 'VCP-14241');
+    const handoff = canvasElement.querySelector('[data-kanban-column="handoff"]') as HTMLElement;
+    const board = handoff.parentElement as HTMLElement;
+    const from = card.getBoundingClientRect();
+    const to = handoff.getBoundingClientRect();
+    const start = { clientX: from.left + 20, clientY: from.top + 12 };
+    const end = { clientX: to.left + to.width / 2, clientY: to.top + 80 };
+    fireEvent.pointerDown(card, { ...start, button: 0, buttons: 1, pointerId: 7 });
+    fireEvent.pointerMove(board, { clientX: start.clientX + 10, clientY: start.clientY + 10, buttons: 1, pointerId: 7 });
+    fireEvent.pointerMove(board, { ...end, buttons: 1, pointerId: 7 });
+    await waitFor(() => expect(handoff).toHaveAttribute('data-drop-state', 'over'));
+    fireEvent.pointerUp(board, { ...end, button: 0, pointerId: 7 });
+    await expect(args.onMove).toHaveBeenCalledWith('VCP-14241', 'handoff', expect.any(Number));
+    const dialog = within(await screen.findByRole('dialog'));
+    /* Nothing has moved yet, so the board doesn't say it has. */
+    await expect(live(canvasElement)).not.toHaveTextContent('moved to Handoff');
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(cardEl(canvasElement, 'VCP-14241')).toHaveFocus());
+    await expect(columnOf(cardEl(canvasElement, 'VCP-14241'))).toBe('deploy');
+  },
+};
+
+/**
+ * A User hands off from the last work stage only, Confirmed Prod, and only an AV they are assigned to (decided 23 Dec 2026; a User moves one
+ * stage at a time, Figma K12). The page passes it in `moveTo`: Handoff is there for their card in Confirmed Prod, not for the one in Ready for
+ * Deploy.
+ */
+export const UserHandsOffFromConfirmedProd: Story = {
+  render: (args) => (
+    <LiveWithHandoff
+      onMove={args.onMove}
+      onAction={args.onAction}
+      initial={{
+        ...mapBoard((c) =>
+          c.id === 'VCP-14241' ? { ...c, moveTo: ['confirmed'], canDelete: false } : { ...c, moveTo: [], canEdit: false, canDelete: false },
+        ),
+        confirmed: [av(14275, 'Kanban: hand off from the board', 'confirmed', { moveTo: ['handoff'], canDelete: false })],
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole('button', { name: 'More actions for VCP-14241' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Move to/ }));
+    await expect(await screen.findByRole('menuitem', { name: 'Confirmed Prod' })).toBeVisible();
+    await expect(screen.queryByRole('menuitem', { name: 'Handoff' })).toBeNull();
+    await userEvent.keyboard('{Escape}{Escape}');
+    await userEvent.click(c.getByRole('button', { name: 'More actions for VCP-14275' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Move to/ }));
+    await expect(await screen.findByRole('menuitem', { name: 'Handoff' })).toBeVisible();
   },
 };
 

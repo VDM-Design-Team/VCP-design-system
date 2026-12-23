@@ -1,0 +1,6 @@
+---
+bump: minor
+---
+### `KanbanBoard` / `KanbanPage` — a card can be handed off from the board (December 2026)
+
+Decided 21 Dec 2026, replacing #513 ("Handoff is reached from the AV's page"): a card in a work stage may go to Handoff by drag, keyboard or Move to…, and the drop opens the handoff form (`HandoffAVModal`) over the board. The page returns `false` from `onMove`, so the card stays where it was until the form is sent. Who may hand off: an Admin any card from any work stage; a Project Manager the cards of the projects they manage, with the right to move stages; a User only an AV they are assigned to, and only from the last work stage, Confirmed Prod (decided 23 Dec 2026). Handoff → Completed through the review is unchanged, and a work-stage card still can't go straight to Completed. `HandoffAVModal` gets `avName`, so the form says which AV it is for when it opens away from the AV's page ("Handoff Added Value: VCP-14241 …"), as the review dialog does. `KanbanBoard`: after a mouse drop that opens a dialog, the card takes focus, so Cancel gives it back there instead of losing it. New stories: `DropOnHandoff`, `DropOnHandoffWithTheMouse`, `UserHandsOffFromConfirmedProd`, and the form's `Named`.

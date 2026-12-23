@@ -158,9 +158,13 @@ export const KanbanBoard = React.forwardRef<HTMLDivElement, KanbanBoardProps>(
       if (!found || !to) return;
       pendingFocus.current = cardId;
       const moved = onMove?.(cardId, toColumnId, index);
-      /* A dialog opened instead: it has focus now, and the board says nothing until the card moves. */
-      if (moved === false) pendingFocus.current = null;
-      else say(`${found.card.title} moved to ${to.name}.`);
+      /* A dialog opened instead, and the board says nothing until the card moves. After a keyboard drop or Move to… focus
+         is already on the card or its menu, and the dialog takes it from there. After a mouse drop nothing has focus, so
+         the dialog would have nowhere to give it back on Cancel: the card takes it once it is drawn in its stage again
+         (the dragged card is drawn anew), before the dialog opens, and the dialog returns it there. */
+      if (moved === false) {
+        if (boardRef.current?.contains(document.activeElement)) pendingFocus.current = null;
+      } else say(`${found.card.title} moved to ${to.name}.`);
     };
 
     const cancelled = (title: string) => say(`Moving ${title} was cancelled. It stays where it was.`);

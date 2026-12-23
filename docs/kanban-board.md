@@ -61,9 +61,20 @@ workflow), and it passes the answers in.
 VCP's rules are V2's (K2, K3), and the stories use them: the Development
 stages are To Do, In Progress, For Review, For QA, In QA, Ready for Deploy
 (For Merging), Confirmed Prod, Handoff and Completed. A card in the chain (To
-Do to Confirmed Prod) may go to any other stage of the chain. Handoff is
-reached from the AV's page, not the board. A Handoff card goes on only to
+Do to Confirmed Prod) may go to any other stage of the chain, or to Handoff:
+the drop opens the handoff form (`HandoffAVModal`) over the board, and the card
+stays where it was until the form is sent (decided 21 Dec 2026, replacing
+#513's "Handoff is reached from the AV's page"). The form says which AV it is
+for (`avName`), as the review dialog does (K4). A Handoff card goes on only to
 Completed, through the review. A Completed card does not move.
+
+**Who may hand off from the board** (decided 22 and 23 Dec 2026):
+
+| Who | Which cards | From which stage |
+|---|---|---|
+| Admin | Any | Any work stage |
+| Project Manager | The cards of the projects they manage, while *Move stages without being assigned, or skip one* is on; otherwise as a User | Any work stage, with the right |
+| User | Only an AV they are assigned to (VCP-prototype#96) | Only the last work stage, Confirmed Prod: a User moves one stage at a time (K12) |
 
 A **Project Manager** (VCP v2, decided 10 Dec 2026, Figma's Project Manager
 section, Note · 13) has an Admin's moves on the cards of the projects they
@@ -76,9 +87,9 @@ the right, a card they are assigned to moves as a User's; every other card
 is theirs as a User's.
 
 **It is controlled and holds no data.** `onMove` is a wish: the page moves
-the card by changing `columns`. When a move needs a step first (Handoff →
-Completed opens the review dialog, K3/K4), the page opens it and returns
-`false`, so the board does not announce a move that has not happened.
+the card by changing `columns`. When a move needs a step first (a drop on
+Handoff opens the handoff form; Handoff → Completed opens the review dialog,
+K3/K4), the page opens it and returns `false`, so the board does not announce a move that has not happened.
 Copying is the page's too: it knows the AV's link, and raises the toast.
 
 ## Dragging
