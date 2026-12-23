@@ -11,6 +11,7 @@ import { HandoffFlowJourney, type HandoffFlowJourneyProps } from '../../componen
 import { StatusHistory, type StatusHistoryProps } from '../../components/status-history';
 import { DetailCardMenu, type DetailCardMenuProps } from '../../components/detail-card-menu';
 import { PageTitle } from '../../components/page-title';
+import { AVReferenceActions, type AVReferenceActionsProps } from '../../components/av-reference-actions';
 import {
   StatusProgression,
   type AVChainStep,
@@ -128,6 +129,12 @@ export interface AVPageHeader {
   menu?: Omit<DetailCardMenuProps, 'role' | 'status'>;
   /** Anything else for the right-hand side, before the status buttons. */
   actions?: React.ReactNode;
+  /**
+   * The glyphs beside the reference (`AVReferenceActions`): the Passed Product Domain seal, Copy link to task, and View Jira issue counterpart
+   * (Development AVs that have a Jira issue). Figma's `Page_Title` (Viewing AV Page Title) and its Edit Added Value variant draw them; give
+   * them on `default` only. Each shows only when its field is given.
+   */
+  referenceActions?: AVReferenceActionsProps;
 }
 
 export interface AVPageProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
@@ -189,6 +196,7 @@ function AVPageHeaderBand({
   projectManager,
   menu,
   actions,
+  referenceActions,
 }: AVPageHeader) {
   /* A Draft's page has no status buttons, only its ⋮ menu (Edit, Delete): a Draft is submitted from its edit page (Figma's
      `AV in Draft Status`, 1331:26533). The pattern owns the rule, so no page has to remember it. */
@@ -217,6 +225,7 @@ function AVPageHeaderBand({
       backHref={backHref}
       onBack={onBack}
       backLabel={backLabel}
+      beside={type !== 'new' && referenceActions ? <AVReferenceActions {...referenceActions} /> : undefined}
       actions={
         actions || moves || options ? (
           <>

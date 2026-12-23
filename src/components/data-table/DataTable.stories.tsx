@@ -295,9 +295,7 @@ const asColumns = (cols: DataTableColumn<Claim>[]) => cols as DataTableColumn<un
  * trigger carries the row in its accessible name; "More actions" ten times
  * down a column is ten identical buttons to a screen reader.
  *
- * **One catch:** the menu is a child of its trigger, with no portal, so the
- * table's scroll container clips it. `className="overflow-visible"` lets it
- * out, at the price of horizontal scrolling — fine where the table fits.
+ * The menu floats over the table (`Menu`'s `strategy="fixed"`), so the table keeps its horizontal scroll.
  */
 export const ActionsColumn: Story = {
   render: (args) => {
@@ -306,10 +304,6 @@ export const ActionsColumn: Story = {
       <div className="flex min-h-80 flex-col gap-3">
         <DataTable
           {...args}
-          /* A menu is a child of its trigger, so the table's own scroll
-             container would clip it — `overflow-visible` lets it out. That
-             costs horizontal scrolling, so use it only where the table fits. */
-          className="overflow-visible"
           columns={asColumns([
             ...COLUMNS.slice(0, 4),
             {
@@ -441,8 +435,7 @@ export const CopyableColumn: Story = {
  * right, Enter and Escape too; a calendar has no confirm, because picking a day
  * is the decision. The drafts live in the story, not the components.
  *
- * The calendar opens in a popover, which the table's scroll container would
- * clip, so the table is `overflow-visible` — see Actions Column.
+ * The calendar opens in a popover that floats over the table (`strategy="fixed"`).
  */
 export const InlineEditing: Story = {
   render: (args) => {
@@ -476,7 +469,6 @@ export const InlineEditing: Story = {
       <div className="min-h-[28rem]">
         <DataTable
           {...args}
-          className="overflow-visible"
           columns={asColumns([
             { ...COLUMNS[0], width: '110px' },
             {

@@ -109,7 +109,9 @@ export interface AVTableRow {
   multipart?: AVMultipart;
   /** The domain badge beside the title — "VCP", "Product". */
   domain?: string;
-  /** The AV has passed BESA: a green seal after the reference, "BESA Passed" in its tooltip. */
+  /** The AV has passed Product: a green seal after the reference, "Passed Product Domain" in its tooltip (it was the BESA Passed seal until 10 Dec 2026). */
+  productPassed?: boolean;
+  /** @deprecated Use `productPassed`. BESA is now Product (VCP-design-system#567, 10 Dec 2026). Still draws the seal. */
   besaPassed?: boolean;
   /** The AV was rejected: a red warning glyph at the end of the details, `reason` in its tooltip. */
   rejected?: { reason: string };
@@ -215,11 +217,11 @@ export interface AVTableProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
 
 /**
  * A glyph that says a thing about the AV, with the words in its tooltip. A button, because the tooltip needs a focusable trigger (`Tooltip`): focus
- * it and the sentence is read. `text` is both the tooltip and the control's name, so it says what the glyph is first: "BESA Passed", "Rejected: the reason".
+ * it and the sentence is read. `text` is both the tooltip and the control's name, so it says what the glyph is first: "Passed Product Domain", "Rejected: the reason".
  */
 function Flag({ text, tone, icon }: { text: string; tone: 'success' | 'critical' | 'neutral'; icon: 'seal-check' | 'warning' | 'info' }) {
   return (
-    /* The tooltip says what the glyph is ("BESA Passed", "Rejected: the reason") and is also the control's name: say it once. */
+    /* The tooltip says what the glyph is ("Passed Product Domain", "Rejected: the reason") and is also the control's name: say it once. */
     <Tooltip content={text} placement="top" describe={false}>
       <button
         type="button"
@@ -228,7 +230,7 @@ function Flag({ text, tone, icon }: { text: string; tone: 'success' | 'critical'
           'grid shrink-0 place-items-center rounded-sm',
           /* The seal's green is Figma's, the green of the toast and banner glyphs. It is 2.2:1 on white, under the 3:1 a glyph that stands alone
              should clear: kept as a known exception (decided 17 November 2026). Backlogged is the quiet grey of the header hints and of the
-             Backlog status tag, not Figma's green, so green in a row means BESA Passed and nothing else (decided the same day). */
+             Backlog status tag, not Figma's green, so green in a row means Passed Product Domain and nothing else (decided the same day). */
           tone === 'success' && 'text-accent-success-outline-border-default',
           tone === 'critical' && 'text-accent-critical-outline-content-default',
           tone === 'neutral' && 'text-text-tertiary hover:text-text-secondary',
@@ -345,8 +347,8 @@ export function AVTable({
         ) : (
           <TruncatedText className="text-label-sm-medium text-text-primary">{row.title}</TruncatedText>
         );
-        /* BESA Passed sits right after the reference, in Figma's `_AV_Table_ID`. */
-        const besa = row.besaPassed && <Flag text="BESA Passed" tone="success" icon="seal-check" />;
+        /* Passed Product Domain sits right after the reference, in Figma's `_AV_Table_ID`. */
+        const besa = (row.productPassed ?? row.besaPassed) && <Flag text="Passed Product Domain" tone="success" icon="seal-check" />;
         const details = (multipart || row.domain || row.flow || row.attachments || row.comments || row.rejected || row.backlogged) && (
           <div className="flex w-max items-center gap-2">
             {multipart && (

@@ -61,6 +61,11 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLDivElemen
    * old page may no longer exist).
    */
   onPageSizeChange?: (pageSize: number) => void;
+  /**
+   * The navigation's name. Defaults to "Pagination". Give each its own when a page has more than one (each Cycle in
+   * `PlanningTable` has its own), or a screen reader lists several landmarks called the same thing.
+   */
+  label?: string;
 }
 
 type Slot = number | 'gap-start' | 'gap-end';
@@ -114,6 +119,7 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
       pageSize,
       pageSizeOptions = [10, 25, 50, 100],
       onPageSizeChange,
+      label = 'Pagination',
       ...props
     },
     ref,
@@ -130,7 +136,7 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
 
     return (
       <div ref={ref} className={cn('flex flex-wrap items-center gap-x-8 gap-y-3', className)} {...props}>
-        <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">
+        <nav aria-label={label} className="flex flex-wrap items-center gap-1.5">
           {variant === 'default' && (
             <button
               type="button"

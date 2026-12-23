@@ -5,9 +5,9 @@ up next. **Written in roles, not names** — who holds each seat is the
 "Current holders" table in [workflow.md](workflow.md), the one place a role
 maps to a person.
 
-Last updated **9 December 2026**. Start with "Where things stand on
-9 December"; "Where things stand on 2 December" under it is kept as it was
-written. Everything from 3 November and earlier is under
+Last updated **22 December 2026**. Start with "Where things stand on
+22 December"; "Where things stand on 9 December" under it is kept as it was
+written. Everything from 2 December and earlier is under
 [History](#history) at the end.
 
 ---
@@ -42,6 +42,108 @@ publishing.
 **`npm test`** runs every check CI runs; the "Automated checks" table in
 [workflow.md](workflow.md) lists them, and the `npm test` row of
 [CLAUDE.md](../CLAUDE.md) names them in one line.
+
+---
+
+## Where things stand on 22 December
+
+**6.10.0 is the current release. Since 10 December only updates to this file
+have merged.**
+Ten minor releases followed 6.0.1 on 9 and 10 December, each published by the
+Publish workflow when its release PR merged, and `changes/` is empty. Since
+then the work is open: ten design-system PRs and one issue from the
+design-system owner, opened 10 to 21 December, and six prototype PRs. Eight of
+the ten wait on the lead's review; the other two are back with the
+design-system owner (see "Waiting on a person").
+
+**What 6.1.0 to 6.10.0 carried, by feature:**
+
+- **Domains: deactivating a domain** (AV VCP-14294), end to end. 6.1.0
+  ([#556](https://github.com/VDM-Design-Team/VCP-design-system/pull/556)): the Access Denied page and "Choose a domain" ([#548](https://github.com/VDM-Design-Team/VCP-design-system/pull/548)), the
+  look-only AV page for a Super Admin, with `AVPage`'s `notice` and
+  `CommentSection`'s `readOnly` ([#549](https://github.com/VDM-Design-Team/VCP-design-system/pull/549)), and an inactive domain that stays
+  listed, greyed, in Initiate to other Domains ([#550](https://github.com/VDM-Design-Team/VCP-design-system/pull/550)). 6.3.0 ([#562](https://github.com/VDM-Design-Team/VCP-design-system/pull/562)):
+  pages that are off, and who opens what: the `Sidebar` hides what is off,
+  `noPageAccess`, and `PageOff` ([#557](https://github.com/VDM-Design-Team/VCP-design-system/pull/557)). 6.4.0 ([#566](https://github.com/VDM-Design-Team/VCP-design-system/pull/566)): the rows a User
+  is given go where the Admin rail has them ([#564](https://github.com/VDM-Design-Team/VCP-design-system/pull/564)). Figma: note 12 and
+  screens 12a–12d ([`2367:232`](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows?node-id=2367-232)), and the refused pages 13a–13e (13e is
+  [`2418:10187`](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows?node-id=2418-10187)). FigJam: [Admin · 06](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=168-296), rows E and F.
+  Prototype: [VCP-prototype#99](https://github.com/VDM-Design-Team/VCP-prototype/pull/99), [VCP-prototype#103](https://github.com/VDM-Design-Team/VCP-prototype/pull/103) and [VCP-prototype#104](https://github.com/VDM-Design-Team/VCP-prototype/pull/104).
+- **Kanban** (AV VCP-14299), end to end. 6.2.0 ([#560](https://github.com/VDM-Design-Team/VCP-design-system/pull/560)): a refused move's
+  toast, "Added Value not moved", and the Cycles-off page ([#555](https://github.com/VDM-Design-Team/VCP-design-system/pull/555)), and the
+  Kanban Board row in Development's Page access ([#558](https://github.com/VDM-Design-Team/VCP-design-system/pull/558)). 6.5.0
+  ([#570](https://github.com/VDM-Design-Team/VCP-design-system/pull/570)): the board no longer slides the page sideways ([#565](https://github.com/VDM-Design-Team/VCP-design-system/pull/565)), and
+  Development's Modules tab has no Kanban module ([#569](https://github.com/VDM-Design-Team/VCP-design-system/pull/569), docs). Figma: the
+  Kanban Board page ([`2195:3065`](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows?node-id=2195-3065)). FigJam:
+  [Planning · 04](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=179-425). Prototype: [VCP-prototype#100](https://github.com/VDM-Design-Team/VCP-prototype/pull/100), [VCP-prototype#101](https://github.com/VDM-Design-Team/VCP-prototype/pull/101) and
+  [VCP-prototype#102](https://github.com/VDM-Design-Team/VCP-prototype/pull/102). The live AV was accepted in Product on 9 December with its four
+  Deliverables links and then handed off; its Development copy was Pending on
+  10 December.
+
+  **When [#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596) merges, undo what was redrawn on 9 December**, when
+  Planning · 04 was made to say the board can't hand off:
+  - FigJam: remove the sticky that says so ([`184:816`](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=184-816)), add Handoff to
+    the key line on Move to… ([`181:518`](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=181-518)), and draw again the handoff-form
+    step and the exit to AV · 07, both deleted that day.
+  - Prototype: `movesFor` and the comment above it in `src/data/kanban.ts`;
+    the step in `src/scenarios/planning-04-kanban.ts` that says Handoff fades
+    while a card is dragged; and two decided lines in
+    `scenarios/planning-04-kanban.md` (7 December, and "Handoff by drop"). The
+    same doc still says FigJam waits for its re-shoot, which was done on
+    9 December.
+  - The live AV needs no edit: its text already says a drop on Handoff opens
+    the handoff form. The V2 package below, made before #596, calls that text
+    out of date.
+- **Project Manager**, a new user type: Admin rights on the AVs of the
+  projects they manage. 6.4.0: a Super Admin gives the role in the user
+  dialog, and Accounts has a column for it ([#561](https://github.com/VDM-Design-Team/VCP-design-system/pull/561), with [#563](https://github.com/VDM-Design-Team/VCP-design-system/pull/563)). 6.6.0
+  ([#575](https://github.com/VDM-Design-Team/VCP-design-system/pull/575)): the Permissions page and its row in the Super Admin's rail
+  ([#571](https://github.com/VDM-Design-Team/VCP-design-system/pull/571)), with [#573](https://github.com/VDM-Design-Team/VCP-design-system/pull/573) and [#574](https://github.com/VDM-Design-Team/VCP-design-system/pull/574) bringing Domain settings and
+  `PageTitle` to Figma. 6.7.0 ([#578](https://github.com/VDM-Design-Team/VCP-design-system/pull/578)): Manage in a Project Manager's rail,
+  its subtitle, and a bulk bar limited by their rights ([#576](https://github.com/VDM-Design-Team/VCP-design-system/pull/576), with
+  [#577](https://github.com/VDM-Design-Team/VCP-design-system/pull/577)). 6.8.0 ([#580](https://github.com/VDM-Design-Team/VCP-design-system/pull/580)): their AV page follows their rights
+  ([#579](https://github.com/VDM-Design-Team/VCP-design-system/pull/579)). 6.9.0 ([#582](https://github.com/VDM-Design-Team/VCP-design-system/pull/582)): their Assignee lock ([#581](https://github.com/VDM-Design-Team/VCP-design-system/pull/581)). 6.10.0
+  ([#584](https://github.com/VDM-Design-Team/VCP-design-system/pull/584)): bulk Accept doesn't tell one without the flow right how to
+  change a flow ([#583](https://github.com/VDM-Design-Team/VCP-design-system/pull/583)). [#586](https://github.com/VDM-Design-Team/VCP-design-system/pull/586) documents their Kanban moves and
+  notifications (docs only). Figma: section [`2394:2471`](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows?node-id=2394-2471). FigJam:
+  [Admin · 08](https://www.figma.com/board/Jl6ANWtBbRbTTo4ItjtdoQ/VCP-Flows---Scenarios?node-id=301-414). Prototype: [VCP-prototype#107](https://github.com/VDM-Design-Team/VCP-prototype/pull/107) to [VCP-prototype#111](https://github.com/VDM-Design-Team/VCP-prototype/pull/111).
+- **The rest:** 6.1.0 also carried the dashboard's filter row, which fits
+  beside the title at 1440 now that `AppShell` draws no scrollbar
+  ([#484](https://github.com/VDM-Design-Team/VCP-design-system/pull/484)). 6.3.0: Drafts has no Status filter ([#559](https://github.com/VDM-Design-Team/VCP-design-system/pull/559)). 6.5.0: a User
+  who did not raise an AV gets no ⋮ on its page (`DetailCardMenu`'s
+  `initiator`, [#568](https://github.com/VDM-Design-Team/VCP-design-system/pull/568); Figma [`2425:9170`](https://www.figma.com/design/4tz6pVmHvyEV6KXVCrXVvs/VCP-Pages---Flows?node-id=2425-9170); prototype [VCP-prototype#105](https://github.com/VDM-Design-Team/VCP-prototype/pull/105) and
+  [VCP-prototype#106](https://github.com/VDM-Design-Team/VCP-prototype/pull/106)).
+
+**The prototype moved to each release as it shipped**, through [VCP-prototype#111](https://github.com/VDM-Design-Team/VCP-prototype/pull/111) on
+10 December. Two of the design-system owner's PRs merged on 9 December:
+[VCP-prototype#70](https://github.com/VDM-Design-Team/VCP-prototype/pull/70) (Settings on `SettingsPage` and `TagManagement`; a user keeps
+Manuals, read-only) and [VCP-prototype#68](https://github.com/VDM-Design-Team/VCP-prototype/pull/68) (the AV lists on `AVListPage`'s presets:
+Drafts' bulk bar has no Status, and an empty list is `TableEmpty` in the
+page's own noun). [VCP-prototype#82](https://github.com/VDM-Design-Team/VCP-prototype/pull/82) (Live and Proposed tabs on the Scenarios page) was
+closed unmerged the same day.
+
+**The lead's decisions of 9 December**, each posted as a comment for the
+design-system owner, who carries them out:
+
+- **Planning** ([#572](https://github.com/VDM-Design-Team/VCP-design-system/issues/572)): the View Cycles selector as the design-system
+  owner drew it, and each expanded cycle and the backlog paged on its own,
+  10 rows a page. Built in [#585](https://github.com/VDM-Design-Team/VCP-design-system/pull/585).
+- **AV reference actions** ([#567](https://github.com/VDM-Design-Team/VCP-design-system/issues/567)): the seal, Copy link (always shown) and
+  the Jira link (for a Development AV once it has a Jira issue), as drawn. The
+  BESA Passed seal is renamed for Product; the new name is the design-system
+  owner's call. Built in [#587](https://github.com/VDM-Design-Team/VCP-design-system/pull/587).
+- **Email and the website** ([#404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)): the emails get a docs-only page here,
+  and the HTML lives with whatever sends the mail; the marketing site lives
+  outside this repo and imports this package. Built in [#588](https://github.com/VDM-Design-Team/VCP-design-system/pull/588) and
+  [#591](https://github.com/VDM-Design-Team/VCP-design-system/pull/591).
+- **Bulk actions by role** ([VCP-prototype#96](https://github.com/VDM-Design-Team/VCP-prototype/issues/96), an issue): the bar follows the rules
+  the design-system owner proposed, by role, page and status. A menu with
+  nothing to offer keeps its button and shows Figma's message ([#590](https://github.com/VDM-Design-Team/VCP-design-system/pull/590)).
+
+**The V2 design work has a package of its own.** On 10 December the lead had
+the 28 V2 AVs from the 1 December audit packed for another designer to
+continue: each AV's audit briefs and screenshots, and the design work done so
+far. It is with the lead, not in a repo.
 
 ---
 
@@ -116,7 +218,297 @@ Super Admins keep both lists; a domain's Admin keeps only its Domain Tags.
 
 ---
 
-## Where things stand on 2 December
+## Waiting on a person
+
+**1. Eight design-system PRs from the design-system owner, ready for review**
+([open PRs](https://github.com/VDM-Design-Team/VCP-design-system/pulls)), opened 10 and 11 December. None has a review yet. Each carries
+a decision already made:
+
+- [#585](https://github.com/VDM-Design-Team/VCP-design-system/pull/585): Planning's View Cycles selector and its per-section pagination
+  ([#572](https://github.com/VDM-Design-Team/VCP-design-system/issues/572)).
+- [#587](https://github.com/VDM-Design-Team/VCP-design-system/pull/587): the seal, Copy link and the Jira link beside an AV's reference,
+  and the seal's new name ([#567](https://github.com/VDM-Design-Team/VCP-design-system/issues/567)).
+- [#588](https://github.com/VDM-Design-Team/VCP-design-system/pull/588): the docs-only spec for the 14 emails, and [#591](https://github.com/VDM-Design-Team/VCP-design-system/pull/591), which stops
+  naming `EmailLayout` as a template ([#404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)).
+- [#590](https://github.com/VDM-Design-Team/VCP-design-system/pull/590): a bulk-bar menu with nothing to offer says why ([VCP-prototype#96](https://github.com/VDM-Design-Team/VCP-prototype/issues/96)).
+- [#589](https://github.com/VDM-Design-Team/VCP-design-system/pull/589): `ProgressBar`'s empty track shows in dark ([#288](https://github.com/VDM-Design-Team/VCP-design-system/issues/288)).
+- [#592](https://github.com/VDM-Design-Team/VCP-design-system/pull/592) and [#593](https://github.com/VDM-Design-Team/VCP-design-system/pull/593), the last of [#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170): inline editing on touch,
+  `CopyText`'s bubble matching `Tooltip`, and `neutral.tonal` in dark.
+
+Each passes `verify` and the `chromatic` job. Chromatic's own "UI Tests" and
+"UI Review" statuses stay pending on every PR because visual tests are off
+(decided 8 December); they are not required.
+
+**2. Two drafts with the design-system owner**, opened 21 December. Each
+reverses an earlier decision, and the lead answered both on 22 December:
+
+- [#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596) lets a card on the Kanban board go to **Handoff**, by drag,
+  keyboard or Move to…, and opens the handoff form over the board. **The
+  answer is yes**, for an Admin from any work stage. It replaces [#513](https://github.com/VDM-Design-Team/VCP-design-system/pull/513)
+  (7 December: Handoff only from the AV page) and answers issue [#594](https://github.com/VDM-Design-Team/VCP-design-system/issues/594).
+  The review left [four findings](https://github.com/VDM-Design-Team/VCP-design-system/pull/596#issuecomment-7950699737) for the design-system owner
+  to solve: from which stage a User can hand off, focus lost after a mouse
+  drop and Cancel, a form that does not name its AV, and the docs and Figma
+  that still tell the old rule. Next: the PR is updated and marked ready, then
+  the lead reviews what changed. Once it merges, the prototype's board
+  (`movesFor` in `src/data/kanban.ts`) and FigJam's Planning · 04 follow, and
+  so does Admin · 08, the Project Manager's board, in Figma, FigJam and the
+  prototype.
+- [#595](https://github.com/VDM-Design-Team/VCP-design-system/pull/595) makes a handoff's demo link and attachment optional (only the date,
+  and a reason when it is late), citing the PRD and VCP-14298 and VCP-14299.
+  **The lead leaves this one to the design-system owner**; that answer is not
+  on the PR yet. Until it merges, the rule of 13 November stands: a handoff
+  needs at least one demo link or one attachment, so there is something to
+  review.
+
+**3. Six prototype PRs from the design-system owner**, opened 30 November to
+3 December ([open PRs](https://github.com/VDM-Design-Team/VCP-prototype/pulls)). **Three point at branches that merged on 9
+December**: [VCP-prototype#71](https://github.com/VDM-Design-Team/VCP-prototype/pull/71) at #70's branch, [VCP-prototype#72](https://github.com/VDM-Design-Team/VCP-prototype/pull/72) and [VCP-prototype#76](https://github.com/VDM-Design-Team/VCP-prototype/pull/76) at #68's. Retarget
+each to `main` first (`gh pr edit <n> --base main`), or it merges into a
+branch nobody uses. [VCP-prototype#77](https://github.com/VDM-Design-Team/VCP-prototype/pull/77) stacks on #71, and [VCP-prototype#80](https://github.com/VDM-Design-Team/VCP-prototype/pull/80) on [VCP-prototype#52](https://github.com/VDM-Design-Team/VCP-prototype/pull/52). #72 (bulk
+Handoff) still has the changes requested on 7 December, and #76 (My Values)
+is a draft. The cycle filter for Assigned and Manage in Development, asked for
+on #68, has no PR yet.
+
+**4. Five Accept-modal field molecules are still assembled into nothing.**
+`_Accept_Modal_Fields` (Due Date, Worked out thoroughly, Pre-consultation of
+domains involved, Impact of the Added Value, Development Points) has zero
+instances anywhere in the file. They are not ported, on purpose: either the
+accept dialog is meant to collect them, or they belong to a form elsewhere on
+the AV page. **This is the difference between a dialog with one decision and one
+with six**, so it is a design call, not a guess. See
+[accept-pending-av-modal.md](accept-pending-av-modal.md).
+
+**5. Is the top bar 60 or 64?** Still open. Ours is 64, measured from the
+library; the pages file's `Top_NavBar` is 60. Whichever way it goes, it changes
+`TopBar` alone.
+
+**6. The plugin release still needs announcing by hand.** The manifest's
+version (0.1.6) has not moved since 28 September. Everyone needs this once:
+
+```bash
+claude plugin update vcp-design-system@vcp
+```
+
+Then restart Claude and start a fresh conversation. The self-update notice
+cannot announce the version that introduces it, so this has been overdue since
+September.
+
+**7. Onboarding messages for the two designers who had not had them.** Carried
+since an earlier handoff, when the lead wanted the design-system owner to hear
+about the owner seat directly. Nothing in the repo says whether it happened:
+confirm it or drop this item.
+
+**8. One Notion leftover.** A retired copy of the How We Work page was still
+published at `ivory-slope-836.notion.site` on 3 November. Unpublish it so nobody
+reads it by mistake. Syncing the live page only works when the Notion connector
+is signed in to **"BESAdigital OÜ's Workspace"**.
+
+**9. What should a user's or the super admin's domain change?** Since
+[VCP-prototype#55](https://github.com/VDM-Design-Team/VCP-prototype/pull/55)
+every rail has the domain switcher, but only an admin's screens follow it (its
+Dashboard, Manage and Settings). For a user and the super admin, picking a
+domain changes the switcher and nothing else. The lead's call: which of a
+user's lists (My Values, Assigned, Drafts…) and which of the super admin's
+pages should show only the picked domain? The prototype's
+`scenarios/admin-01-budgets.md` asks the same.
+
+**10. Do the repos stay in this organization, and on which GitHub plan?**
+Raised in December, not decided. Today the organization is on the Free plan
+and its five repos are public. A private repo needs a paid plan to keep `main`
+protected, and upgrading this organization to GitHub Team does that without
+moving anything. GitHub Pro is a plan for a personal account, so choosing it
+means moving the repos there, and that has a cost:
+
+- **The packages do not follow.** `gdl`, `vcp-design-system` and `caf` belong
+  to the account in their scope, `@vdm-design-team`, and
+  [stay with it when a repo is transferred](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages#about-repository-transfers).
+  The workflows lose their access, so the Publish workflow stops and the
+  prototype cannot install the private package until access is granted again.
+  Publishing from the new account means a new scope: a major here, and every
+  import and `.npmrc` changed.
+- **One owner.** Everyone else is a collaborator, who can push, merge and set
+  repo secrets but not change rules, install apps or add people, and
+  [read-only access does not exist](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository).
+
+PRs, issues, history and repo secrets do move, and old links redirect.
+
+---
+
+## Loose ends in the code
+
+**[inventory.md](inventory.md) is behind again.**
+[#472](https://github.com/VDM-Design-Team/VCP-design-system/pull/472) rebuilt
+it from `src/` on 1 December, and only the Handoff Flows rename has touched it
+since. Sixteen pieces added after it are missing: `AccessDenied`, `PageOff`,
+`DomainSettingsPage`, `DomainAddressPreview`, `DomainStatusTag`, `ModuleRow`,
+`PageAccessTable`, `SaveBar`, `KanbanPage`, `KanbanBoard`, `KanbanColumn`,
+`KanbanCard`, `PermissionsPage`, `PermissionsTable`, `HandoffFlowAVList` and
+`RemoveFromHandoffFlowModal`. Its "Still to build": `EmailLayout` and
+`MarketingHero` waited on issue #404, now decided (the emails are a docs-only
+page, the website lives outside this repo), and five export pieces
+(`RoleBadge`, `AvailabilityGrid`, `PeriodSelector`, `FeatureCard`,
+`WatchersList`) need a check that the design still wants them. Its known gaps add one: `CopyText`,
+`InlineEdit` and `InlineDateEdit` have no stories of their own. Every new piece
+adds its row there.
+
+**Two follow-up issues are nearly done.**
+[#288](https://github.com/VDM-Design-Team/VCP-design-system/issues/288) (from
+the 5 November reviews) has 2 of 14 boxes left, and #589 takes one of them.
+#592 and #593 finish
+[#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170) (from
+the 14 October DataTable review). All three wait on review (item 1 above).
+
+**Behaviour tests:** [issue #94](https://github.com/VDM-Design-Team/VCP-design-system/issues/94)
+(`play` stories for every piece with behaviour; its title still says "Handoff Flows")
+has 30 boxes left and 7 done.
+
+**Play functions must wait for what appears.** Chromatic runs the production
+build without `act`, so a dialog is not there on the first render. Use
+`await findByRole(...)` or `waitFor`, not `getByRole` straight after a render or
+a click (#467 has the causes, grouped).
+
+**Layers have no tokens yet.** #469 puts toasts at `z-60`, one above a
+dialog's `z-50`, and the lead accepted that as a patch. The `layer.*` family
+(overlay, modal, menu, toast) is its own PR later, moving every layer at once.
+
+**A test click does not prove a real click lands.** A click dispatched in a
+`play` reaches the button even when it is inert or covered. When a story's
+point is that something on top can be clicked, ask the browser what a real
+pointer hits there (`document.elementFromPoint`) before clicking, as #469's
+`AboveADialog` story does.
+
+**Closing a toast with a click drops focus.** Seen in the prototype on 3.2.1:
+over an open dialog, a click on a toast's ✕ removes the focused button and
+focus falls to `<body>`. One Tab brings it back into the dialog, so it is
+small, but CLAUDE.md's "Never drop focus" asks for focus to be moved on
+purpose.
+
+**`DatePicker`'s popover story still shows only its trigger.** `InAPopover`
+starts closed and has no `play`, so Chromatic and axe never see the open panel.
+`EmojiReactionPicker`, the other piece flagged in September, now has a
+`PaletteOpen` story with a `play`.
+
+**`color.neutral.*` is still dead weight.** It now comes from GDL with the
+other colour families, and **zero** semantic tokens alias it; the greys are
+`color.slate.*`. `docs/color-tokens.md` warns about it.
+[Issue #103](https://github.com/VDM-Design-Team/VCP-design-system/issues/103)
+(GDL as a real upstream layer) is mostly done by the move onto GDL in October
+([#172](https://github.com/VDM-Design-Team/VCP-design-system/pull/172),
+[#190](https://github.com/VDM-Design-Team/VCP-design-system/pull/190)) but is
+still open: close it, or write down what is left.
+
+**The Claude Design export cannot be trusted.** It invented statuses, states
+and controls the design does not have. Audit against Figma *before* porting;
+`docs/figma-audit.md` says how.
+
+---
+
+## Standing debt — Figma is behind the repo
+
+The repo is the source of truth ([CLAUDE.md](../CLAUDE.md)); these are the
+places the design file has not caught up.
+
+**The VCP Design Library was last synced to 3.0.0, on 25 November**, and
+published by the lead. Nothing records a sync since, so 3.0.1 to 6.10.0 are
+unchecked against it. Every feature since was drawn in the pages file (VCP
+Pages - Flows) and built from there, or designed here first; nothing records
+their pieces being drawn in the library: Handoff Flows, Domains, Kanban,
+Project and Tags, Project Manager. Two library edits from 7 and 8 December,
+the user's Settings tabs with Manuals (`_Settings_Tabs`, Type=User) and the
+Product domain's PD label, were waiting for the lead to publish them; the
+library's version history says whether that happened. One
+known difference: Figma still draws the AV table's multipart title in two
+columns (`_AV_Table_Item_AV_Title_Multipart`), where the code puts it on one
+line
+([#443](https://github.com/VDM-Design-Team/VCP-design-system/pull/443)).
+
+**Some differences are deliberate and recorded**, so do not "fix" them in
+either direction: `TypeTag`'s ⓘ is a step smaller than its glyph
+([#400](https://github.com/VDM-Design-Team/VCP-design-system/pull/400)),
+`PageTitle` keeps its small size
+([#411](https://github.com/VDM-Design-Team/VCP-design-system/pull/411)), and the
+neutral tag fill stays slate-100
+([#415](https://github.com/VDM-Design-Team/VCP-design-system/pull/415)). Each
+piece's doc says why.
+
+---
+
+## What to build next
+
+Nothing is blocked on a missing piece. In order:
+
+1. **Clear the review queue**: the eight design-system PRs in item 1 above,
+   then the prototype's six (item 3), retargeted to `main` first.
+2. **Finish the two drafts** (item 2): the design-system owner solves the
+   findings on Handoff from the Kanban board ([#596](https://github.com/VDM-Design-Team/VCP-design-system/pull/596)), and decides whether
+   a handoff's demo link is optional ([#595](https://github.com/VDM-Design-Team/VCP-design-system/pull/595)).
+3. **The prototype's cycle filter**: Assigned and Manage in Development open
+   on the current cycle, as [av-list-page.md](av-list-page.md) says.
+4. **Project and Tags' open ends** (AV VCP-14316), each Figma first: filtering
+   and sorting AV lists by Project and by Tags, which the AV asks for; a domain
+   Admin's Admin Panel with its Domain Tags (the prototype has none yet); what
+   existing AVs get (one with no Project, or with an AV Category set); and
+   capacity per Project, a Desired Outcome with no screen.
+5. **Handoff Flows' rejected and cancelled journeys** are still not designed;
+   the audit never ran them.
+6. **Two prototype follow-ups from the lead's answers on VCP-prototype#50.** A
+   set on an Added Value is one problem, one solution, one acceptance criterion
+   and **one Desired Outcome**. Nothing is left to build here: Desired outcome
+   has had a card per set since 3.0.0
+   ([description-section.md](description-section.md), "A problem is a set"). The
+   prototype still keeps one outcome per AV (`desiredOutcome` in its
+   `src/data/added-values.ts`), in the form and on the AV page. And rejecting a
+   handed-off AV at Review **sends it back to Pending** to be reworked; the
+   prototype's AV · 07 still sends it to the domain's last step.
+7. **Bring inventory.md up to date** (the sixteen missing pieces, under "Loose
+   ends"), and settle its "Still to build": build or drop each of the five
+   export pieces.
+8. **Close #288 and #170** once their PRs merge, then the behaviour tests in
+   #94.
+9. **Sync the Figma library to 6.10.0**, from Handoff Flows on.
+
+**Flagged in the audit and still unscheduled:** `RichTextToolbar`'s
+Full-Featured vs Inline-Editor compositions, and `FileAttachment`'s card size
+(93 × 69 is off the 4px grid and needs a design call). `DatePicker`'s dual-view
+and mobile variants have been built since; check its month and footer-button
+variants against Figma before scheduling them.
+
+---
+
+## Picking this up
+
+1. `npm run latest` (or `/latest` in Claude) — fresh `main`, Storybook running.
+2. **`npx playwright install chromium`** if you have not, or `npm test` fails
+   on the browser step.
+3. Read [playbook.md](playbook.md) for how pieces are built, tested and
+   released, [inventory.md](inventory.md) for what exists and what is left, and
+   [figma-audit.md](figma-audit.md) before touching anything the audit flagged.
+4. One branch per task, draft PR early, and the changed-file list confirmed
+   against the task's scope before committing — [workflow.md](workflow.md) has
+   the full version. The lead approves every PR to `main`.
+5. **Audit before you port.** If the piece exists in `_source/claude-design/`,
+   read the Figma first — `download_assets` returns the real geometry *with the
+   layer names attached*. The export is a sketch of intent, not a
+   specification.
+6. **Ship the stories that prove it.** A fixed story for each state so
+   Chromatic and axe can see it, and a `play` story for anything with
+   behaviour, written to wait for what appears.
+   [saving-states.md](saving-states.md) is the worked example.
+7. **After a release**, move the prototype to it in its own PR and click
+   through every screen on that PR's preview link.
+
+**Keep this file current.** A handoff that describes last week is worse than
+none, because it is believed.
+
+---
+
+## History
+
+Earlier updates, kept as they were written. Read them as a record of that day,
+not as the current state: much of what they call open is settled above.
+
+### Where things stand on 2 December
 
 From 3 November to 1 December: 226 merged PRs, and fourteen releases after
 0.1.0. Four more followed on 1 and 2 December: two patches about toasts, then
@@ -287,244 +679,6 @@ as "scenario".
   (#379) and on 19 November (#430), and workflow.md has not changed since.
 - **The prototype's access is settled:** the design-system owner has Write,
   and the lead reviews every PR.
-
----
-
-## Waiting on a person
-
-**1. Two design-system drafts from the lead, opened 8 December: deactivating a
-domain.** [#549](https://github.com/VDM-Design-Team/VCP-design-system/pull/549) (the look-only AV page for a Super Admin in an
-inactive domain) and [#550](https://github.com/VDM-Design-Team/VCP-design-system/pull/550) (an inactive domain stays listed, greyed,
-in Initiate to other Domains) wait on review. Their sibling [#548](https://github.com/VDM-Design-Team/VCP-design-system/pull/548)
-(the Access Denied page and "Choose a domain") merged on 9 December and waits
-for the next release. All three build Figma's 12a–12d and FigJam Admin · 06
-row E, both approved on 8 December. Both dashboard PRs that were here, #470 and
-#484, have merged.
-
-**2. Nine prototype PRs from the design-system owner, opened 30 November to 3
-December,** all waiting on the lead:
-[open PRs](https://github.com/VDM-Design-Team/VCP-prototype/pulls).
-[VCP-prototype#70](https://github.com/VDM-Design-Team/VCP-prototype/pull/70) (Settings on `SettingsPage` and `TagManagement`) and [VCP-prototype#72](https://github.com/VDM-Design-Team/VCP-prototype/pull/72) (bulk
-Handoff) have changes requested; their design-system halves have shipped since
-(the Manuals tab in 4.8.0, bulk Handoff's next step in 4.6.0), so both can move
-to 6.0.1. The others are [VCP-prototype#52](https://github.com/VDM-Design-Team/VCP-prototype/pull/52), [VCP-prototype#68](https://github.com/VDM-Design-Team/VCP-prototype/pull/68), [VCP-prototype#71](https://github.com/VDM-Design-Team/VCP-prototype/pull/71), [VCP-prototype#77](https://github.com/VDM-Design-Team/VCP-prototype/pull/77) and [VCP-prototype#80](https://github.com/VDM-Design-Team/VCP-prototype/pull/80), and
-the drafts [VCP-prototype#76](https://github.com/VDM-Design-Team/VCP-prototype/pull/76) and [VCP-prototype#82](https://github.com/VDM-Design-Team/VCP-prototype/pull/82). #70 also meets Project and Tags: Settings'
-tag lists changed in 6.0.0.
-
-**3. Chromatic's snapshot plan — decided 8 December: visual tests off.** The
-account reached its snapshot limit on 27 October, and again within days of
-the 1 December reset, so the "UI Tests" status mostly sat at pending, which
-looked like visual changes waiting for approval but meant no tests ran. The
-lead chose to turn visual tests off rather than pay: UI Tests and UI Review are
-off on the Chromatic project's Manage page, and `chromatic.yml` only builds and
-publishes Storybook, which has no limit and stays free for every product.
-Review is by eye from the branch Storybook. The required checks are still
-`verify` and the `chromatic` job.
-
-**4. Where do the email templates and the website header and footer live?**
-[Issue #404](https://github.com/VDM-Design-Team/VCP-design-system/issues/404)
-asks the lead. Figma has both, this repo has neither, and inventory.md's
-`EmailLayout` and `MarketingHero` wait on the answer.
-
-**5. Five Accept-modal field molecules are still assembled into nothing.**
-`_Accept_Modal_Fields` (Due Date, Worked out thoroughly, Pre-consultation of
-domains involved, Impact of the Added Value, Development Points) has zero
-instances anywhere in the file. They are not ported, on purpose: either the
-accept dialog is meant to collect them, or they belong to a form elsewhere on
-the AV page. **This is the difference between a dialog with one decision and one
-with six**, so it is a design call, not a guess. See
-[accept-pending-av-modal.md](accept-pending-av-modal.md).
-
-**6. Is the top bar 60 or 64?** Still open. Ours is 64, measured from the
-library; the pages file's `Top_NavBar` is 60. Whichever way it goes, it changes
-`TopBar` alone.
-
-**7. The plugin release still needs announcing by hand.** The manifest's
-version has not moved since 28 September. Everyone needs this once:
-
-```bash
-claude plugin update vcp-design-system@vcp
-```
-
-Then restart Claude and start a fresh conversation. The self-update notice
-cannot announce the version that introduces it, so this has been overdue since
-September.
-
-**8. Onboarding messages for the two designers who had not had them.** Carried
-since an earlier handoff, when the lead wanted the design-system owner to hear
-about the owner seat directly. Nothing in the repo says whether it happened:
-confirm it or drop this item.
-
-**9. One Notion leftover.** A retired copy of the How We Work page was still
-published at `ivory-slope-836.notion.site` on 3 November. Unpublish it so nobody
-reads it by mistake. Syncing the live page only works when the Notion connector
-is signed in to **"BESAdigital OÜ's Workspace"**.
-
-**10. What should a user's or the super admin's domain change?** Since
-[VCP-prototype#55](https://github.com/VDM-Design-Team/VCP-prototype/pull/55)
-every rail has the domain switcher, but only an admin's screens follow it (its
-Dashboard, Manage and Settings). For a user and the super admin, picking a
-domain changes the switcher and nothing else. The lead's call: which of a
-user's lists (My Values, Assigned, Drafts…) and which of the super admin's
-pages should show only the picked domain? It may be settled with the Domains
-feature (AV VCP-14294, "What to build next"). The prototype's
-`scenarios/admin-01-budgets.md` asks the same.
-
----
-
-## Loose ends in the code
-
-**[inventory.md](inventory.md) was a September snapshot until 1 December.**
-[#472](https://github.com/VDM-Design-Team/VCP-design-system/pull/472) rebuilt
-it from `src/`. Its "Still to build" is now short: `EmailLayout` and
-`MarketingHero` wait on issue #404, and five export pieces (`RoleBadge`,
-`AvailabilityGrid`, `PeriodSelector`, `FeatureCard`, `WatchersList`) need a
-check that the design still wants them. Its known gaps add one: `CopyText`,
-`InlineEdit` and `InlineDateEdit` have no stories of their own. Every new piece
-adds its row there.
-
-**Two follow-up issues need triage.**
-[#288](https://github.com/VDM-Design-Team/VCP-design-system/issues/288) (from
-the 5 November reviews) has 2 of 14 boxes left.
-[#170](https://github.com/VDM-Design-Team/VCP-design-system/issues/170) (from
-the 14 October DataTable review) has no box ticked, but at least its first item
-is done: `CopyText` and `InlineEdit` are exported.
-
-**Behaviour tests:** [issue #94](https://github.com/VDM-Design-Team/VCP-design-system/issues/94)
-(`play` stories for every piece with behaviour; its title still says "Handoff Flows")
-has 30 boxes left and 7 done.
-
-**Play functions must wait for what appears.** Chromatic runs the production
-build without `act`, so a dialog is not there on the first render. Use
-`await findByRole(...)` or `waitFor`, not `getByRole` straight after a render or
-a click (#467 has the causes, grouped).
-
-**Layers have no tokens yet.** #469 puts toasts at `z-60`, one above a
-dialog's `z-50`, and the lead accepted that as a patch. The `layer.*` family
-(overlay, modal, menu, toast) is its own PR later, moving every layer at once.
-
-**A test click does not prove a real click lands.** A click dispatched in a
-`play` reaches the button even when it is inert or covered. When a story's
-point is that something on top can be clicked, ask the browser what a real
-pointer hits there (`document.elementFromPoint`) before clicking, as #469's
-`AboveADialog` story does.
-
-**Closing a toast with a click drops focus.** Seen in the prototype on 3.2.1:
-over an open dialog, a click on a toast's ✕ removes the focused button and
-focus falls to `<body>`. One Tab brings it back into the dialog, so it is
-small, but CLAUDE.md's "Never drop focus" asks for focus to be moved on
-purpose.
-
-**`DatePicker`'s popover story still shows only its trigger.** `InAPopover`
-starts closed and has no `play`, so Chromatic and axe never see the open panel.
-`EmojiReactionPicker`, the other piece flagged in September, now has a
-`PaletteOpen` story with a `play`.
-
-**`color.neutral.*` is still dead weight.** It now comes from GDL with the
-other colour families, and **zero** semantic tokens alias it; the greys are
-`color.slate.*`. `docs/color-tokens.md` warns about it.
-[Issue #103](https://github.com/VDM-Design-Team/VCP-design-system/issues/103)
-(GDL as a real upstream layer) is mostly done by the move onto GDL in October
-([#172](https://github.com/VDM-Design-Team/VCP-design-system/pull/172),
-[#190](https://github.com/VDM-Design-Team/VCP-design-system/pull/190)) but is
-still open: close it, or write down what is left.
-
-**The Claude Design export cannot be trusted.** It invented statuses, states
-and controls the design does not have. Audit against Figma *before* porting;
-`docs/figma-audit.md` says how.
-
----
-
-## Standing debt — Figma is behind the repo
-
-The repo is the source of truth ([CLAUDE.md](../CLAUDE.md)); these are the
-places the design file has not caught up.
-
-**The VCP Design Library was last synced to 3.0.0, on 25 November**, and
-published by the lead. Nothing records a sync since, so 3.0.1 to 3.4.0 are
-unchecked against Figma. That includes the seven Handoff Flows pieces, which were
-designed here first: nothing records them being drawn in the library. One
-known difference: Figma still draws the AV table's multipart title in two
-columns (`_AV_Table_Item_AV_Title_Multipart`), where the code puts it on one
-line
-([#443](https://github.com/VDM-Design-Team/VCP-design-system/pull/443)).
-
-**Some differences are deliberate and recorded**, so do not "fix" them in
-either direction: `TypeTag`'s ⓘ is a step smaller than its glyph
-([#400](https://github.com/VDM-Design-Team/VCP-design-system/pull/400)),
-`PageTitle` keeps its small size
-([#411](https://github.com/VDM-Design-Team/VCP-design-system/pull/411)), and the
-neutral tag fill stays slate-100
-([#415](https://github.com/VDM-Design-Team/VCP-design-system/pull/415)). Each
-piece's doc says why.
-
----
-
-## What to build next
-
-Nothing is blocked on a missing piece. In order:
-
-1. **Clear the review queue**: items 1 and 2 above.
-2. **Project and Tags' open ends** (AV VCP-14316), each Figma first: filtering
-   and sorting AV lists by Project and by Tags, which the AV asks for; a domain
-   Admin's Admin Panel with its Domain Tags (the prototype has none yet); what
-   existing AVs get (one with no Project, or with an AV Category set); and
-   capacity per Project, a Desired Outcome with no screen.
-3. **Domains: deactivating a domain** (AV VCP-14294): review #549 and #550
-   (item 1 above), release them with #548, then the prototype. Handoff Flows' rejected and cancelled
-   journeys are still not designed; the audit never ran them.
-4. **Two follow-ups from the lead's answers on VCP-prototype#50.** A set on an
-   Added Value is one problem, one solution, one acceptance criterion and **one
-   Desired Outcome**: the AV page here first, then the prototype's form. And
-   rejecting a handed-off AV at Review **sends it back to Pending** to be
-   reworked: a prototype scenario PR.
-5. **Answer issue #404**, which decides whether `EmailLayout` and the
-   website header and footer are built here at all.
-6. **Triage #288 and #170** (stories for `CopyText` and `InlineEdit` are
-   in #170), then the behaviour tests in #94.
-7. **Sync Figma to 3.4.0**, Handoff Flows included.
-8. **Settle inventory.md's "Still to build"**: build or drop each of the five
-   export pieces it lists.
-
-**Flagged in the audit and still unscheduled:** `RichTextToolbar`'s
-Full-Featured vs Inline-Editor compositions, and `FileAttachment`'s card size
-(93 × 69 is off the 4px grid and needs a design call). `DatePicker`'s dual-view
-and mobile variants have been built since; check its month and footer-button
-variants against Figma before scheduling them.
-
----
-
-## Picking this up
-
-1. `npm run latest` (or `/latest` in Claude) — fresh `main`, Storybook running.
-2. **`npx playwright install chromium`** if you have not, or `npm test` fails
-   on the browser step.
-3. Read [playbook.md](playbook.md) for how pieces are built, tested and
-   released, [inventory.md](inventory.md) for what exists and what is left, and
-   [figma-audit.md](figma-audit.md) before touching anything the audit flagged.
-4. One branch per task, draft PR early, and the changed-file list confirmed
-   against the task's scope before committing — [workflow.md](workflow.md) has
-   the full version. The lead approves every PR to `main`.
-5. **Audit before you port.** If the piece exists in `_source/claude-design/`,
-   read the Figma first — `download_assets` returns the real geometry *with the
-   layer names attached*. The export is a sketch of intent, not a
-   specification.
-6. **Ship the stories that prove it.** A fixed story for each state so
-   Chromatic and axe can see it, and a `play` story for anything with
-   behaviour, written to wait for what appears.
-   [saving-states.md](saving-states.md) is the worked example.
-7. **After a release**, move the prototype to it in its own PR and click
-   through every screen on that PR's preview link.
-
-**Keep this file current.** A handoff that describes last week is worse than
-none, because it is believed.
-
----
-
-## History
-
-Earlier updates, kept as they were written. Read them as a record of that day,
-not as the current state: much of what they call open is settled above.
 
 ### What happened on 3 November
 
