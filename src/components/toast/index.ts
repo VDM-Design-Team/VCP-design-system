@@ -15,6 +15,7 @@ export {
   changesSaved,
   changesNotSaved,
   bulkUpdated,
+  bulkArchived,
   discarded,
   undoDeletion,
   removedFromHandoffFlow,

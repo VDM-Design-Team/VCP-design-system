@@ -127,6 +127,14 @@ export const bulkUpdated = (
   ...overrides,
 });
 
+/** Several Added Values were moved to Archive at once (VCP-prototype#96): "4 Added Values moved to Archive." */
+export const bulkArchived = (count: number, overrides: Partial<ToastOptions> = {}): ToastOptions => ({
+  tone: 'success',
+  title: 'Added Values archived',
+  description: `${count} Added ${count === 1 ? 'Value' : 'Values'} moved to Archive.`,
+  ...overrides,
+});
+
 /** A draft was thrown away on purpose. Pass the reference to name it. */
 export const discarded = (reference?: string, overrides: Partial<ToastOptions> = {}): ToastOptions => ({
   tone: 'success',

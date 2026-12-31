@@ -29,6 +29,7 @@ const HANDOFF_REASONS = [
 const backlogConfirm = fn();
 const multipartConfirm = fn();
 const rejectConfirm = fn();
+const archiveConfirm = fn();
 
 const meta = {
   title: 'Patterns/BulkActionConfirmModal',
@@ -64,6 +65,19 @@ export const Urgency: Story = {
     await expect(d.getByText('VCP-12345')).toBeVisible();
     await userEvent.click(d.getByRole('button', { name: 'List of Added Values' }));
     await expect(d.queryByText('VCP-12345')).toBeNull();
+  },
+};
+
+/** Figma's `Type=Move to Archive`: no field, one line saying where they go, the plain list, and **Move to Archive** in place of Confirm. */
+export const Archive: Story = {
+  render: () => <BulkActionConfirmModal open onClose={fn()} onConfirm={archiveConfirm} action="archive" items={ITEMS} defaultExpanded />,
+  play: async () => {
+    const d = await dialog('Move 2 Added Values to Archive');
+    await expect(d.getByText('Each goes to Archive Completed, Archive Rejected or Archive Backlogs, by its status.')).toBeVisible();
+    await expect(d.queryByRole('textbox')).toBeNull();
+    await expect(d.queryByRole('button', { name: 'Confirm' })).toBeNull();
+    await userEvent.click(d.getByRole('button', { name: 'Move to Archive' }));
+    await expect(archiveConfirm).toHaveBeenCalled();
   },
 };
 

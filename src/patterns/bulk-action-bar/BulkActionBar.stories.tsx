@@ -7,7 +7,7 @@ import { AVTable, type AVTableRow } from '../av-table';
 import { BulkActionConfirmModal } from '../bulk-action-confirm-modal';
 import { BulkActionFailedModal, type BulkActionFailure } from '../bulk-action-failed-modal';
 import { ConfirmDeleteAVModal } from '../confirm-delete-av-modal';
-import { ToastProvider, ToastViewport, bulkUpdated, useToast } from '../../components/toast';
+import { ToastProvider, ToastViewport, bulkArchived, bulkUpdated, useToast } from '../../components/toast';
 import { UrgencyTag, type AVUrgency } from '../../components/urgency-tag';
 import type { AVType } from '../../components/type-tag';
 
@@ -80,12 +80,12 @@ const meta = {
     docs: {
       description: {
         component:
-          'The bar over an AV table once rows are selected: “4 Selected ✕”, a dropdown each for Status, Urgency, Type and Cycle, and Delete. Every ' +
+          'The bar over an AV table once rows are selected: “4 Selected ✕”, a dropdown each for Status, Urgency, Type and Cycle, Move to Archive and Delete. Every ' +
           'choice only asks; the page confirms before anything changes.',
       },
     },
   },
-  args: { count: 4, onClear: fn(), actions: ACTIONS, onDelete: fn() },
+  args: { count: 4, onClear: fn(), actions: ACTIONS, onArchive: fn(), onDelete: fn() },
   decorators: [
     (Story) => (
       <div className="flex h-screen items-end justify-center bg-surface-canvas p-6">
@@ -98,13 +98,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Figma's bar: “4 Selected ✕”, then Status, Urgency, Type, Cycle and a red Delete. */
+/** Figma's bar: “4 Selected ✕”, then Status, Urgency, Type, Cycle, Move to Archive and a red Delete. */
 export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const c = within(canvasElement);
     await expect(c.getByRole('toolbar', { name: 'Bulk actions' })).toBeVisible();
     await userEvent.click(c.getByRole('button', { name: /4 Selected/ }));
     await expect(args.onClear).toHaveBeenCalled();
+    await userEvent.click(c.getByRole('button', { name: 'Move to Archive' }));
+    await expect(args.onArchive).toHaveBeenCalled();
     await userEvent.click(c.getByRole('button', { name: 'Delete' }));
     await expect(args.onDelete).toHaveBeenCalled();
   },
@@ -228,6 +230,17 @@ export const NothingSelected: Story = {
   },
 };
 
+/** Drafts: without `onArchive` there is no Move to Archive (drafts are never archived, VCP-prototype#96). */
+export const WithoutMoveToArchive: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { onArchive: undefined },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole('button', { name: 'Move to Archive' })).toBeNull();
+    await expect(within(canvasElement).getByRole('button', { name: 'Delete' })).toBeVisible();
+  },
+};
+
 /** Without `onDelete` there is no Delete. */
 export const WithoutDelete: Story = {
   tags: ['!dev', '!autodocs'],
@@ -298,6 +311,9 @@ function TablePage({ failSome }: { failSome?: boolean }) {
   const [pending, setPending] = React.useState<Pending | null>(null);
   const [changed, setChanged] = React.useState<Pending | null>(null);
   const [deleting, setDeleting] = React.useState(false);
+  const [archiving, setArchiving] = React.useState(false);
+  /* What the failed summary is about: a change to a value, or Move to Archive. */
+  const [archived, setArchived] = React.useState(false);
   const [failures, setFailures] = React.useState<BulkActionFailure[] | null>(null);
   const chosen = rows.filter((r) => selected.includes(r.id));
   /* Focus goes to the table's select-all checkbox when the selection empties and the bar (and whatever had focus in it) goes. */
@@ -327,7 +343,21 @@ function TablePage({ failSome }: { failSome?: boolean }) {
     }
     if (failed.length) setFailures(failed);
     setChanged(pending);
+    setArchived(false);
     setPending(null);
+    setSelected([]);
+  };
+
+  /* Move to Archive: the archived ones leave the list (they are on their Archive page now); with `failSome`, one stays, still listed, and the summary says why. */
+  const archive = () => {
+    const failed = failSome ? chosen.slice(0, 1).map((r) => ({ ref: r.ref, title: r.title, reason: 'You’re not its initiator or assignee.' })) : [];
+    const failedRefs = failed.map((f) => f.ref);
+    const gone = chosen.filter((r) => !failedRefs.includes(r.ref)).map((r) => r.id);
+    setRows((all) => all.filter((r) => !gone.includes(r.id)));
+    if (gone.length > 0) toast(bulkArchived(gone.length));
+    if (failed.length) setFailures(failed);
+    setArchived(true);
+    setArchiving(false);
     setSelected([]);
   };
 
@@ -340,6 +370,7 @@ function TablePage({ failSome }: { failSome?: boolean }) {
         <BulkActionBar
           count={selected.length}
           onClear={() => setSelected([])}
+          onArchive={() => setArchiving(true)}
           onDelete={() => setDeleting(true)}
           returnFocusRef={selectAll}
           actions={actionsFor(DEVELOPMENT_STATUSES, (property, key) => {
@@ -352,6 +383,13 @@ function TablePage({ failSome }: { failSome?: boolean }) {
       {pending && (
         <ConfirmFor pending={pending} items={chosen.map((r) => ({ ref: r.ref, title: r.title }))} onClose={() => setPending(null)} onConfirm={apply} />
       )}
+      <BulkActionConfirmModal
+        open={archiving}
+        onClose={() => setArchiving(false)}
+        action="archive"
+        items={chosen.map((r) => ({ ref: r.ref, title: r.title }))}
+        onConfirm={archive}
+      />
       <ConfirmDeleteAVModal
         open={deleting}
         onClose={() => setDeleting(false)}
@@ -368,6 +406,7 @@ function TablePage({ failSome }: { failSome?: boolean }) {
         total={chosen.length || 2}
         property={changed?.property ?? 'Urgency'}
         value={changed?.label ?? 'High'}
+        change={archived ? 'move to Archive' : undefined}
         failures={failures ?? []}
       />
     </div>
@@ -450,6 +489,60 @@ export const DeletingSeveral: Story = {
     await expect(c.getByText('VCP-12347')).toBeVisible();
     /* The Delete button that opened the dialog went with the bar: focus is on the select-all checkbox, not the page. */
     await waitFor(() => expect(c.getByRole('checkbox', { name: 'Select all rows' })).toHaveFocus());
+  },
+};
+
+/**
+ * **Move to Archive** asks first ("Move 2 Added Values to Archive", each to the Archive page for its status), then the archived ones leave the list and a toast
+ * says so: "Added Values archived".
+ */
+export const ArchivingSeveral: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  decorators: [(Story) => <Story />],
+  render: () => (
+    <ToastProvider position="top-right">
+      <TablePage />
+      <ToastViewport />
+    </ToastProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole('checkbox', { name: /Select VCP-12345/ }));
+    await userEvent.click(c.getByRole('checkbox', { name: /Select VCP-12346/ }));
+    await userEvent.click(await c.findByRole('button', { name: 'Move to Archive' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Move 2 Added Values to Archive' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move to Archive' }));
+    await waitFor(() => expect(c.queryByText('VCP-12345')).toBeNull());
+    await expect(c.getByText('VCP-12347')).toBeVisible();
+    const archived = await screen.findByText('2 Added Values moved to Archive.');
+    await waitFor(() => expect(archived).toBeVisible());
+    await waitFor(() => expect(c.getByRole('checkbox', { name: 'Select all rows' })).toHaveFocus());
+  },
+};
+
+/** Archiving where some can't go: the rest are archived, and the summary names the one that stayed and why ("2 of… failed to move to Archive"). */
+export const ArchivingSomeFailed: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  decorators: [(Story) => <Story />],
+  render: () => (
+    <ToastProvider position="top-right">
+      <TablePage failSome />
+      <ToastViewport />
+    </ToastProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole('checkbox', { name: /Select VCP-12345/ }));
+    await userEvent.click(c.getByRole('checkbox', { name: /Select VCP-12346/ }));
+    await userEvent.click(await c.findByRole('button', { name: 'Move to Archive' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Move 2 Added Values to Archive' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move to Archive' }));
+    const failed = within(await screen.findByRole('dialog', { name: 'Added Values Failed to Update' }));
+    await expect(failed.getByText(/failed to move to Archive$/)).toBeVisible();
+    await expect(failed.getByText('You’re not its initiator or assignee.')).toBeVisible();
+    await expect(c.getByText('VCP-12345')).toBeVisible();
   },
 };
 

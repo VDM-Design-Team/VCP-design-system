@@ -22,6 +22,7 @@ import { UrgencyTag, type AVUrgency } from '../../components/urgency-tag';
  * | `backlog` | "Move 2 Added Values to Backlog" | **Feedback**, required | `{ value, overrides }` — a reason, text |
  * | `accept-pending` | "Accept 2 Pending Added Values" | `domain="development"`: **Multipart Value** checkbox; otherwise nothing | `{ value, overrides }` (boolean), or `null` |
  * | `accept` | "Accept 2 Added Values" | `development`: **Require Cypress Test Script**; `design`: **Copy to Dev**; otherwise nothing | `{ value, overrides }` (boolean), or `null` |
+ * | `archive` | "Move 2 Added Values to Archive" | One line: where each goes, by its status; Confirm reads **Move to Archive** | nothing |
  * | `reject-pending`, `reject` | "Reject 2 Pending Added Values" / "Reject 2 Added Values" | **Rejection Reason** (a select of your `reasons`), required; **both rejects are red**: a grey Cancel and a red Confirm (the dialog's `critical` tone) | `{ value, overrides, detail?, overrideDetails? }` — the chosen reason, and the note typed under Other |
  *
  * - **A bulk field and one per Added Value.** The bulk field "will be applied to all selected Added Values unless overridden below": in the list each Added Value has its own, which
@@ -97,6 +98,8 @@ export type BulkActionConfirmModalProps = BaseProps &
     /** Any other status the Status menu offers (In Progress, For QA…): Figma draws no popup for these, so this is the plain "Change Status" one. */
     | { action: 'status'; value: string; onConfirm: () => void }
     | { action: 'backlog'; onConfirm: (choice: BulkChoice<string>) => void }
+    /** Move to Archive (VCP-prototype#96): nothing to collect. Each goes to the Archive page for its status. */
+    | { action: 'archive'; onConfirm: () => void }
     | {
         action: 'accept-pending';
         domain: BulkDomain;
@@ -150,6 +153,8 @@ const titleFor = (props: BulkActionConfirmModalProps, n: number): string => {
       return `Change Status for ${plural(n)}`;
     case 'backlog':
       return `Move ${plural(n)} to Backlog`;
+    case 'archive':
+      return `Move ${plural(n)} to Archive`;
     case 'accept-pending':
       return `Accept ${n} Pending Added Value${n === 1 ? '' : 's'}`;
     case 'reject-pending':
@@ -288,7 +293,7 @@ export function BulkActionConfirmModal(props: BulkActionConfirmModalProps) {
           : null,
       );
     } else {
-      /* urgency, type, cycle, status: nothing was collected. */
+      /* urgency, type, cycle, status, archive: nothing was collected. */
       (props.onConfirm as () => void)();
     }
   };
@@ -449,12 +454,16 @@ export function BulkActionConfirmModal(props: BulkActionConfirmModalProps) {
         <>
           <ModalCancel disabled={loading} />
           <ModalConfirm loading={loading} onClick={confirm}>
-            Confirm
+            {props.action === 'archive' ? 'Move to Archive' : 'Confirm'}
           </ModalConfirm>
         </>
       }
     >
       <div className="flex flex-col gap-4">
+        {props.action === 'archive' && (
+          /* Figma's Type=Move to Archive: no field, just where they go. */
+          <p className="m-0 text-body-sm-regular text-text-secondary">Each goes to Archive Completed, Archive Rejected or Archive Backlogs, by its status.</p>
+        )}
         {target && (
           <div className="flex flex-col items-start gap-2">
             <p className="m-0 text-body-sm-regular text-text-secondary">Selected AVs will be updated to:</p>

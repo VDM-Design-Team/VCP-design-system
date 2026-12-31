@@ -254,7 +254,7 @@ export const Drafts: Story = {
         all={rows(3, { status: 'Draft' })}
         filters={baseFilters()}
         table={{ rows: [], selectable: true, selected, onSelectedChange: setSelected, ...pager(3) }}
-        bulk={{ count: selected.length, onClear: () => setSelected([]), onDelete: fn(), actions: BULK_ACTIONS }}
+        bulk={{ count: selected.length, onClear: () => setSelected([]), onArchive: fn(), onDelete: fn(), actions: BULK_ACTIONS }}
       />
     );
   },
@@ -268,6 +268,8 @@ export const Drafts: Story = {
     await expect(c.getByText(/1 Selected/)).toBeVisible();
     await expect(c.getByRole('button', { name: 'Delete' })).toBeVisible();
     await expect(c.queryByRole('button', { name: /Delete Selected/ })).toBeNull();
+    /* Drafts are never archived: no Move to Archive, although the page passed `onArchive`. */
+    await expect(c.queryByRole('button', { name: 'Move to Archive' })).toBeNull();
     /* The chip clears the selection and the bar goes; focus is not dropped but lands on the table's select-all checkbox. */
     await userEvent.click(c.getByRole('button', { name: /Selected/ }));
     await expect(c.queryByText(/Selected/)).toBeNull();

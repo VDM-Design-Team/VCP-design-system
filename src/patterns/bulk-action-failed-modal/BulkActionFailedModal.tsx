@@ -29,20 +29,25 @@ export interface BulkActionFailedModalProps {
   onClose: () => void;
   /** How many were in the change. */
   total: number;
-  /** What was being changed: "Urgency". */
-  property: string;
-  /** What to: "High". */
-  value: string;
+  /** What was being changed: "Urgency". Not needed with `change`. */
+  property?: string;
+  /** What to: "High". Not needed with `change`. */
+  value?: string;
+  /**
+   * What failed, when it is not a property set to a value: "move to Archive" reads "2 of 4 added values failed to move to Archive". It takes the place of
+   * "update {property} to {value}".
+   */
+  change?: string;
   failures: readonly BulkActionFailure[];
 }
 
-export function BulkActionFailedModal({ open, onClose, total, property, value, failures }: BulkActionFailedModalProps) {
+export function BulkActionFailedModal({ open, onClose, total, property, value, change, failures }: BulkActionFailedModalProps) {
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Added Values Failed to Update"
-      description={`${failures.length} of ${total} added values failed to update ${property} to ${value}`}
+      description={`${failures.length} of ${total} added values failed to ${change ?? `update ${property} to ${value}`}`}
       size="lg"
       footer={
         <ModalConfirm onClick={onClose}>Got it</ModalConfirm>
