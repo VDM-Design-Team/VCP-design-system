@@ -37,11 +37,14 @@ the bar draws the field and reports changes. It filters nothing and keeps no val
 | `period` | `{ value?: { start?, end? }, onChange?, presets?, placeholder?, label? }` | A field that opens a two-month range calendar, labelled "Date" (`label` changes it). ISO `yyyy-mm-dd` in and out; the field reads `dd/mm/yyyy-dd/mm/yyyy`. `onChange({})` when cleared. `presets` are `DatePicker`'s quick picks |
 | `cycle` | `{ options: Array<{ value, code, start, end }>, value?, onChange?, placeholder?, placement? }` | A one-pick `SearchSelect` with search. Each row reads **C33** (25/05/2026 - 08/06/2026), as in the AV details card (`start` and `end` are ISO `yyyy-mm-dd`); search matches the dates as well as the code; the field says just the code (`C33`), so it stays narrow. Placeholder defaults to "Select cycle". **`placement: 'top'`** puts it in the top row, before Reset Filters, always shown (folding the fields keeps it), with a calendar glyph and the code *and* its dates in the field, named "Cycle": the Kanban Board's (K1), where the cycle is what the page shows rather than one filter among others |
 | `status` | `{ options, value?, onChange?, placeholder? }` | `SearchSelect` (several picks, no search box by default) with the Clear all / Apply footer, shown as a summary ("In progress", "3 selected") |
-| `priority` | `{ options, value?, onChange?, placeholder?, label? }` | `Select`, labelled "Priority" (`label` changes it: the Kanban Board's is "Urgency"). For "no filter" as a choice, add an "All priorities" option |
+| `priority` | `{ options, value?, onChange?, placeholder?, label? }` | `Select`, labelled "Priority" (`label` changes it: the Kanban Board's is "Urgency"). For "no filter" as a choice, add an "All priorities" option. **The placeholder follows the label**: "Select priority", "Select urgency" |
+| `type` | `{ options, value?, onChange?, placeholder?, label? }` | `Select`, labelled "Type", placeholder "All Types" (Planning's, `_Planning_Filter_Bar`) |
+| `domain` | `{ options, value?, onChange?, placeholder?, label? }` | `Select`, labelled "Domain", placeholder "Select domain" (Planning's) |
 | `tags` | `{ options, value?, onChange?, placeholder? }` | `SearchSelect` with a search box and removable tags in the field. Options may carry a `group`. `searchable`, `searchPlaceholder` and `rows` (`text`, `avatar`, `icon`, `tag`) can be set on `status` and `tags` |
 | `users` | `Array<{ label, options, value?, onChange?, placeholder?, multiple?, display? }>` | One `SearchSelect` per entry (Assignee, Initiator…) with avatars and search, named by its `label`; the placeholder defaults to "Select assignee". `multiple: true` takes and returns an array; a one-person field is `clearable`, so a picked person has a ✕ ("Clear Assignee"). `rows` defaults to `avatar` here. Options may carry `src` (a photo) or `unassigned` |
-| `fieldOrder` | `Array<'priority' \| 'tags' \| 'status' \| 'period' \| 'cycle' \| 'users'>` | The fields' order. Defaults to the Manage table's: priority, tags, status, period, cycle, then the people. The Kanban Board's is `['users', 'priority', 'tags']` (Assignee, Team, Urgency, Tags, as V2 has them). A field left out of the order is not drawn |
+| `fieldOrder` | `Array<'priority' \| 'tags' \| 'status' \| 'period' \| 'cycle' \| 'users' \| 'type' \| 'domain'>` | The fields' order. Defaults to the Manage table's: priority, tags, status, period, cycle, then the people, then type and domain. Planning's is `['users', 'type', 'priority', 'status', 'domain']` (`PlanningPage` sets it). The Kanban Board's is `['users', 'priority', 'tags']` (Assignee, Team, Urgency, Tags, as V2 has them). A field left out of the order is not drawn |
 | `children` | `ReactNode` | More fields, in the same row, shown and hidden with the others. Always after the ordered fields |
+| `actions` | `ReactNode` | More buttons in the top row, after Filters: Planning's **View Cycles** |
 | `onReset` / `resetLabel` | `() => void` / `string` | What Reset does. The button is always shown. Label defaults to "Reset Filters" |
 | `filtersOpen` / `onFiltersOpenChange` / `filtersLabel` | `boolean` / `(open) => void` / `string` | Whether the fields show (controlled). Omit it and the bar keeps its own, starting from `defaultFiltersOpen` |
 | `defaultFiltersOpen` | `boolean` | Uncontrolled: whether the fields show at first. **Defaults to `false`**: the bar starts collapsed, so the table leads (see below) |
@@ -122,7 +125,7 @@ placeholder and `text.primary` once it has a value. No new tokens.
   (decided 10 Nov 2026). Cycle, which Manage doesn't have, follows Date.
 - **Filters** is the filled (primary) button, as Manage draws it.
 - **Priority placeholder.** Figma reads "Search priority"; the field is a plain select, so it
-  says "Select priority".
+  says "Select priority", or **"Select urgency" when it is labelled Urgency**: the placeholder follows the label (Ali, VCP-design-system#572).
 - **Status is a draft until Apply**, as the status menu draws; tags apply on every tick.
 - **Active filters are not summarised on the Filters button** while the fields are hidden. Now that the
   bar starts collapsed this is more visible: a table can be filtered with the panel shut. Open question
@@ -134,4 +137,4 @@ placeholder and `text.primary` once it has a value. No new tokens.
   and Reset can all agree.
 - **Don't hide "Reset Filters" when nothing is filtered** — it is a fixed control; `onReset` can do
   nothing.
-- **Don't put actions in `children`** — they are fields. Page actions live beside the bar.
+- **Don't put actions in `children`** — they are fields. A button that belongs in the top row (Planning's View Cycles) goes in `actions`; other page actions live beside the bar.

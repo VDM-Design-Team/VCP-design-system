@@ -8,11 +8,13 @@ Built to Figma's `Planning Page` in Pages & Flows (the `Planning List`, with its
 
 | Piece | Tier |
 |---|---|
+| `Button` | atom |
 | `Icon` | atom |
 | `Pagination` | atom |
 | `Banner` | component |
 | `EmptyState` | component |
 | `PageTitle` | component |
+| `FilterBar` | pattern |
 | `PlanningFilters` | pattern |
 | `PlanningTable` | pattern |
 | `ViewCyclesModal` | pattern |
@@ -34,7 +36,7 @@ A section shows only when it is passed (the same as `AVListPage` and `DashboardP
 | Section | Prop | Notes |
 |---|---|---|
 | Title | `title` | The `h1`. Defaults to "Planning List", Figma's |
-| Filters | `filters` | `PlanningFilters`' props: the search, status and priority, Reset and View Cycles. Leave it out and there are none |
+| Filters | `filterBar` | The filter row (`FilterBar`): search, Reset Filters, Filters, View Cycles, and Assignee, Initiator, Type, Urgency, Status, Domain. Below. Leave it out and there are none. (`filters`, `PlanningFilters`' props, is deprecated) |
 | Notice | `banner` | `Banner`'s props: something about the plan as a whole to act on, such as people over their capacity cap. Leave it out and there is none |
 | Sections | `table` (required) | `PlanningTable`'s props: the Cycle and Backlog sections |
 | View Cycles | `viewCycles` | `ViewCyclesModal`'s props: the selector the filter row's button opens. Leave it out and there is none |
@@ -47,6 +49,31 @@ A section shows only when it is passed (the same as `AVListPage` and `DashboardP
 - **Each section pages on its own**, at the bottom right of its card, once it has more than 10 rows, 10 a page (Ali, VCP-design-system#572, 9 December 2026). There is no pagination under the sections any more: the page-wide `pagination` prop is **deprecated** and will go in the next major release.
 - The column is **16 apart and 32 in from the sides**.
 
+## The filter row
+
+**Figma's `_Planning_Filter_Bar`**, approved on VCP-design-system#572 (22 Dec 2026). It is `FilterBar`, as on every other list, so Planning has live's filters:
+
+- The top row: **Search by title or ID** at the left; **Reset Filters**, **Filters** and **View Cycles** at the right.
+- Filters shows (and hides) the fields, **labelled above, in this order**: Assignee, Initiator, Type, Urgency, Status, Domain. They start hidden.
+
+The page sets the order and the labels; pass the values:
+
+| `filterBar` | What it is | Placeholder |
+|---|---|---|
+| `search`, `onSearchChange` | The search box | Search by title or ID |
+| `assignee`, `initiator` | One person each (`FilterBar`'s user field, without `label`): options, value, onChange | Select assignee / Select initiator |
+| `type` | One type | All Types |
+| `urgency` | One urgency: Low, Normal, High, Urgent | **Select urgency** (Figma's "Select priority" was a slip, Ali on #572) |
+| `status` | Several statuses, applied with Apply | Select status |
+| `domain` | One domain | Select domain |
+| `onReset` | Reset Filters: clear them all | |
+| `onViewCycles` | View Cycles: open `viewCycles`. Left out, no button | |
+| `filtersOpen`, `defaultFiltersOpen`, `onFiltersOpenChange` | Whether the fields show | |
+
+Leave a field out and it isn't drawn. It is a `search` landmark named "Filter the planning list".
+
+**`filters` is deprecated.** It draws the older row (`PlanningFilters`: search, one status, one priority, no labels) and is ignored when `filterBar` is given. It goes in the next major release.
+
 ## What the page does
 
 It is **controlled and holds no data.** The page owns the sections and their rows, the filters, the sort and the page, and narrows the rows by the filters itself.
@@ -55,7 +82,7 @@ Everything the table does stays the table's: editing a date or points in place (
 
 ## View Cycles
 
-The filter row's **View Cycles** button (`filters.onViewCycle`) opens the selector, passed as **`viewCycles`** (`ViewCyclesModal`'s props): a year of months, each listing its cycles beside their weeks; pick as many as you like, Refresh, Clear, Cancel and Apply. The page draws it; the app owns whether it is open, the cycles it shows (`cycles`), which are on show now (`selected`), and what Apply does (`onApply`: show those cycles' sections, then close it). See `docs/view-cycles-modal.md`.
+The filter row's **View Cycles** button (`filterBar.onViewCycles`) opens the selector, passed as **`viewCycles`** (`ViewCyclesModal`'s props): a year of months, each listing its cycles beside their weeks; pick as many as you like, Refresh, Clear, Cancel and Apply. The page draws it; the app owns whether it is open, the cycles it shows (`cycles`), which are on show now (`selected`), and what Apply does (`onApply`: show those cycles' sections, then close it). See `docs/view-cycles-modal.md`.
 
 **Apply with nothing picked** is allowed: the app then passes **`noCycleSelected`** and only the Backlog in `table.sections`. A "No cycle selected" panel takes the place of the Cycle sections ("Pick a cycle in View Cycles to see its added values on the list."), and the Backlog stays below it. It has no button: the View Cycles button above is the way on, as on Kanban (K10). Figma's `_Planning_No_Cycle_Selected`.
 
@@ -75,7 +102,8 @@ Never keep the flag in anything that survives a reload (a stored filter, the URL
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` | `Planning List` | The `h1` |
-| `filters` | `PlanningFiltersProps` | — | See `docs/planning-filters.md` |
+| `filterBar` | `PlanningFilterBarProps` | — | The filter row, above. See `docs/filter-bar.md` |
+| `filters` | `PlanningFiltersProps` | — | **Deprecated**: use `filterBar`. See `docs/planning-filters.md` |
 | `banner` | `BannerProps` | — | A notice between the filters and the sections, the column's width. See `docs/banner.md` |
 | `table` | `PlanningTableProps` | required | See `docs/planning-table.md` |
 | `viewCycles` | `ViewCyclesModalProps` | — | The View Cycles selector. See `docs/view-cycles-modal.md` |
