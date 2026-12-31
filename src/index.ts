@@ -90,6 +90,7 @@ export * from './components/due-date-tag';
 export * from './components/initiate-to-other-domain';
 export * from './components/emoji-reaction-picker';
 export * from './components/empty-state';
+export * from './components/session-timeout-modal';
 export * from './components/table-empty';
 export * from './components/field';
 export * from './components/file-attachment';
