@@ -6,7 +6,7 @@ import { Menu, type MenuItem } from '../../components/menu';
 
 /**
  * BulkActionBar — the bar that appears over an AV table once rows are selected: **"4 Selected ✕"**, then one dropdown per thing you can change (**Status**,
- * **Urgency**, **Type**, **Cycle**) and **Delete**. Built to Figma's `Bulk_Action_Bar_AV_Table` (`_Bulk_Action_Bar_Selected_Items_Chip`,
+ * **Urgency**, **Type**, **Cycle**), **Move to Archive** and **Delete**. Built to Figma's `Bulk_Action_Bar_AV_Table` (`_Bulk_Action_Bar_Selected_Items_Chip`,
  * `_Bulk_Action_Bar_Action_Button`) and `Bulk_Actions_Dropdowns`.
  *
  * - **The chip** says how many are selected and clears them (it is a button: "Clear selection").
@@ -14,6 +14,7 @@ import { Menu, type MenuItem } from '../../components/menu';
  *   can have **its own submenu** (Status: Pending Review › Accept, Reject; shown with a right caret). Picking one
  *   only *asks*: `onSelect(key)` — the page then opens a confirmation (`BulkActionConfirmModal`) before anything changes.
  * - **The actions are `Button`'s `neutral-tertiary`** (`neutral.textual.content`, with its hover and pressed), the same palette the date picker's carets use; **Delete** is its `critical-tertiary` (red text, no fill); it only asks too (`onDelete`).
+ * - **Move to Archive** (`onArchive`) is a plain `neutral-tertiary` button, no menu, just before Delete (Figma's "Show Move to Archive" switch, approved on VCP-prototype#96, 22 Dec 2026). It only asks too; Drafts leave it out.
  * - **It shows only while something is selected** (`count > 0`), and one selected looks the same as many ("1 Selected").
  *
  * **On a narrow screen it keeps its size**: nothing wraps or shrinks, and the bar scrolls sideways inside itself (it is `max-w-full`), **clipped to its rounded corners** so the scrollbar never pokes out of them. Its menus float over the bar's scrolling (`Menu`'s default `fixed` strategy), so it never clips them.
@@ -50,6 +51,10 @@ export interface BulkActionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   /** The chip was pressed: the page clears the selection. */
   onClear: () => void;
   actions: readonly BulkAction[];
+  /**
+   * **Move to Archive** was pressed: the page opens `BulkActionConfirmModal` with `action="archive"`. Leave it out to hide the button (Drafts never archive).
+   */
+  onArchive?: () => void;
   /** **Delete** was pressed. Leave it out to hide the button. */
   onDelete?: () => void;
   /**
@@ -59,7 +64,7 @@ export interface BulkActionBarProps extends Omit<React.HTMLAttributes<HTMLDivEle
   returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
-export function BulkActionBar({ className, count, onClear, actions, onDelete, returnFocusRef, ...props }: BulkActionBarProps) {
+export function BulkActionBar({ className, count, onClear, actions, onArchive, onDelete, returnFocusRef, ...props }: BulkActionBarProps) {
   /* The bar draws nothing at 0, so whatever had focus in it goes with it: after a confirmed Delete (its dialog gives focus back to a button that is gone) or the "N Selected ✕" chip.
      When the selection empties and focus has fallen to the page, it goes where the caller said. */
   const before = React.useRef(count);
@@ -118,6 +123,11 @@ export function BulkActionBar({ className, count, onClear, actions, onDelete, re
             }
           />
         ))}
+        {onArchive && (
+          <Button variant="neutral-tertiary" size="sm" className="shrink-0" onClick={onArchive}>
+            Move to Archive
+          </Button>
+        )}
         {onDelete && (
           <Button variant="critical-tertiary" size="sm" className="shrink-0" onClick={onDelete}>
             Delete

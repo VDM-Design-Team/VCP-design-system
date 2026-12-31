@@ -169,7 +169,8 @@ export function AVListPage({
         ) as FilterBarProps)
       : filtersProp;
   const stats = preset && !preset.stats ? undefined : statsProp;
-  const offered = preset && !preset.bulk ? undefined : bulkProp;
+  /* Drafts are never archived (VCP-prototype#96): its bar has no Move to Archive, even if the page passed one. */
+  const offered = preset && !preset.bulk ? undefined : page === 'drafts' && bulkProp ? { ...bulkProp, onArchive: undefined } : bulkProp;
   const projectManager = preset && page !== 'manage' ? undefined : projectManagerProp;
   const bulk = offered && projectManager ? withRights(offered, projectManager.rights) : offered;
   const presetTable: Omit<AVTableProps, 'filters'> = preset

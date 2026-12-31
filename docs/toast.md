@@ -159,6 +159,7 @@ option (`toast(changesSaved({ duration: 10000 }))`).
 | `changesSaved()` | success | Changes saved | "Your updates have been saved." | Edits were kept | Default |
 | `changesNotSaved()` | critical | Changes not saved | "Something went wrong. Your changes are still here — try again." | A save failed and what was typed is still on the page | Stays until dismissed |
 | `bulkUpdated({ property, value, count })` | success | Added Values updated | "{Property} changed to {value} for {count} Added Values." | Several records changed at once | Default |
+| `bulkArchived(count)` | success | Added Values archived | "{count} Added Values moved to Archive." | Several Added Values moved to Archive at once (VCP-prototype#96) | Default |
 | `discarded(reference?)` | success | Draft discarded | "Added Value {reference} was discarded." (only when named) | A draft was thrown away on purpose | Default |
 | `undoDeletion(item, onUndo)` | info | "{Item} deleted" | — (an **Undo** action) | A deletion that can be brought back | `MIN_ACTION_TOAST_DURATION` (15s) |
 | `removedFromHandoffFlow()` | success | Removed from the flow | — | An AV was taken off its flow (`RemoveFromHandoffFlowModal`): a proposal cleared, or a flow under way ended | Default |

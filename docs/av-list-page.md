@@ -115,7 +115,7 @@ The page owns the rows, the sort, the page, the search, the selection and whethe
 On **Drafts** and **Manage**, pass `bulk` (`BulkActionBar`'s props) along with `table.selectable`, `selected` and `onSelectedChange`. While rows are selected, the bar sits **stuck to the bottom of the table, centred over it** (Figma draws it over the
 last rows): "N Selected ✕", a menu for each thing you can change, and **Delete**. The table's own **Delete Selected** (`table.onDeleteSelected`) is left out, because the bar's Delete replaces it.
 
-**Drafts' bar has no Status**: a draft leaves Draft only by Submit, on its own page, so the page offers the rest (Urgency, Type, Cycle) and Delete *(design lead, 9 December 2026)*.
+**Drafts' bar has no Status**: a draft leaves Draft only by Submit, on its own page, so the page offers the rest (Urgency, Type, Cycle) and Delete *(design lead, 9 December 2026)*. **Nor Move to Archive**: drafts are never archived (VCP-prototype#96), so `page="drafts"` drops `bulk.onArchive` even if it is passed.
 
 The page owns the choices and what they do: the bar and its confirmation dialogs (`BulkActionConfirmModal`, `BulkActionFailedModal`, `ConfirmDeleteAVModal`) only ask. **Focus is never dropped**: when the selection empties and the bar goes, focus
 goes to the table's select-all checkbox, found by the pattern, so the page does not wire it. Pass your own `bulk.returnFocusRef` to send it elsewhere.

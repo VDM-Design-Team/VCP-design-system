@@ -1,6 +1,6 @@
 # BulkActionBar *(pattern)*
 
-The bar over an AV table once rows are selected: **"4 Selected ✕"**, a dropdown for each thing you can change (**Status**, **Urgency**, **Type**, **Cycle**) and **Delete**.
+The bar over an AV table once rows are selected: **"4 Selected ✕"**, a dropdown for each thing you can change (**Status**, **Urgency**, **Type**, **Cycle**), **Move to Archive** and **Delete**.
 Built to Figma's `Bulk_Action_Bar_AV_Table` and `Bulk_Actions_Dropdowns`.
 
 ## Composed of
@@ -28,6 +28,7 @@ Generated from the real imports — `npm test` fails if this list drifts.
 | `count` | `number` | required | How many rows are selected. **At 0 the bar is not drawn**; 1 looks the same as many ("1 Selected") |
 | `onClear` | `() => void` | required | The chip was pressed ("4 Selected ✕"): clear the selection |
 | `actions` | `BulkAction[]` | required | `{ key, label, heading?, items, emptyText?, searchable?, onSelect }` — one menu each. **The page owns the choices**: statuses differ by domain, cycles by date. `emptyText` is what the menu says when `items` is empty (below) |
+| `onArchive` | `() => void` | — | **Move to Archive** (a plain neutral button, no menu, just before Delete). Leave it out to hide it: **Drafts never archive** |
 | `onDelete` | `() => void` | — | **Delete** (the red text button). Leave it out to hide it |
 | `returnFocusRef` | `RefObject<HTMLElement>` | — | Where focus goes when the selection empties and the bar goes with it: the table's **select-all checkbox**. Only moves focus that was lost |
 
@@ -44,6 +45,24 @@ The bar **never wraps or shrinks**: every control keeps its size, and when the s
 
 The page places it: **stuck to the bottom of the table, centred over it**, over the last rows (Figma draws it so, and the same bar for one selected row). It is only the bar. The `OnTheTable` story does it with `sticky bottom-6`.
 `AVTable` still has its own **Delete Selected (n)** button (`onDeleteSelected`); with this bar, leave it out — the bar's **Delete** replaces it.
+
+## Move to Archive
+
+Approved on VCP-prototype#96 (22 Dec 2026); Figma's `Bulk_Action_Bar_AV_Table` has it as **Show Move to Archive**, on by default. It sends each selected Added Value to the Archive page for its status: **Archive Completed, Archive Rejected or Archive Backlogs**.
+
+| Who | Can archive |
+|---|---|
+| A User | Completed, Rejected or Backlogged AVs they **initiated or are assigned to**, on any page they show up |
+| An Admin | The same statuses, **any** AV |
+| A Project Manager | Proposed on #96 (31 Dec 2026), waiting on the design lead: as an Admin on their projects' AVs, with its own right. Until then the bar keeps the button for them as for anyone |
+| Drafts | **Never**: don't pass `onArchive` (`AVListPage page="drafts"` drops it) |
+
+It only asks, like every action: `onArchive` opens `BulkActionConfirmModal` with `action="archive"` ("Move 4 Added Values to Archive", and **Move to Archive** in place of Confirm). Then the page:
+
+- removes the archived ones from the list and says so with `toast(bulkArchived(n))`: "Added Values archived", "4 Added Values moved to Archive.";
+- lists any that stayed in `BulkActionFailedModal` with `change="move to Archive"` ("2 of 4 added values failed to move to Archive"), each with why: "It’s In Progress, so it can’t be archived yet." or "You’re not its initiator or assignee."
+
+A mixed selection archives what it can and fails the rest, one by one, as every bulk action does.
 
 **Deleting** opens `ConfirmDeleteAVModal` with `avTitles`: every selected Added Value, one line each ("VCP-12345 Title"), in a read-only field.
 
@@ -93,6 +112,7 @@ That is the default, built from the action's `label`; pass `emptyText` to say so
 ## Don't
 
 - **Don't change anything from a choice.** Confirm first.
+- **Don't offer Move to Archive on Drafts.** Leave `onArchive` out.
 - **Don't hide or disable an action whose menu would be empty.** Pass `items: []`; the menu says nothing applies.
 - **Don't draw it at 0 selected.** It draws nothing itself; just pass `count`.
 - **Don't leave focus to the page** when the selection empties: pass `returnFocusRef`.

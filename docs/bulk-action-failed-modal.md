@@ -25,7 +25,8 @@ Generated from the real imports — `npm test` fails if this list drifts.
 |---|---|---|---|
 | `open` / `onClose` | `boolean` / `() => void` | required | **Got it** and ✕ both ask to close |
 | `total` | `number` | required | How many were in the change |
-| `property` / `value` | `string` | required | "Urgency" / "High" |
+| `property` / `value` | `string` | required unless `change` | "Urgency" / "High" |
+| `change` | `string` | — | What failed when it isn't a value change, in place of "update {property} to {value}": `"move to Archive"` reads "2 of 4 added values failed to move to Archive" |
 | `failures` | `{ ref, title, reason }[]` | required | **Which AVs and why** (Figma's note). `reason` is the server's words |
 
 It lists only the ones that failed; a toast already said how many worked.
