@@ -1,2 +1,2 @@
 export { PlanningPage } from './PlanningPage';
-export type { PlanningPageProps } from './PlanningPage';
+export type { PlanningPageProps, PlanningFilterBarProps } from './PlanningPage';

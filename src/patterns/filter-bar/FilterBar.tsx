@@ -42,13 +42,17 @@ import { useDateFormat } from '../../lib/format-date';
  * - **status** — `SearchSelect` (several picks, no search box) with the Clear all /
  *   Apply footer, shown as a summary ("In progress", "3 selected").
  * - **priority** — `Select`. Put an explicit "All priorities" option in the
- *   list if "no filter" should be a choice.
+ *   list if "no filter" should be a choice. Its placeholder follows its `label`: "Urgency" reads "Select urgency".
+ * - **type** and **domain** — `Select`s, labelled "Type" ("All Types") and "Domain" ("Select domain"), as the
+ *   Planning filter row draws them (`_Planning_Filter_Bar`, approved on VCP-design-system#572, 22 Dec 2026).
  * - **tags** — `SearchSelect` with search, whose picks are removable tags in the field;
  *   give options a `group` for the Global / Domain-Specific headings.
  * - **users** — one `SearchSelect` per entry (Assignee, Initiator…): a searchable
  *   list of people with avatars. Each is named by its `label`, and once filled it reads "Assignee: Amy Lee" (or "Assignee: 2 selected"), so the field still says which person it filters.
  * - **children** — more fields in the same row (an assignee picker, say),
  *   shown and hidden with the others.
+ *
+ * - **actions** — more buttons in the top row, after Filters (Planning's View Cycles).
  *
  * "Reset Filters" and "Filters" are always there. `onReset` is what Reset does; the
  * bar cannot clear values it does not hold.
@@ -133,10 +137,10 @@ export type FilterBarUser = {
 );
 
 /** The fields, by name, for `fieldOrder`. */
-export type FilterBarField = 'priority' | 'tags' | 'status' | 'period' | 'cycle' | 'users';
+export type FilterBarField = 'priority' | 'tags' | 'status' | 'period' | 'cycle' | 'users' | 'type' | 'domain';
 
-/** The order the Manage table draws (`940:167946`). */
-const DEFAULT_FIELD_ORDER: readonly FilterBarField[] = ['priority', 'tags', 'status', 'period', 'cycle', 'users'];
+/** The order the Manage table draws (`940:167946`); Type and Domain, which it doesn't have, last. */
+const DEFAULT_FIELD_ORDER: readonly FilterBarField[] = ['priority', 'tags', 'status', 'period', 'cycle', 'users', 'type', 'domain'];
 
 export interface FilterBarProps extends React.HTMLAttributes<HTMLDivElement> {
   search?: string;
@@ -147,11 +151,17 @@ export interface FilterBarProps extends React.HTMLAttributes<HTMLDivElement> {
   status?: FilterBarMulti;
   priority?: FilterBarSelect;
   tags?: FilterBarMulti;
+  /** The AV's type, one pick. Labelled "Type"; the placeholder is "All Types", as Planning draws it. */
+  type?: FilterBarSelect;
+  /** The domain, one pick. Labelled "Domain"; the placeholder is "Select domain". */
+  domain?: FilterBarSelect;
   /** People pickers, after tags: one field per entry. */
   users?: readonly FilterBarUser[];
   /** Fires when "Reset Filters" is pressed. The button is always shown. */
   onReset?: () => void;
   resetLabel?: string;
+  /** More buttons in the top row, after Filters: Planning's **View Cycles**. */
+  actions?: React.ReactNode;
   /** Whether the filter fields show. Controlled; omit it and the bar keeps its own, starting from `defaultFiltersOpen`. */
   filtersOpen?: boolean;
   /** Uncontrolled: whether the fields show at first. Collapsed by default, so the table leads; pass `true` to start open. */
@@ -194,9 +204,12 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
     status,
     priority,
     tags,
+    type,
+    domain,
     users,
     onReset,
     resetLabel = 'Reset Filters',
+    actions,
     filtersOpen,
     defaultFiltersOpen = false,
     onFiltersOpenChange,
@@ -218,7 +231,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
   const cycleRange = (c: FilterBarCycleOption) => dateRange(c.start, c.end);
 
   const cycleOnTop = cycle?.placement === 'top';
-  const hasFields = !!(period || (cycle && !cycleOnTop) || status || priority || tags || users?.length || children);
+  const hasFields = !!(period || (cycle && !cycleOnTop) || status || priority || tags || type || domain || users?.length || children);
   /* With no fields showing (folded away, or none passed) the search takes the room they leave. */
   const showFields = hasFields && open;
   const range = period?.value;
@@ -235,6 +248,8 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
     status: `${fieldsId}-status`,
     priority: `${fieldsId}-priority`,
     tags: `${fieldsId}-tags`,
+    type: `${fieldsId}-type`,
+    domain: `${fieldsId}-domain`,
     user: (i: number) => `${fieldsId}-user-${i}`,
   };
   /* `min-w-0` on every control: a SearchSelect's own minimum (12rem) is wider than a sixth of a 1120 bar. */
@@ -248,16 +263,29 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
   );
   const periodLabel = period?.label ?? 'Date';
   const { label: priorityLabel = 'Priority', ...prioritySelect } = priority ?? ({} as FilterBarSelect);
+  /* A one-pick field: Priority (or Urgency), Type, Domain. The placeholder follows the label unless the caller gives one. */
+  const selectField = (id: string, field: FilterBarSelect, fallbackLabel: string, fallbackPlaceholder?: string) => {
+    const { label = fallbackLabel, placeholder, ...rest } = field;
+    return labelled(
+      id,
+      label,
+      <Select
+        edge="neutral"
+        emphasis="regular"
+        placeholder={placeholder ?? fallbackPlaceholder ?? `Select ${label.toLowerCase()}`}
+        {...rest}
+        id={id}
+        className="w-full min-w-0"
+      />,
+    );
+  };
 
   /* Each field, drawn in `fieldOrder`. */
   const fieldNodes: Record<FilterBarField, React.ReactNode> = {
-    priority:
-      priority &&
-      labelled(
-        ids.priority,
-        priorityLabel,
-        <Select edge="neutral" emphasis="regular" placeholder="Select priority" {...prioritySelect} id={ids.priority} className="w-full min-w-0" />,
-      ),
+    /* "Select urgency" under an Urgency label: the placeholder said "Select priority" whatever the label (VCP-design-system#572). */
+    priority: priority && selectField(ids.priority, { label: priorityLabel, ...prioritySelect }, 'Priority'),
+    type: type && selectField(ids.type, type, 'Type', 'All Types'),
+    domain: domain && selectField(ids.domain, domain, 'Domain'),
     tags:
       tags &&
       labelled(
@@ -425,7 +453,8 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
           leadingIcon={<Icon name="magnifying-glass" size="sm" />}
           className="w-full md:max-w-80"
         />
-        <div className="flex items-center justify-end gap-2">
+        {/* Wraps on a phone, so a third button (Planning's View Cycles) never pushes Reset past the edge. */}
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {cycle && cycleOnTop && (
             <SearchSelect
               edge="neutral"
@@ -457,6 +486,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
           >
             {filtersLabel}
           </Button>
+          {actions}
         </div>
       </div>
 

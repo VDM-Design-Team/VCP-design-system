@@ -4,7 +4,6 @@ import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from 'story
 import { PlanningPage, type PlanningPageProps } from './PlanningPage';
 import { Button } from '../../atoms/button';
 import type { PlanningRow, PlanningSection } from '../planning-table';
-import type { PlanningFiltersValue } from '../planning-filters';
 
 const TITLES = ['Automated Planning Workspace', 'Billing export', 'Calendar sync', 'Dashboard filters', 'Email digests'];
 const row = (n: number, extra: Partial<PlanningRow> = {}): PlanningRow => ({
@@ -48,7 +47,13 @@ const CYCLES = Array.from({ length: 30 }, (_, i) => {
 });
 
 const STATUSES = ['Backlog', 'Accepted', 'In Progress', 'For QA', 'Completed'];
-const NONE: PlanningFiltersValue = { search: '', status: '', priority: '' };
+const PEOPLE = [
+  { value: 'john', label: 'John Doe' },
+  { value: 'marvin', label: 'Marvin Reed' },
+  { value: 'amy', label: 'Amy Lee' },
+];
+const NONE = { search: '', assignee: '', initiator: '', type: '', urgency: '', status: [] as string[], domain: '' };
+const nameOf = (value: string) => PEOPLE.find((p) => p.value === value)?.label;
 
 const meta = {
   title: 'Patterns/PlanningPage',
@@ -91,8 +96,12 @@ function Page({ withFilters = true, withPagination = true, ...props }: Partial<P
       const rows = s.rows.filter(
         (r) =>
           (!q || `${r.ref} ${r.title}`.toLowerCase().includes(q)) &&
-          (!filters.status || (r.status?.custom ?? r.status?.status) === filters.status) &&
-          (!filters.priority || r.urgency === filters.priority),
+          (!filters.assignee || r.assignee?.name === nameOf(filters.assignee)) &&
+          (!filters.initiator || r.initiator?.name === nameOf(filters.initiator)) &&
+          (!filters.type || r.type === filters.type) &&
+          (!filters.urgency || r.urgency === filters.urgency) &&
+          (!filters.status.length || filters.status.includes(r.status?.custom ?? r.status?.status ?? '')) &&
+          (!filters.domain || r.domain === filters.domain),
       );
       /* More than 10 rows: the section pages on its own, 10 a page. */
       const pageCount = Math.ceil(rows.length / PAGE_SIZE);
@@ -110,9 +119,20 @@ function Page({ withFilters = true, withPagination = true, ...props }: Partial<P
     setSections((now) => now.map((s) => ({ ...s, rows: s.rows.map((r) => (r.id === id ? { ...r, ...change } : r)) })));
   return (
     <PlanningPage
-      filters={
+      filterBar={
         withFilters
-          ? { value: filters, onChange: setFilters, statusOptions: STATUSES, onReset: () => setFilters(NONE), onViewCycle: () => setViewing(true) }
+          ? {
+              search: filters.search,
+              onSearchChange: (search) => setFilters((f) => ({ ...f, search })),
+              assignee: { options: PEOPLE, value: filters.assignee, onChange: (assignee) => setFilters((f) => ({ ...f, assignee })) },
+              initiator: { options: PEOPLE, value: filters.initiator, onChange: (initiator) => setFilters((f) => ({ ...f, initiator })) },
+              type: { options: ['Type 1', 'Type 2', 'Type 3'], value: filters.type, onChange: (type) => setFilters((f) => ({ ...f, type })) },
+              urgency: { options: ['Low', 'Normal', 'High', 'Urgent'], value: filters.urgency, onChange: (urgency) => setFilters((f) => ({ ...f, urgency })) },
+              status: { options: STATUSES, value: filters.status, onChange: (status) => setFilters((f) => ({ ...f, status })) },
+              domain: { options: ['VCP', 'OfferPump'], value: filters.domain, onChange: (domain) => setFilters((f) => ({ ...f, domain })) },
+              onReset: () => setFilters(NONE),
+              onViewCycles: () => setViewing(true),
+            }
           : undefined
       }
       table={{
@@ -202,6 +222,27 @@ export const NoCycleSelected: Story = {
   },
 };
 
+/**
+ * Figma's `_Planning_Filter_Bar` (VCP-design-system#572): search, Reset Filters, Filters and View Cycles; Filters shows **Assignee, Initiator, Type, Urgency, Status
+ * and Domain**, each labelled, in that order. Urgency says "Select urgency".
+ */
+export const TheFilterRow: Story = {
+  render: () => <Page />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const row = within(c.getByRole('search', { name: 'Filter the planning list' }));
+    await expect(row.getAllByRole('button').map((b) => b.textContent)).toEqual(['Reset Filters', 'Filters', 'View Cycles']);
+    await userEvent.click(row.getByRole('button', { name: 'Filters' }));
+    const labels = [...canvasElement.querySelectorAll('[role="search"] label')].map((l) => l.textContent);
+    await expect(labels).toEqual(['Assignee', 'Initiator', 'Type', 'Urgency', 'Status', 'Domain']);
+    /* A native select: its placeholder is the option it shows. */
+    const shows = (label: string) => (row.getByLabelText(label) as HTMLSelectElement).selectedOptions[0]?.textContent;
+    await expect(shows('Urgency')).toBe('Select urgency');
+    await expect(shows('Type')).toBe('All Types');
+    await expect(shows('Domain')).toBe('Select domain');
+  },
+};
+
 /** The page narrows the rows by the filters it owns; Reset puts them back. */
 export const Filtering: Story = {
   render: () => <Page />,
@@ -213,9 +254,9 @@ export const Filtering: Story = {
     await expect(c.getAllByText(/Calendar sync/).length).toBeGreaterThan(0);
     await userEvent.click(c.getByRole('button', { name: 'Reset Filters' }));
     await expect(c.getAllByText(/Billing export/).length).toBeGreaterThan(0);
-    /* The status filter narrows them too: nothing in Cycle 27 is Completed. */
-    await userEvent.click(c.getByRole('combobox', { name: /Status/ }));
-    await userEvent.click(await screen.findByRole('option', { name: 'Completed' }));
+    /* A field narrows them too: nothing in Cycle 27 is urgent. */
+    await userEvent.click(c.getByRole('button', { name: 'Filters' }));
+    await userEvent.selectOptions(c.getByLabelText('Urgency'), 'Urgent');
     await expect(c.queryByText(/Billing export/)).toBeNull();
     await userEvent.click(c.getByRole('button', { name: 'Reset Filters' }));
     await expect(c.getAllByText(/Billing export/).length).toBeGreaterThan(0);
@@ -242,6 +283,23 @@ export const WithABanner: Story = {
     const cycle = c.getByText('Cycle 27');
     await expect(search.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await expect(banner.compareDocumentPosition(cycle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+};
+
+/** The older `filters` prop (`PlanningFilters`) is deprecated but still drawn, until a major release removes it. */
+export const DeprecatedFiltersProp: Story = {
+  tags: ['!dev', '!autodocs'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <Page
+      withFilters={false}
+      filters={{ value: { search: '', status: '', priority: '' }, onChange: fn(), statusOptions: STATUSES, onReset: fn(), onViewCycle: fn() }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole('search', { name: 'Filter the planning list' })).toBeVisible();
+    await expect(c.queryByRole('button', { name: 'Filters' })).toBeNull();
   },
 };
 

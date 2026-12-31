@@ -373,6 +373,36 @@ export const KanbanBoardBar: Story = {
   },
 };
 
+/**
+ * The Planning bar (Figma's `_Planning_Filter_Bar`, VCP-design-system#572): **View Cycles** in the top row after Filters (`actions`), then Assignee,
+ * Initiator, **Type** and Urgency, Status and **Domain**. Urgency's placeholder follows its label ("Select urgency"). `PlanningPage` sets this up itself.
+ */
+export const PlanningBar: Story = {
+  args: {
+    users: [
+      { label: 'Assignee', options: PEOPLE },
+      { label: 'Initiator', options: PEOPLE },
+    ],
+    type: { options: ['Type 1', 'Type 2', 'Type 3'] },
+    priority: { label: 'Urgency', options: PRIORITIES.slice(1) },
+    status: { options: STATUSES },
+    domain: { options: ['VCP', 'OfferPump'] },
+    fieldOrder: ['users', 'type', 'priority', 'status', 'domain'],
+    actions: <button type="button">View Cycles</button>,
+  },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByLabelText('Domain')).toBeVisible();
+    const labels = [...canvasElement.querySelectorAll('label')].map((l) => l.textContent);
+    await expect(labels).toEqual(['Assignee', 'Initiator', 'Type', 'Urgency', 'Status', 'Domain']);
+    const shows = (label: string) => (c.getByLabelText(label) as HTMLSelectElement).selectedOptions[0]?.textContent;
+    await expect(shows('Urgency')).toBe('Select urgency');
+    await expect(shows('Type')).toBe('All Types');
+    await expect(shows('Domain')).toBe('Select domain');
+    await expect(c.getByRole('button', { name: 'View Cycles' })).toBeVisible();
+  },
+};
+
 /** Below `md`, as Figma's Mobile: Reset and Filters, then search, then the fields two across. */
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' }, chromatic: { viewports: [375] } },

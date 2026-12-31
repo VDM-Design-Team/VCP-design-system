@@ -6,6 +6,9 @@ import { Input } from '../../atoms/input';
 import { SearchSelect, type SearchSelectOption } from '../../components/search-select';
 
 /**
+ * @deprecated Planning's filter row is `FilterBar` now (`PlanningPage`'s `filterBar`), with Assignee, Initiator, Type, Urgency, Status and Domain, as Figma's
+ * `_Planning_Filter_Bar` draws it (VCP-design-system#572). This stays until a major release removes it.
+ *
  * PlanningFilters — the row above the Planning list: a search box, a status filter, a priority filter, Reset, and
  * the View Cycles button. Built to Figma's `_Planning_Filters` (`4617:56260`) and the Planning Page frame.
  *
